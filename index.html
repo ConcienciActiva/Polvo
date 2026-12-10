@@ -634,17 +634,20 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
-  /* piernas: cadera, rodilla y tobillo; el cuerpo baja para que el pie de apoyo toque el suelo */
-  const leg=[];for(const s of[1,-1]){/* piernas más largas; la rodilla se dobla mucho al pasar la pierna y un poco al apoyar */
-    const p=ph+(s>0?0:Math.PI),a=w*(.72*Math.sin(p)+.08),sw=Math.max(0,Math.cos(p-.35)),st=Math.max(0,Math.sin(p+.6)),kb=.08+w*(.22+1.9*sw*sw+.35*st*st*st);
-    const k=V(0,-10*Math.cos(a),10*Math.sin(a)),an=V(0,-9.2*Math.cos(a-kb),9.2*Math.sin(a-kb));leg.push({s,a,kb,k,an,y:22.5+k.y+an.y});}
-  const drop=6.6-Math.min(leg[0].y,leg[1].y)+lift+w*3.4*Math.sin(ph)**2,bb=w*1.7*Math.cos(2*ph+1.3);
+  /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
+  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0),aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
+  const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;
+    const dY=ANK+y+lift-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
+    const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
+    const zl=foot(u-.035,G)[0]*w;leg.push({s,a,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
+  const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
   leg.forEach((L,i)=>{const hip=V(L.s*5.5,22.5+drop,0),knee=hip.clone().add(L.k),ank=knee.clone().add(L.an);
     tubeSet(A.legs[i],[V(L.s*5,22.5+drop+6.5*Math.cos(L.a),-6.5*Math.sin(L.a)),hip,knee,ank,ank.clone().add(V(0,-2.6,.6))],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
-    const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.x=-(L.a-L.kb)*.45*w-(L.kb>.3?.15:0);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*.17;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
+    const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.x=L.pt;});
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)+aw*.2;A.U.rotation.z=P.bank||0;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
-  for(const[i,s]of[[0,1],[1,-1]]){const p=ph+(s>0?0:Math.PI),b=-w*(.85*Math.sin(p)+.15)+Math.sin(t*1.3+i)*.03*(1-w),eb=.22+w*(1.05+.35*Math.max(0,-Math.sin(p)));
+  const arm=[0,0];
+  for(const[i,s]of[[0,1],[1,-1]]){const zf=Math.max(-1,Math.min(1,leg[i].zl/11)),b=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w),eb=.22+w*(.3+1.1*G.g+.3*Math.max(0,b))+aw*.5;arm[i]=b;
     const sh=V(s*8.2,54.2,0),d1=V(s*Math.sin(.17),-Math.cos(b),Math.sin(b)).normalize(),el=sh.clone().addScaledVector(d1,14);
     const d2=V(s*Math.sin(.2),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+.55*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
@@ -656,7 +659,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       pa[i]=B[i]*c+B[i+2]*s;pa[i+2]=-B[i]*s+B[i+2]*c;na[i]=BN[i]*c+BN[i+2]*s;na[i+2]=-BN[i]*s+BN[i+2]*c;
       if(y<24.5){const ax=Math.min(1,Math.abs(B[i])/4.5),sw=ax*ax*(3-2*ax),lev=24.5-y;pa[i+2]+=lev*(B[i]>0?sR:sL)*sw;pa[i+1]=y-lev*(1-Math.cos(B[i]>0?leg[0].a:leg[1].a))*sw;}}
     g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;}
-  A.head.rotation.y=-hd;
+  const tw=-.09*(arm[0]-arm[1]);A.U.rotation.y=tw;A.head.rotation.y=-hd-tw;
   /* parpadeo */
   const cl=P.blink<0;for(const e of A.eyes){e.open.visible=!cl;e.closed.visible=cl;}
   /* antena con su tilín */
@@ -684,11 +687,27 @@ function render(){placeCam();renderer.setRenderTarget(null);renderer.clear(true,
   camera.layers.set(L_OCC);camera.layers.enable(L_FLOOR);camera.layers.enable(L_ALIEN);renderer.render(scene,camera);}
 
 /* ---------- movimiento y colisiones ---------- */
-const STRIDE=14;
+const RS=.41,L1=10,L2=9.2,ANK=6.6,LsW=v=>Math.max(5,-1.9+.285*v);
+/* zancada: largo del paso según la velocidad; caminar (apoyo doble) se mezcla con correr (vuelo entre pisadas) */
+function gaitSpec(v){const g=Math.max(0,Math.min(1,(v-45)/45)),Ls=LsW(v)/RS,S=22-2*g;return{g,v,Ls,S,f:Math.min(.62,S/(2*Ls))};}
+const crm=(p0,p1,p2,p3,q)=>.5*(2*p1+(p2-p0)*q+(2*p0-5*p1+4*p2-p3)*q*q+(3*p1-p0-3*p2+p3)*q*q*q);
+function keysAt(K,v){let i=0;while(i<K.length-2&&v>K[i+1][0])i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],q=Math.max(0,Math.min(1,(v-b[0])/(c[0]-b[0])));return[1,2,3].map(j=>crm(a[j],b[j],c[j],d[j],q));}
+function foot(u,G){const{g,S,f}=G;u-=Math.floor(u);const h=S/2,pe=.55+.15*g;
+  if(u<f){const q=u/f,hl=q>.62?((q-.62)/.38)**2:0,pt=hl*pe-(q<.15?(1-q/.15)*.12*(1-g):0);return[h-q*S,5.5*Math.sin(Math.max(0,pt)),pt];}
+  const v=(u-f)/(1-f),e=5.5*Math.sin(pe);
+  const a=keysAt([[0,-h,e,pe],[.3,-h+3,4.2,.45],[.65,h-2,3,.05],[.88,h+1.5,1.2,-.12],[1,h,0,-.12]],v),
+        b=keysAt([[0,-h,e,pe],[.2,-h-5,8.5,1.05],[.45,-2,11.5,.55],[.7,h+4,5.5,0],[.88,h+3,1.6,-.08],[1,h,0,0]],v);
+  return a.map((x,i)=>x+(b[i]-x)*g);}
+/* altura de la cadera: al caminar sube sobre el pie de apoyo; al correr se comprime al pisar y vuela entre pisadas */
+function hipY(ph,G){const{g,f,v,Ls}=G,s=(ph/Math.PI)%1,f2=Math.min(1,2*f);
+  const yw=22.8+.9*Math.sin(Math.PI*s)**2;let yr;
+  if(s<f2)yr=23-2.2*Math.sin(Math.PI*s/f2);else{const T=(1-f2)*LsW(v)/Math.max(v,1),H=Math.min(5,294*T*T/8/RS);yr=23+H*Math.sin(Math.PI*(s-f2)/(1-f2));}
+  return yw+(yr-yw)*g;}
 const P={x:-70*WS,y:20*WS,tx:-70*WS,ty:20*WS,yaw:0,tyaw:0,speed:0,ph:0,w:0,then:null,face:null,blink:3,hop:0,stuck:0,mv:0};
 function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;}}
   const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}return[x,y];}
-function go(x,y,then,face){[P.tx,P.ty]=collide(x,y);P.then=then||null;P.face=face??null;P.stuck=0;}
+function go(x,y,then,face){[P.tx,P.ty]=collide(x,y);P.then=then||null;P.face=face??null;P.stuck=0;
+  const dd=Math.hypot(P.tx-P.x,P.ty-P.y);P.run=dd>170||(P.run&&P.speed>40&&dd>60);if(P.run&&P.speed<5)P.antic=.17;}
 function puppetStep(dt){if(P.hyaw===undefined)Object.assign(P,{hyaw:P.yaw,lean:0,lv:0,pspeed:0});let dh=P.tyaw-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*16);
   const acc=(P.speed-P.pspeed)/Math.max(dt,1e-3);P.pspeed=P.speed;const target=P.speed*.09+Math.max(-40,Math.min(40,acc))*.045;
   P.lv+=((target-P.lean)*120-P.lv*10)*dt;P.lean+=P.lv*dt;P.lean=Math.max(-4,Math.min(5,P.lean));}
@@ -704,12 +723,16 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 function move(dt){const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
-  const want=d>.6?Math.min(105,d*3.4+12):0;P.mv=0;P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?6:10));
+  if(P.antic>0)P.antic-=dt;const want=d>.6&&!(P.antic>0)?Math.min(P.run?105:40,d*2.8+10):0;P.mv=0;
+  P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
+  if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
+  {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
   if(d>.6){const st=Math.min(d,P.speed*dt),ox=P.x,oy=P.y;[P.x,P.y]=collide(P.x+dx/d*st,P.y+dy/d*st);P.mv=Math.hypot(P.x-ox,P.y-oy);P.tyaw=Math.atan2(-dx,dy);
     if(P.mv<st*.3){P.stuck+=dt;if(P.stuck>.4){P.tx=P.x;P.ty=P.y;}}}
   else if(P.speed<3&&P.then){if(P.face!==null)P.tyaw=P.face;const f=P.then;P.then=null;setTimeout(f,240);}
-  let dyaw=P.tyaw-P.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));P.yaw+=dyaw*Math.min(1,dt*7);
-  P.w+=((P.speed>3?1:0)-P.w)*Math.min(1,dt*7);P.ph+=P.mv*Math.PI/STRIDE;
+  let dyaw=P.tyaw-P.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));const yr=dyaw*Math.min(1,dt*7);P.yaw+=yr;
+  P.bank=(P.bank||0)+(Math.max(-.2,Math.min(.2,yr/Math.max(dt,1e-3)*P.speed*.0011))-(P.bank||0))*Math.min(1,dt*6);
+  P.w+=((P.speed>3?1:0)-P.w)*Math.min(1,dt*7);P.ph+=P.mv*Math.PI/LsW(Math.max(P.speed,1));
   P.blink-=dt;if(P.blink<-.14)P.blink=2+Math.random()*3.5;if(P.hop>0)P.hop=Math.max(0,P.hop-dt*1.4);antennaStep(dt,playerLift());puppetStep(dt);}
 
 /* ---------- humo de la nave ---------- */
@@ -761,7 +784,7 @@ reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien()
 window.__game={GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
   move(dt);typeTick(dt);
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*(down&&drag?14:7));cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
