@@ -331,7 +331,7 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
     vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);vec4 c0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float hy=max(0.,c0.y-wp.y+8.)*.12+.6;
     float wv=sin(uTime*1.6+c0.x*.010+c0.z*.006)*.65+sin(uTime*2.7+c0.x*.029-c0.z*.017)*.22+.25;wp.x+=wv*2.2;wp.z+=wv*1.;
     float gf=dot(c0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA;wp.xz+=uGD*gs*7.;
-    vec2 dd=c0.xz-uP.xz;float r=length(dd);float push=1.-smoothstep(6.,34.,r);wp.xz+=dd/max(r,.001)*push*9.;wp.y-=push*4.;
+    vec2 dd=c0.xz-uP.xz;float r=length(dd);float push=1.-smoothstep(6.,34.,r);float cl=1.-smoothstep(4.,26.,r);vec3 wc=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;wp.xyz=mix(wp.xyz,wc+(wp.xyz-wc)*vec3(.45,1.,.45),cl);wp.xz+=dd/max(r,.001)*push*9.;wp.y-=push*4.;
     vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);};
   fmat.customProgramCacheKey=()=>'flower';
   const NF=900,fm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),fmat,NF);
