@@ -694,9 +694,9 @@ const AL={root:new THREE.Group()};
 /* contorno fino: una copia de la pieza, por dentro y un poco más gruesa, en color tinta */
 const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});hullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5;');};
 /* contorno del cuerpo más fino abajo (sin media luna negra entre las piernas) y de las piernas que se desvanece al entrar en el cuerpo */
-const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});bodyHullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5*mix(.15,1.,smoothstep(18.,25.,position.y));');};
+const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});bodyHullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*mix(-.8,.5,smoothstep(21.,28.,position.y));');};
 const legHullU={uH0:{value:new THREE.Vector3(0,-99,0)},uH1:{value:new THREE.Vector3(0,-99,0)}};
-const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;\n'+sh.vertexShader.replace('#include <begin_vertex>','float hd=min(distance(position,uH0),distance(position,uH1));vec3 transformed=position+normal*.5*smoothstep(3.5,7.5,hd);');};
+const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;\n'+sh.vertexShader.replace('#include <begin_vertex>','float hd=min(distance(position,uH0),distance(position,uH1));vec3 transformed=position+normal*mix(-.8,.5,smoothstep(5.,10.,hd));');};
 function part(geo,col,parent,hull=true){const m=new THREE.Mesh(geo,amat(col));m.layers.set(L_ALIEN);m.castShadow=m.receiveShadow=true;parent.add(m);
   if(hull){const h=new THREE.Mesh(geo,hullMat);h.layers.set(L_ALIEN);m.add(h);m.userData.hull=h;}return m;}
 /* pieza ovalada con la forma ya horneada en la geometría (el contorno mantiene el mismo grosor) */
@@ -721,7 +721,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const ys=[];for(let y=BOT.y0;y<BOT.y1;y+=.4)ys.push(y);for(let y=BOT.y1;y<58;y+=1.2)ys.push(y);for(let y=58;y<=99.3;y+=.9)ys.push(y);ys.push(99.8,100.1,100.25);
   const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0;}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));const idx=[];for(let i=0;i<rows-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
-  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){if(pos[i+1]>28||n[i+1]>.08)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(.08-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;
+  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){if(pos[i+1]>28||n[i+1]>.08)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(.08-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;A.body.material=A.body.material.clone();A.body.material.side=THREE.DoubleSide;
   /* cabeza: ojos, raya y antena giran con ella */
   A.head=new THREE.Group();A.UB.add(A.head);
   /* ojos: discos pegados a la superficie del cráneo, como dibujados en él */
