@@ -63,6 +63,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #bag .bagc{width:min(380px,88vw);max-height:70vh;overflow:auto;background:#fffdf7;color:#4a2f22;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:1em 1.1em;font:400 1em/1.3 'Fredoka','Trebuchet MS',sans-serif;transform:scale(.92);transition:transform .25s}#bag.on .bagc{transform:scale(1)}
 .bagh{display:flex;justify-content:space-between;align-items:center;font-size:1.2em;margin-bottom:.5em}#bagx{background:none;border:none;color:#4a2f22;font-size:1em;min-height:0;padding:.2em .4em}
 .bagi{display:flex;gap:.7em;align-items:center;padding:.55em 0;border-top:1px solid #efe6d6}.bic{font-size:1.9em}.bagi em{font-style:normal;opacity:.7}.bagi small{opacity:.8}.bage{opacity:.8;margin:.4em 0}
+#verv{position:absolute;right:.6em;top:.5em;font:500 .7em 'Fredoka',sans-serif;color:#fff;opacity:.45;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
 #savei{position:absolute;right:1.1em;bottom:1em;font:600 .85em 'Fredoka','Trebuchet MS',sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;transition:opacity .6s;pointer-events:none}#savei.on{opacity:.85}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
@@ -82,6 +83,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
+  <div id="verv">v56</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><span>Arrastra para girar</span></div>
@@ -1528,18 +1530,19 @@ $('actb').addEventListener('click',e=>{e.stopPropagation();doAction();});$('bagb
 $('bagx').addEventListener('click',e=>{e.stopPropagation();bagOpen(false);});$('bag').addEventListener('click',e=>{if(e.target.id==='bag')bagOpen(false);});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 /* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
-const SAVE={k:'polvo-save',t:0,play:0,dist:0,cue:0};
-function saveGame(cue){if(P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
+const SAVE={k:'polvo-save',on:false,t:0,play:0,dist:0,cue:0};/* guardado desactivado por ahora: cada vez que se abre, partida nueva */
+function saveGame(cue){if(!SAVE.on||P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
   if(cue){const el=$('savei');el.textContent='✓ Partida guardada';el.classList.add('on');clearTimeout(SAVE.cue);SAVE.cue=setTimeout(()=>el.classList.remove('on'),1600);}}
 function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}if(!d||d.v!==1||!isFinite(d.x)||!isFinite(d.y)||Math.abs(d.x)>1400||Math.abs(d.y)>1400)return false;
   P.x=P.tx=d.x;P.y=P.ty=d.y;if(isFinite(d.yaw))P.yaw=P.tyaw=P.hyaw=d.yaw;cam.x=P.x;cam.y=P.y;if(isFinite(d.ck)){snapTo(d.ck);cam.az=cam.taz;}if(isFinite(d.z))cam.z=cam.tz=Math.max(.3,Math.min(3,d.z));
   if(d.th&&typeof d.th==='object')for(const k in d.th)if(isFinite(d.th[k]))TH.idx[k]=d.th[k];SAVE.play=+d.play||0;SAVE.dist=+d.dist||0;
   if(d.inv&&typeof d.inv==='object')for(const k in ITEM_T)if(isFinite(d.inv[k])&&d.inv[k]>0)ITEMS.inv[k]=d.inv[k]|0;
   if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}bagUI();return true;}
-function saveTick(dt){SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
+function saveTick(dt){if(!SAVE.on)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
 if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep});
-if(loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
+try{if(!SAVE.on)localStorage.removeItem(SAVE.k);}catch(e){}
+if(SAVE.on&&loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);itemsStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
@@ -1552,7 +1555,8 @@ function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,r
 requestAnimationFrame(frame);
 </script>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!rl){rl=1;location.reload();}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));}
 addEventListener('pointerdown',()=>{const d=document.documentElement;if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&d.requestFullscreen){d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}},{once:true});
 </script>
 </body>
