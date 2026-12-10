@@ -679,8 +679,8 @@ const TZF=[[15.5,3],[17,3.6],[19,6],[21.6,8.4],[25,9.9],[29,10.7],[33,10.8],[37,
 const TZB=[[15.5,3.1],[17,3.7],[19,5.8],[21.6,8],[25,9.2],[30,9.2],[35,9],[45,8.8],[53,8.4],[55.6,7],[58.6,5]];
 function tab(T,y){if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,ra]=T[i-1],[b,rb]=T[i];const t=(y-a)/(b-a);return ra+(rb-ra)*(t*t*(3-2*t));}return T[T.length-1][1];}
 /* culete redondeado: el cuerpo se cierra en cúpula justo por debajo de las caderas, sin faldón */
-const BOT={y0:17,y1:23.5};
-function prof(y){if(y<BOT.y1){const h=BOT.y1-BOT.y0,k=Math.pow(Math.max(0,1-((BOT.y1-y)/h)**2),.5);return[tab(TF,BOT.y1)*k,tab(TZF,BOT.y1)*k,tab(TZB,BOT.y1)*k];}
+const BOT={y0:17,y1:25.5};
+function prof(y){if(y<BOT.y1){const h=BOT.y1-BOT.y0,k=Math.pow(Math.max(0,1-Math.pow((BOT.y1-y)/h,2.3)),1/2.3);return[tab(TF,BOT.y1)*k,tab(TZF,BOT.y1)*k,tab(TZB,BOT.y1)*k];}
   if(y<=58.4)return[tab(TF,y),tab(TZF,y),tab(TZB,y)];return[tab(HF,y),tab(HZF,y),tab(HZB,y)];}
 const SE=2/2.5;
 
@@ -691,6 +691,10 @@ const amats={};function amat(c){return amats[c]||(amats[c]=new THREE.MeshToonMat
 const AL={root:new THREE.Group()};
 /* contorno fino: una copia de la pieza, por dentro y un poco más gruesa, en color tinta */
 const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});hullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5;');};
+/* contorno del cuerpo más fino abajo (sin media luna negra entre las piernas) y de las piernas que se desvanece al entrar en el cuerpo */
+const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});bodyHullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5*mix(.15,1.,smoothstep(18.,25.,position.y));');};
+const legHullU={uH0:{value:new THREE.Vector3(0,-99,0)},uH1:{value:new THREE.Vector3(0,-99,0)}};
+const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;\n'+sh.vertexShader.replace('#include <begin_vertex>','float hd=min(distance(position,uH0),distance(position,uH1));vec3 transformed=position+normal*.5*smoothstep(3.5,7.5,hd);');};
 function part(geo,col,parent,hull=true){const m=new THREE.Mesh(geo,amat(col));m.layers.set(L_ALIEN);m.castShadow=m.receiveShadow=true;parent.add(m);
   if(hull){const h=new THREE.Mesh(geo,hullMat);h.layers.set(L_ALIEN);m.add(h);m.userData.hull=h;}return m;}
 /* pieza ovalada con la forma ya horneada en la geometría (el contorno mantiene el mismo grosor) */
@@ -715,7 +719,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const ys=[];for(let y=BOT.y0;y<BOT.y1;y+=.4)ys.push(y);for(let y=BOT.y1;y<58;y+=1.2)ys.push(y);for(let y=58;y<=99.3;y+=.9)ys.push(y);ys.push(99.8,100.1,100.25);
   const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0;}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));const idx=[];for(let i=0;i<rows-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
-  bg.setIndex(idx);bg.computeVertexNormals();A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);
+  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){if(pos[i+1]>24||n[i+1]>-.1)continue;n[i+1]=-.1+(n[i+1]+.1)*.3;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;
   /* cabeza: ojos, raya y antena giran con ella */
   A.head=new THREE.Group();A.UB.add(A.head);
   /* ojos: discos pegados a la superficie del cráneo, como dibujados en él */
@@ -741,13 +745,15 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const g=Tube(40,12);tubeSet(g,pts,()=>2.1,.32);part(g,C.redD,A.UB);}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
-  A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>part(g,C.skin,root));
+  A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
   /* zapatillas */
   A.shoes=[];for(const s of[1,-1]){const sh=new THREE.Group();root.add(sh);const sph=new THREE.SphereGeometry(1,20,12);
     ell(C.white,sh,4.25,2.7,9.1,0,-3.4,3.9);ell(C.blue,sh,3.6,2.9,4.6,0,-1.7,-.9);
     ell(0xd8d6cc,sh,4.1,.9,8.9,0,-5.3,3.9);A.shoes.push(sh);}
   /* sombra */
-  A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);}
+  A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);
+  /* el alien no recibe sombras de sí mismo (mochila y cuerpo dejaban manchas oscuras); sigue proyectando la suya en el suelo */
+  root.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const JUN={k:.28,xw:11,tl:1};
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
@@ -764,7 +770,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
   const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
-  leg.forEach((L,i)=>{const s=L.s,hx=(A.ws||0)*1.4,hip=V(s*5.5+hx,22.5+drop-(A.ws||0)*s*.5,0),knee=hip.clone().add(L.k).add(V(-hx*.5,0,0)),ank=knee.clone().add(L.an);let top=V(s*4.6,22.5+drop+6.5,-1.6*Math.sin(L.a)),toe=ank.clone().add(V(0,-2.6,.6));
+  leg.forEach((L,i)=>{const s=L.s,hx=(A.ws||0)*1.4,hip=V(s*5.5+hx,22.5+drop-(A.ws||0)*s*.5,0);legHullU[i?'uH1':'uH0'].value.copy(hip);const _h=hip,knee=hip.clone().add(L.k).add(V(-hx*.5,0,0)),ank=knee.clone().add(L.an);let top=V(s*4.6,22.5+drop+6.5,-1.6*Math.sin(L.a)),toe=ank.clone().add(V(0,-2.6,.6));
     if(SL>0){/* piernas cruzadas: rodillas abiertas a los lados, tobillos cruzados delante */
       const kL=V(s*12.6,3.1+lift,6.6),aL=V(s*3.2,(s>0?4.9:3.3)+lift,s>0?12.6:11.2);
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
@@ -806,8 +812,8 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   if(Math.abs(hd-(A.lastHd||0))>1e-4||legMove||A.legDef){A.lastHd=hd;A.legDef=legMove;const g=A.body.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,B=A.base,BN=A.baseN;
     for(let i=0;i<pa.length;i+=3){const y=B[i+1],wgt=y<54?0:y>62?1:(y-54)/8,an=-hd*wgt*wgt*(3-2*wgt),c=Math.cos(an),s=Math.sin(an);
       pa[i]=B[i]*c+B[i+2]*s;pa[i+2]=-B[i]*s+B[i+2]*c;na[i]=BN[i]*c+BN[i+2]*s;na[i+2]=-BN[i]*s+BN[i+2]*c;
-      if(y<26){/* cada nalga gira con su muslo alrededor de la cadera (sin estirar la malla); el centro y la parte alta se quedan quietos */
-        const ax=Math.min(1,Math.abs(B[i])/JUN.xw),sw=ax*ax*(3-2*ax),q=Math.min(1,(26-y)/7.5),wy=q*q*(3-2*q),Lg=B[i]>0?leg[0]:leg[1],
+      if(y<23){/* cada nalga gira con su muslo alrededor de la cadera (sin estirar la malla); el centro y la parte alta se quedan quietos */
+        const ax=Math.min(1,Math.abs(B[i])/JUN.xw),sw=ax*ax*(3-2*ax),q=Math.min(1,Math.max(0,(23-y)/6)),wy=q*q*(3-2*q),Lg=B[i]>0?leg[0]:leg[1],
           ph=-(Lg.a+A.U.rotation.x*w*JUN.tl)*JUN.k*sw*wy,c2=Math.cos(ph),s2=Math.sin(ph),yy=y-22.5,zz=pa[i+2],ny=na[i+1],nz=na[i+2];
         pa[i+1]=22.5+yy*c2-zz*s2;pa[i+2]=yy*s2+zz*c2;na[i+1]=ny*c2-nz*s2;na[i+2]=ny*s2+nz*c2;}}
     g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;}
