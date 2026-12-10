@@ -121,7 +121,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v58</div>
+  <div id="verv">v59</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -979,8 +979,49 @@ function wallSense(dx,dy,d,dt){P.wallCap=1e9;P.smallR=0;P.arnd=Math.max(0,(P.arn
   if(!brT&&P.edgeSaid&&d>.6)P.edgeSaid=P.brace>.1?1:0;
   if(!brT&&!P.steer){P.aSide=0;P.aObj=null;}P.braceT=brT?(P.braceT||0)+dt:Math.max(0,(P.braceT||0)-dt*.5);P.brace=(P.brace||0)+(brT-(P.brace||0))*Math.min(1,dt*(brT?11:3.5));P.brush=(P.brush||0)+(bsT-(P.brush||0))*Math.min(1,dt*(bsT?9:4));}
 function wallSteer(yaw){if(!P.steer)return yaw;const[tx,ty,w]=P.steer,vx=-Math.sin(yaw),vy=Math.cos(yaw),nx=vx*(1-w)+tx*w,ny=vy*(1-w)+ty*w;return Math.atan2(-nx,ny);}
-function go(x,y,then,face){[P.tx,P.ty]=collide(x,y);P.then=then||null;P.face=face??null;P.stuck=0;
-  const dd=Math.hypot(P.tx-P.x,P.ty-P.y);P.run=dd>170||(P.run&&P.speed>40&&dd>60);if(P.run&&P.speed<5)P.antic=.17;}
+/* ---------- rutas: el alien busca el camino más corto rodeando lo que estorba ---------- */
+const NAV={C:8,N:0,b:null,ok:0};
+function navBuild(){const C=NAV.C,N=NAV.N=Math.ceil(2*WALK/C)+1,b=NAV.b=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x,y)>WALK-3)b[j*N+i]=1;}
+  for(const o of OBJ){if(!o.r)continue;const rr=o.r+7+2,i0=Math.max(0,Math.floor((o.x-rr+WALK)/C)),i1=Math.min(N-1,Math.ceil((o.x+rr+WALK)/C)),j0=Math.max(0,Math.floor((o.y-rr+WALK)/C)),j1=Math.min(N-1,Math.ceil((o.y+rr+WALK)/C));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x-o.x,y-o.y)<rr)b[j*N+i]=1;}}NAV.ok=1;}
+const navI=(x,y)=>[Math.round((x+WALK)/NAV.C),Math.round((y+WALK)/NAV.C)];
+const navFree=(i,j)=>i>=0&&j>=0&&i<NAV.N&&j<NAV.N&&!NAV.b[j*NAV.N+i];
+/* ¿se puede ir en línea recta de A a B sin rozar nada? */
+function segClear(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1e-6;
+  for(const o of OBJ){if(!o.r)continue;const rr=o.r+7-.5;let t=((o.x-ax)*dx+(o.y-ay)*dy)/L2;t=t<0?0:t>1?1:t;const ex=ax+dx*t-o.x,ey=ay+dy*t-o.y;if(ex*ex+ey*ey<rr*rr){if(Math.hypot(ax-o.x,ay-o.y)<rr&&t===0)continue;return false;}}
+  return Math.hypot(bx,by)<=WALK+.5;}
+/* casilla libre más cercana (por si el punto cae justo en un borde) */
+function navNear(i,j,R=3){if(navFree(i,j))return[i,j];let best=null,bd=1e9;for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){if(!navFree(i+di,j+dj))continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=[i+di,j+dj];}}return best;}
+/* A* en una rejilla de 8 unidades con 8 direcciones; devuelve los puntos ya suavizados */
+function findPath(x0,y0,x1,y1){if(!NAV.ok)navBuild();const N=NAV.N,C=NAV.C,s=navNear(...navI(x0,y0),4),e=navNear(...navI(x1,y1),2);if(!s||!e)return null;
+  const S=s[1]*N+s[0],E=e[1]*N+e[0];if(S===E)return[[x1,y1]];const g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),closed=new Uint8Array(N*N);
+  const heap=[],push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}},
+    pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
+  const h=k=>{const dx=Math.abs(k%N-e[0]),dy=Math.abs(((k/N)|0)-e[1]);return dx+dy+(1.4142-2)*Math.min(dx,dy);};
+  g[S]=0;push(S,h(S));let n=0;const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[-1,-1,1.4142]];
+  while(heap.length){const[,k]=pop();if(closed[k])continue;closed[k]=1;if(k===E)break;if(++n>60000)return null;const i=k%N,j=(k/N)|0;
+    for(const[di,dj,c]of D){const ni=i+di,nj=j+dj;if(!navFree(ni,nj))continue;if(di&&dj&&(!navFree(i+di,j)||!navFree(i,j+dj)))continue;const nk=nj*N+ni,ng=g[k]+c;if(ng<g[nk]){g[nk]=ng;from[nk]=k;push(nk,ng+h(nk));}}}
+  if(!closed[E])return null;const cells=[];for(let k=E;k!==-1&&k!==S;k=from[k])cells.push([-WALK+(k%N)*C,-WALK+((k/N)|0)*C]);cells.reverse();cells[cells.length-1]=[x1,y1];
+  /* tirar de la cuerda: quita los puntos que sobran mientras haya vista directa */
+  const out=[];let ax=x0,ay=y0,i=0;while(i<cells.length){let k=cells.length-1;while(k>i&&!segClear(ax,ay,cells[k][0],cells[k][1]))k--;out.push(cells[k]);[ax,ay]=cells[k];i=k+1;}return out;}
+function pathLen(Q){let L=Math.hypot(Q.pts[Q.i][0]-P.x,Q.pts[Q.i][1]-P.y);for(let k=Q.i+1;k<Q.pts.length;k++)L+=Math.hypot(Q.pts[k][0]-Q.pts[k-1][0],Q.pts[k][1]-Q.pts[k-1][1]);return L;}
+/* cada fotograma: va al siguiente punto de la ruta y se salta los que ya ve directamente */
+function navStep(){const Q=P.path;if(!Q)return;if(P.joy||P.tx!==Q.wx||P.ty!==Q.wy){P.path=null;return;}
+  while(Q.i<Q.pts.length-1&&(Math.hypot(Q.pts[Q.i][0]-P.x,Q.pts[Q.i][1]-P.y)<10||segClear(P.x,P.y,Q.pts[Q.i+1][0],Q.pts[Q.i+1][1])))Q.i++;
+  [P.tx,P.ty]=Q.pts[Q.i];Q.wx=P.tx;Q.wy=P.ty;Q.rem=pathLen(Q);if(Q.i===Q.pts.length-1)P.path=null;
+  else if(P.speed<2&&(Q.st=(Q.st||0)+1/60)>2.5){/* se ha atascado: recalcula una vez */const f=Q.pts[Q.pts.length-1];P.path=null;go(f[0],f[1],P.then,P.face);}else if(P.speed>=2)Q.st=0;}
+/* ¿se puede ir ahí? dentro de una cosa o fuera del mapa, no */
+function navBlocked(x,y){if(Math.hypot(x,y)>WALK+25)return'borde';for(const o of OBJ){if(o.r&&Math.hypot(x-o.x,y-o.y)<o.r+1)return'dentro';}return null;}
+function go(x,y,then,face,user){
+  if(user){const why=navBlocked(x,y);if(why){P.path=null;think('yo',why==='borde'?'borde':'nopuedo');LIFE.tcd=Math.max(LIFE.tcd,6);return false;}}
+  const[tx,ty]=collide(x,y);P.path=null;let L=Math.hypot(tx-P.x,ty-P.y);
+  if(L>12&&!segClear(P.x,P.y,tx,ty)){const pts=findPath(P.x,P.y,tx,ty);
+    if(!pts){if(user){think('yo','nopuedo');LIFE.tcd=Math.max(LIFE.tcd,6);return false;}}
+    else{P.path={pts,i:0,wx:pts[0][0],wy:pts[0][1]};[P.tx,P.ty]=pts[0];P.path.rem=L=pathLen(P.path);if(pts.length===1)P.path=null;
+      if(user&&pts.length>2&&L>Math.hypot(tx-P.x,ty-P.y)*1.5&&LIFE.tcd<=0&&rnd()<.35){think('yo','rodeo');LIFE.tcd=10;}}}
+  if(!P.path){P.tx=tx;P.ty=ty;}P.then=then||null;P.face=face??null;P.stuck=0;
+  P.run=L>170||(P.run&&P.speed>40&&L>60);if(P.run&&P.speed<5)P.antic=.17;return true;}
 function puppetStep(dt){if(P.hyaw===undefined)Object.assign(P,{hyaw:P.yaw,lean:0,lv:0,pspeed:0});let ht=P.tyaw;if(P.look!=null){let r=P.look-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<1.6)ht=P.yaw+Math.max(-1.05,Math.min(1.05,r));}let dh=ht-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*(P.look!=null?5:16));
   const acc=(P.speed-P.pspeed)/Math.max(dt,1e-3);P.pspeed=P.speed;const target=P.speed*.09+Math.max(-40,Math.min(40,acc))*.045;
   P.lv+=((target-P.lean)*120-P.lv*10)*dt;P.lean+=P.lv*dt;P.lean=Math.max(-4,Math.min(5,P.lean));}
@@ -1003,7 +1044,7 @@ function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0
 function playerLift(){return Math.sin(P.hop*Math.PI)*14+Math.sin((P.sHop||0)*Math.PI)*8;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
-function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
+function move(dt){navStep();if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
     P.jv=(P.jv??J.v)+(J.v-(P.jv??J.v))*Math.min(1,dt*6);P.tx=P.x+P.jx*90;P.ty=P.y+P.jy*90;P.run=P.jv>60;}else{P.tx=P.x;P.ty=P.y;}P.antic=0;}else{P.jx=P.jy=P.jv=undefined;}
   /* la antena apunta al lugar importante más cercano: empieza a notarlo a ~10 m y se queda fija al acercarse */
   const nh=nearHot();P.look=null;{const st=nh?Math.max(0,Math.min(1,(300-nh.d)/170)):0;P.pt=(P.pt||0)+(st-(P.pt||0))*Math.min(1,dt*3);
@@ -1074,7 +1115,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     P.duck=(P.duck||0)+(dT-(P.duck||0))*Math.min(1,dt*7);if(P.duck>.3){P.wallCap=Math.min(P.wallCap,42);P.run=0;}
     if(dT>0&&!P.under){P.under=1;P.dkCd=Math.max(0,(P.dkCd||0));if(P.dkCd<=0){P.dkCd=30;if(rnd()<.5)think('yo','agacharse');}}if(!dT)P.under=0;P.dkCd=Math.max(0,(P.dkCd||0)-dt);}
    P.bal=Math.max(0,(P.bal||0)-dt);if(P.speed>8)P.bal=0;P.balW=(P.balW||0)+((P.bal>0?1:0)-(P.balW||0))*Math.min(1,dt*6);}
-  if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
+  if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:(P.path?P.path.rem:d)*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
@@ -1260,7 +1301,7 @@ function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
   if(d<160)examineHot(h,pickHot.pt);
   else if(CTL.mode==='tap'){/* toca y va: camina hasta el lugar y al llegar lo examina */const pt=pickHot.pt.clone();if(current.length){chEl.innerHTML='';current=[];}
-    ITEMS.pend=null;go(h.st[0],h.st[1],()=>examineHot(h,pt),face);tapMark(h.st[0],h.st[1]);P.glance={a:face,t:1.2};}
+    ITEMS.pend=null;if(!go(h.st[0],h.st[1],()=>examineHot(h,pt),face,1))return;tapMark(h.st[0],h.st[1]);P.glance={a:face,t:1.2};}
   else{P.glance={a:Math.atan2(-(h.x-P.x),h.y-P.y),t:2.6};think(h.id,'far');}}
 /* suelo bajo el dedo, teniendo en cuenta la altura del terreno */
 function groundAtH(e){setRay(e);const v=new THREE.Vector3();let y=hgt(P.x,P.y),ok=0;for(let i=0;i<4;i++){gplane.constant=-y;if(!ray.ray.intersectPlane(gplane,v))break;ok=1;y=hgt(v.x,v.z);}gplane.constant=0;return ok?[v.x,v.z]:null;}
@@ -1268,16 +1309,16 @@ function tapGround(e){const g=groundAtH(e);if(!g)return;if(current.length){chEl.
   /* si tocas junto a algo que brilla, va a por ello y lo atrae */
   let it=null,bd=16;for(const o of ITEMS.list){if(!o.on)continue;const d=Math.hypot(o.x-g[0],o.z-g[1]);if(d<bd){bd=d;it=o;}}
   if(it){tapMark(it.x,it.z);doAction(it);return;}
-  ITEMS.pend=null;go(g[0],g[1]);tapMark(P.tx,P.ty);}
+  ITEMS.pend=null;if(!go(g[0],g[1],null,null,1))return;const f=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];tapMark(f[0],f[1]);}
 /* tocar: si dejas el dedo pulsado, el alien sigue al dedo (y corre si está lejos) */
 function followStep(){const R=rot;if(!R||!R.tap||R.done||busy()||$('end').classList.contains('on'))return;
   if(!R.follow){if(performance.now()-R.t0<280||Math.hypot(R.cx-R.x,R.cy-R.y)>30)return;R.follow=1;ITEMS.pend=null;if(current.length){chEl.innerHTML='';current=[];}}
   const g=groundAtH({clientX:R.cx,clientY:R.cy});if(!g)return;const d=Math.hypot(g[0]-P.x,g[1]-P.y);if(d<6)return;
-  [P.tx,P.ty]=collide(g[0],g[1]);P.then=null;P.face=null;P.run=d>110||(P.run&&d>60);tapMark(P.tx,P.ty);TAPM.t=.3;}
+  const now=performance.now();if(now-(R.lg||0)<220&&!(P.path==null&&Math.hypot(g[0]-P.tx,g[1]-P.ty)>8))return;R.lg=now;if(navBlocked(g[0],g[1]))return;go(g[0],g[1]);P.run=d>110||(P.run&&d>60);const f=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];tapMark(f[0],f[1]);TAPM.t=.3;}
 /* marca en el suelo donde has tocado */
 const TAPM=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(2.6,3.6,32),new THREE.MeshBasicMaterial({color:0xfff6dc,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=3;scene.add(m);return{m,t:9};})();
 function tapMark(x,z){TAPM.t=0;TAPM.m.position.set(x,hgt(x,z)+.6,z);TAPM.m.visible=true;}
-function tapMarkStep(dt){followStep();const T=TAPM;if(!T.m.visible)return;T.t+=dt;const arr=Math.hypot(P.tx-P.x,P.ty-P.y)<4&&T.t>.3;if(arr)T.t=Math.max(T.t,1.6);
+function tapMarkStep(dt){followStep();const T=TAPM;if(!T.m.visible)return;T.t+=dt;const arr=!P.path&&Math.hypot(P.tx-P.x,P.ty-P.y)<4&&T.t>.3;if(arr)T.t=Math.max(T.t,1.6);
   const u=T.t;T.m.scale.setScalar(u<.25?.4+2.4*u:1+.08*Math.sin(u*6));T.m.material.opacity=u<.25?.9:u<1.6?.75:Math.max(0,.75-(u-1.6)*2.5);if(T.m.material.opacity<=0)T.m.visible=false;}
 /* teclado (ordenador): flechas o WASD, Mayús para correr */
 const KJ={};
@@ -1402,6 +1443,8 @@ Object.assign(THINK,{
       coge_pluma:['Una pluma. Qué suave.','Algún pájaro va a echarla de menos.','Ligera como una nube pequeña.'],
       piedra:['Hop. Desde aquí arriba se ve todo un poco más.','Una piedra calentita. Me la quedo un rato.','Equilibrio de astronauta: perfecto. Casi.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
+      nopuedo:['Por ahí no puedo pasar.','Ahí dentro no cabe un alien.','Mmm… no veo cómo llegar hasta ahí.','Ni por arriba ni por abajo. Ahí no llego.'],
+      rodeo:['Mejor lo rodeo.','Por aquí se llega antes.','Un rodeo… pero llego.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
       borde:['Hasta aquí. Más allá el polvo es demasiado espeso.','No… por ahí no. Algo me dice que no.'],
       escudo:['¡Basta! Escudo anticosquillas activado.','¡Modo antena! Ahora no me pillas.','Protocolo de emergencia: cero cosquillas.'],
@@ -1480,7 +1523,7 @@ function packW(out){return out.copy(AL.pack.localToWorld(_tv.set(0,54,-12.6)));}
 function itemsStep(dt){let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
     if(d<520){o.sp.visible=true;const tw=.5+.5*Math.sin(t*3+o.ph);o.sp.scale.setScalar(.55+.6*tw);o.sp.material.opacity=.35+.6*tw;o.sp.rotation.y+=dt*2;o.sp.position.y=(o.k==='semilla'?1.2:.7)+3+Math.sin(t*1.7+o.ph)*.6;}else o.sp.visible=false;
     if(d<bd){bd=d;best=o;}}
-  {const o=ITEMS.pend;if(o){if(!o.on||P.joy||Math.hypot(P.tx-o.x,P.ty-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
+  {const o=ITEMS.pend;if(o){const fT=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];if(!o.on||P.joy||Math.hypot(fT[0]-o.x,fT[1]-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
   tkStep(dt);
   const busy=ITEMS.tk||ITEMS.pend;ITEMS.near=busy?null:best;const b=$('actb');
   if(ITEMS.near&&!P.sleep){b.querySelector('.ai').textContent=ITEM_T[ITEMS.near.k].ic;b.classList.add('on');}else b.classList.remove('on');
@@ -1488,7 +1531,7 @@ function itemsStep(dt){let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on|
   for(let i=ITEMS.fly.length-1;i>=0;i--){const f=ITEMS.fly[i];f.t+=dt/.75;const e=f.t>=1?1:1-Math.pow(1-f.t,3);f.el.style.transform=`translate(${f.x0+(f.x1-f.x0)*e}px,${f.y0+(f.y1-f.y0)*e-Math.sin(e*Math.PI)*80}px) scale(${1.4-.6*e})`;f.el.style.opacity=f.t<.08?f.t/.08:1;
     if(f.t>=1){f.el.remove();ITEMS.fly.splice(i,1);const bb=$('bagb');bb.classList.remove('bump');void bb.offsetWidth;bb.classList.add('bump');}}}
 function doAction(it){const o=(it&&it.on)?it:ITEMS.near;if(!o||ITEMS.tk)return;P.sit=0;const d=itemDist(o);
-  if(d>TKR-6){ITEMS.pend=o;ITEMS.pt=0;const ux=(P.x-o.x)/d,uz=(P.y-o.z)/d;go(o.x+ux*(TKR-12),o.z+uz*(TKR-12));}else{ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}
+  if(d>TKR-6){ITEMS.pend=o;ITEMS.pt=0;const ux=(P.x-o.x)/d,uz=(P.y-o.z)/d;if(!go(o.x+ux*(TKR-12),o.z+uz*(TKR-12),null,null,1))ITEMS.pend=null;}else{ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}
 function tkStart(o){const first=!(ITEMS.inv[o.k]>0);P.sit=0;P.tyaw=Math.atan2(-(o.x-P.x),o.z-P.y);
   P.act={k:'tk',t:0,d:first?3.1:1.45};P.actCd=Math.max(P.actCd||0,4);antennaKick();
   ITEMS.tk={o,first,p0:o.g.position.clone(),r0:o.g.rotation.clone(),pos:o.g.position.clone(),said:0,done:0,look:null};o.sp.visible=false;SFX.tk(first);}
@@ -1652,7 +1695,7 @@ function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null')
   if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}bagUI();return true;}
 function saveTick(dt){if(!SAVE.on)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
-if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL});
+if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go});
 try{if(!SAVE.on)localStorage.removeItem(SAVE.k);}catch(e){}
 if(SAVE.on&&loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);keyJoy();itemsStep(dt);tapMarkStep(dt);
