@@ -786,7 +786,7 @@ function smokeStep(dt,ship){if(Math.random()<dt*3){let p=smoke.find(p=>!p.m.visi
 /* ---------- entrada: tocar, hacer clic, arrastrar para girar ---------- */
 const ray=new THREE.Raycaster();ray.layers.set(L_OCC);const ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);placeCam();ray.setFromCamera(ndc,camera);}
-function pickHot(e){setRay(e);const hit=ray.intersectObjects(HOT,true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.ob)o=o.parent;return o?o.userData.ob:null;}
+function pickHot(e){setRay(e);const hit=ray.intersectObjects(HOT,true)[0];if(!hit)return null;pickHot.pt=hit.point.clone();let o=hit.object;while(o&&!o.userData.ob)o=o.parent;return o?o.userData.ob:null;}
 function groundAt(e){setRay(e);const v=new THREE.Vector3();return ray.ray.intersectPlane(gplane,v)?[v.x,v.z]:null;}
 function snapTo(k){cam.k=k;cam.taz=Math.PI/4+k*Math.PI/2;}
 let down=null,drag=0,rot=null;
@@ -798,7 +798,9 @@ function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.spe
 /* tocar solo sirve para los objetos: cerca, va y lo examina; lejos, lo mira y piensa en él */
 function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}const h=pickHot(e);if(!h)return;
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
-  if(d<160){if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=face;}P.glance={a:face,t:2.2};P.gest={t:0,d:1.5};antennaKick();think(h.id,'near');}
+  if(d<160){const pt=pickHot.pt,lp=h.m.worldToLocal(pt.clone()),part=PARTS[h.id]?PARTS[h.id](lp):null,fa=Math.atan2(-(pt.x-P.x),pt.z-P.y);
+    if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=fa;}P.glance={a:fa,t:2.4};P.gest={t:0,d:1.5,hi:pt.y-hgt(P.x,P.y)};antennaKick();
+    if(!(part&&think(h.id,part)))think(h.id,'near');}
   else{P.glance={a:Math.atan2(-(h.x-P.x),h.y-P.y),t:2.6};think(h.id,'far');}}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}$('tag').style.display='none';
@@ -822,18 +824,50 @@ cv.addEventListener('pointercancel',e=>{if(rot&&e.pointerId===rot.id)rot=null;if
 /* ---------- pensamientos: frases cortas que aparecen sobre su cabeza ---------- */
 const THINK={
   mural:{far:['Esa pared de allí está llena de colores. Desde aquí parecen… manos.','Una pared pintada. Alguien quiso dejar algo dicho. Tengo que acercarme.'],
-         near:['Cientos de manos. Grandes, pequeñas, diminutas. Cinco dedos cada una.','«VOLVEREMOS». Lo escribieron en rojo, para que se viera desde lejos.','La pintura está fría. Hace mucho que nadie la toca.']},
+         near:['Cientos de manos. Grandes, pequeñas, diminutas. Cinco dedos cada una.','«VOLVEREMOS». Lo escribieron en rojo, para que se viera desde lejos.','La pintura está fría. Hace mucho que nadie la toca.'],
+         letras:['«VOLVEREMOS». Letras grandes, chorreadas. Las pintaron con prisa y con fe.','Volveremos. ¿Cuándo? No pone cuándo. Quizá ellos tampoco lo sabían.','La pintura roja se ha corrido como si la pared hubiera llorado.'],
+         manos:['Pongo mi mano junto a una muy pequeña. Tres dedos al lado de cinco.','Cada mano es de un color distinto. Como si cada uno hubiera elegido el suyo.','Una mano grande y una pequeña, una encima de otra. Alguien sujetaba a alguien.'],
+         espalda:['Por detrás la pared está desnuda. Todo lo importante lo pusieron de cara al camino.','Hay una marca a lápiz: rayitas de altura. 1, 2, 3 años… y luego nada.','Aquí da la sombra. Huele a piedra húmeda y a musgo.'],
+         pie:['Al pie de la pared hay botes de pintura secos. Y un pincel con las cerdas duras.','Flores secas, muy viejas, apoyadas contra el muro. Alguien vino a despedirse.','Huellas de zapatos pequeños, grabadas en el barro ya duro.']},
   maquina:{far:['Algo zumba por allí. Una caja con luz. ¿Sigue viva?','Esa caja brilla. En un mundo tan quieto, brillar es casi hablar.'],
-           near:['Zumba. Tiene botellas detrás del cristal, ordenadas, esperando a alguien.','Una máquina que sigue encendida cuando ya no queda nadie. Me cae bien.','Me refleja en su cristal. Qué cara de perdido tengo.']},
+           near:['Zumba. Tiene botellas detrás del cristal, ordenadas, esperando a alguien.','Una máquina que sigue encendida cuando ya no queda nadie. Me cae bien.','Me refleja en su cristal. Qué cara de perdido tengo.'],
+           cristal:['Botellas de colores en filas perfectas. Rojo, amarillo, azul. Parecen caramelos.','Pego la cara al cristal. Está tibio por dentro, como un animal dormido.','Me veo reflejado entre las botellas. Un alien verde, de oferta.'],
+           botones:['Pulso un botón. Pita. Una lucecita dice algo que no entiendo.','Hay números gastados de tanto tocarlos. El más gastado es el 7.','Pulso todos a la vez. La máquina zumba más fuerte, como ofendida.'],
+           bandeja:['Meto la mano por la ranura de abajo. Nada. Solo polvo y una moneda pegada.','Aquí caían las cosas. Me imagino el ruido: ¡clonc!','Encuentro un tapón de botella. Me lo guardo. Es redondo y brilla.'],
+           techo:['Encima hay hojas secas y un nido vacío. Algún pájaro vivía al calor de la máquina.','Está caliente arriba. Por eso le gusta a los bichos.','Hay una pegatina medio arrancada con una sonrisa dibujada.'],
+           lateral:['Por el lado sale un cable que se mete en la tierra. Se alimenta de algo, ahí abajo.','La chapa vibra bajo mi mano. Zzzzz. Me hace cosquillas en los dedos.','Alguien escribió aquí con rotulador: «gracias, máquina». Yo también se lo digo.']},
   semaforo:{far:['Un poste con tres ojos. Me mira, o eso parece.','¿Eso de allí es un vigilante? No se mueve. Mejor así.'],
-            near:['Tres ojos: rojo, ámbar y verde. Ninguno se enciende ya.','Cruje con el viento. Como si respirara despacio.','Debía decirle a la gente cuándo pasar. Ahora ya no pasa nadie.']},
+            near:['Tres ojos: rojo, ámbar y verde. Ninguno se enciende ya.','Cruje con el viento. Como si respirara despacio.','Debía decirle a la gente cuándo pasar. Ahora ya no pasa nadie.'],
+            rojo:['El ojo rojo. Seguro que significaba «para». Ya paró todo.','Está agrietado. Por la grieta ha entrado una araña a vivir.','Rojo, como las letras de la pared. Aquí el rojo es importante.'],
+            ambar:['El del medio, amarillo. El ojo de «ten cuidado». Me parece buen consejo.','Ámbar: ni sí ni no. Como yo con lo de volver a casa.','Tiene polvo dorado por dentro. Si le diera el sol, brillaría un poco.'],
+            verde:['El verde. Del color de mi piel. Seguro que era el más querido.','Verde significaba «adelante». Me lo tomo como un permiso.','Le doy un golpecito. Nada. Pero por un momento juraría que tembló.'],
+            caja:['Por detrás tiene una tapa con tornillos. Dentro, cables como raíces.','Hay una etiqueta: un número y una fecha. Muy antigua para ellos, recientísima para mí.','Huele a quemado viejo. Algo dentro se rindió hace mucho.'],
+            poste:['El poste está frío y lleno de pegatinas descoloridas, una encima de otra.','Alguien ató una cinta azul aquí, a la altura de un niño.','Lo abrazo. Es más fácil abrazar un poste que pensar.']},
   coche:{far:['Una cáscara de metal oxidado. Las plantas se la están comiendo.','Algo rojo bajo las hojas. Parece un vehículo… muy cansado.'],
-         near:['Por dentro huele a polvo y a hojas. Alguien dejó las llaves puestas.','Ruedas, asientos, un volante. Viajaban sentados, mirando hacia delante.','Una lucecita parpadea en el salpicadero. Todavía le queda algo dentro.']},
+         near:['Por dentro huele a polvo y a hojas. Alguien dejó las llaves puestas.','Ruedas, asientos, un volante. Viajaban sentados, mirando hacia delante.','Una lucecita parpadea en el salpicadero. Todavía le queda algo dentro.'],
+         luz:['Una antenita con una luz verde. Parpadea como si llamara a alguien.','Tiene antena, como yo. Somos casi parientes.','Verde, apagada, verde, apagada. Igual que un corazón muy lento.'],
+         ventanilla:['Me asomo. Dos asientos, uno grande y otro pequeñito detrás, con correas.','Hay un dibujo pegado en el cristal: un sol con cara. Lo hizo una mano pequeña.','El cristal está empañado de polvo. Escribo mi nombre con el dedo. Nadie lo leerá.'],
+         puerta:['La puerta se quedó abierta. Salieron con prisa y no la cerraron.','Chirría al tocarla. Un quejido largo, de metal viejo.','Dentro hay un zapato pequeño. Solo uno.'],
+         rueda:['Una rueda blanda, sin aire. Ya no va a ningún sitio.','Le crece musgo entre las grietas. La tierra se la está llevando poco a poco.','Le falta una rueda detrás. Alguien se la llevó. Para algo la necesitaba.'],
+         faros:['Dos ojos redondos, uno roto. Me mira torcido.','Si los faros fueran ojos, este coche habría visto el final de todo.','Están sucios de barro seco. Iba deprisa cuando se detuvo.'],
+         maletero:['El maletero está entreabierto. Dentro: una manta, una cantimplora vacía.','Huele a lluvia vieja. Lo cargaron para un viaje largo.','Hay una caja con fotos mojadas. Las caras ya no se ven.'],
+         chapa:['El óxido dibuja mapas en la chapa. Mapas de sitios que no existen.','Está tibia del sol. Me apoyo un momento. Se está bien.','Tiene arañazos en forma de rayas, como si alguien hubiera contado días.']},
   nave:{far:['Mi nave. Sigue echando humo. No pienso en eso todavía.','Desde aquí casi parece que está bien. Casi.'],
-        near:['El casco está abollado y caliente. Le faltan piezas. Muchas.','Si consigo arreglarla podré volver. Si es que quiero volver.','Huele a quemado. Huele a mi culpa.']}};
+        near:['El casco está abollado y caliente. Le faltan piezas. Muchas.','Si consigo arreglarla podré volver. Si es que quiero volver.','Huele a quemado. Huele a mi culpa.'],
+        cupula:['La cúpula está rayada. Desde aquí veía las estrellas antes de caer.','Mi asiento sigue ahí dentro, con la forma de mi cuerpo.','Dentro está mi taza favorita, volcada. Qué tontería pensar en eso ahora.'],
+        borde:['Las lucecitas del borde siguen parpadeando. Rojo, gris, rojo, gris. Una avería tranquila.','El borde está mellado, como si la hubieran mordido. Fue el aterrizaje.','Faltan dos luces. Las busco con la mirada por el suelo. Nada.'],
+        surco:['Abrió un surco en la tierra al caer. Arrancó plantas que llevaban años creciendo.','La tierra removida huele dulce. Hay gusanos asomando, curiosos.','Perdón, plantas. No era mi intención aterrizar encima de vosotras.'],
+        casco:['Pongo la mano en el casco. Todavía está caliente, como si respirara.','Hay una abolladura del tamaño de mi cabeza. No quiero pensar cómo la hice.','Le doy unas palmaditas. Tranquila. Vamos a salir de esta.']}};
+/* qué parte del objeto se ha tocado (coordenadas locales del modelo) */
+const PARTS={
+  coche:p=>p.y>12.5?'luz':p.z>6.3&&p.y<8?'puerta':p.y>7.2?'ventanilla':p.y<4.6&&Math.abs(p.z)>4.6?'rueda':p.x>10?'faros':p.x<-8.5?'maletero':'chapa',
+  mural:p=>p.z<-1?'espalda':p.y>12?'letras':p.y<3?'pie':'manos',
+  maquina:p=>p.y>17.4?'techo':p.z>2.6&&p.x>1.9?'botones':p.z>2.6&&p.y<5?'bandeja':p.z>2.6?'cristal':'lateral',
+  semaforo:p=>p.y<32?'poste':p.z<.9?'caja':p.y>39?'rojo':p.y>36.3?'ambar':'verde',
+  nave:p=>{const r=Math.hypot(p.x,p.z);return p.y<2.6&&r>12?'surco':r>15.5?'borde':r<7.6&&p.y>5.5?'cupula':'casco';}};
 const TH={el:null,t:0,idx:{}};
-function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return;const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
-  TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;}
+function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return false;const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
+  TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
 function thoughtStep(dt){if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
   const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(camera),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
 /* el navegador no hace zoom con doble toque ni pellizco */
