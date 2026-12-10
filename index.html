@@ -853,21 +853,39 @@ function lifeStep(dt){if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;
   g.position.copy(C.pos);C.x=C.pos.x;C.y=C.pos.z;C.h=C.pos.y;
   /* --- mariposas --- */
   AL.knob.getWorldPosition(KNOB);
-  for(const b of LIFE.bf){b.ph+=dt;
-    if(b.st==='land'){b.lt+=dt;b.p.copy(KNOB).y+=1.6;wings(b.W,.15+.55*(.5+.5*Math.sin(b.ph*2.2)));b.g.rotation.y+=dt*.3;
-      if(P.speed>6||b.lt>7){b.st='fly';b.tm=0;b.v.set(R(-20,20),30,R(-20,20));P.eyesUp=0;if(P.speed<6&&LIFE.tcd<6){think('mariposa','adios');LIFE.tcd=10;}}}
-    else{b.tm-=dt;if(b.tm<=0){b.tm=R(.8,2.6);if(b.st==='go'){}else{const hx=b.home.x+R(-90,90),hz=b.home.z+R(-90,90);b.tg.set(hx,hgt(hx,hz)+R(6,30),hz);}}
-      if(b.st==='go'){b.tg.copy(KNOB).y+=1.6;}
-      const dx=b.tg.x-b.p.x,dy=b.tg.y-b.p.y,dz=b.tg.z-b.p.z,dd=Math.hypot(dx,dy,dz)||1,sp=b.st==='go'?Math.min(32,dd*1.5+4):26;
-      b.v.x+=(dx/dd*sp-b.v.x)*dt*2.2+Math.sin(b.ph*5.3)*dt*40;b.v.z+=(dz/dd*sp-b.v.z)*dt*2.2+Math.cos(b.ph*4.1)*dt*40;b.v.y+=(dy/dd*sp-b.v.y)*dt*2.5+Math.sin(b.ph*7.7)*dt*55;
-      const ax=b.p.x-P.x,az=b.p.z-P.y,ad=Math.hypot(ax,az);if(b.st!=='go'&&ad<45&&P.speed>6){b.v.x+=ax/ad*90*dt;b.v.z+=az/ad*90*dt;b.v.y+=40*dt;}
-      b.p.addScaledVector(b.v,dt);const gy=hgt(b.p.x,b.p.z);if(b.p.y<gy+3)b.p.y=gy+3;
-      wings(b.W,.25+1.05*(.5+.5*Math.sin(b.ph*(b.st==='go'?16:20))));b.g.rotation.y=Math.atan2(b.v.x,b.v.z);
-      if(b.st==='go'&&dd<2.2){b.st='land';b.lt=0;P.eyesUp=1;P.cur=null;if(LIFE.tcd<8){think('mariposa','antena');LIFE.tcd=12;}}
-      if(b.st==='go'&&P.speed>6){b.st='fly';b.tm=0;}}
+  /* vuelo tranquilo: rumbo que gira despacio, rachas de aleteo que suben y planeos que bajan */
+  for(const b of LIFE.bf){b.ph+=dt;if(b.hd==null){b.hd=R(0,6.28);b.tr=0;b.fl=R(.3,1);b.gl=0;b.wa=.6;b.ry=b.hd;}
+    if(b.st==='land'){b.lt+=dt;b.p.copy(KNOB).y+=1.4;
+      /* posada: alas casi juntas arriba; de vez en cuando las abre despacio y las vuelve a cerrar */
+      b.fk=(b.fk??R(1.5,3))-dt;if(b.fk<0){b.fo=(b.fo||0)+dt;if(b.fo>1.1){b.fo=0;b.fk=R(1.8,4);}}const op=b.fo?Math.sin(b.fo/1.1*Math.PI):0;
+      b.wa+=((.12+.75*op)-b.wa)*Math.min(1,dt*8);wings(b.W,b.wa);b.ry+=Math.sin(b.ph*.4)*dt*.15;b.g.rotation.set(0,b.ry,0);
+      if(P.speed>6||P.sitUp||b.lt>b.stay){b.st='leave';b.lt=0;b.oa=Math.atan2(b.p.x-P.x,b.p.z-P.y);P.eyesUp=0;if(P.speed<6&&LIFE.tcd<6){think('mariposa','adios');LIFE.tcd=10;}}}
+    else{let tx,ty,tz,sp=17;
+      if(b.st==='go'){/* se acerca en espiral, dudando un momento antes de posarse */
+        const far=Math.hypot(b.p.x-KNOB.x,b.p.z-KNOB.z);if(!b.near&&far<b.r0+12)b.near=1;if(!b.near){b.oa=Math.atan2(b.p.x-KNOB.x,b.p.z-KNOB.z);b.wait=(b.wait||0)+dt;if(b.wait>25){b.st='fly';b.tm=0;}}
+        const rr=Math.max(0,b.r0*(1-b.lt/b.dur)),a=b.oa+b.lt*1.1;tx=KNOB.x+Math.sin(a)*rr;tz=KNOB.z+Math.cos(a)*rr;ty=KNOB.y+1.4+rr*.35+(b.lt/b.dur>.55&&b.lt/b.dur<.75?4:0);sp=!b.near?24:Math.min(22,8+Math.hypot(tx-b.p.x,ty-b.p.y,tz-b.p.z)*1.4);if(b.near&&Math.hypot(tx-b.p.x,ty-b.p.y,tz-b.p.z)<14)b.lt+=dt;
+        if(b.lt>b.dur*.6&&!b.doubt){b.doubt=1;if(rnd()<.15){b.st='fly';b.tm=0;}else b.lt-=R(.6,1.4);}}
+      else if(b.st==='leave'){/* dos vueltas alrededor de la cabeza y se va */
+        b.lt+=dt;const a=b.oa+b.lt*3.2;tx=KNOB.x+Math.sin(a)*(10+b.lt*4);tz=KNOB.z+Math.cos(a)*(10+b.lt*4);ty=KNOB.y+4+b.lt*5;sp=16;if(b.lt>3.6){b.st='fly';b.tm=0;}}
+      else{b.tm-=dt;b.tr+=(Math.sin(b.ph*.31+b.home.x)*.9+Math.sin(b.ph*.83)*.5-b.tr)*dt*.8;
+        const hx=b.home.x-b.p.x,hz=b.home.z-b.p.z,hd=Math.hypot(hx,hz),ha=Math.atan2(hx,hz);let df=ha-b.hd;df=Math.atan2(Math.sin(df),Math.cos(df));
+        b.hd+=(b.tr+(hd>70?df*.9*Math.min(1,(hd-70)/80):0))*dt;
+        tx=b.p.x+Math.sin(b.hd)*40;tz=b.p.z+Math.cos(b.hd)*40;ty=hgt(b.p.x,b.p.z)+12+8*Math.sin(b.ph*.23+b.home.z);}
+      /* rachas de aleteo y planeos */
+      b.fl-=dt;if(b.fl<0){b.gl=!b.gl;b.fl=b.gl?R(.35,.9):R(.6,1.4);}
+      const dx=tx-b.p.x,dz=tz-b.p.z,dh=Math.hypot(dx,dz)||1,vy=(ty-b.p.y)*1.2+(b.gl?-5:6)+Math.sin(b.ph*2.1)*3;
+      b.v.x+=(dx/dh*Math.min(sp,dh*2+2)-b.v.x)*dt*1.6;b.v.z+=(dz/dh*Math.min(sp,dh*2+2)-b.v.z)*dt*1.6;b.v.y+=(Math.max(-12,Math.min(14,vy))-b.v.y)*dt*2;
+      const ax=b.p.x-P.x,az=b.p.z-P.y,ad=Math.hypot(ax,az)||1;if(b.st==='fly'&&ad<50&&P.speed>6){b.v.x+=ax/ad*70*dt;b.v.z+=az/ad*70*dt;b.v.y+=30*dt;b.gl=0;b.hd=Math.atan2(ax,az);}
+      b.p.addScaledVector(b.v,dt);const gy=hgt(b.p.x,b.p.z);if(b.p.y<gy+4){b.p.y=gy+4;b.v.y=Math.max(0,b.v.y);}
+      b.wa=b.gl?b.wa+((.35)-b.wa)*Math.min(1,dt*6):.25+1.05*(.5+.5*Math.sin(b.ph*17));wings(b.W,b.wa);
+      let yd=Math.atan2(b.v.x,b.v.z)-b.ry;yd=Math.atan2(Math.sin(yd),Math.cos(yd));b.ry+=yd*Math.min(1,dt*5);b.g.rotation.set(b.gl?-.05:-.15,b.ry,-yd*.4);
+      if(b.st==='go'){const dd=Math.hypot(KNOB.x-b.p.x,KNOB.y+1.4-b.p.y,KNOB.z-b.p.z);if(b.lt>b.dur*.92&&dd<3){b.st='land';b.lt=0;b.stay=R(7,12);b.fk=1;P.eyesUp=1;P.cur=null;LIFE.visitCd=R(240,480);if(LIFE.tcd<8){think('mariposa','antena');LIFE.tcd=12;}}
+        else if(P.speed>6||b.lt>b.dur+4){b.st='fly';b.tm=0;}}}
     b.g.position.copy(b.p);b.x=b.p.x;b.y=b.p.z;b.h=b.p.y;}
-  /* si se queda quieto un rato, alguna mariposa viene a posarse en la antena */
-  if((P.idle||0)>5&&!LIFE.bf.some(b=>b.st!=='fly')&&rnd()<dt*.25){let best=null,bd=420;for(const b of LIFE.bf){const d=Math.hypot(b.p.x-P.x,b.p.z-P.y);if(d<bd){bd=d;best=b;}}if(best)best.st='go';}}
+  /* muy de vez en cuando, si se queda quieto un buen rato, una mariposa viene a posarse en la antena */
+  LIFE.visitCd=(LIFE.visitCd??R(70,120))-dt;
+  if(LIFE.visitCd<=0&&(P.idle||0)>9&&!(P.sitK>0&&P.sitK<1)&&!LIFE.bf.some(b=>b.st!=='fly')&&rnd()<dt*.12){let best=null,bd=380;for(const b of LIFE.bf){const d=Math.hypot(b.p.x-P.x,b.p.z-P.y);if(d<bd){bd=d;best=b;}}
+    if(best){Object.assign(best,{st:'go',lt:0,doubt:0,near:0,wait:0,r0:Math.max(30,Math.min(70,bd)),dur:R(5,7),oa:Math.atan2(best.p.x-KNOB.x,best.p.z-KNOB.z)});LIFE.visitCd=R(60,120);}}}
 function W2(C,a){C.W[0].rotation.z=a;C.W[1].rotation.z=-a;}
 /* ---------- polvo: nubecitas bajo los pies al correr, frenar o sentarse ---------- */
 const DUST={p:[],i:0};{const g=new THREE.IcosahedronGeometry(1,1);for(let k=0;k<48;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8c9a2,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);DUST.p.push({m,t:9,d:1,v:new THREE.Vector3(),r:1});}}
