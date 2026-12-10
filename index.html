@@ -675,7 +675,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
-     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
@@ -711,7 +711,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   E.mj=(E.mj??.4)-ed;if(E.mj<=0){E.mj=R(.25,.7);E.jx=P.look!=null||P.eyesUp?R(-.09,.09):0;E.jy=P.look!=null||P.eyesUp?R(-.06,.06):0;}
   E.px+=(E.tx+(E.jx||0)-E.px)*Math.min(1,ed*22);E.py+=(E.ty+(E.jy||0)-E.py)*Math.min(1,ed*22);
   /* emociones en los ojos: sorpresa (ojos grandes, pupila chica), interés (pupila grande), concentración (entorna) */
-  const gEnv=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,sur=Math.min(1,P.stl||0),cur=Math.max(gEnv,(P.pt||0)*.55,P.eyesUp?.7:0,P.cur&&P.cur.tgt&&P.cur.tgt.W?.5:0);
+  const shE=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;op*=1-.35*shE;const gEnv=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,sur=Math.min(1,P.stl||0),cur=Math.max(gEnv,(P.pt||0)*.55,P.eyesUp?.7:0,P.cur&&P.cur.tgt&&P.cur.tgt.W?.5:0);
   const dT=1+.32*cur-.42*sur;E.dil=(E.dil??1)+(dT-(E.dil??1))*Math.min(1,ed*(dT<(E.dil??1)?14:3));
   const wT=1+.14*sur+.04*cur;E.wd=(E.wd??1)+(wT-(E.wd??1))*Math.min(1,ed*(wT>(E.wd??1)?18:3));op*=1-.14*gEnv;P.curio=cur;
   op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;const sy=lid*E.wd,sx=E.wd;
@@ -774,7 +774,7 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const k=70,d=4.2,fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),side=Math.sin(P.ph)*P.w*26,idle=Math.sin(t*1.7)*9+Math.sin(t*.63)*6;
   const pt=P.pt||0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt,Ty=(P.pdy||0)*5.6*pt,fr=1-.75*pt;
   ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6*fr)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6*fr)*dt;
-  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)-1.4*(P.curio||0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
+  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)-1.4*(P.curio||0)-(SHD.on?2.4:0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
   {const wv=(P.wind||0)*(1-.75*(P.holdA||0)),fl=1+.35*Math.sin(t*13)+.2*Math.sin(t*21);ANT.vx+=GUST.dir.x*wv*190*fl*dt;ANT.vy+=GUST.dir.y*wv*190*fl*dt;ANT.vz+=(P.sky>0?1.2:0)*40*dt;}
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
@@ -941,6 +941,27 @@ function lifeStep(dt){if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;
   if(LIFE.visitCd<=0&&(P.idle||0)>9&&!(P.sitK>0&&P.sitK<1)&&!LIFE.bf.some(b=>b.st!=='fly')&&rnd()<dt*.12){let best=null,bd=380;for(const b of LIFE.bf){const d=Math.hypot(b.p.x-P.x,b.p.z-P.y);if(d<bd){bd=d;best=b;}}
     if(best){Object.assign(best,{st:'go',lt:0,doubt:0,near:0,wait:0,r0:Math.max(30,Math.min(70,bd)),dur:R(5,7),oa:Math.atan2(best.p.x-KNOB.x,best.p.z-KNOB.z)});LIFE.visitCd=R(60,120);}}}
 function W2(C,a){C.W[0].rotation.z=a;C.W[1].rotation.z=-a;}
+/* ---------- escudo anticosquillas: la antena suelta un destello y una onda de luz recorre al alien ---------- */
+const SHD={on:false,t:0};
+{const vs=`varying vec3 vN;varying vec3 vV;varying float vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vY=position.y;gl_Position=projectionMatrix*mv;}`;
+ const fs=`uniform vec3 uC;uniform float uO;uniform float uB;varying vec3 vN;varying vec3 vV;varying float vY;void main(){float f=pow(1.-abs(dot(vN,vV)),2.);
+   float band=exp(-pow((vY-uB)*3.2,2.));float hex=.55+.45*step(.5,fract(vY*9.+atan(vN.x,vN.z)*2.));
+   float a=(f*.85+.06+band*1.1*hex)*uO;gl_FragColor=vec4(uC*(1.+band*1.5),a);}`;
+ const mk=()=>new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(0x8ff7d4)},uO:{value:0},uB:{value:-2}},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+ SHD.shell=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mk());SHD.shell.visible=false;scene.add(SHD.shell);
+ SHD.ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x8ff7d4,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));SHD.ring.visible=false;scene.add(SHD.ring);
+ SHD.glow=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:0xd8fff0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));SHD.glow.visible=false;scene.add(SHD.glow);}
+function shieldFire(){SHD.on=true;SHD.t=0;P.noTouch=40;P.act=null;}
+function shieldStep(dt){if(P.noTouch>0)P.noTouch-=dt;if(!SHD.on)return;SHD.t+=dt;const T=SHD.t,ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+  const kp=new THREE.Vector3();AL.knob.getWorldPosition(kp);const g0=hgt(P.x,P.y);
+  /* 1) la antena se carga  2) estalla: el caparazón de luz crece y una franja brillante sube por él  3) se desvanece */
+  const ch=ss(T/.3),burst=T>=.3,e=ss((T-.3)/.25),fade=1-ss((T-.95)/.55);
+  SHD.glow.visible=true;SHD.glow.position.copy(kp);SHD.glow.scale.setScalar(1.2+3.2*ch*(burst?1-ss((T-.3)/.3):1));SHD.glow.material.opacity=burst?.9*(1-ss((T-.3)/.35)):.9*ch;
+  if(burst&&!SHD.kicked){SHD.kicked=1;antennaKick();P.bv=(P.bv||0)+20;}
+  SHD.shell.visible=burst;SHD.shell.position.set(P.x,g0+21,P.y);const sc=.25+.95*e+.04*Math.sin(T*30)*fade;SHD.shell.scale.set(17*sc,25*sc,17*sc);
+  SHD.shell.material.uniforms.uO.value=burst?fade*(.9-.35*ss((T-.55)/.4)):0;SHD.shell.material.uniforms.uB.value=-1.2+2.6*ss((T-.35)/.6);
+  SHD.ring.visible=burst;SHD.ring.position.set(P.x,g0+.6,P.y);const rs=8+70*ss((T-.3)/.8);SHD.ring.scale.set(rs,1,rs);SHD.ring.material.opacity=burst?.8*(1-ss((T-.3)/.8)):0;
+  if(T>1.6){SHD.on=false;SHD.kicked=0;SHD.shell.visible=SHD.ring.visible=SHD.glow.visible=false;}}
 /* ---------- polvo: nubecitas bajo los pies al correr, frenar o sentarse ---------- */
 const DUST={p:[],i:0};{const g=new THREE.IcosahedronGeometry(1,1);for(let k=0;k<48;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8c9a2,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);DUST.p.push({m,t:9,d:1,v:new THREE.Vector3(),r:1});}}
 function puff(x,y,z,n,str){if(!isDirt(x,z))return;for(let k=0;k<n;k++){const q=DUST.p[DUST.i++%DUST.p.length],a=rnd()*Math.PI*2,sp=(.4+rnd()*.6)*str;
@@ -972,9 +993,10 @@ function tapAlien(e){/* ¿el toque cae sobre el propio alien? */const r=cv.getBo
   for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(camera),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
     const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(camera).x-v.x)/2*r.width;if(Math.hypot(e.clientX-sx,e.clientY-sy)<Math.max(18,px*1.1))return true;}return false;}
 function tickle(){const n=P.tkN=(performance.now()-(P.tkL||0)<4000?(P.tkN||0)+1:1);P.tkL=performance.now();
-  if(P.sitK>.5){P.stl=Math.max(P.stl||0,.5);antennaKick();think('yo',n>=3?'molesto':'cosquillas');LIFE.tcd=8;return;}
-  P.act={k:'giggle',t:0,d:n>=3?1.1:1.6};P.actCd=Math.max(P.actCd||0,5);antennaKick();P.bv=(P.bv||0)+18;think('yo',n>=3?'molesto':'cosquillas');LIFE.tcd=8;}
-function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}if(tapAlien(e)){tickle();return;}const h=pickHot(e);if(!h)return;
+  if(n>=3){shieldFire();think('yo','escudo');LIFE.tcd=12;P.tkN=0;return;}
+  if(P.sitK>.5){P.stl=Math.max(P.stl||0,.5);antennaKick();think('yo',n>=2?'molesto':'cosquillas');LIFE.tcd=8;return;}
+  P.act={k:'giggle',t:0,d:n>=3?1.1:1.6};P.actCd=Math.max(P.actCd||0,5);antennaKick();P.bv=(P.bv||0)+18;think('yo',n>=2?'molesto':'cosquillas');LIFE.tcd=8;}
+function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}if(!(P.noTouch>0)&&tapAlien(e)){tickle();return;}const h=pickHot(e);if(!h)return;
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
   if(d<160){const pt=pickHot.pt,lp=h.m.worldToLocal(pt.clone()),part=PARTS[h.id]?PARTS[h.id](lp):null,fa=Math.atan2(-(pt.x-P.x),pt.z-P.y);
     if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=fa;}P.glance={a:fa,t:2.4};P.gest={t:0,d:1.5,hi:pt.y-hgt(P.x,P.y)};antennaKick();
@@ -1051,6 +1073,7 @@ Object.assign(THINK,{
       hipo:['¡Hip! …Ay, no. ¡Hip!','Correr me da hipo. En mi planeta también me pasaba. ¡Hip!'],
       cosquillas:['¡Jiji! ¡Eh! ¡Cosquillas no!','¡Ji! Ahí no, que tengo la barriga sensible.','¿Quién anda ahí? ¡Jijiji!','¡Eh! Que tengo cosquillas hasta en la antena.'],
       molesto:['Vale, vale. Ya está. Ya me he reído.','Me vas a gastar la risa. Solo tengo una.','Uf… Suficiente. Necesito respirar.'],
+      escudo:['¡Basta! Escudo anticosquillas activado.','¡Modo antena! Ahora no me pillas.','Protocolo de emergencia: cero cosquillas.'],
       flor:['Una flor pequeñita. Huele a… a algo que no tiene nombre en mi idioma.','Hola, flor. No te voy a arrancar, tranquila.','Tiene polvo amarillo. Si estornudo, es culpa suya.'],
       dormir:['Zzz… ¿Eh? No, no. No me estaba durmiendo.','Me he quedado traspuesto. El sol de aquí da sueño.'],
       tropiezo:['¡Uy! Casi.','Una raíz. Este planeta pone trampas.','¡Ups! Nadie lo ha visto. Nadie.'],
@@ -1091,11 +1114,11 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
-  move(dt);lifeStep(dt);dustStep(dt);typeTick(dt);
+  move(dt);lifeStep(dt);dustStep(dt);shieldStep(dt);typeTick(dt);
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
