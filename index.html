@@ -68,9 +68,42 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
 #ctlb{font:600 .8em 'Fredoka',sans-serif!important;padding:0 .6em;white-space:nowrap}
-#joyv{position:absolute;left:0;top:0;width:10em;height:10em;margin:-5em 0 0 -5em;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);pointer-events:none;opacity:0;transition:opacity .15s}
-#joyv.on{opacity:1}#joyv i{position:absolute;left:50%;top:50%;width:3.6em;height:3.6em;margin:-1.8em 0 0 -1.8em;border-radius:50%;background:rgba(255,253,247,.85);box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#joyv.run{border-color:rgba(255,214,120,.9)}
+
+.cp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,8,.42);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}.cp.on{opacity:1;pointer-events:auto}
+.cpc{width:min(560px,92vw);max-height:88vh;overflow:auto;background:#fffdf7;color:#4a2f22;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:1em 1.2em 1.1em;font:400 1em/1.3 'Fredoka','Trebuchet MS',sans-serif;transform:scale(.94);transition:transform .25s}.cp.on .cpc{transform:scale(1)}
+.cph{display:flex;justify-content:space-between;align-items:center;font-size:1.25em}.cpx{background:none!important;border:none!important;color:#8a6f5e!important;font:500 .8em 'Fredoka',sans-serif!important;min-height:0!important;padding:.3em .5em!important;box-shadow:none!important}
+.cps{margin:.3em 0 .7em;color:#7a6254;font-size:.92em}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.mod{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.35em;padding:.7em;border-radius:16px;border:2.5px solid #eadfcd;background:#fff;transition:border-color .2s,transform .15s}
+.mod:active{transform:scale(.97)}.mod.sel{border-color:#7cbf5a;background:#f4fbef}
+.mod b{font-size:1.05em}.mod small{color:#7a6254;font-size:.8em;line-height:1.25}.mod .ok{font-size:.75em;font-weight:600;color:#5c9c3c;visibility:hidden}.mod.sel .ok{visibility:visible}
+.cpb,.cpb2{font:600 .95em 'Fredoka',sans-serif!important;border-radius:999px!important;padding:.55em 1.2em!important;min-height:0!important;border:none!important;cursor:pointer}
+.cpb{background:#7cbf5a!important;color:#fff!important;box-shadow:0 2px 0 #5c9c3c!important}.cpb2{background:#efe7da!important;color:#4a2f22!important;margin-right:.4em}
+#tutopen{margin-top:.9em;width:100%}
+.tutf{display:flex;justify-content:space-between;align-items:center;margin-top:.8em}#tutd{display:flex;gap:.35em}#tutd i{width:.5em;height:.5em;border-radius:50%;background:#e4d9c8}#tutd i.on{background:#7cbf5a}
+#tutb p{margin:.4em 0;font-size:.95em}#tutb ul{margin:.3em 0;padding-left:1.1em;font-size:.92em}#tutb li{margin:.25em 0}
+/* mini escenas animadas */
+.demo{position:relative;height:6.2em;border-radius:12px;background:linear-gradient(#cfe6c0,#a9cf8e);overflow:hidden}
+.demo .al{position:absolute;width:1.5em;height:1.9em;border-radius:50% 50% 45% 45%;background:#86b77a;border:2px solid #2b2a22;left:22%;top:50%;margin:-1em 0 0 -.75em}
+.demo .al:after{content:'';position:absolute;left:50%;top:-.55em;width:2px;height:.55em;background:#2b2a22}
+.demo .fg{position:absolute;width:1.6em;height:1.6em;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid rgba(74,47,34,.35);margin:-.8em 0 0 -.8em}
+.demo .rg{position:absolute;width:1.8em;height:.7em;border-radius:50%;border:2px solid #fff;margin:-.35em 0 0 -.9em;opacity:0}
+.demo .it{position:absolute;font-size:1em;margin:-.6em 0 0 -.5em;filter:drop-shadow(0 0 4px #fff)}
+.dtap .al{animation:dtA 3.2s infinite}.dtap .fg{left:72%;top:42%;animation:dtF 3.2s infinite}.dtap .rg{left:72%;top:50%;animation:dtR 3.2s infinite}
+@keyframes dtF{0%,8%{opacity:0;transform:scale(1.4)}14%{opacity:1;transform:scale(1)}24%{opacity:1;transform:scale(.85)}34%,100%{opacity:0}}
+@keyframes dtR{0%,20%{opacity:0;transform:scale(.4)}26%{opacity:1;transform:scale(1)}70%{opacity:.8}80%,100%{opacity:0}}
+@keyframes dtA{0%,24%{left:22%;top:50%}72%,100%{left:72%;top:46%}}
+.djoy .al{animation:djA 3.6s infinite ease-in-out}.djoy .fg{left:18%;top:62%;animation:djF 3.6s infinite ease-in-out}
+.djoy .zone{position:absolute;left:0;top:0;bottom:0;width:50%;background:rgba(255,255,255,.14);border-right:1.5px dashed rgba(255,255,255,.7)}
+@keyframes djF{0%,6%{opacity:0;transform:translate(0,0)}12%{opacity:1;transform:translate(0,0)}35%{transform:translate(2.2em,-.6em)}62%{transform:translate(4em,-1em)}88%{opacity:1;transform:translate(4em,-1em)}96%,100%{opacity:0}}
+@keyframes djA{0%,12%{left:45%;top:50%}62%{left:63%;top:45%}90%,100%{left:88%;top:38%}}
+.dlook .al{left:30%}.dlook .ob{position:absolute;left:70%;top:30%;width:2.4em;height:2.4em;background:#c9b48a;border:2px solid #2b2a22;border-radius:6px}
+.dlook .fg{left:72%;top:42%;animation:dlF 3s infinite}.dlook .bub{position:absolute;left:12%;top:8%;background:#fff;border-radius:10px;padding:.15em .5em;font-size:.7em;opacity:0;animation:dlB 3s infinite}
+@keyframes dlF{0%,10%{opacity:0;transform:scale(1.4)}18%,28%{opacity:1;transform:scale(.9)}38%,100%{opacity:0}}@keyframes dlB{0%,30%{opacity:0}40%,90%{opacity:1}100%{opacity:0}}
+.dpick .al{left:28%}.dpick .it{left:70%;top:62%;animation:dpI 3.4s infinite}.dpick .btn{position:absolute;right:.5em;bottom:.4em;width:2.6em;height:2.6em;border-radius:50%;background:#fffdf7;display:grid;place-items:center;font-size:.65em;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:dpB 3.4s infinite}
+@keyframes dpI{0%,22%{left:70%;top:62%;opacity:1;transform:scale(1)}50%{left:42%;top:22%}78%{left:30%;top:40%;opacity:1;transform:scale(.5)}84%,100%{opacity:0;left:30%;top:40%}}
+@keyframes dpB{0%,12%{transform:scale(1)}17%{transform:scale(.82)}24%,100%{transform:scale(1)}}
+.key{display:inline-block;min-width:1.4em;padding:0 .3em;border-radius:5px;background:#efe7da;border-bottom:2px solid #d8cbb6;font-size:.85em;text-align:center}
 #ctlt{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(255,253,247,.95);color:#4a2f22;font:600 1em 'Fredoka',sans-serif;padding:.55em 1.1em;border-radius:1.2em;box-shadow:0 3px 12px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#ctlt.on{opacity:1}
 .ov{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(30,32,20,.86);padding:2em}
 .ov.on{display:grid}.ov h2{font:700 2.6em/1.05 "Barlow Condensed",sans-serif;margin:0 0 .4em}.ov p{max-width:30em;margin:0 auto 1em}
@@ -88,11 +121,16 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v57</div>
+  <div id="verv">v58</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
-  <div id="joyv"><i></i></div><div id="ctlt"></div>
+  <div id="ctlt"></div>
+  <div id="ctlp" class="cp" role="dialog" aria-label="Controles"><div class="cpc"><div class="cph"><b>🎮 Controles</b><button class="cpx" aria-label="Cerrar">✕</button></div>
+    <p class="cps">Elige cómo prefieres mover al alien. Puedes cambiarlo cuando quieras.</p><div class="mods"></div>
+    <button class="cpb" id="tutopen">📖 Cómo jugar</button></div></div>
+  <div id="tut" class="cp" role="dialog" aria-label="Cómo jugar"><div class="cpc tutc"><div class="cph"><b id="tutt"></b><button class="cpx" aria-label="Saltar tutorial">Saltar</button></div>
+    <div id="tutb"></div><div class="tutf"><span id="tutd"></span><div><button class="cpb2" id="tutp">Atrás</button><button class="cpb" id="tutn">Siguiente</button></div></div></div></div>
   <div id="panel"><div id="log" aria-live="polite"></div><div id="skip">Toca para adelantar</div><div id="choices"></div></div>
   <div class="ov" id="end"><div><h2 id="endT">Fin</h2><p id="endP"></p><button id="again">Volver a empezar</button></div></div>
 </div></div>
@@ -166,7 +204,7 @@ intro(){
   voice('protocolo','Manual de Exploración, artículo 1: localizar a la especie dominante y presentarse con cortesía. Artículo 2: no tocar nada.');
   voice('curiosidad','Ignora el artículo 2. Hay cosas brillando. Hay una caja que zumba. Ve.');
   voice('nostalgia','Qué silencio. Aquí vivía alguien. Muchos alguien.');
-  line(CTL.mode==='tap'?'Toca el suelo para caminar (lejos, corre) y los objetos para examinarlos. Desliza a un lado para girar la cámara. Toca mientras se escribe un texto para adelantarlo.':'Arrastra el dedo en la mitad izquierda para caminar: cuanto más lejos, más rápido. Toca los objetos para examinarlos y desliza en la derecha para girar la cámara. Toca mientras se escribe un texto para adelantarlo.',{cls:'hint',cps:120});},
+  line('Toca mientras se escribe un texto para adelantarlo. Los controles y el «Cómo jugar» están en el botón 🎮.',{cls:'hint',cps:120});},
 mural(){
   nar('Una pared enorme, cubierta de pintura. Letras rojas, chorreadas: VOLVEREMOS. Debajo, cientos de manos pintadas. Grandes, pequeñas, diminutas.');
   passive('nostalgia',3,'Manos. Cinco dedos cada una. Las pusieron aquí para que alguien las viera después. Para que alguien supiera que estuvieron.');
@@ -782,7 +820,13 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   /* sombra */
   A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);
   /* el alien no recibe sombras de sí mismo (mochila y cuerpo dejaban manchas oscuras); sigue proyectando la suya en el suelo */
-  root.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});}
+  /* recibe las sombras del entorno (cables, árboles, carteles…) en tiempo real, pero no las suyas propias:
+     si lo que tapa el sol está a menos de ~30 unidades (su propio cuerpo, la mochila), no cuenta como sombra */
+  const SC=THREE.ShaderChunk.shadowmap_pars_fragment.replace('return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) );',
+    'float od=unpackRGBAToDepth( texture2D( depths, uv ) );return (compare-od)*2990.0>30.0?0.0:1.0;');
+  const done=new Set();root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!m||m.isMeshBasicMaterial||m.side===THREE.BackSide){o.receiveShadow=false;return;}
+    o.receiveShadow=true;if(done.has(m))return;done.add(m);const prev=m.onBeforeCompile;
+    m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',SC);};m.customProgramCacheKey=()=>'alienShadow';m.needsUpdate=true;});}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const JUN={k:.28,xw:11,tl:1};
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
@@ -1235,23 +1279,40 @@ const TAPM=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(2.6,3.6,32),new T
 function tapMark(x,z){TAPM.t=0;TAPM.m.position.set(x,hgt(x,z)+.6,z);TAPM.m.visible=true;}
 function tapMarkStep(dt){followStep();const T=TAPM;if(!T.m.visible)return;T.t+=dt;const arr=Math.hypot(P.tx-P.x,P.ty-P.y)<4&&T.t>.3;if(arr)T.t=Math.max(T.t,1.6);
   const u=T.t;T.m.scale.setScalar(u<.25?.4+2.4*u:1+.08*Math.sin(u*6));T.m.material.opacity=u<.25?.9:u<1.6?.75:Math.max(0,.75-(u-1.6)*2.5);if(T.m.material.opacity<=0)T.m.visible=false;}
-/* joystick visible donde pones el dedo */
-function joyShow(e){const j=$('joyv'),r=cv.getBoundingClientRect(),g=game.getBoundingClientRect(),R=Math.min(r.width,r.height)*.22;
-  j.style.width=j.style.height=(2*R)+'px';j.style.margin=(-R)+'px 0 0 '+(-R)+'px';j.style.left=(down.x-g.left)+'px';j.style.top=(down.y-g.top)+'px';
-  let mx=e.clientX-down.x,my=e.clientY-down.y;const m=Math.hypot(mx,my);if(m>R){mx*=R/m;my*=R/m;}j.firstChild.style.transform=`translate(${mx}px,${my}px)`;j.classList.add('on');j.classList.toggle('run',!!(P.joy&&P.joy.v>60));}
-function joyHide(){$('joyv').classList.remove('on');}
 /* teclado (ordenador): flechas o WASD, Mayús para correr */
 const KJ={};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)&&!e.metaKey&&!e.ctrlKey){KJ[k]=1;e.preventDefault();}if(e.key==='Shift')KJ.sh=1;});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete KJ[k];if(e.key==='Shift')delete KJ.sh;});
 addEventListener('blur',()=>{for(const k in KJ)delete KJ[k];});
-function keyJoy(){if(down&&drag)return;const mx=(KJ.d||KJ.arrowright?1:0)-(KJ.a||KJ.arrowleft?1:0),my=(KJ.s||KJ.arrowdown?1:0)-(KJ.w||KJ.arrowup?1:0);
+function keyJoy(){if((down&&drag)||$('tut').classList.contains('on')||$('ctlp').classList.contains('on')){if(KJ.on&&!(down&&drag)){KJ.on=0;endJoy();}return;}const mx=(KJ.d||KJ.arrowright?1:0)-(KJ.a||KJ.arrowleft?1:0),my=(KJ.s||KJ.arrowdown?1:0)-(KJ.w||KJ.arrowup?1:0);
   if(!mx&&!my){if(KJ.on){KJ.on=0;endJoy();}return;}if(busy()||$('end').classList.contains('on'))return;KJ.on=1;ITEMS.pend=null;P.then=null;
   const a=cam.az,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;P.joy={dx:Math.cos(a)*ux+Math.sin(a)*uy,dy:-Math.sin(a)*ux+Math.cos(a)*uy,v:KJ.sh?105:55};}
 /* cambiar de modo */
-function ctlUI(){const t=CTL.mode==='tap';$('ctlb').textContent=t?'👆 Tocar':'🕹️ Joystick';$('ctlh').textContent=t?'Toca para ir':'Arrastra para andar';}
-function ctlSet(m,cue){CTL.mode=m;try{localStorage.setItem('polvo-ctl',m);}catch(e){}if(P.joy){endJoy();joyHide();}down=null;drag=0;rot=null;ctlUI();
-  if(cue){const t=$('ctlt');t.innerHTML=m==='tap'?'👆 <b>Tocar y ir</b><br><small>Toca el suelo y va; si tocas lejos, corre</small>':'🕹️ <b>Joystick</b><br><small>Arrastra en la izquierda: más lejos, más rápido</small>';t.classList.add('on');clearTimeout(ctlSet.tm);ctlSet.tm=setTimeout(()=>t.classList.remove('on'),2200);}}
+const MODS={tap:{ic:'👆',n:'Tocar y ir',d:'Toca el suelo y camina solo hasta allí. Lejos, corre. Mantén el dedo y te sigue.',demo:'dtap'},
+  joy:{ic:'🕹️',n:'Joystick',d:'Arrastra el dedo en la mitad izquierda: tú lo guías. Cuanto más lejos, más rápido.',demo:'djoy'}};
+const DEMO={dtap:'<div class="demo dtap"><div class="al"></div><div class="rg"></div><div class="fg"></div></div>',
+  djoy:'<div class="demo djoy"><div class="zone"></div><div class="al"></div><div class="fg"></div></div>',
+  dlook:'<div class="demo dlook"><div class="ob"></div><div class="al"></div><div class="bub">¿Qué será esto?</div><div class="fg"></div></div>',
+  dpick:'<div class="demo dpick"><div class="al"></div><div class="it">🔩</div><div class="btn">✨</div></div>'};
+function modCards(box,after){box.innerHTML='';for(const k of['tap','joy']){const M=MODS[k],b=document.createElement('button');b.className='mod'+(CTL.mode===k?' sel':'');b.setAttribute('aria-pressed',CTL.mode===k);
+    b.innerHTML=`<b>${M.ic} ${M.n}</b>${DEMO[M.demo]}<small>${M.d}</small><span class="ok">✓ Elegido</span>`;
+    b.onclick=e=>{e.stopPropagation();ctlSet(k,0);modCards(box,after);if(after)after();};box.appendChild(b);}}
+function ctlUI(){const M=MODS[CTL.mode];$('ctlb').textContent='🎮 '+M.n;$('ctlh').textContent='';}
+function ctlSet(m,cue){CTL.mode=m;try{localStorage.setItem('polvo-ctl',m);}catch(e){}if(P.joy)endJoy();down=null;drag=0;rot=null;ctlUI();
+  if(cue){const t=$('ctlt');t.innerHTML=MODS[m].ic+' <b>'+MODS[m].n+'</b>';t.classList.add('on');clearTimeout(ctlSet.tm);ctlSet.tm=setTimeout(()=>t.classList.remove('on'),1600);}}
+function ctlOpen(on){const p=$('ctlp');if(on)modCards(p.querySelector('.mods'));p.classList.toggle('on',on);if(on&&P.joy)endJoy();}
+/* tutorial: unas pocas tarjetas, la primera vez y desde el panel de controles */
+const TUT={i:0,steps:[
+  {t:'¡Hola! ¿Cómo quieres jugar?',b:()=>'<p>Elige cómo mover al alien. Si juegas con alguien, cada uno puede usar el suyo.</p><div class="mods"></div>',f:b=>modCards(b.querySelector('.mods'))},
+  {t:'Moverse',b:()=>CTL.mode==='tap'?DEMO.dtap+'<ul><li><b>Toca el suelo</b> y el alien camina hasta allí. Si está lejos, <b>corre</b>.</li><li><b>Deja el dedo pulsado</b> y te sigue a donde lo lleves.</li><li>Toca un sitio lejano y va hasta él y lo examina.</li></ul>'
+      :DEMO.djoy+'<ul><li><b>Pon el dedo en la mitad izquierda</b> y arrástralo: el alien va hacia allí.</li><li>Arrastra poco para caminar y <b>más lejos para correr</b>.</li><li>Suelta y se para.</li></ul>'},
+  {t:'Mirar y descubrir',b:()=>DEMO.dlook+'<ul><li><b>Toca las cosas</b> (paredes, máquinas, casas…). Si está cerca, las examina; si no, piensa en ellas.</li><li><b>Desliza a un lado</b>'+(CTL.mode==='joy'?' en la mitad derecha':'')+' para girar la cámara. Con <b>− +</b> te alejas o te acercas.</li><li>Tócalo a él… y verás. 🙂</li></ul>'},
+  {t:'Recoger cosas',b:()=>DEMO.dpick+'<ul><li>Lo que <b>brilla</b> en el suelo se puede recoger.</li><li>Acércate y pulsa <b>✨ Atraer</b>'+(CTL.mode==='tap'?', o simplemente <b>tócalo</b>':'')+': la antena lo trae con telequinesis.</li><li>Todo va a la <b>mochila 🎒</b>.</li></ul>'},
+  {t:'¡Listo!',b:()=>'<p>Puedes cambiar los controles o volver a ver esto cuando quieras con el botón <b>🎮</b> de abajo a la izquierda.</p><p style="color:#7a6254;font-size:.85em">En ordenador: <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> o flechas para andar, <span class="key">Mayús</span> para correr, <span class="key">E</span> para atraer, <span class="key">I</span> mochila.</p>'}]};
+function tutShow(i){TUT.i=Math.max(0,Math.min(TUT.steps.length-1,i));const S=TUT.steps[TUT.i],b=$('tutb');$('tutt').textContent=S.t;b.innerHTML=S.b();if(S.f)S.f(b);
+  $('tutd').innerHTML=TUT.steps.map((_,k)=>`<i class="${k===TUT.i?'on':''}"></i>`).join('');$('tutp').style.visibility=TUT.i?'visible':'hidden';$('tutn').textContent=TUT.i===TUT.steps.length-1?'¡A jugar!':'Siguiente';}
+function tutOpen(on){$('tut').classList.toggle('on',on);if(on){ctlOpen(false);if(P.joy)endJoy();tutShow(0);}else try{localStorage.setItem('polvo-tut','1');}catch(e){}}
+
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}$('tag').style.display='none';
   const r=cv.getBoundingClientRect(),right=CTL.mode==='tap'||e.button===2||e.clientX>r.left+r.width/2;
@@ -1262,15 +1323,15 @@ cv.addEventListener('pointermove',e=>{
   if(rot&&e.pointerId===rot.id){rot.cx=e.clientX;rot.cy=e.clientY;if(rot.follow)return;const dx=e.clientX-rot.x,dy=e.clientY-rot.y;
     if(!rot.done&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){rot.done=1;snapTo(cam.k+(dx>0?-1:1));}return;}
   if(down&&e.pointerId===down.id){if(!drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14&&!busy()&&!$('end').classList.contains('on')){drag=1;if(current.length){chEl.innerHTML='';current=[];}P.then=null;}
-    if(drag){joyFrom(e);joyShow(e);cv.style.cursor='grabbing';}return;}
+    if(drag){joyFrom(e);cv.style.cursor='grabbing';}return;}
   if(e.pointerType!=='mouse'||down||rot)return;const h=pickHot(e),tg=$('tag');
   if(h){const v=new THREE.Vector3(h.x,(h.h||10)+4,h.y).project(camera),r=cv.getBoundingClientRect();tg.textContent=h.n;tg.style.left=((v.x+1)/2*r.width)+'px';tg.style.top=((1-v.y)/2*r.height)+'px';tg.style.display='block';cv.style.cursor='pointer';}
   else{tg.style.display='none';cv.style.cursor='default';}});
 cv.addEventListener('pointerup',e=>{
   if(rot&&e.pointerId===rot.id){const R0=rot;rot=null;if(R0.follow){P.run=0;go(P.tx,P.ty);return;}if(!R0.done&&Math.hypot(e.clientX-R0.x,e.clientY-R0.y)<14&&e.button!==2)tapAt(e);return;}
   if(!down||e.pointerId!==down.id)return;const wasDrag=drag;down=null;drag=0;cv.style.cursor='default';
-  if(wasDrag){endJoy();joyHide();return;}tapAt(e);});
-cv.addEventListener('pointercancel',e=>{if(rot&&e.pointerId===rot.id)rot=null;if(down&&e.pointerId===down.id){if(drag){endJoy();joyHide();}down=null;drag=0;}});
+  if(wasDrag){endJoy();return;}tapAt(e);});
+cv.addEventListener('pointercancel',e=>{if(rot&&e.pointerId===rot.id)rot=null;if(down&&e.pointerId===down.id){if(drag)endJoy();down=null;drag=0;}});
 /* ---------- pensamientos: frases cortas que aparecen sobre su cabeza ---------- */
 const THINK={
   mural:{far:['Esa pared de allí está llena de colores. Desde aquí parecen… manos.','Una pared pintada. Alguien quiso dejar algo dicho. Tengo que acercarme.'],
@@ -1572,7 +1633,12 @@ function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='
   const C=LIFE.crow;if(C){if(C.st!==SND.crow&&C.st==='fly')SFX.caw();SND.crow=C.st;}}
 $('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});$('musb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('mus');});sndUI();
 addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});
-$('actb').addEventListener('click',e=>{e.stopPropagation();doAction();});$('ctlb').addEventListener('click',e=>{e.stopPropagation();ctlSet(CTL.mode==='tap'?'joy':'tap',1);});ctlUI();$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
+$('actb').addEventListener('click',e=>{e.stopPropagation();doAction();});$('ctlb').addEventListener('click',e=>{e.stopPropagation();ctlOpen(!$('ctlp').classList.contains('on'));});ctlUI();
+for(const id of['ctlp','tut'])$(id).addEventListener('pointerup',e=>e.stopPropagation());
+$('ctlp').addEventListener('click',e=>{if(e.target.id==='ctlp'||e.target.closest('.cpx'))ctlOpen(false);});$('tutopen').addEventListener('click',e=>{e.stopPropagation();tutOpen(true);});
+$('tut').querySelector('.cpx').addEventListener('click',()=>tutOpen(false));$('tutp').addEventListener('click',()=>tutShow(TUT.i-1));$('tutn').addEventListener('click',()=>{if(TUT.i===TUT.steps.length-1)tutOpen(false);else tutShow(TUT.i+1);});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('tut').classList.contains('on'))tutOpen(false);else if($('ctlp').classList.contains('on'))ctlOpen(false);});
+try{if(!localStorage.getItem('polvo-tut'))setTimeout(()=>tutOpen(true),900);}catch(e){}$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
 $('bagx').addEventListener('click',e=>{e.stopPropagation();bagOpen(false);});$('bag').addEventListener('click',e=>{if(e.target.id==='bag')bagOpen(false);});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 /* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
