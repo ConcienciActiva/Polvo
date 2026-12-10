@@ -528,8 +528,12 @@ function lamp(){const g=new THREE.Group(),c=0x6d7478;g.add(M(cyl(2.5,3.5,270,8),
   for(let i=0;i<5;i++)g.add(M(box(7,R(30,90),7),GREENS[i%5],R(-2,2),R(25,200),R(-2,2),{cast:false}));g.add(M(new THREE.IcosahedronGeometry(16,0),GREENS[1],0,R(150,230),0,{flat:1}));return g;}
 const signTex=(()=>{const c=mkc(256,128),q=c.getContext('2d');q.fillStyle='#2d5fa6';q.fillRect(0,0,256,128);q.strokeStyle='#e9eef2';q.lineWidth=6;q.strokeRect(8,8,240,112);
   q.fillStyle='#e9eef2';q.fillRect(30,40,120,12);q.fillRect(30,72,90,12);q.beginPath();q.moveTo(180,40);q.lineTo(225,64);q.lineTo(180,88);q.fill();return ctex(c);})();
-function fallenSign(){const g=new THREE.Group(),blue=tm(0x2d5fa6),s=new THREE.Mesh(box(180,90,4),[blue,blue,blue,blue,new THREE.MeshToonMaterial({map:signTex,gradientMap:GM}),blue]);
-  s.castShadow=s.receiveShadow=true;s.position.y=34;s.rotation.x=-1.2;g.add(s);
+function fallenSign(up){const g=new THREE.Group(),blue=tm(0x2d5fa6),s=new THREE.Mesh(box(180,90,4),[blue,blue,blue,blue,new THREE.MeshToonMaterial({map:signTex,gradientMap:GM}),blue]);
+  s.castShadow=s.receiveShadow=true;s.position.y=up?SGN.y:34;s.rotation.x=up?-Math.PI/2+SGN.tau:-1.2;g.add(s);
+  if(up){/* cartel apoyado en alto: tejadillo bajo el que se pasa agachado */g.userData.slab=s;
+    for(let i=0;i<3;i++){const r=M(new THREE.DodecahedronGeometry(R(4,7),0),0x8a8070,R(-80,80),2,R(-40,40),{flat:1});r.scale.y=.6;g.add(r);}
+    for(let i=0;i<4;i++){const v=M(box(R(6,12),2,R(40,90)),GREENS[i%5],R(-80,80),0,0,{cast:false});v.position.set(R(-80,80),R(4,14),R(-38,38));v.rotation.set(R(-.3,.3),R(0,3),1.4);g.add(v);}
+    return g;}
   for(let i=0;i<4;i++){const v=M(box(R(8,16),R(60,110),2),GREENS[i%5],R(-70,70),0,3,{cast:false});v.rotation.z=R(-.6,.6);s.add(v);}
   const post=M(cyl(3,3,150,6),0x6d7478,-60,4,40);post.rotation.z=Math.PI/2-.1;g.add(post);return g;}
 /* torres desplomadas: el tocón roto en pie y el resto tumbado y partido por el suelo */
@@ -629,10 +633,17 @@ function buildStones(){let sd=4021;const r2=()=>{sd=(sd*16807)%2147483647;return
       const gc=groundRGB(x,z);gr[k*3]=gc[0];gr[k*3+1]=gc[1];gr[k*3+2]=gc[2];k++;}
     m.count=k;geo.setAttribute('aGround',new THREE.InstancedBufferAttribute(gr,3));m.receiveShadow=true;m.frustumCulled=false;m.layers.set(L_FLOOR);scene.add(m);return m;};
   GRASS.ferns=plant(fernG,170,[0x4f8a3a,0x5c9a40,0x467e36,0x63a046],()=>{if(!spots.length)return null;const o=spots[(r2()*spots.length)|0],a=RR(0,6.28),r=o.r+RR(4,26);return[o.x+Math.cos(a)*r,o.y+Math.sin(a)*r];},()=>[RR(12,19),RR(11,17)]);
-  {let cx=0,cz=0,left=0;GRASS.clover=plant(cloG,900,[0x8fd264,0x9bdc6e,0x84c85c],()=>{if(left<=0){const x0=RR(-700,700),sd2=r2()<.5?-1:1;cx=x0;cz=pathZ(x0)+sd2*(pathW(x0)+RR(16,40));left=RR(12,24)|0;}left--;const a=RR(0,6.28),r=Math.sqrt(r2())*20;return[cx+Math.cos(a)*r,cz+Math.sin(a)*r];},()=>{const q=RR(4,5.5);return[q,RR(3,4.2)];},tm(0xffffff,{side:THREE.DoubleSide}));}
+  {let cx=0,cz=0,left=0;GRASS.clover=plant(cloG,900,[0x8fd264,0x9bdc6e,0x84c85c],()=>{if(left<=0){const x0=RR(-700,700),sd2=r2()<.5?-1:1;cx=x0;cz=pathZ(x0)+sd2*(pathW(x0)+RR(16,40));left=RR(12,24)|0;}left--;const a=RR(0,6.28),r=Math.sqrt(r2())*20;return[cx+Math.cos(a)*r,cz+Math.sin(a)*r];},()=>{const q=RR(4,5.5);return[q,RR(3,4.2)];},tm(0xffffff,{side:THREE.DoubleSide}));
+   /* florecillas blancas de trébol, una de cada tres matas */
+   {const c=GRASS.clover,fm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),tm(0xffffff,{flatShading:true}),c.count),m4=new THREE.Matrix4(),q=new THREE.Vector3(),fc=[0xf4f1e6,0xf1dfe6,0xece9da];let n=0;
+    for(let i=0;i<c.count;i+=3){c.getMatrixAt(i,m4);q.setFromMatrixPosition(m4);const sy=m4.elements[5];d.position.set(q.x+RR(-2,2),q.y+sy*RR(.85,1.05),q.z+RR(-2,2));d.rotation.set(0,RR(0,6),0);d.scale.set(.75,.95,.75);d.updateMatrix();fm.setMatrixAt(n,d.matrix);fm.setColorAt(n,col.setHex(fc[n%3]));n++;}
+    fm.count=n;fm.layers.set(L_FLOOR);scene.add(fm);GRASS.cloverF=fm;}}
   /* la hierba no atraviesa la piedra: las briznas de dentro se esconden */
   const m4=new THREE.Matrix4(),v=new THREE.Vector3();for(const cm of [...(GRASS.chunks||[]),...(GRASS.stalks?[GRASS.stalks]:[])].flat()){if(!cm||!cm.isInstancedMesh)continue;let ch=0;
     for(let i=0;i<cm.count;i++){cm.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);if(stoneH(v.x,v.z)>0){m4.makeScale(0,0,0);cm.setMatrixAt(i,m4);ch=1;}}if(ch)cm.instanceMatrix.needsUpdate=true;}}
+/* cartel en alto: altura libre debajo (en mundo) o Infinity si no estás debajo */
+const SGN={y:47,tau:.12,list:[]};
+function signClr(x,z){for(const g of SGN.list){const dx=x-g.x,dz=z-g.y,X=dx*g.c+dz*g.s,Z=-dx*g.s+dz*g.c;if(Math.abs(X)<92&&Math.abs(Z)<47)return g.hC+SGN.y+g.sX*X+g.sZ*Z-hgt(x,z);}return Infinity;}
 function buildCity(){
   // edificios: anillo cercano con enredaderas y horizonte lejano
   for(let k=0;k<11;k++){const a=k/11*Math.PI*2+R(-.15,.15),r=R(900,1180),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,200))continue;
@@ -645,7 +656,12 @@ function buildCity(){
   for(let i=0;i<60;i++){const a=R(0,6.28),r=R(180,1300),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,90)||nearObj(x,z,70))continue;const g=tree();const ob=addW(g,x,z,{r:14,yaw:R(0,6)});fadeable(ob);TREES.push(ob);}
   // farolas dobladas y señales caídas
   for(let x=-700;x<=700;x+=350){const xx=x+R(-40,40),sg=(x/350)%2?-1:1,side=pathZ(xx)+sg*(pathW(xx)+28);const ob=addW(lamp(),xx,side,{r:6,yaw:sg<0?Math.PI/2:-Math.PI/2});ob.m.rotation.z=rnd()<.5?R(.15,.45):R(-.05,.05);}
-  for(const[x,z,y]of[[130,230,.4],[-560,-120,2.2],[400,-170,-.8]]){const ob=addW(fallenSign(),x,z,{r:0,yaw:y});
+  for(const[x,z,y,up]of[[130,230,.4,1],[-560,-120,2.2],[400,-170,-.8]]){const ob=addW(fallenSign(up),x,z,{r:0,yaw:y});
+    if(up){/* el tejadillo sigue la pendiente del suelo y queda a la misma altura por encima de él */
+      const c=Math.cos(ob.yaw),sn=Math.sin(ob.yaw),H=(X,Z)=>{const[wx,wz]=local(ob,X,Z);return hgt(wx,wz);},hC=H(0,0),sX=(H(90,0)-H(-90,0))/180,sZ=(H(0,45)-H(0,-45))/90-Math.tan(SGN.tau),gy=ob.m.position.y;
+      const e={x:ob.x,y:ob.y,c,s:sn,hC,sX,sZ};SGN.list.push(e);const sl=ob.m.userData.slab,ex=V(1,sX,0).normalize(),ez=V(0,sZ,1).normalize(),ey=ez.clone().cross(ex).normalize(),m4=new THREE.Matrix4().makeBasis(ex,ey,ez).multiply(new THREE.Matrix4().makeRotationX(-Math.PI/2));
+      sl.rotation.setFromRotationMatrix(m4);sl.position.set(0,hC+SGN.y-gy+2,0);
+      for(const[lx,lz]of[[-84,-40],[84,-40],[-84,40],[86,38]]){const g0=H(lx,lz)-gy,top=hC+SGN.y+sX*lx+sZ*lz-gy,h=top-g0+1;const cy=M(cyl(1.6,2,h,6),0x6d7478,lx,g0+h/2-1,lz);ob.m.add(cy);}for(const[lx,ly]of[[-84,-40],[84,-40],[-84,40],[86,38]]){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r:5,grp:1});}continue;}
     /* colisión a lo largo de todo el cartel (180 de ancho) y de su poste */
     for(const[lx,ly,r]of[[-75,0,24],[-45,0,24],[-15,0,24],[15,0,24],[45,0,24],[75,0,24],[-130,40,8],[-100,40,8],[-70,40,8],[-40,40,8],[-10,40,8]]){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r,grp:1});}}
   // la casa, el coche y la pared también tienen vegetación
@@ -731,7 +747,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-13*(P.duck||0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   {const sH=stoneH(P.x,P.y);A.sh=(A.sh||0)+(sH-(A.sh||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(sH<(A.sh||0)?20:10)||1);}
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
@@ -749,7 +765,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.3*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0)-(P.sleep?.1:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex+(P.sleep?.9:0))*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -768,12 +784,12 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
      bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const gz=(P.graze||0)*(i===1?1:0);bt+=(-.12+.05*Math.sin(t*2.1)-bt)*gz;et+=(.1-et)*gz;}{const pa=P.part||0,sw=Math.sin((P.ph||0)+(i?Math.PI:0));bt+=(1.0+.35*sw-bt)*pa;et+=(.45-.15*sw-et)*pa;}{const br=P.brace||0,bs=(P.brush||0)*((P.brushSide>0)===(i===0)?1:0);bt+=(1.42-bt)*br;et+=(.3-et)*br;bt+=(.6-bt)*bs;et+=(.22-et)*bs;}{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
-      const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
+      const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;{const bw=P.balW||0;bt+=(.12+.1*Math.sin(t*4.2+i*Math.PI)-bt)*bw;et+=(.28-et)*bw;}}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
     const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.55*(P.part||0)+.3*(P.graze||0)*(i===1?1:0)+(P.brush||0)*((P.brushSide>0)===(i===0)?.8:0)+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
-    const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize(),el=sh.clone().addScaledVector(d1,14);
-    const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
+    const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize().lerp(V(s,-.1+.12*Math.sin(t*4.2+i*Math.PI),.1),P.balW||0).normalize(),el=sh.clone().addScaledVector(d1,14);
+    const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize().lerp(V(s,.08,.25),P.balW||0).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     /* mano: puño al correr fuerte, abierta con el susto o al tocar algo, suelta al andar */
     const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch-1.2*(P.brace||0)-(P.part||0)-.9*(P.graze||0)*(i===1?1:0)-(P.brush||0)*((P.brushSide>0)===(i===0)?1.1:0)-(i===1?AC.hand*(1.2-1.9*Math.max(0,Math.sin(t*2.6))):0)-(i===0?1.2*AC.wave:0)));
     if(!A.hf)A.hf=[0,0];A.hf[i]+=(hT-A.hf[i])*Math.min(1,dtp*9);const fi=Math.max(0,A.hf[i]),op=Math.max(0,-A.hf[i]);
@@ -897,7 +913,7 @@ function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0
   /* estornudo: se va hacia atrás tomando aire y de golpe ¡achís! hacia delante */
   let snz=0;if(a.k==='sneeze'){const ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);snz=x<.55?-.14*ss(x/.55):x<.6?-.14+.48*ss((x-.55)/.05):.34*(1-ss((x-.6)/.4));}
   return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,hide:a.k==='hide'?(x>.82?Math.max(0,1-(x-.82)/.06):Math.min(1,x/.12)):0,snz,sx:a.k==='sneeze'?x:-1};}
-function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
+function playerLift(){return Math.sin(P.hop*Math.PI)*14+Math.sin((P.sHop||0)*Math.PI)*8;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
 function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
@@ -962,7 +978,15 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   if(P.stl)P.stl=Math.max(0,P.stl-dt*1.6);
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);wallSense(dx,dy,d,dt);
-  {const on=stoneH(P.x,P.y)>.5;P.stCd=Math.max(0,(P.stCd||0)-dt);if(on&&!P.onSt&&P.stCd<=0){P.stCd=40;if(rnd()<.35)think('yo','piedra');}P.onSt=on;}
+  {const on=stoneH(P.x,P.y)>.5;P.stCd=Math.max(0,(P.stCd||0)-dt);if(on&&!P.onSt&&P.stCd<=0){P.stCd=40;if(rnd()<.35)think('yo','piedra');}P.onSt=on;
+   /* corriendo: saltito justo antes de subir a la piedra */
+   P.sHop=Math.max(0,(P.sHop||0)-dt/.36);if(!on&&P.speed>52&&P.sHop<=0&&d>4){const k=P.speed*.13/d,fx=P.x+dx*k,fy=P.y+dy*k;if(stoneH(fx,fy)>.5)P.sHop=1;}
+   /* quieto encima: prueba el equilibrio con los brazos abiertos, una vez por piedra */
+   if(on&&P.speed<2&&!P.sleep){P.stIdle=(P.stIdle||0)+dt;if(P.stIdle>1.2&&!P.balDone){P.balDone=1;P.bal=2.8;if(rnd()<.4)think('yo','equilibrio');}}else{P.stIdle=0;if(!on)P.balDone=0;}
+   {const k=d>1?Math.min(14,d)/d:0,c0=Math.min(signClr(P.x,P.y),signClr(P.x+dx*k,P.y+dy*k)),dT=c0<60?Math.max(.35,Math.min(1,(52-c0)/8)):0;
+    P.duck=(P.duck||0)+(dT-(P.duck||0))*Math.min(1,dt*7);if(P.duck>.3){P.wallCap=Math.min(P.wallCap,42);P.run=0;}
+    if(dT>0&&!P.under){P.under=1;P.dkCd=Math.max(0,(P.dkCd||0));if(P.dkCd<=0){P.dkCd=30;if(rnd()<.5)think('yo','agacharse');}}if(!dT)P.under=0;P.dkCd=Math.max(0,(P.dkCd||0)-dt);}
+   P.bal=Math.max(0,(P.bal||0)-dt);if(P.speed>8)P.bal=0;P.balW=(P.balW||0)+((P.bal>0?1:0)-(P.balW||0))*Math.min(1,dt*6);}
   if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
@@ -1224,6 +1248,8 @@ Object.assign(THINK,{
       bu:['¡Bu! …No había nadie. Vale.','¡Sorpresa! …Para nadie.','¡Ja! …Bueno, me aburrí de esconderme.'],
       apoyarse:['Uf… un momento… aquí apoyado se está bien.','Pared, aguántame tú un rato.','Respira… respira… vale.'],
       semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
+      equilibrio:['Equilibrio… equilibrio… vale, lo tengo.','Si me caigo de aquí no pasa nada. Pero no me caigo.'],
+      agacharse:['Agachadito… agachadito… que no se me enganche la antena.','Un tejado de letras. Aquí debajo no llueve, supongo.'],
       piedra:['Hop. Desde aquí arriba se ve todo un poco más.','Una piedra calentita. Me la quedo un rato.','Equilibrio de astronauta: perfecto. Casi.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
