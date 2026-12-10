@@ -721,7 +721,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
   let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
-  const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));A.U.rotation.y=tw+lead;hd=hd+tw-lead*.6;
+  const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));const bsg=(P.brushSide>0?1:-1)*(P.brush||0);A.U.rotation.y=tw+lead-.34*bsg;A.U.rotation.z+=-.1*bsg;hd=hd+tw-lead*.6;
   const sR=Math.sin(leg[0].a),sL=Math.sin(leg[1].a),legMove=Math.abs(sR)+Math.abs(sL)>1e-4;
   if(Math.abs(hd-(A.lastHd||0))>1e-4||legMove||A.legDef){A.lastHd=hd;A.legDef=legMove;const g=A.body.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,B=A.base,BN=A.baseN;
     for(let i=0;i<pa.length;i+=3){const y=B[i+1],wgt=y<54?0:y>62?1:(y-54)/8,an=-hd*wgt*wgt*(3-2*wgt),c=Math.cos(an),s=Math.sin(an);
@@ -754,7 +754,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   const dir=V(lx*2.68,13.5+ANT.z*2.2,lz*2.68),len=(13.5+ANT.z*1.1)*A.al;dir.setLength(len);const base=V(0,99.6,0),tip=base.clone().add(dir),mid=base.clone().add(V(0,len*.45,0)).lerp(tip,.25);
   tubeSet(A.ant,[base.clone().add(V(0,-2,0)),base,mid,tip],()=>.85);A.knob.position.copy(tip);
   /* sitio en el mundo */
-  A.root.position.set(P.x,hgt(P.x,P.y),P.y);A.root.rotation.y=-P.yaw;
+  A.root.position.set(P.x,hgt(P.x,P.y),P.y);A.root.rotation.y=-P.yaw+.12*(P.brushSide>0?1:-1)*(P.brush||0);
   const sc=(1-lift/45)*.41;A.shadow.position.set(P.x,.08,P.y);A.shadow.scale.set(13*sc,13*sc,1);}
 
 /* =================== CÁMARA ISOMÉTRICA DE 4 ESQUINAS =================== */
@@ -803,11 +803,13 @@ function probe(x,y,ux,uy,maxD){let best=null;
 function wallSense(dx,dy,d,dt){P.wallCap=1e9;P.smallR=0;P.arnd=Math.max(0,(P.arnd||0)-dt);P.steer=null;let brT=0,bsT=0;
   if(d>.6&&!(P.sitK>.1)){const ux=dx/d,uy=dy/d,h=probe(P.x,P.y,ux,uy,75);
     if(h&&h.d<d+4){const cosA=-(ux*h.nx+uy*h.ny);
-      const small=h.o&&h.o.r<=36&&!h.o.grp;if(small){if(P.aObj!==h.o){P.aObj=h.o;const cr=ux*(h.o.y-P.y)-uy*(h.o.x-P.x);P.aSide=Math.abs(cr)>2?(cr>0?1:-1):(rnd()<.5?1:-1);}P.smallR=1;}
+      const rrS=h.o?h.o.r+7:1,latS=h.o?Math.abs(ux*(h.o.y-P.y)-uy*(h.o.x-P.x))/rrS:0;
+      /* de frente a propósito: frena como contra una pared; rozándolo: dobla pegado, en el último momento */
+      const small=h.o&&h.o.r<=36&&!h.o.grp&&latS>.25;if(small){if(P.aObj!==h.o){P.aObj=h.o;const cr=ux*(h.o.y-P.y)-uy*(h.o.x-P.x);P.aSide=Math.abs(cr)>2?(cr>0?1:-1):(rnd()<.5?1:-1);}P.smallR=1;}
       if(((P.braceT||0)>.8&&cosA<.97)||(P.braceT||0)>1.5)P.arnd=1.6;const around=P.arnd>0||small;
       if(cosA>.86&&!around){P.wallCap=Math.max(0,(h.d-1.5)*2.6);if(h.d<9)brT=1;P.wallN=[h.nx,h.ny];
         if(h.edge&&h.d<9&&!P.edgeSaid&&LIFE.tcd<=0){think('yo','borde');LIFE.tcd=14;P.edgeSaid=1;}}
-      else{let tx=ux+h.nx*cosA,ty=uy+h.ny*cosA;let tl=Math.hypot(tx,ty);if(small){const sg=P.aSide;tx=-h.ny*sg;ty=h.nx*sg;const bl=Math.min(1,cosA*1.2);tx=tx*bl+(ux+h.nx*cosA)*(1-bl);ty=ty*bl+(uy+h.ny*cosA)*(1-bl);tl=Math.hypot(tx,ty)||1;}else if(tl<.15){const sg=(P.aSide||=(rnd()<.5?1:-1));tx=-h.ny*sg;ty=h.nx*sg;tl=1;}tx/=tl;ty/=tl;const w=small?Math.min(1,Math.max(0,1-h.d/70)*1.5):around?1:Math.min(1,Math.max(0,1-h.d/75)*(.6+.6*cosA));P.steer=[tx,ty,w];if(around&&!small)P.wallCap=38;
+      else{let tx=ux+h.nx*cosA,ty=uy+h.ny*cosA;let tl=Math.hypot(tx,ty);if(small){const sg=P.aSide;tx=-h.ny*sg;ty=h.nx*sg;const bl=Math.min(1,cosA*1.2);tx=tx*bl+(ux+h.nx*cosA)*(1-bl);ty=ty*bl+(uy+h.ny*cosA)*(1-bl);tl=Math.hypot(tx,ty)||1;}else if(tl<.15){const sg=(P.aSide||=(rnd()<.5?1:-1));tx=-h.ny*sg;ty=h.nx*sg;tl=1;}tx/=tl;ty/=tl;const w=small?Math.min(1,Math.max(0,(24-h.d)/18)):around?1:Math.min(1,Math.max(0,1-h.d/75)*(.6+.6*cosA));P.steer=[tx,ty,w];if(around&&!small)P.wallCap=38;
 }}}
   if(!brT&&P.speed>8){let md=1e9,mn=null;for(const o of OBJ){if(!o.r)continue;const ex=P.x-o.x,ey=P.y-o.y,l=Math.hypot(ex,ey),g=l-(o.r+7);if(g<md){md=g;mn=[ex/l,ey/l];P.nearSmall=o.r<=36&&!o.grp;}}
     if(md<(P.nearSmall?12:7)&&mn){bsT=1;P.brushSide=mn[0]*Math.cos(P.yaw)+mn[1]*Math.sin(P.yaw)<0?1:-1;}}
