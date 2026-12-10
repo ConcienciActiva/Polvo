@@ -50,8 +50,8 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #sheet{position:absolute;left:1.1em;top:3.6em;width:min(23em,56%);max-height:calc(100% - 5em);overflow:auto;background:rgba(30,32,20,.95);border:1px solid var(--line);border-radius:6px;padding:.8em 1em;display:none;font-size:.9em}
 #sheet.open{display:block}#sheet table{width:100%;border-collapse:collapse}#sheet td{padding:.2em 0;vertical-align:top}#sheet td:last-child{text-align:right;font:700 1.3em "Barlow Condensed",sans-serif}
 #sheet h3{margin:.7em 0 .2em;font:700 1em "Barlow Condensed",sans-serif;color:var(--mute)}#sheet ul{margin:0;padding-left:1.1em}
-@font-face{font-family:'Chocolate Classical Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/chocolate-latin.woff2) format('woff2');}
-#thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;max-width:min(240px,36vw);font:400 clamp(12px,1.35vw,15px)/1.28 'Chocolate Classical Sans','Trebuchet MS',sans-serif;background:rgba(255,253,247,.96);padding:.38em .8em .42em;border-radius:14px;color:#2b332b;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format('woff2');}
+#thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;max-width:min(240px,36vw);font:600 clamp(12px,1.35vw,15px)/1.25 'Fredoka','Trebuchet MS',sans-serif;letter-spacing:.01em;background:rgba(255,253,247,.96);padding:.38em .8em .42em;border-radius:14px;color:#4a2f22;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
 #thought.on{opacity:1;transform:translate(-50%,calc(-100% - 6px)) scale(1)}
 #tag{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font:700 1.05em "Barlow Condensed",sans-serif;background:rgba(30,32,20,.88);border:1px solid var(--line);padding:.15em .6em;border-radius:3px;display:none;white-space:nowrap}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -683,10 +683,7 @@ const BOT={y0:17,y1:23.5};
 function prof(y){if(y<BOT.y1){const h=BOT.y1-BOT.y0,k=Math.pow(Math.max(0,1-((BOT.y1-y)/h)**2),.5);return[tab(TF,BOT.y1)*k,tab(TZF,BOT.y1)*k,tab(TZB,BOT.y1)*k];}
   if(y<=58.4)return[tab(TF,y),tab(TZF,y),tab(TZB,y)];return[tab(HF,y),tab(HZF,y),tab(HZB,y)];}
 const SE=2/2.5;
-/* nalgas: dos redondeces suaves detrás, con una línea en medio; solo en la parte baja de la espalda */
-function cheek(x,y,F,z){if(z>=0||F<.5)return 0;const back=Math.min(1,-z/3),u=Math.abs(x)/F,
-  gy=Math.exp(-(((y-21.2)/3.4)**2)),bump=Math.exp(-(((u-.45)/.3)**2)),cleft=Math.exp(-((u/.1)**2))*Math.exp(-(((y-21.5)/2.6)**2));
-  return -(1.15*gy*bump-.55*cleft)*back;}
+
 function ring(F,Zf,Zb,phi){const c=Math.cos(phi),s=Math.sin(phi);return[F*Math.sign(c)*Math.abs(c)**SE,(s>=0?Zf:Zb)*Math.sign(s)*Math.abs(s)**SE];}
 function surf(y,deg,off=0){const[F,Zf,Zb]=prof(y);const[x,z]=ring(F+off,Zf+off,Zb+off,deg*Math.PI/180);return new THREE.Vector3(x,y,z);}
 /* el alien usa el mismo cel shading que el escenario */
@@ -716,7 +713,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   A.U=new THREE.Group();root.add(A.U);A.UB=new THREE.Group();A.UB.position.y=-22;A.U.add(A.UB);
   /* cuerpo y cabeza: una sola malla continua */
   const ys=[];for(let y=BOT.y0;y<BOT.y1;y+=.4)ys.push(y);for(let y=BOT.y1;y<58;y+=1.2)ys.push(y);for(let y=58;y<=99.3;y+=.9)ys.push(y);ys.push(99.8,100.1,100.25);
-  const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0+cheek(x,ys[i],F,z0);}}
+  const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0;}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));const idx=[];for(let i=0;i<rows-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
   bg.setIndex(idx);bg.computeVertexNormals();A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);
   /* cabeza: ojos, raya y antena giran con ella */
