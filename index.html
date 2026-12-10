@@ -1035,6 +1035,17 @@ function hopStep(dt){for(const q of HOP.b){if(q.t>=q.d+.6){if(q.m.visible&&q.t>=
   if(q.t<=q.d){const u=q.t/q.d;q.m.position.lerpVectors(q.p0,q.p1,u);q.m.position.y+=Math.sin(u*Math.PI)*q.h;q.m.rotation.x=-.6+1.2*u;}
   else if(q.n&&q.t>q.d+.25){q.n=0;q.p0.copy(q.p1);const a=rnd()*Math.PI*2,L=R(25,45),ex=q.p0.x+Math.cos(a)*L,ez=q.p0.z+Math.sin(a)*L;q.p1.set(ex,hgt(ex,ez)+1,ez);q.t=0;q.d=R(.4,.6);q.h=R(10,18);q.m.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));}
   else q.m.rotation.x=0;}}
+/* semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas */
+const SEED={b:[],i:0,cd:new Map(),ck:0};{const g=new THREE.IcosahedronGeometry(.75,0);for(let k=0;k<70;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfbfbf2,transparent:true,opacity:.9,depthWrite:false}));m.visible=false;scene.add(m);SEED.b.push({m,t:9,L:1,v:new THREE.Vector3(),ph:0});}}
+function seedSpawn(x,z,n,kx,kz){const y=hgt(x,z)+R(6,10);for(let k=0;k<n;k++){const q=SEED.b[SEED.i++%SEED.b.length];q.m.position.set(x+R(-2,2),y+R(0,2),z+R(-2,2));q.v.set(kx+R(-6,6),R(5,11),kz+R(-6,6));q.t=0;q.L=R(4,7);q.ph=R(0,6.28);q.m.visible=true;q.m.scale.setScalar(R(.7,1.2));}}
+function seedStep(dt){const U=GRASS.u,gd=U.uGD.value,ga=U.uGA.value;
+  for(const q of SEED.b){if(!q.m.visible)continue;q.t+=dt;if(q.t>=q.L){q.m.visible=false;continue;}
+    const wx=6+gd.x*ga*40,wz=2+gd.y*ga*40;q.v.x+=(wx-q.v.x)*dt*.8;q.v.z+=(wz-q.v.z)*dt*.8;q.v.y+=(2.2+Math.sin(q.t*2.3+q.ph)*3-q.v.y)*dt*1.5;
+    q.m.position.addScaledVector(q.v,dt);q.m.position.x+=Math.sin(q.t*3.1+q.ph)*dt*4;q.m.material.opacity=.9*Math.min(1,(q.L-q.t)/1.2)*Math.min(1,q.t*4);}
+  SEED.ck-=dt;if(SEED.ck>0)return;SEED.ck=.15;
+  for(let i=0;i<FLW.length;i+=3){const f=FLW[i],dx=f[0]-P.x,dz=f[1]-P.y;if(dx*dx+dz*dz>16*16)continue;if((SEED.cd.get(i)||0)>t)continue;
+    if(P.speed>30){SEED.cd.set(i,t+25);const sp=P.speed*.25;seedSpawn(f[0],f[1],Math.round(R(5,9)),-Math.sin(P.yaw)*sp,Math.cos(P.yaw)*sp);if(LIFE.tcd<=0&&rnd()<.35){think('yo','semillas');LIFE.tcd=16;}}}
+  if(ga>.5&&rnd()<.25){const i=3*Math.floor(rnd()*FLW.length/3),f=FLW[i];if(f&&(SEED.cd.get(i)||0)<t&&Math.hypot(f[0]-P.x,f[1]-P.y)<420){SEED.cd.set(i,t+30);seedSpawn(f[0],f[1],Math.round(R(3,6)),gd.x*20,gd.y*20);}}}
 const LEAFC=[0x9ccb5a,0x82b648,0xb7d870,0x94c455];
 function leaves(x,y,z,n,str){for(let k=0;k<n;k++){const q=DUST.p[DUST.i++%DUST.p.length],a=rnd()*Math.PI*2,sp=(.5+rnd()*.7)*str;q.leaf=1;q.m.material.color.setHex(LEAFC[k%4]);
   q.m.position.set(x+Math.cos(a)*2,y+3,z+Math.sin(a)*2);q.v.set(Math.cos(a)*sp*20,20+rnd()*16*str,Math.sin(a)*sp*20);q.t=0;q.d=.55+rnd()*.35;q.r=.7+rnd()*.6;q.sp=R(-9,9);q.m.visible=true;}}
@@ -1149,6 +1160,7 @@ Object.assign(THINK,{
       molesto:['Vale, vale. Ya está. Ya me he reído.','Me vas a gastar la risa. Solo tengo una.','Uf… Suficiente. Necesito respirar.'],
       zzz:['Zzz…','Zzz… mmm… nave…','Zzzzz…','Zzz… cinco minutos más…'],
       despertar:['¡¿Eh?! ¡Estoy despierto! …Más o menos.','Uy… me he dormido de verdad. ¿Cuánto rato ha pasado?','Soñaba que volvía a casa. Qué pena despertar.'],
+      semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
       borde:['Hasta aquí. Más allá el polvo es demasiado espeso.','No… por ahí no. Algo me dice que no.'],
@@ -1193,14 +1205,14 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
-  move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);shieldStep(dt);typeTick(dt);
+  move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
