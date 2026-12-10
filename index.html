@@ -54,6 +54,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;max-width:min(240px,36vw);font:600 clamp(12px,1.35vw,15px)/1.25 'Fredoka','Trebuchet MS',sans-serif;letter-spacing:.01em;background:rgba(255,253,247,.96);padding:.38em .8em .42em;border-radius:14px;color:#4a2f22;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
 #thought.on{opacity:1;transform:translate(-50%,calc(-100% - 6px)) scale(1)}
 #tag{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font:700 1.05em "Barlow Condensed",sans-serif;background:rgba(30,32,20,.88);border:1px solid var(--line);padding:.15em .6em;border-radius:3px;display:none;white-space:nowrap}
+#savei{position:absolute;right:1.1em;bottom:1em;font:600 .85em 'Fredoka','Trebuchet MS',sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;transition:opacity .6s;pointer-events:none}#savei.on{opacity:.85}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
 .ov{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(30,32,20,.86);padding:2em}
@@ -71,6 +72,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="tag"></div><div id="thought"></div>
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
+  <div id="savei" aria-live="polite"></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><span>Arrastra para girar</span></div>
   <div id="panel"><div id="log" aria-live="polite"></div><div id="skip">Toca para adelantar</div><div id="choices"></div></div>
   <div class="ov" id="end"><div><h2 id="endT">Fin</h2><p id="endP"></p><button id="again">Volver a empezar</button></div></div>
@@ -1412,7 +1414,18 @@ function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='
   const C=LIFE.crow;if(C){if(C.st!==SND.crow&&C.st==='fly')SFX.caw();SND.crow=C.st;}}
 $('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});$('musb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('mus');});sndUI();
 addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
-function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;
+/* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
+const SAVE={k:'polvo-save',t:0,play:0,dist:0,cue:0};
+function saveGame(cue){if(P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
+  if(cue){const el=$('savei');el.textContent='✓ Partida guardada';el.classList.add('on');clearTimeout(SAVE.cue);SAVE.cue=setTimeout(()=>el.classList.remove('on'),1600);}}
+function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}if(!d||d.v!==1||!isFinite(d.x)||!isFinite(d.y)||Math.abs(d.x)>1400||Math.abs(d.y)>1400)return false;
+  P.x=P.tx=d.x;P.y=P.ty=d.y;if(isFinite(d.yaw))P.yaw=P.tyaw=P.hyaw=d.yaw;cam.x=P.x;cam.y=P.y;if(isFinite(d.ck)){snapTo(d.ck);cam.az=cam.taz;}if(isFinite(d.z))cam.z=cam.tz=Math.max(.3,Math.min(3,d.z));
+  if(d.th&&typeof d.th==='object')for(const k in d.th)if(isFinite(d.th[k]))TH.idx[k]=d.th[k];SAVE.play=+d.play||0;SAVE.dist=+d.dist||0;return true;}
+function saveTick(dt){SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
+if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame});
+if(loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
+function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
