@@ -726,11 +726,15 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   A.head=new THREE.Group();A.UB.add(A.head);
   /* ojos: discos pegados a la superficie del cráneo, como dibujados en él */
   const headPt=(x,y,z,off)=>{const[F,Zf,Zb]=prof(y),r0=Math.hypot(x,z)||1e-6,dx=x/r0,dz=z/r0,Z=dz>=0?Zf:Zb,r=Math.pow(Math.abs(dx/F)**2.5+Math.abs(dz/Z)**2.5,-.4);return V(dx*(r+off),y,dz*(r+off));};
+  /* pupila en forma de rectángulo con esquinas redondeadas: lleva cada punto del borde del círculo al borde de esa forma */
+  const rrect=(x,y,a)=>{const l=Math.hypot(x,y);if(l<1e-6)return[0,0];const dx=Math.abs(x/l),dy=Math.abs(y/l);let t=Math.min(dx>1e-6?1/dx:1e9,dy>1e-6?1/dy:1e9);
+    if(t*dx>1-a&&t*dy>1-a){const c=1-a,A2=(dx*dx+dy*dy)/(a*a),B=-2*c*(dx+dy)/(a*a),Cc=2*c*c/(a*a)-1;t=(-B+Math.sqrt(Math.max(0,B*B-4*A2*Cc)))/(2*A2);}
+    return[Math.sign(x)*dx*t*l,Math.sign(y)*dy*t*l];};
   A.eyes=[];for(const s of[1,-1]){const c=headPt(s*10.65,69.15,20,0),[F,Zf]=prof(69.15),n=V(s*Math.abs(c.x/F)**1.5/F,0,Math.abs(c.z/Zf)**1.5/Zf).normalize(),T1=V(n.z,0,-n.x).normalize();
-    const disc=(g0,rx,ry,ox,oy,off,col)=>{const g=new THREE.CircleGeometry(1,32),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=ox+p.getX(i)*rx,v=oy+p.getY(i)*ry,q=c.clone().addScaledVector(T1,u);const h=headPt(q.x,q.y+v,q.z,off);p.setXYZ(i,h.x,h.y,h.z);}
+    const disc=(g0,rx,ry,ox,oy,off,col,rr)=>{const g=new THREE.CircleGeometry(1,rr?64:32),p=g.attributes.position;for(let i=0;i<p.count;i++){let px=p.getX(i),py=p.getY(i);if(rr){[px,py]=rrect(px,py,rr);}const u=ox+px*rx,v=oy+py*ry,q=c.clone().addScaledVector(T1,u);const h=headPt(q.x,q.y+v,q.z,off);p.setXYZ(i,h.x,h.y,h.z);}
       g.computeVertexNormals();const m=part(g,col,g0,false);m.castShadow=false;return m;};
     const open=new THREE.Group(),closed=new THREE.Group();A.head.add(open,closed);closed.visible=false;
-    disc(open,5.6,5.5,0,0,.05,0x2b332b);disc(open,4.75,4.7,0,0,.12,C.eye);const pu=disc(open,2.45,1.35,-s*.45,0,.19,C.pupil);
+    disc(open,5.6,5.5,0,0,.05,0x2b332b);disc(open,4.75,4.7,0,0,.12,C.eye);const pu=disc(open,2.3,1.2,-s*.45,0,.3,C.pupil,.37);pu.material=pu.material.clone();Object.assign(pu.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});pu.renderOrder=2;
     disc(closed,5.6,5.5,0,0,.05,C.skin);disc(closed,5.2,.75,0,-.6,.12,0x2b332b);
     A.eyes.push({open,closed,pu,T1,c,s,pc:c.clone().addScaledVector(T1,-s*.45)});}
   const sp=[];for(let y=82;y<=94.01;y+=1.5)sp.push(new THREE.Vector3(0,y,prof(y)[1]-.35));
