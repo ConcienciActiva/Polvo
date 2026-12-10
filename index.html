@@ -51,9 +51,8 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #sheet.open{display:block}#sheet table{width:100%;border-collapse:collapse}#sheet td{padding:.2em 0;vertical-align:top}#sheet td:last-child{text-align:right;font:700 1.3em "Barlow Condensed",sans-serif}
 #sheet h3{margin:.7em 0 .2em;font:700 1em "Barlow Condensed",sans-serif;color:var(--mute)}#sheet ul{margin:0;padding-left:1.1em}
 @font-face{font-family:'Chocolate Classical Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/chocolate-latin.woff2) format('woff2');}
-#thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 12px)) scale(.92);transform-origin:50% 100%;max-width:min(320px,46vw);font:400 clamp(15px,1.85vw,20px)/1.3 'Chocolate Classical Sans','Trebuchet MS',sans-serif;background:#fffdf7;padding:.45em .95em .5em;border-radius:18px;color:#2b332b;text-align:center;box-shadow:0 3px 0 rgba(43,51,43,.18),0 6px 16px rgba(0,0,0,.22);border:2px solid #2b332b;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
-#thought::after{content:'';position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:#fffdf7;border-right:2px solid #2b332b;border-bottom:2px solid #2b332b;transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:4px}
-#thought.on{opacity:1;transform:translate(-50%,calc(-100% - 12px)) scale(1)}
+#thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;max-width:min(240px,36vw);font:400 clamp(12px,1.35vw,15px)/1.28 'Chocolate Classical Sans','Trebuchet MS',sans-serif;background:rgba(255,253,247,.96);padding:.38em .8em .42em;border-radius:14px;color:#2b332b;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
+#thought.on{opacity:1;transform:translate(-50%,calc(-100% - 6px)) scale(1)}
 #tag{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font:700 1.05em "Barlow Condensed",sans-serif;background:rgba(30,32,20,.88);border:1px solid var(--line);padding:.15em .6em;border-radius:3px;display:none;white-space:nowrap}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
@@ -687,7 +686,7 @@ const SE=2/2.5;
 /* nalgas: dos redondeces suaves detrás, con una línea en medio; solo en la parte baja de la espalda */
 function cheek(x,y,F,z){if(z>=0||F<.5)return 0;const back=Math.min(1,-z/3),u=Math.abs(x)/F,
   gy=Math.exp(-(((y-21.2)/3.4)**2)),bump=Math.exp(-(((u-.45)/.3)**2)),cleft=Math.exp(-((u/.1)**2))*Math.exp(-(((y-21.5)/2.6)**2));
-  return -(2.4*gy*bump-1.25*cleft)*back;}
+  return -(1.15*gy*bump-.55*cleft)*back;}
 function ring(F,Zf,Zb,phi){const c=Math.cos(phi),s=Math.sin(phi);return[F*Math.sign(c)*Math.abs(c)**SE,(s>=0?Zf:Zb)*Math.sign(s)*Math.abs(s)**SE];}
 function surf(y,deg,off=0){const[F,Zf,Zb]=prof(y);const[x,z]=ring(F+off,Zf+off,Zb+off,deg*Math.PI/180);return new THREE.Vector3(x,y,z);}
 /* el alien usa el mismo cel shading que el escenario */
@@ -756,7 +755,7 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const JUN={k:.28,xw:11,tl:1};
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-13*(P.duck||0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=27.6+(hipY(ph,G)-27.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-13*(P.duck||0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   {const sH=stoneH(P.x,P.y);A.sh=(A.sh||0)+(sH-(A.sh||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(sH<(A.sh||0)?20:10)||1);}
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
@@ -764,7 +763,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   if(!A.gd)A.gd=[0,0];for(let i=0;i<2;i++)A.gd[i]+=(GD[i]-A.gd[i])*Math.min(1,Math.max(0,t-(A.lt??t))*14||1);
   const drop=hipH-22.5+lift+Math.min(0,A.gd[0],A.gd[1])*.85;
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;
-    const dY=ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
+    const dY=ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
   const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
@@ -861,7 +860,7 @@ function render(){placeCam();renderer.setRenderTarget(null);renderer.clear(true,
   camera.layers.set(L_OCC);camera.layers.enable(L_FLOOR);camera.layers.enable(L_ALIEN);renderer.render(scene,camera);}
 
 /* ---------- movimiento y colisiones ---------- */
-const RS=.41,L1=10,L2=9.2,ANK=6.6,LsW=v=>Math.max(5,-1.9+.285*v);
+const RS=.41,L1=11.3,L2=10.4,ANK=6.6,LsW=v=>Math.max(5,-1.9+.285*v);
 /* zancada: largo del paso según la velocidad; caminar (apoyo doble) se mezcla con correr (vuelo entre pisadas) */
 function gaitSpec(v){const g=Math.max(0,Math.min(1,(v-45)/45)),Ls=LsW(v)/RS,S=22-2*g;return{g,v,Ls,S,f:Math.min(.62,S/(2*Ls))};}
 const crm=(p0,p1,p2,p3,q)=>.5*(2*p1+(p2-p0)*q+(2*p0-5*p1+4*p2-p3)*q*q+(3*p1-p0-3*p2+p3)*q*q*q);
@@ -876,7 +875,7 @@ function foot(u,G){const{g,S,f}=G;u-=Math.floor(u);const h=S/2,pe=.55+.15*g;
 function hipY(ph,G){const{g,f,v,Ls}=G,s=(ph/Math.PI)%1,f2=Math.min(1,2*f);
   const yw=22.8+.9*Math.sin(Math.PI*s)**2;let yr;
   if(s<f2)yr=23-2.2*Math.sin(Math.PI*s/f2);else{const T=(1-f2)*LsW(v)/Math.max(v,1),H=Math.min(5,294*T*T/8/RS);yr=23+H*Math.sin(Math.PI*(s-f2)/(1-f2));}
-  return yw+(yr-yw)*g;}
+  return yw+(yr-yw)*g+2;}
 const P={x:-70*WS,y:20*WS,tx:-70*WS,ty:20*WS,yaw:0,tyaw:0,speed:0,ph:0,w:0,then:null,face:null,blink:3,hop:0,stuck:0,mv:0};
 function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;}}
   const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}return[x,y];}
