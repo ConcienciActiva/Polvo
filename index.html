@@ -1010,12 +1010,12 @@ function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.spe
 /* tocar solo sirve para los objetos: cerca, va y lo examina; lejos, lo mira y piensa en él */
 function tapAlien(e){/* ¿el toque cae sobre el propio alien? */const r=cv.getBoundingClientRect(),g0=hgt(P.x,P.y);
   for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(camera),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
-    const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(camera).x-v.x)/2*r.width;if(Math.hypot(e.clientX-sx,e.clientY-sy)<Math.max(18,px*1.1))return true;}return false;}
+    const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(camera).x-v.x)/2*r.width;const rr=Math.max(18,px*1.1),dd=Math.hypot(e.clientX-sx,e.clientY-sy);if(dd<rr)return dd/rr;}return 0;}
 function tickle(){const n=P.tkN=(performance.now()-(P.tkL||0)<4000?(P.tkN||0)+1:1);P.tkL=performance.now();
   if(n>=3){shieldFire();think('yo','escudo');LIFE.tcd=12;P.tkN=0;return;}
   if(P.sitK>.5){P.stl=Math.max(P.stl||0,.5);antennaKick();think('yo',n>=2?'molesto':'cosquillas');LIFE.tcd=8;return;}
   P.act={k:'giggle',t:0,d:n>=3?1.1:1.6};P.actCd=Math.max(P.actCd||0,5);antennaKick();P.bv=(P.bv||0)+18;think('yo',n>=2?'molesto':'cosquillas');LIFE.tcd=8;}
-function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}if(!(P.noTouch>0)&&tapAlien(e)){tickle();return;}const h=pickHot(e);if(!h)return;
+function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}const ta=P.noTouch>0?0:tapAlien(e);const h=pickHot(e);if(ta&&(!h||ta<.55)){tickle();return;}if(!h)return;
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
   if(d<160){const pt=pickHot.pt,lp=h.m.worldToLocal(pt.clone()),part=PARTS[h.id]?PARTS[h.id](lp):null,fa=Math.atan2(-(pt.x-P.x),pt.z-P.y);
     if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=fa;}P.glance={a:fa,t:2.4};P.gest={t:0,d:1.5,hi:pt.y-hgt(P.x,P.y)};antennaKick();
