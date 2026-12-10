@@ -335,7 +335,12 @@ function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;U.uP.value.set(P
   /* rastro: cada poco se guarda dónde pisó; la hierba aplastada se va levantando sola */
   {const tl=tallAt(P.x,P.y),want=(tl>.25&&P.speed>5&&P.speed<80&&!(P.sitK>.1))?1:0;P.part=(P.part||0)+(want-(P.part||0))*Math.min(1,dt*4);
    const fx=-Math.sin(P.yaw),fz=Math.cos(P.yaw),sx=Math.cos(P.yaw),sz=Math.sin(P.yaw),sw=Math.sin(P.ph||0)*5;
-   U.uHd.value.set(P.x+fx*(11+sw)+sx*8,P.y+fz*(11+sw)+sz*8,P.x+fx*(11-sw)-sx*8,P.y+fz*(11-sw)-sz*8);U.uHw.value=P.part;}
+   /* a ratos, andando por la hierba, deja caer una mano y roza las puntas */
+   const onG=!isDirt(P.x,P.y)&&tl<=.25&&P.speed>6&&P.speed<50&&!(P.sitK>.1)&&!(P.brush>.2)&&!(P.brace>.2)&&!P.act;
+   P.gzCd=(P.gzCd??6)-dt;if(onG&&!(P.gzOn>0)&&P.gzCd<=0){P.gzOn=R(4,8);P.gzCd=R(10,22);}
+   if(P.gzOn>0)P.gzOn-=dt;const gw=(P.gzOn>0&&onG)?1:0;P.graze=(P.graze||0)+(gw-(P.graze||0))*Math.min(1,dt*(gw?2.5:4));
+   if(P.part>=P.graze){U.uHd.value.set(P.x+fx*(11+sw)+sx*8,P.y+fz*(11+sw)+sz*8,P.x+fx*(11-sw)-sx*8,P.y+fz*(11-sw)-sz*8);U.uHw.value=P.part;}
+   else{U.uHd.value.set(-1e5,-1e5,P.x-fx*1-sx*10,P.y-fz*1-sz*10);U.uHw.value=.6*P.graze;}}
   GRASS.tt=(GRASS.tt||0)-dt;const tr=U.uTr.value;for(const q of tr)q.w=Math.max(0,q.w-dt*.22);
   if(GRASS.tt<=0&&P.speed>8){GRASS.tt=.12;GRASS.ti=((GRASS.ti||0)+1)%tr.length;tr[GRASS.ti].set(P.x,P.y,0,Math.min(1,.45+P.speed/140));}
   if(!G.on&&t>G.next){G.on=true;G.t=0;const a=R(-.5,.5)+(rnd()<.5?0:Math.PI);G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
@@ -707,17 +712,17 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
-     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const pa=P.part||0,sw=Math.sin((P.ph||0)+(i?Math.PI:0));bt+=(1.0+.35*sw-bt)*pa;et+=(.45-.15*sw-et)*pa;}{const br=P.brace||0,bs=(P.brush||0)*((P.brushSide>0)===(i===0)?1:0);bt+=(1.42-bt)*br;et+=(.3-et)*br;bt+=(.6-bt)*bs;et+=(.22-et)*bs;}{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const gz=(P.graze||0)*(i===1?1:0);bt+=(-.12+.05*Math.sin(t*2.1)-bt)*gz;et+=(.1-et)*gz;}{const pa=P.part||0,sw=Math.sin((P.ph||0)+(i?Math.PI:0));bt+=(1.0+.35*sw-bt)*pa;et+=(.45-.15*sw-et)*pa;}{const br=P.brace||0,bs=(P.brush||0)*((P.brushSide>0)===(i===0)?1:0);bt+=(1.42-bt)*br;et+=(.3-et)*br;bt+=(.6-bt)*bs;et+=(.22-et)*bs;}{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
-    const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.55*(P.part||0)+(P.brush||0)*((P.brushSide>0)===(i===0)?.8:0)+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
+    const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.55*(P.part||0)+.3*(P.graze||0)*(i===1?1:0)+(P.brush||0)*((P.brushSide>0)===(i===0)?.8:0)+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
     const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize(),el=sh.clone().addScaledVector(d1,14);
     const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     /* mano: puño al correr fuerte, abierta con el susto o al tocar algo, suelta al andar */
-    const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch-1.2*(P.brace||0)-(P.part||0)-(P.brush||0)*((P.brushSide>0)===(i===0)?1.1:0)-(i===1?AC.hand*(1.2-1.9*Math.max(0,Math.sin(t*2.6))):0)-(i===0?1.2*AC.wave:0)));
+    const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch-1.2*(P.brace||0)-(P.part||0)-.9*(P.graze||0)*(i===1?1:0)-(P.brush||0)*((P.brushSide>0)===(i===0)?1.1:0)-(i===1?AC.hand*(1.2-1.9*Math.max(0,Math.sin(t*2.6))):0)-(i===0?1.2*AC.wave:0)));
     if(!A.hf)A.hf=[0,0];A.hf[i]+=(hT-A.hf[i])*Math.min(1,dtp*9);const fi=Math.max(0,A.hf[i]),op=Math.max(0,-A.hf[i]);
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
