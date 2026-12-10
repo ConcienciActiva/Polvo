@@ -696,7 +696,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0)-(P.sleep?.1:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex+(P.sleep?.9:0))*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -877,7 +877,12 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   const wantsMove=!!(P.joy&&P.joy.v)||Math.hypot(P.tx-P.x,P.ty-P.y)>.6;
   P.stam=Math.max(0,Math.min(1,(P.stam??1)+(P.speed>80?-dt/13:dt*(P.speed<3?.14:.05))));
   if(P.stam<.03&&P.speed>80)P.exh=1;if(P.exh&&P.stam>.45)P.exh=0;
-  if(P.exh&&P.speed<3&&!(P.tiredT>0)){P.tiredT=5;if(LIFE.tcd<6){think('yo','cansado');LIFE.tcd=12;}}
+  /* agotado y con algo sólido cerca: va de espaldas y se apoya en ello a recuperar el aliento */
+  if(P.exh&&P.speed<3&&!(P.tiredT>0)&&!P.wr&&!P.joy){let bo=null,bg=40;for(const o of OBJ){if(!o.r||o.r<10)continue;const g=Math.hypot(P.x-o.x,P.y-o.y)-o.r;if(g<bg){bg=g;bo=o;}}
+    if(bo){const l=Math.hypot(P.x-bo.x,P.y-bo.y)||1,nx=(P.x-bo.x)/l,ny=(P.y-bo.y)/l;P.wr={t:7,arr:0};P.run=0;go(bo.x+nx*(bo.r+8),bo.y+ny*(bo.r+8),null,Math.atan2(-nx,ny));P.wr.yaw=Math.atan2(-nx,ny);if(LIFE.tcd<6){think('yo','apoyarse');LIFE.tcd=12;}}}
+  if(P.wr){if(!P.wr.arr&&P.speed<3&&Math.hypot(P.tx-P.x,P.ty-P.y)<3){P.wr.arr=1;P.tyaw=P.wr.yaw;}else if(!P.wr.arr&&(P.wr.lim=(P.wr.lim||0)+dt)>5)P.wr.t=0;if(P.wr.arr)P.wr.t-=dt;if(P.wr.t<=0||(P.wr.arr&&P.speed>4)||P.joy&&P.wr.arr){P.wr=null;P.exh=0;}}
+  P.lw=(P.lw||0)+(((P.wr&&P.wr.arr)?1:0)-(P.lw||0))*Math.min(1,dt*3);
+  if(P.exh&&P.speed<3&&!(P.tiredT>0)&&!P.wr){P.tiredT=5;if(LIFE.tcd<6){think('yo','cansado');LIFE.tcd=12;}}
   P.tiredT=(P.tiredT||0)-dt;P.tiredW=(P.tiredW||0)+((P.tiredT>0&&!wantsMove?1:0)-(P.tiredW||0))*Math.min(1,dt*4);
   if(wantsMove){P.sit=0;P.act=null;}if(P.act){const x0=P.act.t/P.act.d;P.act.t+=dt;const x1=P.act.t/P.act.d;if(P.act.k==='sneeze'&&x0<.56&&x1>=.56){antennaKick();P.bv=(P.bv||0)+28;if(LIFE.tcd<4){think('yo','estornudo');LIFE.tcd=12;}}if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
   const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
@@ -1160,6 +1165,7 @@ Object.assign(THINK,{
       molesto:['Vale, vale. Ya está. Ya me he reído.','Me vas a gastar la risa. Solo tengo una.','Uf… Suficiente. Necesito respirar.'],
       zzz:['Zzz…','Zzz… mmm… nave…','Zzzzz…','Zzz… cinco minutos más…'],
       despertar:['¡¿Eh?! ¡Estoy despierto! …Más o menos.','Uy… me he dormido de verdad. ¿Cuánto rato ha pasado?','Soñaba que volvía a casa. Qué pena despertar.'],
+      apoyarse:['Uf… un momento… aquí apoyado se está bien.','Pared, aguántame tú un rato.','Respira… respira… vale.'],
       semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
