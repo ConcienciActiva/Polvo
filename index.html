@@ -637,7 +637,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-1.2*(P.caut||0)*w,aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
+  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0),aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;
     const dY=ANK+y+lift-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
@@ -722,20 +722,23 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const ax=(vx-ANT.pvx)/Math.max(dt,1e-3),ay=(vy-ANT.pvy)/Math.max(dt,1e-3);ANT.pvx=vx;ANT.pvy=vy;
   const lv=(lift-ANT.pl)/Math.max(dt,1e-3);ANT.pl=lift;ANT.plv=lv;
   const k=70,d=4.2,fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),side=Math.sin(P.ph)*P.w*26,idle=Math.sin(t*1.7)*9+Math.sin(t*.63)*6;
-  ANT.vx+=(-k*ANT.x-d*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6)*dt;ANT.vy+=(-k*ANT.y-d*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6)*dt;
+  const pt=P.pt||0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt,Ty=(P.pdy||0)*5.6*pt,fr=1-.75*pt;
+  ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6*fr)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6*fr)*dt;
   ANT.vz+=(-k*1.4*ANT.z-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
-  const m=Math.hypot(ANT.x,ANT.y);if(m>4.5){ANT.x*=4.5/m;ANT.y*=4.5/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
+  const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
-function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<110?{o:best,d:bd}:null;}
+function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
 function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
     P.jv=(P.jv??J.v)+(J.v-(P.jv??J.v))*Math.min(1,dt*6);P.tx=P.x+P.jx*90;P.ty=P.y+P.jy*90;P.run=P.jv>60;}else{P.tx=P.x;P.ty=P.y;}P.antic=0;}else{P.jx=P.jy=P.jv=undefined;}
-  const nh=nearHot();P.caut=(P.caut||0)+((nh?1:0)-(P.caut||0))*Math.min(1,dt*3);P.look=nh?Math.atan2(-(nh.o.x-P.x),nh.o.y-P.y):null;
+  /* la antena apunta al lugar importante más cercano: empieza a notarlo a ~10 m y se queda fija al acercarse */
+  const nh=nearHot();P.look=null;{const st=nh?Math.max(0,Math.min(1,(300-nh.d)/170)):0;P.pt=(P.pt||0)+(st-(P.pt||0))*Math.min(1,dt*3);
+    if(nh&&st>0){const L=Math.hypot(nh.o.x-P.x,nh.o.y-P.y)||1;P.pdx=(nh.o.x-P.x)/L;P.pdy=(nh.o.y-P.y)/L;if(P.pid!==nh.o.id&&st>.15){P.pid=nh.o.id;ANT.vz+=30;}}else if(!nh)P.pid=null;}
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
-  if(P.antic>0)P.antic-=dt;const cap=Math.min(P.joy?(P.jv??P.joy.v):P.run?105:40,105-(105-32)*P.caut),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
+  if(P.antic>0)P.antic-=dt;const cap=P.joy?(P.jv??P.joy.v):P.run?105:40,want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
