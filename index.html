@@ -54,6 +54,15 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #thought{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 6px)) scale(.92);transform-origin:50% 100%;max-width:min(240px,36vw);font:600 clamp(12px,1.35vw,15px)/1.25 'Fredoka','Trebuchet MS',sans-serif;letter-spacing:.01em;background:rgba(255,253,247,.96);padding:.38em .8em .42em;border-radius:14px;color:#4a2f22;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:normal}
 #thought.on{opacity:1;transform:translate(-50%,calc(-100% - 6px)) scale(1)}
 #tag{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font:700 1.05em "Barlow Condensed",sans-serif;background:rgba(30,32,20,.88);border:1px solid var(--line);padding:.15em .6em;border-radius:3px;display:none;white-space:nowrap}
+#actb{position:absolute;right:1.2em;bottom:3.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;width:4.6em;height:4.6em;border-radius:50%;background:rgba(255,253,247,.95);color:#4a2f22;border:none;box-shadow:0 3px 12px rgba(0,0,0,.28);font:600 .9em 'Fredoka','Trebuchet MS',sans-serif;opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+#actb.on{opacity:1;transform:scale(1);pointer-events:auto}#actb .ai{font-size:1.6em;line-height:1}#actb .al{font-size:.8em}
+#bagb{position:relative}#bagn{position:absolute;top:-.45em;right:-.45em;min-width:1.35em;height:1.35em;border-radius:.7em;background:#e05a50;color:#fff;font:600 .65em/1.35em 'Fredoka',sans-serif;padding:0 .25em}
+#bagb.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.25)}}
+.flyi{position:fixed;left:0;top:0;font-size:28px;pointer-events:none;z-index:30}
+#bag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,8,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}#bag.on{opacity:1;pointer-events:auto}
+#bag .bagc{width:min(380px,88vw);max-height:70vh;overflow:auto;background:#fffdf7;color:#4a2f22;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:1em 1.1em;font:400 1em/1.3 'Fredoka','Trebuchet MS',sans-serif;transform:scale(.92);transition:transform .25s}#bag.on .bagc{transform:scale(1)}
+.bagh{display:flex;justify-content:space-between;align-items:center;font-size:1.2em;margin-bottom:.5em}#bagx{background:none;border:none;color:#4a2f22;font-size:1em;min-height:0;padding:.2em .4em}
+.bagi{display:flex;gap:.7em;align-items:center;padding:.55em 0;border-top:1px solid #efe6d6}.bic{font-size:1.9em}.bagi em{font-style:normal;opacity:.7}.bagi small{opacity:.8}.bage{opacity:.8;margin:.4em 0}
 #savei{position:absolute;right:1.1em;bottom:1em;font:600 .85em 'Fredoka','Trebuchet MS',sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;transition:opacity .6s;pointer-events:none}#savei.on{opacity:.85}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
@@ -73,7 +82,9 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><span>Arrastra para girar</span></div>
+  <button id="actb" aria-label="Recoger"><span class="ai"></span><span class="al">Recoger</span></button>
+  <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
+  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><span>Arrastra para girar</span></div>
   <div id="panel"><div id="log" aria-live="polite"></div><div id="skip">Toca para adelantar</div><div id="choices"></div></div>
   <div class="ov" id="end"><div><h2 id="endT">Fin</h2><p id="endP"></p><button id="again">Volver a empezar</button></div></div>
 </div></div>
@@ -934,7 +945,7 @@ function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*
 function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0,wave:0,flor:0,hide:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
   /* estornudo: se va hacia atrás tomando aire y de golpe ¡achís! hacia delante */
   let snz=0;if(a.k==='sneeze'){const ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);snz=x<.55?-.14*ss(x/.55):x<.6?-.14+.48*ss((x-.55)/.05):.34*(1-ss((x-.6)/.4));}
-  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,hide:a.k==='hide'?(x>.82?Math.max(0,1-(x-.82)/.06):Math.min(1,x/.12)):0,snz,sx:a.k==='sneeze'?x:-1};}
+  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:(a.k==='flor'||a.k==='pick')?e:0,hide:a.k==='hide'?(x>.82?Math.max(0,1-(x-.82)/.06):Math.min(1,x/.12)):0,snz,sx:a.k==='sneeze'?x:-1};}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14+Math.sin((P.sHop||0)*Math.PI)*8;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
@@ -976,7 +987,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   P.lw=(P.lw||0)+(((P.wr&&P.wr.arr)?1:0)-(P.lw||0))*Math.min(1,dt*3);
   if(P.exh&&P.speed<3&&!(P.tiredT>0)&&!P.wr){P.tiredT=5;if(LIFE.tcd<6){think('yo','cansado');LIFE.tcd=12;}}
   P.tiredT=(P.tiredT||0)-dt;P.tiredW=(P.tiredW||0)+((P.tiredT>0&&!wantsMove?1:0)-(P.tiredW||0))*Math.min(1,dt*4);
-  if(wantsMove){P.sit=0;P.act=null;}if(P.act){const x0=P.act.t/P.act.d;P.act.t+=dt;const x1=P.act.t/P.act.d;if(P.act.k==='sneeze'&&x0<.56&&x1>=.56){antennaKick();P.bv=(P.bv||0)+28;if(LIFE.tcd<4){think('yo','estornudo');LIFE.tcd=12;}}if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
+  if(wantsMove){P.sit=0;P.act=null;}if(P.act){const x0=P.act.t/P.act.d;P.act.t+=dt;const x1=P.act.t/P.act.d;if(P.act.k==='sneeze'&&x0<.56&&x1>=.56){antennaKick();P.bv=(P.bv||0)+28;if(LIFE.tcd<4){think('yo','estornudo');LIFE.tcd=12;}}if(P.act.k==='pick'&&x0<.5&&x1>=.5)collectItem(P.act.it);if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
   const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
   if(!wantsMove&&P.speed<3&&!P.act&&!P.sit&&!busyBody&&P.idle>6&&P.actCd<=0){
     if(P.idle>26){P.sit=1;if(LIFE.tcd<6){think('yo','sentarse');LIFE.tcd=14;}}
@@ -1272,6 +1283,10 @@ Object.assign(THINK,{
       semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
       equilibrio:['Equilibrio… equilibrio… vale, lo tengo.','Si me caigo de aquí no pasa nada. Pero no me caigo.'],
       agacharse:['Agachadito… agachadito… que no se me enganche la antena.','Un tejado de letras. Aquí debajo no llueve, supongo.'],
+      coge_piedrita:['Qué lisa. A la mochila.','Esta piedra tiene algo especial. No sé qué.','Para mi colección de cosas bonitas.'],
+      coge_semilla:['Una semilla. Algún día será un árbol.','La guardo. Quizás la plante en casa.','Pesa más de lo que parece.'],
+      coge_tornillo:['Un tornillo. Esto me puede servir para la nave.','Metal. ¡Justo lo que necesito!','Oxidado, pero aguantará.'],
+      coge_pluma:['Una pluma. Qué suave.','Algún pájaro va a echarla de menos.','Ligera como una nube pequeña.'],
       piedra:['Hop. Desde aquí arriba se ve todo un poco más.','Una piedra calentita. Me la quedo un rato.','Equilibrio de astronauta: perfecto. Casi.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
@@ -1316,8 +1331,50 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 
 /* =================== ARRANQUE =================== */
-reset();ui();resize();buildGround();const vm=buildScene();buildStones();dirtAll();buildAlien();
-window.__game={JUN,SGN,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+/* ---- objetos para recoger y mochila ---- */
+const ITEM_T={
+  piedrita:{n:'Piedrita lisa',ic:'🪨',d:'Suave como si la hubiera pulido un río que ya no existe.'},
+  semilla:{n:'Semilla',ic:'🌰',d:'Dura y pesada. Dentro duerme una planta entera.'},
+  tornillo:{n:'Tornillo viejo',ic:'🔩',d:'Oxidado pero entero. Algo de aquí sirvió para construir cosas.'},
+  pluma:{n:'Pluma',ic:'🪶',d:'Ligera, casi no pesa. Algún pájaro la perdió volando.'}};
+const ITEMS={list:[],near:null,inv:{},taken:new Set(),fly:[]};
+function buildItems(){let sd=7331;const r2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},RR=(a,b)=>a+r2()*(b-a);
+  const kinds=['piedrita','semilla','tornillo','pluma','piedrita','semilla','tornillo'];
+  const geo={piedrita:new THREE.IcosahedronGeometry(1.25,0).scale(1.2,.7,1),semilla:new THREE.SphereGeometry(1,10,8).scale(.9,1.25,.9),
+    tornillo:new THREE.CylinderGeometry(.42,.42,3.2,8).rotateZ(Math.PI/2),pluma:new THREE.ConeGeometry(.75,4.4,6).scale(1,1,.25).rotateZ(Math.PI/2)};
+  const head=new THREE.CylinderGeometry(.95,.95,.6,6).rotateZ(Math.PI/2).translate(1.7,0,0),cap=new THREE.SphereGeometry(.75,8,6,0,Math.PI*2,0,Math.PI/2).translate(0,.95,0);
+  const mat={piedrita:tm(0x86c9c2,{flatShading:true}),semilla:tm(0x8a5a2b),tornillo:tm(0x8f8a84,{flatShading:true}),pluma:tm(0xf3efe4,{side:THREE.DoubleSide}),head:tm(0xa66d47,{flatShading:true}),cap:tm(0x5e3d1f)};
+  const spk=new THREE.OctahedronGeometry(.55,0),spm=new THREE.MeshBasicMaterial({color:0xfffbe0,transparent:true,opacity:.9,depthWrite:false});
+  for(let k=0,id=0;k<600&&ITEMS.list.length<54;k++){const a=RR(0,6.28),r=Math.sqrt(r2())*640+50,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(nearObj(x,z,16)||stoneH(x,z)>0||ITEMS.list.some(o=>Math.hypot(o.x-x,o.z-z)<55))continue;
+    const kd=kinds[(r2()*kinds.length)|0],g=new THREE.Group(),m=new THREE.Mesh(geo[kd],mat[kd]);m.castShadow=true;g.add(m);
+    if(kd==='tornillo')g.add(new THREE.Mesh(head,mat.head));if(kd==='semilla')g.add(new THREE.Mesh(cap,mat.cap));
+    const y0=kd==='semilla'?1.2:kd==='pluma'?.35:kd==='tornillo'?.55:.7;m.position.y=0;g.children.forEach(c=>c.position.y=y0);
+    const sp=new THREE.Mesh(spk,spm.clone());sp.position.y=y0+3.2;g.add(sp);
+    g.position.set(x,hgt(x,z),z);g.rotation.y=RR(0,6.28);scene.add(g);ITEMS.list.push({id:id++,k:kd,x,z,g,sp,ph:RR(0,6.28),on:true});}}
+function itemDist(o){return Math.hypot(o.x-P.x,o.z-P.y);}
+function itemsStep(dt){let best=null,bd=30;for(const o of ITEMS.list){if(!o.on)continue;const d=itemDist(o);
+    if(d<520){o.sp.visible=true;const tw=.5+.5*Math.sin(t*3+o.ph);o.sp.scale.setScalar(.55+.6*tw);o.sp.material.opacity=.35+.6*tw;o.sp.rotation.y+=dt*2;o.sp.position.y=(o.k==='semilla'?1.2:.7)+3+Math.sin(t*1.7+o.ph)*.6;}else o.sp.visible=false;
+    if(d<bd){bd=d;best=o;}}
+  {const o=ITEMS.pend;if(o){if(!o.on||Math.hypot(P.tx-o.x,P.ty-o.z)>20)ITEMS.pend=null;else if(itemDist(o)<11||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<22)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;ITEMS.start();}}}
+  const busyPick=(P.act&&P.act.k==='pick')||ITEMS.pend;ITEMS.near=busyPick?null:best;const b=$('actb');
+  if(ITEMS.near&&!P.sleep){b.querySelector('.ai').textContent=ITEM_T[ITEMS.near.k].ic;b.classList.add('on');}else b.classList.remove('on');
+  for(let i=ITEMS.fly.length-1;i>=0;i--){const f=ITEMS.fly[i];f.t+=dt/.75;const e=f.t>=1?1:1-Math.pow(1-f.t,3);f.el.style.transform=`translate(${f.x0+(f.x1-f.x0)*e}px,${f.y0+(f.y1-f.y0)*e-Math.sin(e*Math.PI)*80}px) scale(${1.4-.6*e})`;
+    if(f.t>=1){f.el.remove();ITEMS.fly.splice(i,1);const bb=$('bagb');bb.classList.remove('bump');void bb.offsetWidth;bb.classList.add('bump');}}}
+function doAction(){const o=ITEMS.near;if(!o||(P.act&&P.act.k==='pick'))return;P.sit=0;
+  const start=()=>{P.tyaw=Math.atan2(-(o.x-P.x),o.z-P.y);P.act={k:'pick',t:0,d:1.35,it:o};};
+  ITEMS.start=start;const d=itemDist(o);if(d>12){ITEMS.pend=o;ITEMS.pt=0;go(o.x,o.z);}else{ITEMS.pend=null;start();}}
+function collectItem(o){if(!o||!o.on)return;o.on=false;o.g.visible=false;ITEMS.taken.add(o.id);ITEMS.inv[o.k]=(ITEMS.inv[o.k]||0)+1;SFX.pop();
+  const v=new THREE.Vector3(o.x,o.g.position.y+3,o.z).project(camera),el=document.createElement('div');el.className='flyi';el.textContent=ITEM_T[o.k].ic;document.body.appendChild(el);
+  const r=$('bagb').getBoundingClientRect();ITEMS.fly.push({el,t:0,x0:(v.x*.5+.5)*innerWidth-14,y0:(-v.y*.5+.5)*innerHeight-14,x1:r.left+r.width/2-14,y1:r.top+r.height/2-14});
+  bagUI();if(rnd()<.55)think('yo','coge_'+o.k);if(typeof saveGame==='function')setTimeout(()=>saveGame(0),50);}
+function bagUI(){const n=Object.values(ITEMS.inv).reduce((a,b)=>a+b,0),bd=$('bagn');bd.textContent=n;bd.style.display=n?'':'none';
+  const L=$('bagl');L.innerHTML='';const ks=Object.keys(ITEM_T).filter(k=>ITEMS.inv[k]);
+  if(!ks.length){L.innerHTML='<p class="bage">La mochila está vacía. Busca cosas pequeñas que brillen en el suelo.</p>';return;}
+  for(const k of ks){const T=ITEM_T[k],li=document.createElement('div');li.className='bagi';li.innerHTML=`<span class="bic">${T.ic}</span><span class="bt"><b>${T.n}</b> <em>×${ITEMS.inv[k]}</em><br><small>${T.d}</small></span>`;L.appendChild(li);}}
+function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
+reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
+window.__game={JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 /* ---------- sonido: todo generado aquí, sin archivos ---------- */
@@ -1413,19 +1470,24 @@ function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='
   /* el cuervo grazna al echar a volar */
   const C=LIFE.crow;if(C){if(C.st!==SND.crow&&C.st==='fly')SFX.caw();SND.crow=C.st;}}
 $('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});$('musb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('mus');});sndUI();
-addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
+addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});
+$('actb').addEventListener('click',e=>{e.stopPropagation();doAction();});$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
+$('bagx').addEventListener('click',e=>{e.stopPropagation();bagOpen(false);});$('bag').addEventListener('click',e=>{if(e.target.id==='bag')bagOpen(false);});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 /* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
 const SAVE={k:'polvo-save',t:0,play:0,dist:0,cue:0};
-function saveGame(cue){if(P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
+function saveGame(cue){if(P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
   if(cue){const el=$('savei');el.textContent='✓ Partida guardada';el.classList.add('on');clearTimeout(SAVE.cue);SAVE.cue=setTimeout(()=>el.classList.remove('on'),1600);}}
 function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}if(!d||d.v!==1||!isFinite(d.x)||!isFinite(d.y)||Math.abs(d.x)>1400||Math.abs(d.y)>1400)return false;
   P.x=P.tx=d.x;P.y=P.ty=d.y;if(isFinite(d.yaw))P.yaw=P.tyaw=P.hyaw=d.yaw;cam.x=P.x;cam.y=P.y;if(isFinite(d.ck)){snapTo(d.ck);cam.az=cam.taz;}if(isFinite(d.z))cam.z=cam.tz=Math.max(.3,Math.min(3,d.z));
-  if(d.th&&typeof d.th==='object')for(const k in d.th)if(isFinite(d.th[k]))TH.idx[k]=d.th[k];SAVE.play=+d.play||0;SAVE.dist=+d.dist||0;return true;}
+  if(d.th&&typeof d.th==='object')for(const k in d.th)if(isFinite(d.th[k]))TH.idx[k]=d.th[k];SAVE.play=+d.play||0;SAVE.dist=+d.dist||0;
+  if(d.inv&&typeof d.inv==='object')for(const k in ITEM_T)if(isFinite(d.inv[k])&&d.inv[k]>0)ITEMS.inv[k]=d.inv[k]|0;
+  if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}bagUI();return true;}
 function saveTick(dt){SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
 if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame});
 if(loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
-function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);
+function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);itemsStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
