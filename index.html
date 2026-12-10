@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Polvo de otro cielo</title>
 <meta name="theme-color" content="#0d110c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
    LAYOUT: escena 16:9 a pantalla completa; columna de diálogo translúcida a la derecha; HUD arriba a la izquierda. */
 :root{color-scheme:dark;--ink:#f1ead8;--mute:#b3aa94;--line:rgba(255,245,225,.16);--accent:#a9d68f;--red:#e0574a;--gold:#e6bb5c}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0d110c;color:var(--ink);overflow:hidden;font-family:Spectral,Georgia,serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d110c;color:var(--ink);overflow:hidden;font-family:Spectral,Georgia,serif;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wrap{position:fixed;inset:0;display:grid;place-items:center}
 #game{position:relative;width:min(100vw,233.33vh);height:min(42.86vw,100vh);container-type:size;overflow:hidden;background:#7b8a4a;font-size:clamp(12px,2.45cqh,19px);user-select:none;-webkit-user-select:none}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
@@ -635,7 +635,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0),aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
+  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-1.2*(P.caut||0)*w,aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;
     const dY=ANK+y+lift-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
@@ -708,7 +708,7 @@ function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o
   const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}return[x,y];}
 function go(x,y,then,face){[P.tx,P.ty]=collide(x,y);P.then=then||null;P.face=face??null;P.stuck=0;
   const dd=Math.hypot(P.tx-P.x,P.ty-P.y);P.run=dd>170||(P.run&&P.speed>40&&dd>60);if(P.run&&P.speed<5)P.antic=.17;}
-function puppetStep(dt){if(P.hyaw===undefined)Object.assign(P,{hyaw:P.yaw,lean:0,lv:0,pspeed:0});let dh=P.tyaw-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*16);
+function puppetStep(dt){if(P.hyaw===undefined)Object.assign(P,{hyaw:P.yaw,lean:0,lv:0,pspeed:0});let ht=P.tyaw;if(P.look!=null){let r=P.look-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<1.6)ht=P.yaw+Math.max(-1.05,Math.min(1.05,r));}let dh=ht-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*(P.look!=null?5:16));
   const acc=(P.speed-P.pspeed)/Math.max(dt,1e-3);P.pspeed=P.speed;const target=P.speed*.09+Math.max(-40,Math.min(40,acc))*.045;
   P.lv+=((target-P.lean)*120-P.lv*10)*dt;P.lean+=P.lv*dt;P.lean=Math.max(-4,Math.min(5,P.lean));}
 const ANT={x:0,y:0,z:0,vx:0,vy:0,vz:0,pvx:0,pvy:0,pl:0,plv:0};
@@ -722,8 +722,12 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const m=Math.hypot(ANT.x,ANT.y);if(m>4.5){ANT.x*=4.5/m;ANT.y*=4.5/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
-function move(dt){const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
-  if(P.antic>0)P.antic-=dt;const want=d>.6&&!(P.antic>0)?Math.min(P.run?105:40,d*2.8+10):0;P.mv=0;
+/* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
+function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<110?{o:best,d:bd}:null;}
+function move(dt){if(P.joy){if(P.joy.v){P.tx=P.x+P.joy.dx*90;P.ty=P.y+P.joy.dy*90;P.run=P.joy.v>60;}else{P.tx=P.x;P.ty=P.y;}P.antic=0;}
+  const nh=nearHot();P.caut=(P.caut||0)+((nh?1:0)-(P.caut||0))*Math.min(1,dt*3);P.look=nh?Math.atan2(-(nh.o.x-P.x),nh.o.y-P.y):null;
+  const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
+  if(P.antic>0)P.antic-=dt;const cap=Math.min(P.joy?P.joy.v:P.run?105:40,105-(105-32)*P.caut),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
@@ -748,21 +752,38 @@ function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)
 function pickHot(e){setRay(e);const hit=ray.intersectObjects(HOT,true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.ob)o=o.parent;return o?o.userData.ob:null;}
 function groundAt(e){setRay(e);const v=new THREE.Vector3();return ray.ray.intersectPlane(gplane,v)?[v.x,v.z]:null;}
 function snapTo(k){cam.k=k;cam.taz=Math.PI/4+k*Math.PI/2;}
-let down=null,drag=0;
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,k:cam.k};drag=0;cv.setPointerCapture?.(e.pointerId);$('tag').style.display='none';});
-cv.addEventListener('pointermove',e=>{if(down){const mx=e.clientX-down.x;if(Math.hypot(mx,e.clientY-down.y)>12)drag=1;
-    if(drag){const r=cv.getBoundingClientRect(),q=Math.max(-.85,Math.min(.85,-mx/(r.width*.35)));cam.taz=Math.PI/4+(down.k+q)*Math.PI/2;cv.style.cursor='grabbing';}return;}
-  if(e.pointerType!=='mouse')return;const h=pickHot(e),tg=$('tag');
+let down=null,drag=0;const PTR=new Map();let rot=null;
+/* joystick invisible: el dedo marca dirección y, según lo lejos que arrastres, la velocidad */
+function joyFrom(e){const mx=e.clientX-down.x,my=e.clientY-down.y,r=cv.getBoundingClientRect(),R=Math.min(r.width,r.height)*.22,m=Math.min(1,Math.hypot(mx,my)/R);
+  if(m<.12){P.joy={dx:0,dy:0,v:0};return;}const a=cam.az,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;
+  const wx=Math.cos(a)*ux+Math.sin(a)*uy,wz=-Math.sin(a)*ux+Math.cos(a)*uy,k=(m-.12)/.88;P.joy={dx:wx,dy:wz,v:22+83*k*k*(3-2*k)};}
+function startRot(x,btn){rot={x,k:cam.k};drag=0;if(P.joy)endJoy();}
+function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){go(P.x+j.dx*P.speed*.22,P.y+j.dy*P.speed*.22);}}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{PTR.set(e.pointerId,e.clientX);try{cv.setPointerCapture(e.pointerId);}catch(_){}$('tag').style.display='none';
+  if(PTR.size>=2||e.button===2||e.button===1){down=null;startRot([...PTR.values()].reduce((a,b)=>a+b,0)/PTR.size);return;}
+  down={x:e.clientX,y:e.clientY,id:e.pointerId};drag=0;});
+cv.addEventListener('pointermove',e=>{if(PTR.has(e.pointerId))PTR.set(e.pointerId,e.clientX);
+  if(rot){const ax=[...PTR.values()].reduce((a,b)=>a+b,0)/Math.max(1,PTR.size),r=cv.getBoundingClientRect(),q=Math.max(-.85,Math.min(.85,-(ax-rot.x)/(r.width*.35)));cam.taz=Math.PI/4+(rot.k+q)*Math.PI/2;cv.style.cursor='grabbing';return;}
+  if(down&&e.pointerId===down.id){if(!drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14&&!busy()&&!$('end').classList.contains('on')){drag=1;if(current.length){chEl.innerHTML='';current=[];}P.then=null;}
+    if(drag){joyFrom(e);cv.style.cursor='grabbing';}return;}
+  if(e.pointerType!=='mouse'||down)return;const h=pickHot(e),tg=$('tag');
   if(h){const v=new THREE.Vector3(h.x,(h.h||10)+4,h.y).project(camera),r=cv.getBoundingClientRect();tg.textContent=h.n;tg.style.left=((v.x+1)/2*r.width)+'px';tg.style.top=((1-v.y)/2*r.height)+'px';tg.style.display='block';cv.style.cursor='pointer';}
   else{tg.style.display='none';cv.style.cursor='crosshair';}});
-cv.addEventListener('pointerup',e=>{if(!down)return;const d=down,wasDrag=drag;down=null;drag=0;cv.style.cursor='crosshair';
-  if(wasDrag){const mx=e.clientX-d.x,r=cv.getBoundingClientRect(),q=-mx/(r.width*.35);snapTo(d.k+(q>.18?1:q<-.18?-1:0));return;}
+cv.addEventListener('pointerup',e=>{PTR.delete(e.pointerId);
+  if(rot){if(PTR.size===0){const ax=e.clientX,r=cv.getBoundingClientRect(),q=-(ax-rot.x)/(r.width*.35);snapTo(rot.k+(q>.18?1:q<-.18?-1:0));rot=null;cv.style.cursor='crosshair';}return;}
+  if(!down||e.pointerId!==down.id)return;const wasDrag=drag;down=null;drag=0;cv.style.cursor='crosshair';
+  if(wasDrag){endJoy();return;}
   if($('end').classList.contains('on'))return;if(busy()){skip();return;}
   const h=pickHot(e);
   if(h){if(current.length){chEl.innerHTML='';current=[];}
     go(h.st[0],h.st[1],null,Math.atan2(-(h.x-h.st[0]),h.y-h.st[1]));}
   else{const g=groundAt(e);if(!g)return;go(g[0],g[1]);}});
-cv.addEventListener('pointercancel',()=>{if(down)snapTo(down.k);down=null;drag=0;});
+cv.addEventListener('pointercancel',e=>{PTR.delete(e.pointerId);if(rot&&!PTR.size){snapTo(rot.k);rot=null;}if(down&&e.pointerId===down.id){if(drag)endJoy();down=null;drag=0;}});
+/* el navegador no hace zoom con doble toque ni pellizco */
+for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('button,a,input'))e.preventDefault();lastTouch=n;},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.target===cv)e.preventDefault();},{passive:false});
 game.addEventListener('pointerup',e=>{if(e.target===cv||e.target.closest('button')||e.target.closest('#sheet')||$('end').classList.contains('on'))return;if(busy())skip();});
 $('rl').addEventListener('click',()=>snapTo(cam.k-1));$('rr').addEventListener('click',()=>snapTo(cam.k+1));
 $('zi').addEventListener('click',()=>cam.tz=Math.min(3,cam.tz*1.25));$('zo').addEventListener('click',()=>cam.tz=Math.max(.3,cam.tz/1.25));
@@ -786,7 +807,7 @@ const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLig
 let last=performance.now();
 function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
   move(dt);typeTick(dt);
-  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*(down&&drag?14:7));cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
+  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*(rot?14:7));cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
   fadeStep(dt);grassStep(t,dt);poseAlien();render();requestAnimationFrame(frame);}
