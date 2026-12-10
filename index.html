@@ -659,7 +659,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3;A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex)*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -674,7 +674,9 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
-     {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
+     {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
+     {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
+      const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
     const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
@@ -701,7 +703,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   let op=1;if(E.b>=0){E.b+=ed;const q=E.b;op=q<.055?1-q/.055:q<.085?0:Math.min(1,(q-.085)/.09);if(q>.175){E.b=-1;if(E.dbl===1){E.dbl=2;E.nx=.12;}else E.dbl=0;}}
   /* hacia dónde miran las pupilas: al punto que le llama la atención, o pequeños saltos al azar */
   E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
-  if(P.eyesUp){E.tx=0;E.ty=.8;}
+  if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
   /* al fijar la vista en algo, microsaltos pequeñitos: la mirada nunca está muerta */
   E.mj=(E.mj??.4)-ed;if(E.mj<=0){E.mj=R(.25,.7);E.jx=P.look!=null||P.eyesUp?R(-.09,.09):0;E.jy=P.look!=null||P.eyesUp?R(-.06,.06):0;}
@@ -771,6 +773,7 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const pt=P.pt||0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt,Ty=(P.pdy||0)*5.6*pt,fr=1-.75*pt;
   ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6*fr)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6*fr)*dt;
   ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)-1.4*(P.curio||0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
+  {const wv=(P.wind||0)*(1-.75*(P.holdA||0)),fl=1+.35*Math.sin(t*13)+.2*Math.sin(t*21);ANT.vx+=GUST.dir.x*wv*190*fl*dt;ANT.vy+=GUST.dir.y*wv*190*fl*dt;ANT.vz+=(P.sky>0?1.2:0)*40*dt;}
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
@@ -785,6 +788,16 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     if(nh&&st>0){const L=Math.hypot(nh.o.x-P.x,nh.o.y-P.y)||1;P.pdx=(nh.o.x-P.x)/L;P.pdy=(nh.o.y-P.y)/L;if(P.pid!==nh.o.id&&st>.15){P.pid=nh.o.id;ANT.vz+=30;}}else if(!nh)P.pid=null;}
   if(P.gest){P.gest.t+=dt;if(P.gest.t>=P.gest.d)P.gest=null;}
   P.idle=P.speed<3?(P.idle||0)+dt:0;P.curCd=(P.curCd??2)-dt;
+  {/* viento: cuando el frente de la ráfaga le pasa por encima, se sujeta la antena y entorna los ojos */
+    const G=GUST,U=GRASS.u;let wa=0;if(G.on){const f=P.x*G.dir.x+P.y*G.dir.y-U.uGF.value;wa=Math.exp(-f*f/60000)*U.uGA.value;}
+    P.wind=(P.wind||0)+(wa-(P.wind||0))*Math.min(1,dt*4);const hold=P.wind>.3&&P.speed<75&&!(P.sitK>.1)&&!P.act&&!P.gest;
+    P.holdA=(P.holdA||0)+((hold?1:0)-(P.holdA||0))*Math.min(1,dt*(hold?6:3));
+    if(P.holdA>.8&&!P.windSaid&&LIFE.tcd<=0&&rnd()<.4){think('yo','viento');LIFE.tcd=16;}P.windSaid=P.wind>.1?(P.windSaid||P.holdA>.8):0;
+    /* al levantarse del suelo, se sacude el polvo */
+    if((P.pSit||0)>.05&&(P.sitK||0)<=.05&&!P.sit){P.shk=1.3;if(LIFE.tcd<=0&&rnd()<.3){think('yo','sacudirse');LIFE.tcd=14;}}P.pSit=P.sitK||0;P.shk=Math.max(0,(P.shk||0)-dt);
+    /* de vez en cuando, quieto, levanta la vista al cielo */
+    P.skyCd=(P.skyCd??R(10,20))-dt;P.sky=Math.max(0,(P.sky||0)-dt);
+    if(P.skyCd<=0&&(P.idle||0)>7&&!P.act&&!P.look&&!(P.tiredT>0)&&!LIFE.bf.some(b=>b.st!=='fly')){P.sky=R(2.2,3.4);P.skyCd=R(25,50);if(LIFE.tcd<=0&&rnd()<.35){think('yo','cielo');LIFE.tcd=16;}}}
   /* estados del cuerpo: cansancio tras correr, gestos al estar quieto, sentarse */
   const wantsMove=!!(P.joy&&P.joy.v)||Math.hypot(P.tx-P.x,P.ty-P.y)>.6;
   P.stam=Math.max(0,Math.min(1,(P.stam??1)+(P.speed>80?-dt/13:dt*(P.speed<3?.14:.05))));
@@ -798,7 +811,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     else{const k=rnd()<.5?'scratch':'stretch';P.act={k,t:0,d:k==='scratch'?1.9:2.6};if(LIFE.tcd<=0&&rnd()<.35){think('yo',k==='scratch'?'rascarse':'estirarse');LIFE.tcd=14;}}
     P.actCd=R(5,9);}
   P.sitK=Math.max(0,Math.min(1,(P.sitK||0)+(P.sit?dt/1.8:-dt/1.1)));P.sitUp=!P.sit&&P.sitK>0;P.sitW=P.sitK;P.sitT=P.sit?(P.sitT||0)+dt:0;
-  {const e=actEnv();P.lidCap=e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1;P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
+  {const e=actEnv();P.lidCap=Math.min(1-.45*(P.wind||0)*(P.holdA||0),e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1);P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
@@ -1011,6 +1024,9 @@ Object.assign(THINK,{
   yo:{cansado:['Uf… Mis tres pulmones no dan para más.','Correr en este planeta pesa el doble. O será que estoy blando.','Un momento… solo un momento… y sigo.'],
       sentarse:['Me siento un rato. El suelo está tibio.','Desde aquí abajo el mundo parece más grande. Y más tranquilo.','Descanso. Nadie me espera en ningún sitio.'],
       estirarse:['Mmmmh… Estirarse sienta bien en cualquier planeta.','Crac, crac. Tengo la espalda llena de viaje.'],
+      viento:['¡Uy! Que se me lleva la antena.','Este viento trae olores nuevos. Hierba, óxido… y algo dulce.','Agárrate, antena. Agárrate.'],
+      sacudirse:['Fuera polvo, fuera.','Me he llenado de tierra. Ahora huelo a planeta.'],
+      cielo:['Ese cielo… el mío era más morado.','Las nubes aquí son lentas. Como si no tuvieran a dónde ir.','En algún sitio de ahí arriba está mi casa.'],
       rascarse:['Hmm… ¿por dónde iba?','Me pica la antena. Señal de que algo va a pasar. O de que tengo polvo.']},
   cuervo:{huye:['¡Ay! Perdón, perdón. No quería asustarte.','Un pájaro negro. Me ha gritado algo antes de irse. Seguro que no era bonito.','Se ha ido volando hacia allá. Él sí sabe salir de aquí.'],
           vuelve:['El pájaro negro ha vuelto a su coche. Es su casa, supongo.','Ha vuelto. Me mira de reojo. Yo también a él.']},
@@ -1044,7 +1060,7 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
