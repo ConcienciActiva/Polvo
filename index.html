@@ -659,7 +659,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex)*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -676,6 +676,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
      {const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
@@ -797,6 +798,15 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     P.wind=(P.wind||0)+(wa-(P.wind||0))*Math.min(1,dt*4);const hold=P.wind>.3&&P.speed<75&&!(P.sitK>.1)&&!P.act&&!P.gest;
     P.holdA=(P.holdA||0)+((hold?1:0)-(P.holdA||0))*Math.min(1,dt*(hold?6:3));
     if(P.holdA>.8&&!P.windSaid&&LIFE.tcd<=0&&rnd()<.4){think('yo','viento');LIFE.tcd=16;}P.windSaid=P.wind>.1?(P.windSaid||P.holdA>.8):0;
+    /* tras una carrera: al pararse mira atrás; a veces le da hipo */
+    if(P.speed>80)P.runT=(P.runT||0)+dt;
+    if(P.speed<8&&(P.runT||0)>2.5){const sg=rnd()<.5?1:-1;if(rnd()<.6)P.glance={a:P.yaw+1.05*sg,t:1.4};if(P.runT>6&&rnd()<.3)P.hic={n:3+((rnd()*3)|0),cd:1.1,first:1};P.runT=0;}
+    if(P.speed>=8&&P.speed<=80)P.runT=Math.max(0,(P.runT||0)-dt*.5);
+    if(P.hic){if(P.speed>40)P.hic=null;else{P.hic.cd-=dt;if(P.hic.cd<=0){P.hic.cd=R(1.1,2);P.hic.n--;P.bv=(P.bv||0)+22;ANT.vz+=22;P.stl=Math.max(P.stl||0,.28);AL.ey&&(AL.ey.b=0);
+      if(P.hic.first&&LIFE.tcd<6){think('yo','hipo');LIFE.tcd=10;}P.hic.first=0;if(P.hic.n<=0)P.hic=null;}}}
+    /* corriendo mucho rato, de vez en cuando un tropezón */
+    P.stumCd=(P.stumCd??R(25,50))-(P.speed>90?dt:0);P.stum=Math.max(0,(P.stum||0)-dt);
+    if(P.stumCd<=0&&P.speed>90){P.stum=.75;P.stumCd=R(45,100);antennaKick();P.bv=(P.bv||0)-20;if(LIFE.tcd<6&&rnd()<.6){think('yo','tropiezo');LIFE.tcd=10;}}
     /* al levantarse del suelo, se sacude el polvo */
     if((P.pSit||0)>.05&&(P.sitK||0)<=.05&&!P.sit){P.shk=1.3;if(LIFE.tcd<=0&&rnd()<.3){think('yo','sacudirse');LIFE.tcd=14;}}P.pSit=P.sitK||0;P.shk=Math.max(0,(P.shk||0)-dt);
     /* de vez en cuando, quieto, levanta la vista al cielo */
@@ -828,7 +838,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   if(P.stl)P.stl=Math.max(0,P.stl-dt*1.6);
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
-  if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*Math.min(P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
+  if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
@@ -1029,6 +1039,8 @@ Object.assign(THINK,{
       sentarse:['Me siento un rato. El suelo está tibio.','Desde aquí abajo el mundo parece más grande. Y más tranquilo.','Descanso. Nadie me espera en ningún sitio.'],
       estirarse:['Mmmmh… Estirarse sienta bien en cualquier planeta.','Crac, crac. Tengo la espalda llena de viaje.'],
       viento:['¡Uy! Que se me lleva la antena.','Este viento trae olores nuevos. Hierba, óxido… y algo dulce.','Agárrate, antena. Agárrate.'],
+      hipo:['¡Hip! …Ay, no. ¡Hip!','Correr me da hipo. En mi planeta también me pasaba. ¡Hip!'],
+      tropiezo:['¡Uy! Casi.','Una raíz. Este planeta pone trampas.','¡Ups! Nadie lo ha visto. Nadie.'],
       estornudo:['¡ACHÍS! …Perdón, planeta.','¡Achís! Aquí el aire pica.','¡ACHÍS! Uy. Casi se me sale la antena.'],
       mano:['Mi mano. Con esta luz brilla un poco. En casa no brillaba.','Abro, cierro. Abro, cierro. Sigue funcionando.','Tengo tierra en los dedos. Es la primera vez que toco tierra de verdad.'],
       sacudirse:['Fuera polvo, fuera.','Me he llenado de tierra. Ahora huelo a planeta.'],
