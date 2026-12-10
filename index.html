@@ -637,8 +637,8 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const G=gaitSpec(P.speed),hipH=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0),aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
-  const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;
+  const SW=P.sitW||0,TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hipH=(1-SW)*(25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6)+SW*11.5,aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
+  const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w*(1-SW)+13*SW,y=f[1]*w*(1-SW),pt=f[2]*w*(1-SW)-.45*SW;
     const dY=ANK+y+lift-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
@@ -646,11 +646,14 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   leg.forEach((L,i)=>{const hip=V(L.s*5.5,22.5+drop,0),knee=hip.clone().add(L.k),ank=knee.clone().add(L.an);
     tubeSet(A.legs[i],[V(L.s*5,22.5+drop+6.5*Math.cos(L.a),-6.5*Math.sin(L.a)),hip,knee,ank,ank.clone().add(V(0,-2.6,.6))],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.x=L.pt;});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SW*(.1+.012*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3;A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
   const arm=[0,0];
-  for(const[i,s]of[[0,1],[1,-1]]){const ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
+  for(const[i,s]of[[0,1],[1,-1]]){let ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
       et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
+    {const sc=i===0?AC.scratch:0,st=AC.stretch;
+     bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
+     bt+=(.5-bt)*SW;et+=(.8-et)*SW;bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
     const b=M.b,eb=M.e;arm[i]=b;const ab=.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
@@ -677,7 +680,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   if(P.eyesUp){E.tx=0;E.ty=.8;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
   E.px+=(E.tx-E.px)*Math.min(1,ed*22);E.py+=(E.ty-E.py)*Math.min(1,ed*22);
-  const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;e.open.scale.y=lid;e.open.position.y=e.c.y*(1-lid);
+  op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;e.open.scale.y=lid;e.open.position.y=e.c.y*(1-lid);
     e.pu.position.set(e.T1.x*E.px,E.py,e.T1.z*E.px);}
   /* antena con su tilín */
   const yw=P.yaw+hd0-1.6*lead,lx=ANT.x*Math.cos(yw)+ANT.y*Math.sin(yw),lz=-ANT.x*Math.sin(yw)+ANT.y*Math.cos(yw);
@@ -735,10 +738,11 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const k=70,d=4.2,fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),side=Math.sin(P.ph)*P.w*26,idle=Math.sin(t*1.7)*9+Math.sin(t*.63)*6;
   const pt=P.pt||0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt,Ty=(P.pdy||0)*5.6*pt,fr=1-.75*pt;
   ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6*fr)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6*fr)*dt;
-  ANT.vz+=(-k*1.4*ANT.z-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
+  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
+function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0};}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
@@ -749,6 +753,20 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     if(nh&&st>0){const L=Math.hypot(nh.o.x-P.x,nh.o.y-P.y)||1;P.pdx=(nh.o.x-P.x)/L;P.pdy=(nh.o.y-P.y)/L;if(P.pid!==nh.o.id&&st>.15){P.pid=nh.o.id;ANT.vz+=30;}}else if(!nh)P.pid=null;}
   if(P.gest){P.gest.t+=dt;if(P.gest.t>=P.gest.d)P.gest=null;}
   P.idle=P.speed<3?(P.idle||0)+dt:0;P.curCd=(P.curCd??2)-dt;
+  /* estados del cuerpo: cansancio tras correr, gestos al estar quieto, sentarse */
+  const wantsMove=!!(P.joy&&P.joy.v)||Math.hypot(P.tx-P.x,P.ty-P.y)>.6;
+  P.stam=Math.max(0,Math.min(1,(P.stam??1)+(P.speed>80?-dt/13:dt*(P.speed<3?.14:.05))));
+  if(P.stam<.03&&P.speed>80)P.exh=1;if(P.exh&&P.stam>.45)P.exh=0;
+  if(P.exh&&P.speed<3&&!(P.tiredT>0)){P.tiredT=5;if(LIFE.tcd<6){think('yo','cansado');LIFE.tcd=12;}}
+  P.tiredT=(P.tiredT||0)-dt;P.tiredW=(P.tiredW||0)+((P.tiredT>0&&!wantsMove?1:0)-(P.tiredW||0))*Math.min(1,dt*4);
+  if(wantsMove){P.sit=0;P.act=null;}if(P.act){P.act.t+=dt;if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
+  const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
+  if(!wantsMove&&P.speed<3&&!P.act&&!P.sit&&!busyBody&&P.idle>6&&P.actCd<=0){
+    if(P.idle>26){P.sit=1;if(LIFE.tcd<6){think('yo','sentarse');LIFE.tcd=14;}}
+    else{const k=rnd()<.5?'scratch':'stretch';P.act={k,t:0,d:k==='scratch'?1.9:2.6};if(LIFE.tcd<=0&&rnd()<.35){think('yo',k==='scratch'?'rascarse':'estirarse');LIFE.tcd=14;}}
+    P.actCd=R(5,9);}
+  P.sitW=(P.sitW||0)+((P.sit?1:0)-(P.sitW||0))*Math.min(1,dt*2.2);P.sitT=P.sit?(P.sitT||0)+dt:0;
+  {const e=actEnv();P.lidCap=e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1;P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
@@ -761,7 +779,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   if(P.stl)P.stl=Math.max(0,P.stl-dt*1.6);
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
-  if(P.antic>0)P.antic-=dt;const cap=P.joy?(P.jv??P.joy.v):P.run?105:40,want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
+  if(P.antic>0)P.antic-=dt;const cap=((P.sitW||0)>.15?0:1)*Math.min(P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
@@ -926,6 +944,10 @@ const PARTS={
   semaforo:p=>p.y<32?'poste':p.z<.9?'caja':p.y>39?'rojo':p.y>36.3?'ambar':'verde',
   nave:p=>{const r=Math.hypot(p.x,p.z);return p.y<2.6&&r>12?'surco':r>15.5?'borde':r<7.6&&p.y>5.5?'cupula':'casco';}};
 Object.assign(THINK,{
+  yo:{cansado:['Uf… Mis tres pulmones no dan para más.','Correr en este planeta pesa el doble. O será que estoy blando.','Un momento… solo un momento… y sigo.'],
+      sentarse:['Me siento un rato. El suelo está tibio.','Desde aquí abajo el mundo parece más grande. Y más tranquilo.','Descanso. Nadie me espera en ningún sitio.'],
+      estirarse:['Mmmmh… Estirarse sienta bien en cualquier planeta.','Crac, crac. Tengo la espalda llena de viaje.'],
+      rascarse:['Hmm… ¿por dónde iba?','Me pica la antena. Señal de que algo va a pasar. O de que tengo polvo.']},
   cuervo:{huye:['¡Ay! Perdón, perdón. No quería asustarte.','Un pájaro negro. Me ha gritado algo antes de irse. Seguro que no era bonito.','Se ha ido volando hacia allá. Él sí sabe salir de aquí.'],
           vuelve:['El pájaro negro ha vuelto a su coche. Es su casa, supongo.','Ha vuelto. Me mira de reojo. Yo también a él.']},
   mariposa:{mira:['Una mariposa. Vuela como si no tuviera prisa por nada.','Alas de colores. Aquí todo lo que sobrevivió es pequeño y ligero.','¿Adónde va? A ningún sitio. Y le va bien.','Me sigue. O yo la sigo a ella. No está claro.'],
