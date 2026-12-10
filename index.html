@@ -239,6 +239,10 @@ function hgt(x,z){let h=16*Math.sin(x*.0042+1.3)*Math.cos(z*.0051-.4)+9*Math.sin
   h-=k*(7+2.5*Math.sin(x*.06)*Math.sin(z*.08));
   return h*(1-sst(1150,1380,Math.hypot(x,z)));}
 const onPath=(x,z,pad=0)=>Math.abs(z-pathZ(x))<pathW(x)+pad;
+/* piedras planas: se puede subir a ellas; el pie se apoya encima y el cuerpo sube con él */
+const STN=[],SG=new Map();
+function stoneH(x,z){const L=SG.get(Math.floor(x/60)+','+Math.floor(z/60));if(!L)return 0;let h=0;
+  for(const s of L){const dx=x-s.x,dz=z-s.z,u=(dx*s.c+dz*s.s)/s.rx,v=(-dx*s.s+dz*s.c)/s.rz,q=Math.hypot(u,v);if(q<1)h=Math.max(h,s.h*Math.min(1,(1-q)*4.5));}return h;}
 const GREENS=[0x5f9a3c,0x74ac44,0x4f8a36,0x86bb50,0x6aa242],GREENS_CSS=GREENS.map(c=>'#'+c.toString(16).padStart(6,'0'));
 const GMAP={d:null};
 /* ¿hay tierra (camino, calvas) en este punto? mira el color del suelo pintado */
@@ -323,7 +327,7 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
    while(k<NS&&tries<40000){tries++;const r=Math.sqrt(rr2())*860,a=RR(0,6.28),x=Math.cos(a)*r,z=Math.sin(a)*r;const dz=Math.abs(z-pathZ(x));if(dz<pathW(x)+24)continue;const tl=tallAt(x,z);if(tl<.15&&rr2()>.22)continue;
      d.position.set(x,hgt(x,z)-1,z);d.rotation.set(0,RR(0,6.28),0);const ws=RR(1.6,2.4);d.scale.set(ws,RR(20,30)*(1+tl*.5),ws);d.updateMatrix();sm.setMatrixAt(k,d.matrix);sm.setColorAt(k,col.setHex(SC2[(rr2()*4)|0]));
      const gc=groundRGB(x,z);sgr[k*3]=gc[0];sgr[k*3+1]=gc[1];sgr[k*3+2]=gc[2];k++;}
-   sm.count=k;sg.setAttribute('aGround',new THREE.InstancedBufferAttribute(sgr,3));sm.receiveShadow=true;sm.frustumCulled=false;sm.layers.set(L_FLOOR);scene.add(sm);GRASS.stalks=sm;}
+   sm.count=k;sg.setAttribute('aGround',new THREE.InstancedBufferAttribute(sgr,3));sm.receiveShadow=true;sm.frustumCulled=false;sm.layers.set(L_FLOOR);scene.add(sm);GRASS.stalks=sm;GRASS.mat=mat;}
   // flores pequeñas entre la hierba
   const fmat=new THREE.MeshToonMaterial({gradientMap:GM,flatShading:true});
   /* las flores se mecen con el viento y se apartan cuando pasa el alien */
@@ -594,6 +598,41 @@ function dirtify(mt){if(!mt||!mt.isMeshToonMaterial||mt.userData.dirt)return;mt.
 function dirtAll(){scene.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.layers.mask===(1<<L_ALIEN))return;(Array.isArray(m.material)?m.material:[m.material]).forEach(dirtify);});}
 const addW=(g,x,z,o={})=>add(g,x/WS,z/WS,{s:1,...o});
 function nearObj(x,z,pad){return OBJ.some(o=>Math.hypot(o.x-x,o.y-z)<(o.r||0)+pad);}
+function buildStones(){let sd=4021;const r2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},RR=(a,b)=>a+r2()*(b-a);
+  const cols=[0xa8a596,0x9c9a8b,0xb2ae9c,0xa0a393],near=[[0,0]];
+  for(let k=0;k<400&&STN.length<46;k++){const a=RR(0,6.28),r=Math.sqrt(r2())*660+60,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(onPath(x,z,16)||nearObj(x,z,22)||STN.some(o=>Math.hypot(o.x-x,o.z-z)<o.rx+26))continue;
+    const an=RR(0,6.28),s={x,z,rx:RR(11,18),rz:RR(8,13),h:RR(2.6,4.4),a:an,c:Math.cos(an),s:Math.sin(an),col:cols[(r2()*4)|0]};STN.push(s);
+    for(let i=Math.floor((x-19)/60);i<=Math.floor((x+19)/60);i++)for(let j=Math.floor((z-19)/60);j<=Math.floor((z+19)/60);j++){const kk=i+','+j;if(!SG.has(kk))SG.set(kk,[]);SG.get(kk).push(s);}}
+  const g=new THREE.CylinderGeometry(.9,1.06,1,9,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>0)p.setY(i,y+(r2()-.5)*.12);p.setX(i,p.getX(i)*(1+(r2()-.5)*.14));}g.computeVertexNormals();
+  const im=new THREE.InstancedMesh(g,tm(0xffffff,{flatShading:true}),STN.length),d=new THREE.Object3D(),col=new THREE.Color();
+  STN.forEach((s,i)=>{const gy=Math.min(hgt(s.x,s.z),hgt(s.x+s.c*s.rx,s.z+s.s*s.rx),hgt(s.x-s.c*s.rx,s.z-s.s*s.rx));s.g=hgt(s.x,s.z);
+    d.position.set(s.x,(gy-1.6+s.g+s.h)/2,s.z);d.rotation.set(0,-s.a,0);d.scale.set(s.rx,s.g+s.h-(gy-1.6),s.rz);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,col.setHex(s.col));});
+  im.castShadow=im.receiveShadow=true;scene.add(im);STN.mesh=im;
+  /* musgo encima, un poco descentrado */
+  const mg=new THREE.CylinderGeometry(.6,.66,.3,8),mm=new THREE.InstancedMesh(mg,tm(0xffffff,{flatShading:true}),STN.length),mc=[0x7fa64a,0x8db552,0x6f9a44];
+  STN.forEach((s,i)=>{const o=RR(-.2,.2);d.position.set(s.x+s.c*s.rx*o,s.g+s.h,s.z+s.s*s.rx*o);d.rotation.set(0,-s.a+RR(-.3,.3),0);d.scale.set(s.rx*RR(.55,.85),1,s.rz*RR(.5,.8));d.updateMatrix();mm.setMatrixAt(i,d.matrix);mm.setColorAt(i,col.setHex(mc[i%3]));});
+  mm.receiveShadow=true;scene.add(mm);
+  /* helechos a la sombra de árboles y muros, y tréboles en corros; usan el material de la hierba: viento, rastro y manos */
+  const mkGeo=f=>{const v=[];f(v);const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const n=new Float32Array(v.length);for(let i=1;i<n.length;i+=3)n[i]=1;g2.setAttribute('normal',new THREE.BufferAttribute(n,3));return g2;};
+  const fernG=mkGeo(v=>{for(let k=0;k<7;k++){const an=k/7*6.28+RR(-.3,.3),c=Math.cos(an),sn=Math.sin(an),L=RR(.75,1),pk=RR(.75,1);
+      const at=t=>{const r=t*L,y=pk*Math.sin(Math.min(1,t*1.25)*Math.PI*.62)-(t>.8?(t-.8)*1.2:0);return[r,Math.max(.05,y)];};
+      for(let j=0;j<8;j++){const t0=j/8,t1=(j+1)/8,[r0,y0]=at(t0),[r1,y1]=at(t1),w0=(.16*(1-t0)+.02)*(j%2?1.35:1),w1=(.16*(1-t1)+.02)*(j%2?1:1.35);
+        const P2=(r,y,w)=>[r*c-w*sn,y,r*sn+w*c];const a=P2(r0,y0,-w0),b=P2(r0,y0,w0),e=P2(r1,y1,w1),f2=P2(r1,y1,-w1);v.push(...a,...b,...e,...a,...e,...f2);}}});
+  const cloG=mkGeo(v=>{for(let k=0;k<5;k++){const ox=RR(-.8,.8),oz=RR(-.8,.8),y=RR(.45,.8),rot=RR(0,6.28);
+      for(let l=0;l<3;l++){const an=rot+l*2.094,c=Math.cos(an),sn=Math.sin(an),Q=(r,w)=>[ox+r*c-w*sn,y+r*.08,oz+r*sn+w*c];const o=Q(0,0),a=Q(.22,-.13),b=Q(.34,0),e=Q(.22,.13);v.push(...o,...a,...b,...o,...b,...e);}
+      v.push(ox-.03,0,oz,ox+.03,0,oz,ox,y,oz);}});
+  const spots=[];for(const o of OBJ){if(!o.m||!(o.r>=10))continue;spots.push(o);}
+  const plant=(geo,N,cols,place,sc,mat2)=>{const m=new THREE.InstancedMesh(geo,mat2||GRASS.mat,N),gr=new Float32Array(N*3);let k=0,tries=0;
+    while(k<N&&tries<N*40){tries++;const p=place();if(!p)continue;const[x,z]=p;if(onPath(x,z,10)||stoneH(x,z)>0||Math.hypot(x,z)>WALK)continue;
+      d.position.set(x,hgt(x,z)-.6,z);d.rotation.set(0,RR(0,6.28),0);const[sx,sy]=sc();d.scale.set(sx,sy,sx);d.updateMatrix();m.setMatrixAt(k,d.matrix);m.setColorAt(k,col.setHex(cols[(r2()*cols.length)|0]));
+      const gc=groundRGB(x,z);gr[k*3]=gc[0];gr[k*3+1]=gc[1];gr[k*3+2]=gc[2];k++;}
+    m.count=k;geo.setAttribute('aGround',new THREE.InstancedBufferAttribute(gr,3));m.receiveShadow=true;m.frustumCulled=false;m.layers.set(L_FLOOR);scene.add(m);return m;};
+  GRASS.ferns=plant(fernG,170,[0x4f8a3a,0x5c9a40,0x467e36,0x63a046],()=>{if(!spots.length)return null;const o=spots[(r2()*spots.length)|0],a=RR(0,6.28),r=o.r+RR(4,26);return[o.x+Math.cos(a)*r,o.y+Math.sin(a)*r];},()=>[RR(12,19),RR(11,17)]);
+  {let cx=0,cz=0,left=0;GRASS.clover=plant(cloG,900,[0x8fd264,0x9bdc6e,0x84c85c],()=>{if(left<=0){const x0=RR(-700,700),sd2=r2()<.5?-1:1;cx=x0;cz=pathZ(x0)+sd2*(pathW(x0)+RR(16,40));left=RR(12,24)|0;}left--;const a=RR(0,6.28),r=Math.sqrt(r2())*20;return[cx+Math.cos(a)*r,cz+Math.sin(a)*r];},()=>{const q=RR(4,5.5);return[q,RR(3,4.2)];},tm(0xffffff,{side:THREE.DoubleSide}));}
+  /* la hierba no atraviesa la piedra: las briznas de dentro se esconden */
+  const m4=new THREE.Matrix4(),v=new THREE.Vector3();for(const cm of [...(GRASS.chunks||[]),...(GRASS.stalks?[GRASS.stalks]:[])].flat()){if(!cm||!cm.isInstancedMesh)continue;let ch=0;
+    for(let i=0;i<cm.count;i++){cm.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);if(stoneH(v.x,v.z)>0){m4.makeScale(0,0,0);cm.setMatrixAt(i,m4);ch=1;}}if(ch)cm.instanceMatrix.needsUpdate=true;}}
 function buildCity(){
   // edificios: anillo cercano con enredaderas y horizonte lejano
   for(let k=0;k<11;k++){const a=k/11*Math.PI*2+R(-.15,.15),r=R(900,1180),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,200))continue;
@@ -694,8 +733,9 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
   const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
-  const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y),GD=[0,0];
-  for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(7,(hgt(wx,wz)-h0)/RS))*(1-SL);}
+  {const sH=stoneH(P.x,P.y);A.sh=(A.sh||0)+(sH-(A.sh||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(sH<(A.sh||0)?20:10)||1);}
+  const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
+  for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(12,(hgt(wx,wz)+stoneH(wx,wz)-h0)/RS))*(1-SL);}
   if(!A.gd)A.gd=[0,0];for(let i=0;i<2;i++)A.gd[i]+=(GD[i]-A.gd[i])*Math.min(1,Math.max(0,t-(A.lt??t))*14||1);
   const drop=hipH-22.5+lift+Math.min(0,A.gd[0],A.gd[1])*.85;
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;
@@ -773,7 +813,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   const dir=V(lx*2.68,13.5+ANT.z*2.2,lz*2.68),len=(13.5+ANT.z*1.1)*A.al;dir.setLength(len);const base=V(0,99.6,0),tip=base.clone().add(dir),mid=base.clone().add(V(0,len*.45,0)).lerp(tip,.25);
   tubeSet(A.ant,[base.clone().add(V(0,-2,0)),base,mid,tip],()=>.85);A.knob.position.copy(tip);
   /* sitio en el mundo */
-  A.root.position.set(P.x,hgt(P.x,P.y),P.y);A.root.rotation.y=-P.yaw+.12*(P.brushSide>0?1:-1)*(P.brush||0);
+  A.root.position.set(P.x,hgt(P.x,P.y)+(A.sh||0),P.y);A.root.rotation.y=-P.yaw+.12*(P.brushSide>0?1:-1)*(P.brush||0);
   const sc=(1-lift/45)*.41;A.shadow.position.set(P.x,.08,P.y);A.shadow.scale.set(13*sc,13*sc,1);}
 
 /* =================== CÁMARA ISOMÉTRICA DE 4 ESQUINAS =================== */
@@ -922,6 +962,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   if(P.stl)P.stl=Math.max(0,P.stl-dt*1.6);
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);wallSense(dx,dy,d,dt);
+  {const on=stoneH(P.x,P.y)>.5;P.stCd=Math.max(0,(P.stCd||0)-dt);if(on&&!P.onSt&&P.stCd<=0){P.stCd=40;if(rnd()<.35)think('yo','piedra');}P.onSt=on;}
   if(P.antic>0)P.antic-=dt;const cap=((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
   P.speed+=(want-P.speed)*Math.min(1,dt*(want>P.speed?(P.run?3.2:5):8));if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
@@ -1183,6 +1224,7 @@ Object.assign(THINK,{
       bu:['¡Bu! …No había nadie. Vale.','¡Sorpresa! …Para nadie.','¡Ja! …Bueno, me aburrí de esconderme.'],
       apoyarse:['Uf… un momento… aquí apoyado se está bien.','Pared, aguántame tú un rato.','Respira… respira… vale.'],
       semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
+      piedra:['Hop. Desde aquí arriba se ve todo un poco más.','Una piedra calentita. Me la quedo un rato.','Equilibrio de astronauta: perfecto. Casi.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
       pared:['¡Uy! Casi me la como.','Frena, frena… Vale. Aquí hay algo duro.','Las cosas de este planeta no se apartan.'],
       borde:['Hasta aquí. Más allá el polvo es demasiado espeso.','No… por ahí no. Algo me dice que no.'],
@@ -1226,8 +1268,8 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 
 /* =================== ARRANQUE =================== */
-reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+reset();ui();resize();buildGround();const vm=buildScene();buildStones();dirtAll();buildAlien();
+window.__game={think:(...a)=>think(...a),STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;
