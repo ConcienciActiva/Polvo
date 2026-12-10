@@ -646,11 +646,11 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   leg.forEach((L,i)=>{const hip=V(L.s*5.5,22.5+drop,0),knee=hip.clone().add(L.k),ank=knee.clone().add(L.an);
     tubeSet(A.legs[i],[V(L.s*5,22.5+drop+6.5*Math.cos(L.a),-6.5*Math.sin(L.a)),hip,knee,ank,ank.clone().add(V(0,-2.6,.6))],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.x=L.pt;});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;A.UB.scale.y=1+Math.sin(t*2.2)*.004*(1-w);A.pack.position.y=bb;
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
   const arm=[0,0];
-  for(const[i,s]of[[0,1],[1,-1]]){const ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge,
-      et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge;
+  for(const[i,s]of[[0,1],[1,-1]]){const ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
+      et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
     const b=M.b,eb=M.e;arm[i]=b;const ab=.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
@@ -673,7 +673,8 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   if(P.look!=null&&E.last!=null){let j=P.look-E.last;j=Math.atan2(Math.sin(j),Math.cos(j));if(Math.abs(j)>.6&&E.b<0&&E.nx>.4)E.b=0;}E.last=P.look;
   let op=1;if(E.b>=0){E.b+=ed;const q=E.b;op=q<.055?1-q/.055:q<.085?0:Math.min(1,(q-.085)/.09);if(q>.175){E.b=-1;if(E.dbl===1){E.dbl=2;E.nx=.12;}else E.dbl=0;}}
   /* hacia dónde miran las pupilas: al punto que le llama la atención, o pequeños saltos al azar */
-  E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
+  E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
+  if(P.eyesUp){E.tx=0;E.ty=.8;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
   E.px+=(E.tx-E.px)*Math.min(1,ed*22);E.py+=(E.ty-E.py)*Math.min(1,ed*22);
   const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;e.open.scale.y=lid;e.open.position.y=e.c.y*(1-lid);
@@ -751,10 +752,13 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
+    if(LIFE.on){for(const b of LIFE.bf){if(b.st!=='fly')continue;const ox=b.x-P.x,oy=b.y-P.y,dd=Math.hypot(ox,oy);if(dd<20||dd>220)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.3&&P.speed>3)continue;C.push([b.x,b.y,2.4*(1.2-dd/220),b]);}
+      const K=LIFE.crow;if(K.g.visible){const dd=Math.hypot(K.x-P.x,K.y-P.y);if(dd<380)C.push([K.x,K.y,1.6,K]);}}
     let pick=null;if(C.length&&Math.random()<.85){let tot=0;for(const c of C)tot+=c[2];let r=Math.random()*tot;for(const c of C){r-=c[2];if(r<=0){pick=c;break;}}}
     if(!pick&&P.idle>1.5){const a=P.yaw+(Math.random()*2-1)*1.1;pick=[P.x-Math.sin(a)*150,P.y+Math.cos(a)*150];}
-    if(pick)P.cur={x:pick[0],y:pick[1],t:1+Math.random()*1.8};else P.curCd=1;}
-  if(P.cur&&!P.glance)P.look=Math.atan2(-(P.cur.x-P.x),P.cur.y-P.y);
+    if(pick){P.cur={x:pick[0],y:pick[1],t:1+Math.random()*1.8,tgt:pick[3]};if(pick[3]&&pick[3].W&&!pick[3].head&&LIFE.tcd<=0&&rnd()<.4){think('mariposa','mira');LIFE.tcd=20;}}else P.curCd=1;}
+  P.lookUp=0;if(P.cur&&!P.glance){const c=P.cur.tgt||P.cur;P.look=Math.atan2(-(c.x-P.x),c.y-P.y);if(c.h!=null)P.lookUp=Math.max(0,Math.min(1,(c.h-hgt(P.x,P.y)-38)/50));}
+  if(P.stl)P.stl=Math.max(0,P.stl-dt*1.6);
   if(P.glance){P.glance.t-=dt;if(P.glance.t<=0)P.glance=null;else{P.look=P.glance.a;if(P.speed<3&&!P.joy){let r=P.glance.a-P.tyaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>1)P.tyaw+=r-Math.sign(r)*.9;}}}
   const dx=P.tx-P.x,dy=P.ty-P.y,d=Math.hypot(dx,dy);
   if(P.antic>0)P.antic-=dt;const cap=P.joy?(P.jv??P.joy.v):P.run?105:40,want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:d*2.8+10):0;P.mv=0;
@@ -783,6 +787,62 @@ function smokeStep(dt,ship){if(Math.random()<dt*3){let p=smoke.find(p=>!p.m.visi
   for(const p of smoke){if(!p.m.visible)continue;p.h+=55*dt;p.x+=13*dt;p.r=Math.min(30,p.r+6*dt);p.life-=dt*.8;if(p.life<=0){p.m.visible=false;continue;}
     p.m.position.set(p.x,p.h+shipO.m.position.y,p.y);p.m.scale.setScalar(p.r*Math.min(1,p.life));}}
 
+
+/* =================== VIDA: un cuervo en el coche y mariposas =================== */
+const LIFE={on:0,crow:null,bf:[],tcd:6};
+function crowModel(){const g=new THREE.Group(),k=0x1d1f24;
+  const b=M(new THREE.SphereGeometry(1,14,10),k,0,5,0);b.scale.set(3.2,3,5.5);g.add(b);
+  const head=new THREE.Group();head.position.set(0,8,4);g.add(head);head.add(M(new THREE.SphereGeometry(2.2,12,9),k));
+  const bk=M(new THREE.ConeGeometry(.75,3.2,6),0x3b3b38,0,-.3,3);bk.rotation.x=Math.PI/2;head.add(bk);
+  for(const s of[1,-1])head.add(M(new THREE.SphereGeometry(.38,6,5),0xd8d2b0,s*1.75,.5,1.2,{cast:false}));
+  const tl=M(box(2.6,.5,4.5),k,0,5.6,-6);tl.rotation.x=-.35;g.add(tl);
+  const W=[];for(const s of[1,-1]){const p=new THREE.Group();p.position.set(s*2.4,6.6,.3);p.add(M(box(7.5,.35,5),k,s*3.6,0,0));g.add(p);W.push(p);}
+  for(const s of[1,-1])g.add(M(cyl(.22,.22,3,5),0x3b3b38,s,1.4,.6));return{g,head,W};}
+function bfModel(c){const g=new THREE.Group(),mt=new THREE.MeshToonMaterial({color:c,gradientMap:GM,side:THREE.DoubleSide}),W=[];
+  for(const s of[1,-1]){const p=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.6).rotateX(-Math.PI/2).translate(s*1.45,0,.25),mt);p.add(m);g.add(p);W.push(p);}
+  const bd=M(cyl(.2,.2,2.4,5),0x2a2520,0,0,0,{cast:false});bd.rotation.x=Math.PI/2;g.add(bd);return{g,W};}
+function lifeInit(){LIFE.on=1;
+  const c=crowModel(),pp=carO.m.localToWorld(V(-3,12.05,2.2));scene.add(c.g);
+  LIFE.crow=Object.assign(c,{st:'perch',px:pp.x,py:pp.y,pz:pp.z,x:pp.x,y:pp.z,h:pp.y,yaw:R(0,6.28),hy:0,tm:1,peck:0,hop:0,v:V(0,0,0),pos:pp.clone(),t:0,away:0});
+  const cols=[0xf29a3a,0xf4f1e6,0xf2d24b,0x7fb6e8,0xe27aa8,0xf29a3a,0xf4f1e6,0xf2d24b];
+  for(let i=0;i<14;i++){const a=R(0,6.28),r=R(80,700),hx=Math.cos(a)*r-120,hz=Math.sin(a)*r+60,m=bfModel(cols[i%cols.length]);scene.add(m.g);
+    const p=V(hx,hgt(hx,hz)+R(8,22),hz);LIFE.bf.push(Object.assign(m,{home:V(hx,0,hz),p,v:V(0,0,0),tg:p.clone(),tm:0,ph:R(0,6.28),st:'fly',x:p.x,y:p.z,h:p.y,lt:0}));}}
+function wings(W,a){W[0].rotation.z=a;W[1].rotation.z=-a;}
+const KNOB=V(0,0,0);
+function lifeStep(dt){if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;
+  /* --- cuervo --- */
+  const C=LIFE.crow,g=C.g,dA=Math.hypot(P.x-C.px,P.y-C.pz),flee=()=>{const ax=C.pos.x-P.x,az=C.pos.z-P.y,n=Math.hypot(ax,az)||1;C.dir=[ax/n,az/n];C.st='fly';C.t=0;C.v.set(ax/n*50,80,az/n*50);
+      if(Math.hypot(P.x-C.pos.x,P.y-C.pos.z)<230){P.stl=1;P.bv=(P.bv||0)+30;antennaKick();P.cur={tgt:C,t:2.6};if(LIFE.tcd<3){think('cuervo','huye');LIFE.tcd=14;}}};
+  if(C.st==='perch'){C.tm-=dt;if(C.tm<=0){C.tm=R(.35,1.8);const r=rnd();if(r<.5)C.hy=R(-1.2,1.2);else if(r<.78)C.peck=.32;else{C.hop=.28;C.yaw+=R(-1.3,1.3);}}
+    C.peck=Math.max(0,C.peck-dt);C.hop=Math.max(0,C.hop-dt);C.head.rotation.y+=(C.hy-C.head.rotation.y)*Math.min(1,dt*20);C.head.rotation.x=C.peck>0?.9*Math.sin(C.peck/.32*Math.PI):0;
+    C.pos.set(C.px,C.py+(C.hop>0?Math.sin(C.hop/.28*Math.PI)*2.6:0),C.pz);g.rotation.set(0,C.yaw,0);W2(C,-1.25);if(dA<135)flee();}
+  else if(C.st==='fly'){C.t+=dt;const climb=C.pos.y<C.py+240;C.v.x+=(C.dir[0]*150-C.v.x)*dt*.8;C.v.z+=(C.dir[1]*150-C.v.z)*dt*.8;C.v.y+=((climb?70:0)-C.v.y)*dt*1.5;
+    C.pos.addScaledVector(C.v,dt);g.rotation.set(-C.v.y*.003,Math.atan2(C.v.x,C.v.z),0);wings(C.W,.15+.95*Math.sin(t*15));C.head.rotation.set(0,0,0);
+    if(C.t>11){C.st='away';g.visible=false;C.away=0;}}
+  else if(C.st==='away'){C.away=dA>430?C.away+dt:0;if(C.away>6){const a=R(0,6.28);C.pos.set(C.px+Math.cos(a)*1300,C.py+300,C.pz+Math.sin(a)*1300);g.visible=true;C.st='back';}}
+  else if(C.st==='back'){const tx=C.px-C.pos.x,ty=C.py-C.pos.y,tz=C.pz-C.pos.z,d=Math.hypot(tx,ty,tz),sp=Math.min(130,20+d*.6);C.v.set(tx/d*sp,ty/d*sp,tz/d*sp);C.pos.addScaledVector(C.v,dt);
+    g.rotation.set(0,Math.atan2(tx,tz),0);wings(C.W,d>140?.12+.15*Math.sin(t*3):.2+.9*Math.sin(t*14));
+    if(d<3){C.st='perch';C.yaw=g.rotation.y;C.pos.set(C.px,C.py,C.pz);if(Math.hypot(P.x-C.px,P.y-C.pz)<500&&LIFE.tcd<4){think('cuervo','vuelve');LIFE.tcd=14;}}
+    else if(dA<150)flee();}
+  g.position.copy(C.pos);C.x=C.pos.x;C.y=C.pos.z;C.h=C.pos.y;
+  /* --- mariposas --- */
+  AL.knob.getWorldPosition(KNOB);
+  for(const b of LIFE.bf){b.ph+=dt;
+    if(b.st==='land'){b.lt+=dt;b.p.copy(KNOB).y+=1.6;wings(b.W,.15+.55*(.5+.5*Math.sin(b.ph*2.2)));b.g.rotation.y+=dt*.3;
+      if(P.speed>6||b.lt>7){b.st='fly';b.tm=0;b.v.set(R(-20,20),30,R(-20,20));P.eyesUp=0;if(P.speed<6&&LIFE.tcd<6){think('mariposa','adios');LIFE.tcd=10;}}}
+    else{b.tm-=dt;if(b.tm<=0){b.tm=R(.8,2.6);if(b.st==='go'){}else{const hx=b.home.x+R(-90,90),hz=b.home.z+R(-90,90);b.tg.set(hx,hgt(hx,hz)+R(6,30),hz);}}
+      if(b.st==='go'){b.tg.copy(KNOB).y+=1.6;}
+      const dx=b.tg.x-b.p.x,dy=b.tg.y-b.p.y,dz=b.tg.z-b.p.z,dd=Math.hypot(dx,dy,dz)||1,sp=b.st==='go'?Math.min(32,dd*1.5+4):26;
+      b.v.x+=(dx/dd*sp-b.v.x)*dt*2.2+Math.sin(b.ph*5.3)*dt*40;b.v.z+=(dz/dd*sp-b.v.z)*dt*2.2+Math.cos(b.ph*4.1)*dt*40;b.v.y+=(dy/dd*sp-b.v.y)*dt*2.5+Math.sin(b.ph*7.7)*dt*55;
+      const ax=b.p.x-P.x,az=b.p.z-P.y,ad=Math.hypot(ax,az);if(b.st!=='go'&&ad<45&&P.speed>6){b.v.x+=ax/ad*90*dt;b.v.z+=az/ad*90*dt;b.v.y+=40*dt;}
+      b.p.addScaledVector(b.v,dt);const gy=hgt(b.p.x,b.p.z);if(b.p.y<gy+3)b.p.y=gy+3;
+      wings(b.W,.25+1.05*(.5+.5*Math.sin(b.ph*(b.st==='go'?16:20))));b.g.rotation.y=Math.atan2(b.v.x,b.v.z);
+      if(b.st==='go'&&dd<2.2){b.st='land';b.lt=0;P.eyesUp=1;P.cur=null;if(LIFE.tcd<8){think('mariposa','antena');LIFE.tcd=12;}}
+      if(b.st==='go'&&P.speed>6){b.st='fly';b.tm=0;}}
+    b.g.position.copy(b.p);b.x=b.p.x;b.y=b.p.z;b.h=b.p.y;}
+  /* si se queda quieto un rato, alguna mariposa viene a posarse en la antena */
+  if((P.idle||0)>5&&!LIFE.bf.some(b=>b.st!=='fly')&&rnd()<dt*.25){let best=null,bd=420;for(const b of LIFE.bf){const d=Math.hypot(b.p.x-P.x,b.p.z-P.y);if(d<bd){bd=d;best=b;}}if(best)best.st='go';}}
+function W2(C,a){C.W[0].rotation.z=a;C.W[1].rotation.z=-a;}
 /* ---------- entrada: tocar, hacer clic, arrastrar para girar ---------- */
 const ray=new THREE.Raycaster();ray.layers.set(L_OCC);const ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);placeCam();ray.setFromCamera(ndc,camera);}
@@ -865,6 +925,12 @@ const PARTS={
   maquina:p=>p.y>17.4?'techo':p.z>2.6&&p.x>1.9?'botones':p.z>2.6&&p.y<5?'bandeja':p.z>2.6?'cristal':'lateral',
   semaforo:p=>p.y<32?'poste':p.z<.9?'caja':p.y>39?'rojo':p.y>36.3?'ambar':'verde',
   nave:p=>{const r=Math.hypot(p.x,p.z);return p.y<2.6&&r>12?'surco':r>15.5?'borde':r<7.6&&p.y>5.5?'cupula':'casco';}};
+Object.assign(THINK,{
+  cuervo:{huye:['¡Ay! Perdón, perdón. No quería asustarte.','Un pájaro negro. Me ha gritado algo antes de irse. Seguro que no era bonito.','Se ha ido volando hacia allá. Él sí sabe salir de aquí.'],
+          vuelve:['El pájaro negro ha vuelto a su coche. Es su casa, supongo.','Ha vuelto. Me mira de reojo. Yo también a él.']},
+  mariposa:{mira:['Una mariposa. Vuela como si no tuviera prisa por nada.','Alas de colores. Aquí todo lo que sobrevivió es pequeño y ligero.','¿Adónde va? A ningún sitio. Y le va bien.','Me sigue. O yo la sigo a ella. No está claro.'],
+            antena:['Se ha posado en mi antena… No me muevo. No respiro.','Una mariposa en mi antena. Creo que me ha confundido con una flor.','Qué cosquillas. Quieto, quieto…'],
+            adios:['Se ha ido. Me ha dejado la antena oliendo a flores.','Adiós, pequeña. Vuelve cuando quieras.']}});
 const TH={el:null,t:0,idx:{}};
 function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return false;const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
   TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
@@ -892,11 +958,11 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),LIFE,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
-  move(dt);typeTick(dt);
+  move(dt);lifeStep(dt);typeTick(dt);
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
