@@ -680,7 +680,10 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
     const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize(),el=sh.clone().addScaledVector(d1,14);
     const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
-    tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+.55*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
+    /* mano: puño al correr fuerte, abierta con el susto o al tocar algo, suelta al andar */
+    const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch));
+    if(!A.hf)A.hf=[0,0];A.hf[i]+=(hT-A.hf[i])*Math.min(1,dtp*9);const fi=Math.max(0,A.hf[i]),op=Math.max(0,-A.hf[i]);
+    tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
   let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
   const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));A.U.rotation.y=tw+lead;hd=hd+tw-lead*.6;
@@ -706,13 +709,14 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* emociones en los ojos: sorpresa (ojos grandes, pupila chica), interés (pupila grande), concentración (entorna) */
   const gEnv=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,sur=Math.min(1,P.stl||0),cur=Math.max(gEnv,(P.pt||0)*.55,P.eyesUp?.7:0,P.cur&&P.cur.tgt&&P.cur.tgt.W?.5:0);
   const dT=1+.32*cur-.42*sur;E.dil=(E.dil??1)+(dT-(E.dil??1))*Math.min(1,ed*(dT<(E.dil??1)?14:3));
-  const wT=1+.14*sur+.04*cur;E.wd=(E.wd??1)+(wT-(E.wd??1))*Math.min(1,ed*(wT>(E.wd??1)?18:3));op*=1-.14*gEnv;
+  const wT=1+.14*sur+.04*cur;E.wd=(E.wd??1)+(wT-(E.wd??1))*Math.min(1,ed*(wT>(E.wd??1)?18:3));op*=1-.14*gEnv;P.curio=cur;
   op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;const sy=lid*E.wd,sx=E.wd;
     e.open.scale.set(sx,sy,1);e.open.position.set(e.c.x*(1-sx),e.c.y*(1-sy),0);
     const d=E.dil;e.pu.scale.setScalar(d);e.pu.position.set(e.T1.x*E.px/sx+e.pc.x*(1-d),E.py/sy+e.pc.y*(1-d),e.T1.z*E.px+e.pc.z*(1-d));}
   /* antena con su tilín */
   const yw=P.yaw+hd0-1.6*lead,lx=ANT.x*Math.cos(yw)+ANT.y*Math.sin(yw),lz=-ANT.x*Math.sin(yw)+ANT.y*Math.cos(yw);
-  const dir=V(lx*2.68,13.5+ANT.z*2.2,lz*2.68),len=13.5+ANT.z*1.1;dir.setLength(len);const base=V(0,99.6,0),tip=base.clone().add(dir),mid=base.clone().add(V(0,len*.45,0)).lerp(tip,.25);
+  {const sT=1-.24*Math.min(1,P.stl||0)+.07*(P.curio||0);A.al=(A.al??1)+(sT-(A.al??1))*Math.min(1,dtp*(sT<(A.al??1)?25:5));}
+  const dir=V(lx*2.68,13.5+ANT.z*2.2,lz*2.68),len=(13.5+ANT.z*1.1)*A.al;dir.setLength(len);const base=V(0,99.6,0),tip=base.clone().add(dir),mid=base.clone().add(V(0,len*.45,0)).lerp(tip,.25);
   tubeSet(A.ant,[base.clone().add(V(0,-2,0)),base,mid,tip],()=>.85);A.knob.position.copy(tip);
   /* sitio en el mundo */
   A.root.position.set(P.x,hgt(P.x,P.y),P.y);A.root.rotation.y=-P.yaw;
@@ -766,7 +770,7 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const k=70,d=4.2,fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),side=Math.sin(P.ph)*P.w*26,idle=Math.sin(t*1.7)*9+Math.sin(t*.63)*6;
   const pt=P.pt||0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt,Ty=(P.pdy||0)*5.6*pt,fr=1-.75*pt;
   ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*.9-fy*(side+idle))*2.6*fr)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*.9+fx*(side+idle))*2.6*fr)*dt;
-  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
+  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)-1.4*(P.curio||0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*140)*dt;
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
