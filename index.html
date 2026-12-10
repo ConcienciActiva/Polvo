@@ -243,6 +243,8 @@ const GREENS=[0x5f9a3c,0x74ac44,0x4f8a36,0x86bb50,0x6aa242],GREENS_CSS=GREENS.ma
 const GMAP={d:null};
 /* ¿hay tierra (camino, calvas) en este punto? mira el color del suelo pintado */
 function groundRGB(x,z){if(!GMAP.d)return[.3,.45,.15];const M=GMAP.M,i=Math.max(0,Math.min(M-1,Math.floor((x/GMAP.SZ+.5)*M))),j=Math.max(0,Math.min(M-1,Math.floor((z/GMAP.SZ+.5)*M))),o=(j*M+i)*4;return[0,1,2].map(c=>Math.pow(GMAP.d[o+c]/255,2.2));}
+/* ¿hierba alta aquí? (misma fórmula que al plantarla) */
+function tallAt(x,z){const dz=Math.abs(z-pathZ(x)),w=pathW(x);if(dz<w+20)return 0;return Math.max(0,Math.sin(x*.0061-.8)*Math.sin(z*.0057+1.9)-.35)*1.6;}
 function isDirt(x,z){if(!GMAP.d)return onPath(x,z);const M=GMAP.M,i=Math.floor((x/GMAP.SZ+.5)*M),j=Math.floor((z/GMAP.SZ+.5)*M);if(i<0||j<0||i>=M||j>=M)return false;
   const o=(j*M+i)*4,r=GMAP.d[o],g=GMAP.d[o+1];return r>g-6;}
 function buildGround(){const SZ=2800,N=2048,k=N/SZ,c=mkc(N,N),g=c.getContext('2d');g.setTransform(k,0,0,k,N/2,N/2);
@@ -266,14 +268,14 @@ function buildGround(){const SZ=2800,N=2048,k=N/SZ,c=mkc(N,N),g=c.getContext('2d
   const out=new THREE.Mesh(new THREE.RingGeometry(1370,16000,96,1).rotateX(-Math.PI/2),tm(0x78a446));out.position.y=-.3;out.receiveShadow=true;out.layers.set(L_FLOOR);scene.add(out);
   buildGrass();}
 /* hierba alta: matas de hojas que ondean con el viento en oleadas y se apartan al paso del alien */
-const GRASS={u:{uBack:{value:0},uTr:{value:Array.from({length:10},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
+const GRASS={u:{uHd:{value:new THREE.Vector4(0,0,-1e5,-1e5)},uHw:{value:0},uBack:{value:0},uTr:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
 function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Math.cos(ang),s=Math.sin(ang),P=(x,y)=>{const lx=x*wd+Math.sin(lean)*y*.5;return[ox+lx*c,y,oz+lx*s+lean*y*.25];};
     const a=P(-.5,0),b=P(.5,0),m1=P(-.36,.5),m2=P(.36,.5),t=P(.08,1);pos.push(...a,...b,...m2,...a,...m2,...m1,...m1,...m2,...t);};
   for(let i=0;i<6;i++)blade(i*1.05+R(-.3,.3),R(-.9,.9),R(-.9,.9),R(-.5,.5),R(.5,.75));
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const nor=new Float32Array(pos.length);for(let i=1;i<nor.length;i+=3)nor[i]=1;geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   const mat=new THREE.MeshToonMaterial({gradientMap:GM,side:THREE.DoubleSide});
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GRASS.u);
-    sh.vertexShader='attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[10];varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+    sh.vertexShader='attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[8];uniform vec4 uHd;uniform float uHw;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
       vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);float hh=clamp(position.y,0.,1.);vH=hh;float bend=hh*hh;
       float wv=sin(uTime*1.6+wp.x*.010+wp.z*.006)*.65+sin(uTime*2.7+wp.x*.029-wp.z*.017)*.22+.25;vWv=wv;vGr=aGround;
       vTint=.5+.5*sin(wp.x*.0031+sin(wp.z*.0023)*2.)*sin(wp.z*.0027-1.3+sin(wp.x*.0017));
@@ -281,8 +283,9 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
       float gf=dot(wp.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA*(.8+.2*sin(uTime*9.+wp.x*.05));wp.xz+=uGD*bend*gs*11.;wp.y-=bend*gs*3.;vH=min(1.,hh+gs*.25*hh);
       vec2 dd=wp.xz-uP.xz;float r=length(dd);float push=(1.-smoothstep(8.,46.,r))*bend;
       wp.xz+=dd/max(r,.001)*push*18.;wp.y-=push*hh*10.;
-      float fl=0.;for(int k=0;k<10;k++){vec2 q=wp.xz-uTr[k].xy;float rq=length(q);float a=(1.-smoothstep(6.,30.,rq))*uTr[k].w;if(a>fl){fl=a;}wp.xz+=q/max(rq,.001)*a*bend*9.;}
+      float fl=0.;for(int k=0;k<8;k++){vec2 q=wp.xz-uTr[k].xy;float rq=length(q);float a=(1.-smoothstep(6.,30.,rq))*uTr[k].w;if(a>fl){fl=a;}wp.xz+=q/max(rq,.001)*a*bend*9.;}
       wp.y-=fl*bend*hh*7.;vFl=fl;
+      for(int k=0;k<2;k++){vec2 hc=k==0?uHd.xy:uHd.zw;vec2 q=wp.xz-hc;float rq=length(q);float a=(1.-smoothstep(4.,20.,rq))*uHw*bend;wp.xz+=q/max(rq,.001)*a*14.;wp.y-=a*hh*4.;}
       vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
     sh.fragmentShader='uniform float uBack;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
   float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.12,.45,litK);
@@ -297,11 +300,11 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
    diffuseColor.rgb+=vec3(.13,.17,.03)*uBack*vH*vH*vH;
    diffuseColor.rgb*=1.-.12*vFl*(1.-vH);`);};
   mat.customProgramCacheKey=()=>'grass';
-  const N=17000,im=new THREE.InstancedMesh(geo,mat,N),d=new THREE.Object3D(),col=new THREE.Color(),GC=[0x8fc150,0x9ccb5a,0x82b648,0xadd468,0x94c455,0xb7d870];
-  let n=0;while(n<N){const near=n<13500,rr=near?Math.sqrt(rnd())*880:R(880,1380),a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;
+  const N=21000,im=new THREE.InstancedMesh(geo,mat,N),d=new THREE.Object3D(),col=new THREE.Color(),GC=[0x8fc150,0x9ccb5a,0x82b648,0xadd468,0x94c455,0xb7d870];
+  let n=0;while(n<N){const near=n<17000,rr=near?Math.sqrt(rnd())*880:R(880,1380),a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;
     const dz=Math.abs(z-pathZ(x)),w=pathW(x);if(dz<w-14&&rnd()<.93)continue;if(dz<w+6&&rnd()<.4)continue;
     // en manchas: zonas más altas y zonas más bajas, como un prado
-    const patch=.55+.45*Math.sin(x*.013+1.7)*Math.sin(z*.011-.6),h=(dz<w+20?R(5,10):R(9,19))*(.6+patch*.6);
+    const patch=.55+.45*Math.sin(x*.013+1.7)*Math.sin(z*.011-.6),tall=Math.max(0,Math.sin(x*.0061-.8)*Math.sin(z*.0057+1.9)-.35)*1.6,h=(dz<w+20?R(5,10):R(9,19)*(1+tall*.8))*(.6+patch*.6);
     d.position.set(x,hgt(x,z)-1,z);d.rotation.set(0,R(0,6.28),0);const ws=R(1.5,2.4);d.scale.set(ws,h,ws);d.updateMatrix();im.setMatrixAt(n,d.matrix);
     im.setColorAt(n,col.setHex(GC[(rnd()*GC.length)|0]));n++;}
   {const gr=new Float32Array(N*3);const m4=new THREE.Matrix4(),pp=new THREE.Vector3();for(let k=0;k<N;k++){im.getMatrixAt(k,m4);pp.setFromMatrixPosition(m4);const c=groundRGB(pp.x,pp.z);gr[k*3]=c[0];gr[k*3+1]=c[1];gr[k*3+2]=c[2];}
@@ -329,6 +332,9 @@ function gustInit(){const mt=new THREE.MeshBasicMaterial({color:0xf4f8ff,transpa
 function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;U.uP.value.set(P.x,0,P.y);
   {const fx=-Math.sin(cam.az),fz=-Math.cos(cam.az),sx=380,sz=-300,sl=Math.hypot(sx,sz);U.uBack.value=Math.max(0,(fx*sx+fz*sz)/sl)*.9+.1;}
   /* rastro: cada poco se guarda dónde pisó; la hierba aplastada se va levantando sola */
+  {const tl=tallAt(P.x,P.y),want=(tl>.25&&P.speed>5&&P.speed<80&&!(P.sitK>.1))?1:0;P.part=(P.part||0)+(want-(P.part||0))*Math.min(1,dt*4);
+   const fx=-Math.sin(P.yaw),fz=Math.cos(P.yaw),sx=Math.cos(P.yaw),sz=Math.sin(P.yaw),sw=Math.sin(P.ph||0)*5;
+   U.uHd.value.set(P.x+fx*(11+sw)+sx*8,P.y+fz*(11+sw)+sz*8,P.x+fx*(11-sw)-sx*8,P.y+fz*(11-sw)-sz*8);U.uHw.value=P.part;}
   GRASS.tt=(GRASS.tt||0)-dt;const tr=U.uTr.value;for(const q of tr)q.w=Math.max(0,q.w-dt*.22);
   if(GRASS.tt<=0&&P.speed>8){GRASS.tt=.12;GRASS.ti=((GRASS.ti||0)+1)%tr.length;tr[GRASS.ti].set(P.x,P.y,0,Math.min(1,.45+P.speed/140));}
   if(!G.on&&t>G.next){G.on=true;G.t=0;const a=R(-.5,.5)+(rnd()<.5?0:Math.PI);G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
@@ -700,17 +706,17 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
-     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const br=P.brace||0,bs=(P.brush||0)*((P.brushSide>0)===(i===0)?1:0);bt+=(1.42-bt)*br;et+=(.3-et)*br;bt+=(.6-bt)*bs;et+=(.22-et)*bs;}{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const pa=P.part||0,sw=Math.sin((P.ph||0)+(i?Math.PI:0));bt+=(1.0+.35*sw-bt)*pa;et+=(.45-.15*sw-et)*pa;}{const br=P.brace||0,bs=(P.brush||0)*((P.brushSide>0)===(i===0)?1:0);bt+=(1.42-bt)*br;et+=(.3-et)*br;bt+=(.6-bt)*bs;et+=(.22-et)*bs;}{const se=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;bt+=(-.25-bt)*se;et+=(.08-et)*se;}{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
     if(!A.as)A.as=[{b:0,bv:0,e:.22,ev:0},{b:0,bv:0,e:.22,ev:0}];const M=A.as[i],dd=Math.min(dtp,.05);
     M.bv+=((bt-M.b)*260-M.bv*21)*dd;M.b+=M.bv*dd;M.ev+=((et-M.e)*150-M.ev*15)*dd;M.e+=M.ev*dd;if(!dd){M.b=bt;M.e=et;}
-    const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+(P.brush||0)*((P.brushSide>0)===(i===0)?.8:0)+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
+    const b=M.b,eb=M.e;arm[i]=b;const ab=.34*SL+.55*(P.part||0)+(P.brush||0)*((P.brushSide>0)===(i===0)?.8:0)+.17+.1*G.g*w-.12*Math.max(0,b)*G.g*w+Math.abs(P.bank||0)*.5*w;
     const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize(),el=sh.clone().addScaledVector(d1,14);
     const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     /* mano: puño al correr fuerte, abierta con el susto o al tocar algo, suelta al andar */
-    const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch-1.2*(P.brace||0)-(P.brush||0)*((P.brushSide>0)===(i===0)?1.1:0)-(i===1?AC.hand*(1.2-1.9*Math.max(0,Math.sin(t*2.6))):0)-(i===0?1.2*AC.wave:0)));
+    const gE=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,hT=Math.max(-1,Math.min(1,G.g*w*.9+.35*TW-1.2*(P.stl||0)-(i===0?1.1*gE:0)-.6*AC.stretch-1.2*(P.brace||0)-(P.part||0)-(P.brush||0)*((P.brushSide>0)===(i===0)?1.1:0)-(i===1?AC.hand*(1.2-1.9*Math.max(0,Math.sin(t*2.6))):0)-(i===0?1.2*AC.wave:0)));
     if(!A.hf)A.hf=[0,0];A.hf[i]+=(hT-A.hf[i])*Math.min(1,dtp*9);const fi=Math.max(0,A.hf[i]),op=Math.max(0,-A.hf[i]);
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
