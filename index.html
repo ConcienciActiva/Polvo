@@ -300,16 +300,17 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
    diffuseColor.rgb+=vec3(.13,.17,.03)*uBack*vH*vH*vH;
    diffuseColor.rgb*=1.-.12*vFl*(1.-vH);`);};
   mat.customProgramCacheKey=()=>'grass';
-  const N=21000,im=new THREE.InstancedMesh(geo,mat,N),d=new THREE.Object3D(),col=new THREE.Color(),GC=[0x8fc150,0x9ccb5a,0x82b648,0xadd468,0x94c455,0xb7d870];
+  /* la hierba va en trozos de 420×420: la cámara solo dibuja los que ve */
+  const N=21000,CS=420,CH=new Map(),d=new THREE.Object3D(),col=new THREE.Color(),GC=[0x8fc150,0x9ccb5a,0x82b648,0xadd468,0x94c455,0xb7d870];
   let n=0;while(n<N){const near=n<17000,rr=near?Math.sqrt(rnd())*880:R(880,1380),a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;
     const dz=Math.abs(z-pathZ(x)),w=pathW(x);if(dz<w-14&&rnd()<.93)continue;if(dz<w+6&&rnd()<.4)continue;
     // en manchas: zonas más altas y zonas más bajas, como un prado
     const patch=.55+.45*Math.sin(x*.013+1.7)*Math.sin(z*.011-.6),tall=Math.max(0,Math.sin(x*.0061-.8)*Math.sin(z*.0057+1.9)-.35)*1.6,h=(dz<w+20?R(5,10):R(9,19)*(1+tall*.8))*(.6+patch*.6);
-    d.position.set(x,hgt(x,z)-1,z);d.rotation.set(0,R(0,6.28),0);const ws=R(1.5,2.4);d.scale.set(ws,h,ws);d.updateMatrix();im.setMatrixAt(n,d.matrix);
-    im.setColorAt(n,col.setHex(GC[(rnd()*GC.length)|0]));n++;}
-  {const gr=new Float32Array(N*3);const m4=new THREE.Matrix4(),pp=new THREE.Vector3();for(let k=0;k<N;k++){im.getMatrixAt(k,m4);pp.setFromMatrixPosition(m4);const c=groundRGB(pp.x,pp.z);gr[k*3]=c[0];gr[k*3+1]=c[1];gr[k*3+2]=c[2];}
-   geo.setAttribute('aGround',new THREE.InstancedBufferAttribute(gr,3));}
-  im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;im.layers.set(L_FLOOR);scene.add(im);
+    d.position.set(x,hgt(x,z)-1,z);d.rotation.set(0,R(0,6.28),0);const ws=R(1.5,2.4);d.scale.set(ws,h,ws);d.updateMatrix();const ck=Math.floor(x/CS)+','+Math.floor(z/CS);let cb=CH.get(ck);if(!cb){cb={m:[],c:[],g:[]};CH.set(ck,cb);}
+    cb.m.push(d.matrix.clone());cb.c.push(GC[(rnd()*GC.length)|0]);const gc=groundRGB(x,z);cb.g.push(gc[0],gc[1],gc[2]);n++;}
+  GRASS.chunks=[];for(const cb of CH.values()){const k=cb.m.length,g2=geo.clone(),cm=new THREE.InstancedMesh(g2,mat,k);
+    for(let i=0;i<k;i++){cm.setMatrixAt(i,cb.m[i]);cm.setColorAt(i,col.setHex(cb.c[i]));}g2.setAttribute('aGround',new THREE.InstancedBufferAttribute(new Float32Array(cb.g),3));
+    cm.computeBoundingSphere();cm.boundingSphere.radius+=40;cm.receiveShadow=true;cm.castShadow=false;cm.frustumCulled=true;cm.layers.set(L_FLOOR);cm.userData.full=k;scene.add(cm);GRASS.chunks.push(cm);}
   // flores pequeñas entre la hierba
   const fmat=new THREE.MeshToonMaterial({gradientMap:GM,flatShading:true});
   /* las flores se mecen con el viento y se apartan cuando pasa el alien */
@@ -1190,7 +1191,10 @@ reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien()
 window.__game={think:(...a)=>think(...a),HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
-function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
+function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;
+  /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
+  if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
+    if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
   move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);shieldStep(dt);typeTick(dt);
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
