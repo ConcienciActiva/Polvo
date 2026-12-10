@@ -281,7 +281,7 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
       vTint=.5+.5*sin(wp.x*.0031+sin(wp.z*.0023)*2.)*sin(wp.z*.0027-1.3+sin(wp.x*.0017));
       wp.x+=bend*wv*3.2;wp.z+=bend*wv*1.4;
       float gf=dot(wp.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA*(.8+.2*sin(uTime*9.+wp.x*.05));wp.xz+=uGD*bend*gs*11.;wp.y-=bend*gs*3.;vH=min(1.,hh+gs*.25*hh);
-      vec2 dd=wp.xz-uP.xz;float r=length(dd);float push=(1.-smoothstep(8.,46.,r))*bend;
+      vec2 dd=wp.xz-uP.xz;float r=length(dd);float push=(1.-smoothstep(8.,46.,r))*bend*(1.-uP.y);
       wp.xz+=dd/max(r,.001)*push*18.;wp.y-=push*hh*10.;
       float fl=0.;for(int k=0;k<8;k++){vec2 q=wp.xz-uTr[k].xy;float rq=length(q);float a=(1.-smoothstep(6.,30.,rq))*uTr[k].w;if(a>fl){fl=a;}wp.xz+=q/max(rq,.001)*a*bend*9.;}
       wp.y-=fl*bend*hh*7.;vFl=fl;
@@ -343,7 +343,7 @@ const GUST={next:4,on:false,t:0,dir:new THREE.Vector2(1,0),streaks:[]};
 function gustInit(){const mt=new THREE.MeshBasicMaterial({color:0xf4f8ff,transparent:true,opacity:0,depthWrite:false,fog:false});
   for(let i=0;i<14;i++){const pts=[];const L=R(160,300),amp=R(6,16),ph=R(0,6);for(let k=0;k<=24;k++){const u=k/24;pts.push(v3(u*L,Math.sin(u*7+ph)*amp*.5,Math.sin(u*5+ph)*amp+(u>.7?Math.sin((u-.7)*20)*amp*1.4:0)));}
     const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,1.3,4),mt.clone());m.visible=false;m.layers.set(L_FLOOR);scene.add(m);GUST.streaks.push({m,off:R(-500,500),lag:R(-200,120),h:R(30,90),L});}}
-function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;U.uP.value.set(P.x,0,P.y);
+function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&&P.act.k==='hide'&&P.act.t>.5&&P.act.t/P.act.d<.83;P.hdK=(P.hdK||0)+((hd?1:0)-(P.hdK||0))*Math.min(1,(GRASS.dtl||.016)*2.5);U.uP.value.set(P.x,P.hdK*.85,P.y);}
   {const fx=-Math.sin(cam.az),fz=-Math.cos(cam.az),sx=380,sz=-300,sl=Math.hypot(sx,sz);U.uBack.value=Math.max(0,(fx*sx+fz*sz)/sl)*.9+.1;}
   /* rastro: cada poco se guarda dónde pisó; la hierba aplastada se va levantando sola */
   {const tl=tallAt(P.x,P.y),want=(tl>.25&&P.speed>5&&P.speed<80&&!(P.sitK>.1))?1:0;P.part=(P.part||0)+(want-(P.part||0))*Math.min(1,dt*4);
@@ -692,7 +692,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y),GD=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(7,(hgt(wx,wz)-h0)/RS))*(1-SL);}
@@ -709,7 +709,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0)-(P.sleep?.1:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex+(P.sleep?.9:0))*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -853,10 +853,10 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
-function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0,wave:0,flor:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
+function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0,wave:0,flor:0,hide:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
   /* estornudo: se va hacia atrás tomando aire y de golpe ¡achís! hacia delante */
   let snz=0;if(a.k==='sneeze'){const ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);snz=x<.55?-.14*ss(x/.55):x<.6?-.14+.48*ss((x-.55)/.05):.34*(1-ss((x-.6)/.4));}
-  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,snz,sx:a.k==='sneeze'?x:-1};}
+  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,hide:a.k==='hide'?(x>.82?Math.max(0,1-(x-.82)/.06):Math.min(1,x/.12)):0,snz,sx:a.k==='sneeze'?x:-1};}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
@@ -891,6 +891,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   P.stam=Math.max(0,Math.min(1,(P.stam??1)+(P.speed>80?-dt/13:dt*(P.speed<3?.14:.05))));
   if(P.stam<.03&&P.speed>80)P.exh=1;if(P.exh&&P.stam>.45)P.exh=0;
   /* agotado y con algo sólido cerca: va de espaldas y se apoya en ello a recuperar el aliento */
+  if(P.act&&P.act.k==='hide'&&!P.act.bu&&P.act.t/P.act.d>.83){P.act.bu=1;antennaKick();P.stl=Math.max(P.stl||0,.35);think('yo','bu');LIFE.tcd=12;}
   if(P.exh&&P.speed<3&&!(P.tiredT>0)&&!P.wr&&!P.joy){let bo=null,bg=40;for(const o of OBJ){if(!o.r||o.r<10)continue;const g=Math.hypot(P.x-o.x,P.y-o.y)-o.r;if(g<bg){bg=g;bo=o;}}
     if(bo){const l=Math.hypot(P.x-bo.x,P.y-bo.y)||1,nx=(P.x-bo.x)/l,ny=(P.y-bo.y)/l;P.wr={t:7,arr:0};P.run=0;go(bo.x+nx*(bo.r+8),bo.y+ny*(bo.r+8),null,Math.atan2(-nx,ny));P.wr.yaw=Math.atan2(-nx,ny);if(LIFE.tcd<6){think('yo','apoyarse');LIFE.tcd=12;}}}
   if(P.wr){if(!P.wr.arr&&P.speed<3&&Math.hypot(P.tx-P.x,P.ty-P.y)<3){P.wr.arr=1;P.tyaw=P.wr.yaw;}else if(!P.wr.arr&&(P.wr.lim=(P.wr.lim||0)+dt)>5)P.wr.t=0;if(P.wr.arr)P.wr.t-=dt;if(P.wr.t<=0||(P.wr.arr&&P.speed>4)||P.joy&&P.wr.arr){P.wr=null;P.exh=0;}}
@@ -901,7 +902,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
   if(!wantsMove&&P.speed<3&&!P.act&&!P.sit&&!busyBody&&P.idle>6&&P.actCd<=0){
     if(P.idle>26){P.sit=1;if(LIFE.tcd<6){think('yo','sentarse');LIFE.tcd=14;}}
-    else{let fl=null,fd=38;for(const f of FLW){const d=Math.hypot(f[0]-P.x,f[1]-P.y);if(d<fd&&d>6){fd=d;fl=f;}}const r=rnd(),k=fl&&r<.45?'flor':r<.6?'scratch':r<.72?'stretch':r<.88?'hand':'sneeze';if(k==='flor'){P.tyaw=Math.atan2(-(fl[0]-P.x),fl[1]-P.y);}P.act={k,t:0,d:{scratch:1.9,stretch:2.6,hand:3.4,sneeze:1.7,flor:4.2}[k]};if(k!=='sneeze'&&LIFE.tcd<=0&&rnd()<(k==='flor'?.7:.4)){think('yo',{scratch:'rascarse',stretch:'estirarse',hand:'mano',flor:'flor'}[k]);LIFE.tcd=14;}}
+    else{let fl=null,fd=38;for(const f of FLW){const d=Math.hypot(f[0]-P.x,f[1]-P.y);if(d<fd&&d>6){fd=d;fl=f;}}const r=rnd(),k=tallAt(P.x,P.y)>.35&&rnd()<.5?'hide':fl&&r<.45?'flor':r<.6?'scratch':r<.72?'stretch':r<.88?'hand':'sneeze';if(k==='flor'){P.tyaw=Math.atan2(-(fl[0]-P.x),fl[1]-P.y);}P.act={k,t:0,d:{scratch:1.9,stretch:2.6,hand:3.4,sneeze:1.7,flor:4.2,hide:6.5}[k]};if(k!=='sneeze'&&LIFE.tcd<=0&&rnd()<(k==='flor'?.7:.4)){think('yo',{scratch:'rascarse',stretch:'estirarse',hand:'mano',flor:'flor',hide:'esconderse'}[k]);LIFE.tcd=14;}}
     P.actCd=R(5,9);}
   P.sitK=Math.max(0,Math.min(1,(P.sitK||0)+(P.sit?dt/1.8:-dt/1.1)));P.sitUp=!P.sit&&P.sitK>0;P.sitW=P.sitK;P.sitT=P.sit?(P.sitT||0)+dt:0;
   /* sentado mucho rato le entra sueño: cabecea despacio y se despierta de golpe */
@@ -1178,6 +1179,8 @@ Object.assign(THINK,{
       molesto:['Vale, vale. Ya está. Ya me he reído.','Me vas a gastar la risa. Solo tengo una.','Uf… Suficiente. Necesito respirar.'],
       zzz:['Zzz…','Zzz… mmm… nave…','Zzzzz…','Zzz… cinco minutos más…'],
       despertar:['¡¿Eh?! ¡Estoy despierto! …Más o menos.','Uy… me he dormido de verdad. ¿Cuánto rato ha pasado?','Soñaba que volvía a casa. Qué pena despertar.'],
+      esconderse:['Shh… si me agacho, nadie me ve.','Modo hierba activado. Soy una mata más.','Aquí escondido… a ver quién pasa.'],
+      bu:['¡Bu! …No había nadie. Vale.','¡Sorpresa! …Para nadie.','¡Ja! …Bueno, me aburrí de esconderme.'],
       apoyarse:['Uf… un momento… aquí apoyado se está bien.','Pared, aguántame tú un rato.','Respira… respira… vale.'],
       semillas:['¡Pelusas! Es como nevar hacia arriba.','Perdón, flor. Te he despeinado.','Las semillas vuelan solas. Ojalá yo supiera.'],
       saltamontes:['¡Un saltamontes! Salta más que yo.','Perdona, no te había visto. ¿Te pisé la casa?','Boing. Boing. Qué manera tan rara de ir a los sitios.'],
