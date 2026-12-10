@@ -617,7 +617,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const open=new THREE.Group(),closed=new THREE.Group();A.head.add(open,closed);closed.visible=false;
     disc(open,5.6,5.5,0,0,.05,0x2b332b);disc(open,4.75,4.7,0,0,.12,C.eye);const pu=disc(open,2.45,1.35,-s*.45,0,.19,C.pupil);
     disc(closed,5.6,5.5,0,0,.05,C.skin);disc(closed,5.2,.75,0,-.6,.12,0x2b332b);
-    A.eyes.push({open,closed,pu,T1,c});}
+    A.eyes.push({open,closed,pu,T1,c,s,pc:c.clone().addScaledVector(T1,-s*.45)});}
   const sp=[];for(let y=82;y<=94.01;y+=1.5)sp.push(new THREE.Vector3(0,y,prof(y)[1]-.35));
   const sg=Tube(16,8);tubeSet(sg,sp,(d,L)=>{const e=Math.min(d,L-d);return e<1?Math.sqrt(Math.max(0,1-(1-e)**2)):1;});part(sg,C.blue,A.head);
   A.ant=Tube(10,8);part(A.ant,C.skin,A.head);A.knob=part(new THREE.SphereGeometry(1.95,14,10),C.skin,A.head);
@@ -700,9 +700,16 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
   if(P.eyesUp){E.tx=0;E.ty=.8;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
-  E.px+=(E.tx-E.px)*Math.min(1,ed*22);E.py+=(E.ty-E.py)*Math.min(1,ed*22);
-  op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;e.open.scale.y=lid;e.open.position.y=e.c.y*(1-lid);
-    e.pu.position.set(e.T1.x*E.px,E.py,e.T1.z*E.px);}
+  /* al fijar la vista en algo, microsaltos pequeñitos: la mirada nunca está muerta */
+  E.mj=(E.mj??.4)-ed;if(E.mj<=0){E.mj=R(.25,.7);E.jx=P.look!=null||P.eyesUp?R(-.09,.09):0;E.jy=P.look!=null||P.eyesUp?R(-.06,.06):0;}
+  E.px+=(E.tx+(E.jx||0)-E.px)*Math.min(1,ed*22);E.py+=(E.ty+(E.jy||0)-E.py)*Math.min(1,ed*22);
+  /* emociones en los ojos: sorpresa (ojos grandes, pupila chica), interés (pupila grande), concentración (entorna) */
+  const gEnv=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,sur=Math.min(1,P.stl||0),cur=Math.max(gEnv,(P.pt||0)*.55,P.eyesUp?.7:0,P.cur&&P.cur.tgt&&P.cur.tgt.W?.5:0);
+  const dT=1+.32*cur-.42*sur;E.dil=(E.dil??1)+(dT-(E.dil??1))*Math.min(1,ed*(dT<(E.dil??1)?14:3));
+  const wT=1+.14*sur+.04*cur;E.wd=(E.wd??1)+(wT-(E.wd??1))*Math.min(1,ed*(wT>(E.wd??1)?18:3));op*=1-.14*gEnv;
+  op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;const sy=lid*E.wd,sx=E.wd;
+    e.open.scale.set(sx,sy,1);e.open.position.set(e.c.x*(1-sx),e.c.y*(1-sy),0);
+    const d=E.dil;e.pu.scale.setScalar(d);e.pu.position.set(e.T1.x*E.px/sx+e.pc.x*(1-d),E.py/sy+e.pc.y*(1-d),e.T1.z*E.px+e.pc.z*(1-d));}
   /* antena con su tilín */
   const yw=P.yaw+hd0-1.6*lead,lx=ANT.x*Math.cos(yw)+ANT.y*Math.sin(yw),lz=-ANT.x*Math.sin(yw)+ANT.y*Math.cos(yw);
   const dir=V(lx*2.68,13.5+ANT.z*2.2,lz*2.68),len=13.5+ANT.z*1.1;dir.setLength(len);const base=V(0,99.6,0),tip=base.clone().add(dir),mid=base.clone().add(V(0,len*.45,0)).lerp(tip,.25);
