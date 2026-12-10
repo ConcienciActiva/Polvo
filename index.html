@@ -659,7 +659,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex)*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -675,7 +675,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
-     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;bt+=(.55+.12*Math.sin(t*19+i*2)-bt)*AC.giggle;et+=(1.75-et)*AC.giggle;{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
@@ -779,10 +779,10 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
-function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,hand:0,wave:0,flor:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
+function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0,wave:0,flor:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
   /* estornudo: se va hacia atrás tomando aire y de golpe ¡achís! hacia delante */
   let snz=0;if(a.k==='sneeze'){const ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);snz=x<.55?-.14*ss(x/.55):x<.6?-.14+.48*ss((x-.55)/.05):.34*(1-ss((x-.6)/.4));}
-  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,snz,sx:a.k==='sneeze'?x:-1};}
+  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,giggle:a.k==='giggle'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,snz,sx:a.k==='sneeze'?x:-1};}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
@@ -828,7 +828,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   /* sentado mucho rato le entra sueño: cabecea despacio y se despierta de golpe */
   if(P.sitT>38&&(P.sitK||0)>.98){P.nodT=(P.nodT||0)+dt;const per=5.5;const x=(P.nodT%per)/per;const px=P.nodX??0;P.nodX=x;P.nod=x<.85?Math.pow(x/.85,2.2):Math.max(0,1-(x-.85)/.05);
     if(px<.85&&x>=.85){P.stl=Math.max(P.stl||0,.35);antennaKick();if(!P.nodSaid&&LIFE.tcd<6){think('yo','dormir');LIFE.tcd=14;P.nodSaid=1;}}}else{P.nod=Math.max(0,(P.nod||0)-dt*3);P.nodT=0;if(!P.sit)P.nodSaid=0;}
-  {const e=actEnv();P.lidCap=Math.min((P.nod||0)>.25?.05:1,e.sx>.3&&e.sx<.72?.05:1,1-.45*(P.wind||0)*(P.holdA||0),e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1);P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
+  {const e=actEnv();P.lidCap=Math.min(e.giggle>.4?.05:1,(P.nod||0)>.25?.05:1,e.sx>.3&&e.sx<.72?.05:1,1-.45*(P.wind||0)*(P.holdA||0),e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1);P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
@@ -968,7 +968,13 @@ function joyFrom(e){const mx=e.clientX-down.x,my=e.clientY-down.y,r=cv.getBoundi
   const wx=Math.cos(a)*ux+Math.sin(a)*uy,wz=-Math.sin(a)*ux+Math.cos(a)*uy,k=(m-.12)/.88;P.joy={dx:wx,dy:wz,v:22+83*k*k*(3-2*k)};}
 function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.speed*.2);go(P.x+(P.jx??j.dx)*f,P.y+(P.jy??j.dy)*f);}}
 /* tocar solo sirve para los objetos: cerca, va y lo examina; lejos, lo mira y piensa en él */
-function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}const h=pickHot(e);if(!h)return;
+function tapAlien(e){/* ¿el toque cae sobre el propio alien? */const r=cv.getBoundingClientRect(),g0=hgt(P.x,P.y);
+  for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(camera),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
+    const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(camera).x-v.x)/2*r.width;if(Math.hypot(e.clientX-sx,e.clientY-sy)<Math.max(18,px*1.1))return true;}return false;}
+function tickle(){const n=P.tkN=(performance.now()-(P.tkL||0)<4000?(P.tkN||0)+1:1);P.tkL=performance.now();
+  if(P.sitK>.5){P.stl=Math.max(P.stl||0,.5);antennaKick();think('yo',n>=3?'molesto':'cosquillas');LIFE.tcd=8;return;}
+  P.act={k:'giggle',t:0,d:n>=3?1.1:1.6};P.actCd=Math.max(P.actCd||0,5);antennaKick();P.bv=(P.bv||0)+18;think('yo',n>=3?'molesto':'cosquillas');LIFE.tcd=8;}
+function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}if(tapAlien(e)){tickle();return;}const h=pickHot(e);if(!h)return;
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
   if(d<160){const pt=pickHot.pt,lp=h.m.worldToLocal(pt.clone()),part=PARTS[h.id]?PARTS[h.id](lp):null,fa=Math.atan2(-(pt.x-P.x),pt.z-P.y);
     if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=fa;}P.glance={a:fa,t:2.4};P.gest={t:0,d:1.5,hi:pt.y-hgt(P.x,P.y)};antennaKick();
@@ -1043,6 +1049,8 @@ Object.assign(THINK,{
       estirarse:['Mmmmh… Estirarse sienta bien en cualquier planeta.','Crac, crac. Tengo la espalda llena de viaje.'],
       viento:['¡Uy! Que se me lleva la antena.','Este viento trae olores nuevos. Hierba, óxido… y algo dulce.','Agárrate, antena. Agárrate.'],
       hipo:['¡Hip! …Ay, no. ¡Hip!','Correr me da hipo. En mi planeta también me pasaba. ¡Hip!'],
+      cosquillas:['¡Jiji! ¡Eh! ¡Cosquillas no!','¡Ji! Ahí no, que tengo la barriga sensible.','¿Quién anda ahí? ¡Jijiji!','¡Eh! Que tengo cosquillas hasta en la antena.'],
+      molesto:['Vale, vale. Ya está. Ya me he reído.','Me vas a gastar la risa. Solo tengo una.','Uf… Suficiente. Necesito respirar.'],
       flor:['Una flor pequeñita. Huele a… a algo que no tiene nombre en mi idioma.','Hola, flor. No te voy a arrancar, tranquila.','Tiene polvo amarillo. Si estornudo, es culpa suya.'],
       dormir:['Zzz… ¿Eh? No, no. No me estaba durmiendo.','Me he quedado traspuesto. El sol de aquí da sueño.'],
       tropiezo:['¡Uy! Casi.','Una raíz. Este planeta pone trampas.','¡Ups! Nadie lo ha visto. Nadie.'],
