@@ -311,6 +311,19 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
   GRASS.chunks=[];for(const cb of CH.values()){const k=cb.m.length,g2=geo.clone(),cm=new THREE.InstancedMesh(g2,mat,k);
     for(let i=0;i<k;i++){cm.setMatrixAt(i,cb.m[i]);cm.setColorAt(i,col.setHex(cb.c[i]));}g2.setAttribute('aGround',new THREE.InstancedBufferAttribute(new Float32Array(cb.g),3));
     cm.computeBoundingSphere();cm.boundingSphere.radius+=40;cm.receiveShadow=true;cm.castShadow=false;cm.frustumCulled=true;cm.layers.set(L_FLOOR);cm.userData.full=k;scene.add(cm);GRASS.chunks.push(cm);}
+  /* espigas: tallos altos con semilla, más en las zonas de hierba alta; usan el mismo viento, rastro y manos que la hierba.
+     Con su propio azar para no mover el resto del mundo. */
+  {let sd=917;const rr2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},RR=(a,b)=>a+rr2()*(b-a);
+   const sp=[];const stalk=(ang,ox,oz,lean)=>{const c=Math.cos(ang),s2=Math.sin(ang),Q=(x,y)=>{const lx=x+Math.sin(lean)*y*.4;return[ox+lx*c,y,oz+lx*s2+lean*y*.2];};
+     const a=Q(-.06,0),b=Q(.06,0),m=Q(-.04,.74),n=Q(.04,.74);sp.push(...a,...b,...n,...a,...n,...m);
+     const h0=Q(0,.66),hl=Q(-.3,.82),hr=Q(.3,.82),ht=Q(0,1);sp.push(...h0,...hr,...ht,...h0,...ht,...hl);};
+   for(let i=0;i<3;i++)stalk(i*2.1+RR(-.4,.4),RR(-.6,.6),RR(-.6,.6),RR(-.4,.4));
+   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));const sn=new Float32Array(sp.length);for(let i=1;i<sn.length;i+=3)sn[i]=1;sg.setAttribute('normal',new THREE.BufferAttribute(sn,3));
+   const NS=1100,sm=new THREE.InstancedMesh(sg,mat,NS),sgr=new Float32Array(NS*3),SC2=[0xe0c870,0xd4c26a,0xead48a,0xc9c46a];let k=0,tries=0;
+   while(k<NS&&tries<40000){tries++;const r=Math.sqrt(rr2())*860,a=RR(0,6.28),x=Math.cos(a)*r,z=Math.sin(a)*r;const dz=Math.abs(z-pathZ(x));if(dz<pathW(x)+24)continue;const tl=tallAt(x,z);if(tl<.15&&rr2()>.22)continue;
+     d.position.set(x,hgt(x,z)-1,z);d.rotation.set(0,RR(0,6.28),0);const ws=RR(1.6,2.4);d.scale.set(ws,RR(20,30)*(1+tl*.5),ws);d.updateMatrix();sm.setMatrixAt(k,d.matrix);sm.setColorAt(k,col.setHex(SC2[(rr2()*4)|0]));
+     const gc=groundRGB(x,z);sgr[k*3]=gc[0];sgr[k*3+1]=gc[1];sgr[k*3+2]=gc[2];k++;}
+   sm.count=k;sg.setAttribute('aGround',new THREE.InstancedBufferAttribute(sgr,3));sm.receiveShadow=true;sm.frustumCulled=false;sm.layers.set(L_FLOOR);scene.add(sm);GRASS.stalks=sm;}
   // flores pequeñas entre la hierba
   const fmat=new THREE.MeshToonMaterial({gradientMap:GM,flatShading:true});
   /* las flores se mecen con el viento y se apartan cuando pasa el alien */
