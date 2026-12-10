@@ -70,7 +70,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="tag"></div><div id="thought"></div>
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
-  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><span>Arrastra para girar</span></div>
+  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><span>Arrastra para girar</span></div>
   <div id="panel"><div id="log" aria-live="polite"></div><div id="skip">Toca para adelantar</div><div id="choices"></div></div>
   <div class="ov" id="end"><div><h2 id="endT">Fin</h2><p id="endP"></p><button id="again">Volver a empezar</button></div></div>
 </div></div>
@@ -932,7 +932,7 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
     if(P.speed>80)P.runT=(P.runT||0)+dt;
     if(P.speed<8&&(P.runT||0)>2.5){const sg=rnd()<.5?1:-1;if(rnd()<.6)P.glance={a:P.yaw+1.05*sg,t:1.4};if(P.runT>6&&rnd()<.3)P.hic={n:3+((rnd()*3)|0),cd:1.1,first:1};P.runT=0;}
     if(P.speed>=8&&P.speed<=80)P.runT=Math.max(0,(P.runT||0)-dt*.5);
-    if(P.hic){if(P.speed>40)P.hic=null;else{P.hic.cd-=dt;if(P.hic.cd<=0){P.hic.cd=R(1.1,2);P.hic.n--;P.bv=(P.bv||0)+22;ANT.vz+=22;P.stl=Math.max(P.stl||0,.28);AL.ey&&(AL.ey.b=0);
+    if(P.hic){if(P.speed>40)P.hic=null;else{P.hic.cd-=dt;if(P.hic.cd<=0){P.hic.cd=R(1.1,2);SFX.hic();P.hic.n--;P.bv=(P.bv||0)+22;ANT.vz+=22;P.stl=Math.max(P.stl||0,.28);AL.ey&&(AL.ey.b=0);
       if(P.hic.first&&LIFE.tcd<6){think('yo','hipo');LIFE.tcd=10;}P.hic.first=0;if(P.hic.n<=0)P.hic=null;}}}
     /* corriendo mucho rato, de vez en cuando un tropezón */
     P.stumCd=(P.stumCd??R(25,50))-(P.speed>90?dt:0);P.stum=Math.max(0,(P.stum||0)-dt);
@@ -1097,7 +1097,7 @@ const SHD={on:false,t:0};
  SHD.shell=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mk());SHD.shell.visible=false;scene.add(SHD.shell);
  SHD.ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x8ff7d4,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));SHD.ring.visible=false;scene.add(SHD.ring);
  SHD.glow=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshBasicMaterial({color:0xd8fff0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));SHD.glow.visible=false;scene.add(SHD.glow);}
-function shieldFire(){SHD.on=true;SHD.t=0;P.noTouch=40;P.act=null;}
+function shieldFire(){SFX.zap();SHD.on=true;SHD.t=0;P.noTouch=40;P.act=null;}
 function shieldStep(dt){if(P.noTouch>0)P.noTouch-=dt;if(!SHD.on)return;SHD.t+=dt;const T=SHD.t,ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
   const kp=new THREE.Vector3();AL.knob.getWorldPosition(kp);const g0=hgt(P.x,P.y);
   /* 1) la antena se carga  2) estalla: el caparazón de luz crece y una franja brillante sube por él  3) se desvanece */
@@ -1112,7 +1112,7 @@ function shieldStep(dt){if(P.noTouch>0)P.noTouch-=dt;if(!SHD.on)return;SHD.t+=dt
 const DUST={p:[],i:0};{const g=new THREE.IcosahedronGeometry(1,1);for(let k=0;k<48;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8c9a2,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);DUST.p.push({m,t:9,d:1,v:new THREE.Vector3(),r:1});}}
 /* saltamontes: saltan de la hierba al pisarla */
 const HOP={b:[],i:0};{const g=new THREE.BoxGeometry(1,1,1);for(let k=0;k<6;k++){const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({color:k%3?0x7fae3c:0xa59a4a,gradientMap:GM}));m.visible=false;m.castShadow=true;scene.add(m);HOP.b.push({m,t:9,d:1,p0:new THREE.Vector3(),p1:new THREE.Vector3(),h:10,n:0});}}
-function hopSpawn(x,z){const q=HOP.b[HOP.i++%HOP.b.length],a=rnd()*Math.PI*2,L=R(35,70);q.p0.set(x+Math.cos(a)*4,hgt(x,z)+2,z+Math.sin(a)*4);const ex=x+Math.cos(a)*L,ez=z+Math.sin(a)*L;q.p1.set(ex,hgt(ex,ez)+1,ez);
+function hopSpawn(x,z){SFX.hop();const q=HOP.b[HOP.i++%HOP.b.length],a=rnd()*Math.PI*2,L=R(35,70);q.p0.set(x+Math.cos(a)*4,hgt(x,z)+2,z+Math.sin(a)*4);const ex=x+Math.cos(a)*L,ez=z+Math.sin(a)*L;q.p1.set(ex,hgt(ex,ez)+1,ez);
   q.t=0;q.d=R(.45,.7);q.h=R(14,24);q.n=rnd()<.5?1:0;q.m.visible=true;q.m.scale.set(1.2,1.1,3.4);q.m.rotation.set(0,Math.atan2(Math.cos(a),Math.sin(a)),0);
   if(P.speed<70&&LIFE.tcd<=0&&rnd()<.5){P.glance={a:Math.atan2(-(ex-P.x),ez-P.y),t:1.3};if(rnd()<.5){think('yo','saltamontes');LIFE.tcd=16;}}}
 function hopStep(dt){for(const q of HOP.b){if(q.t>=q.d+.6){if(q.m.visible&&q.t>=q.d+.6)q.m.visible=false;continue;}q.t+=dt;
@@ -1121,7 +1121,7 @@ function hopStep(dt){for(const q of HOP.b){if(q.t>=q.d+.6){if(q.m.visible&&q.t>=
   else q.m.rotation.x=0;}}
 /* semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas */
 const SEED={b:[],i:0,cd:new Map(),ck:0};{const g=new THREE.IcosahedronGeometry(.75,0);for(let k=0;k<70;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfbfbf2,transparent:true,opacity:.9,depthWrite:false}));m.visible=false;scene.add(m);SEED.b.push({m,t:9,L:1,v:new THREE.Vector3(),ph:0});}}
-function seedSpawn(x,z,n,kx,kz){const y=hgt(x,z)+R(6,10);for(let k=0;k<n;k++){const q=SEED.b[SEED.i++%SEED.b.length];q.m.position.set(x+R(-2,2),y+R(0,2),z+R(-2,2));q.v.set(kx+R(-6,6),R(5,11),kz+R(-6,6));q.t=0;q.L=R(4,7);q.ph=R(0,6.28);q.m.visible=true;q.m.scale.setScalar(R(.7,1.2));}}
+function seedSpawn(x,z,n,kx,kz){if(n>2&&(t-(SND.ls||-9))>3){SND.ls=t;SFX.seed();}const y=hgt(x,z)+R(6,10);for(let k=0;k<n;k++){const q=SEED.b[SEED.i++%SEED.b.length];q.m.position.set(x+R(-2,2),y+R(0,2),z+R(-2,2));q.v.set(kx+R(-6,6),R(5,11),kz+R(-6,6));q.t=0;q.L=R(4,7);q.ph=R(0,6.28);q.m.visible=true;q.m.scale.setScalar(R(.7,1.2));}}
 function seedStep(dt){const U=GRASS.u,gd=U.uGD.value,ga=U.uGA.value;
   for(const q of SEED.b){if(!q.m.visible)continue;q.t+=dt;if(q.t>=q.L){q.m.visible=false;continue;}
     const wx=6+gd.x*ga*40,wz=2+gd.y*ga*40;q.v.x+=(wx-q.v.x)*dt*.8;q.v.z+=(wz-q.v.z)*dt*.8;q.v.y+=(2.2+Math.sin(q.t*2.3+q.ph)*3-q.v.y)*dt*1.5;
@@ -1269,7 +1269,7 @@ Object.assign(THINK,{
             antena:['Se ha posado en mi antena… No me muevo. No respiro.','Una mariposa en mi antena. Creo que me ha confundido con una flor.','Qué cosquillas. Quieto, quieto…'],
             adios:['Se ha ido. Me ha dejado la antena oliendo a flores.','Adiós, pequeña. Vuelve cuando quieras.']}});
 const TH={el:null,t:0,idx:{}};
-function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return false;const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
+function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
   TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
 function thoughtStep(dt){if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
   const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(camera),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
@@ -1295,9 +1295,103 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
+/* ---------- sonido: todo generado aquí, sin archivos ---------- */
+const SND={ctx:null,on:localStorage.getItem('polvo-snd')!=='0',mus:localStorage.getItem('polvo-mus')!=='0',lfh:[0,0],lact:null,lsx:0,lsl:0,nextBird:4,nextSnore:0,crow:null,mt:0,pt:0,ci:0};
+function sndInit(){if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const c=SND.ctx=new AC();SND.master=c.createGain();SND.master.gain.value=SND.on?1.9:0;SND.master.connect(c.destination);
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(SND.master);SND.out=comp;
+  /* ruido blanco compartido */
+  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=nb;
+  /* reverberación suave hecha a mano */
+  const ir=c.createBuffer(2,c.sampleRate*3,c.sampleRate);for(let ch=0;ch<2;ch++){const q=ir.getChannelData(ch);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2);}
+  SND.rev=c.createConvolver();SND.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.55;SND.rev.connect(rg);rg.connect(comp);
+  /* buses */
+  SND.sfx=c.createGain();SND.sfx.gain.value=.9;SND.sfx.connect(comp);const sr=c.createGain();sr.gain.value=.18;SND.sfx.connect(sr);sr.connect(SND.rev);
+  SND.music=c.createGain();SND.music.gain.value=SND.mus?.5:0;SND.music.connect(comp);const mr=c.createGain();mr.gain.value=.7;SND.music.connect(mr);mr.connect(SND.rev);
+  SND.amb=c.createGain();SND.amb.gain.value=.8;SND.amb.connect(comp);
+  /* viento continuo: ruido filtrado que sube con las ráfagas */
+  const w=c.createBufferSource();w.buffer=nb;w.loop=true;const wf=c.createBiquadFilter();wf.type='bandpass';wf.frequency.value=380;wf.Q.value=.7;const wg=c.createGain();wg.gain.value=.025;w.connect(wf);wf.connect(wg);wg.connect(SND.amb);w.start();SND.wf=wf;SND.wg=wg;
+  const l=c.createBufferSource();l.buffer=nb;l.loop=true;l.playbackRate.value=.7;const lf=c.createBiquadFilter();lf.type='highpass';lf.frequency.value=3200;const lg=c.createGain();lg.gain.value=0;l.connect(lf);lf.connect(lg);lg.connect(SND.amb);l.start(.37);SND.lg=lg;
+  SND.mt=c.currentTime+.5;}
+function sndToggle(k){if(k==='mus'){SND.mus=!SND.mus;localStorage.setItem('polvo-mus',SND.mus?'1':'0');if(SND.ctx)SND.music.gain.setTargetAtTime(SND.mus?.5:0,SND.ctx.currentTime,.3);}
+  else{SND.on=!SND.on;localStorage.setItem('polvo-snd',SND.on?'1':'0');if(SND.ctx)SND.master.gain.setTargetAtTime(SND.on?1.9:0,SND.ctx.currentTime,.05);}sndUI();}
+function sndUI(){const a=document.getElementById('sndb'),b=document.getElementById('musb');if(a){a.textContent=SND.on?'🔊':'🔇';a.style.opacity=SND.on?1:.6;}if(b){b.style.opacity=SND.mus&&SND.on?1:.45;b.style.textDecoration=SND.mus?'none':'line-through';}}
+const sOK=()=>SND.ctx&&SND.ctx.state==='running'&&SND.on;
+/* piezas básicas */
+function sNoise(t0,dur,type,freq,q,gain,bus,rate){const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.noise;s.playbackRate.value=rate||1;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=c.createGain();
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+Math.min(.012,dur*.2));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(bus||SND.sfx);s.start(t0,Math.random()*1.5,dur+.05);return f;}
+function sTone(t0,dur,f0,f1,type,gain,bus,att,pan){const c=SND.ctx,o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t0);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t0+dur);const g=c.createGain();
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);let n=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);n=p;}
+  o.connect(g);n.connect(bus||SND.sfx);o.start(t0);o.stop(t0+dur+.05);return o;}
+/* pasos según el suelo */
+function sStep(run,kind){if(!sOK())return;const t0=SND.ctx.currentTime,v=run?1:.65;
+  if(kind==='stone'){sNoise(t0,.05,'bandpass',R(1700,2300),3,.09*v);sTone(t0,.05,R(240,300),180,'triangle',.05*v);}
+  else if(kind==='dirt'){sNoise(t0,.09,'lowpass',R(700,1000),1,.1*v);sNoise(t0+.025,.06,'bandpass',R(350,500),1.5,.06*v);}
+  else{const f=sNoise(t0,run?.13:.17,'bandpass',R(2200,3200),.7,(kind==='tall'?.09:.06)*v,null,R(.8,1.1));f.frequency.exponentialRampToValueAtTime(1400,t0+.15);}}
+/* la voz del alien: sílabas cortas que suben y bajan, como un murmullo de juguete */
+function sVoice(n,base,mood){if(!sOK())return;let t0=SND.ctx.currentTime+.02;const b=base||R(430,520);
+  for(let i=0;i<n;i++){const f=b*Math.pow(2,(R(-3,5)+(mood==='up'?i*1.2:mood==='down'?-i*1.2:0))/12),d=R(.06,.11);
+    sTone(t0,d,f,f*R(.9,1.15),'triangle',.07,null,.01);sTone(t0,d*.9,f*2,f*2.1,'sine',.02,null,.01);t0+=d+R(.02,.05);}}
+const SFX={
+  giggle(){if(!sOK())return;let t0=SND.ctx.currentTime;for(let i=0;i<6;i++){const f=560+i*35+R(-20,20);sTone(t0,.08,f*1.25,f,'triangle',.07);t0+=.085;}},
+  sneezeIn(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.5,380,560,'sine',.05,null,.2);},
+  sneeze(){if(!sOK())return;const t0=SND.ctx.currentTime;sNoise(t0,.28,'bandpass',2600,.8,.18);sTone(t0,.12,700,350,'triangle',.08);},
+  hic(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.07,700,1100,'triangle',.08);},
+  boing(h){if(!sOK())return;const t0=SND.ctx.currentTime;const o=sTone(t0,.3,180*(h||1),420*(h||1),'sine',.09);},
+  oof(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.18,420,220,'triangle',.08);sNoise(t0,.1,'lowpass',600,1,.08);},
+  zap(){if(!sOK())return;const t0=SND.ctx.currentTime;for(let i=0;i<3;i++)sTone(t0+i*.05,.5,300+i*200,1600+i*300,'sawtooth',.025);sNoise(t0,.6,'highpass',4000,.5,.05);},
+  wake(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.18,500,900,'triangle',.09);},
+  snore(){if(!sOK())return;const t0=SND.ctx.currentTime;const f=sNoise(t0,1.4,'lowpass',380,6,.05,null,.6);f.frequency.linearRampToValueAtTime(220,t0+1.3);sTone(t0+.1,1.2,95,80,'sawtooth',.012,null,.5);},
+  yawn(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.9,620,260,'triangle',.05,null,.2);},
+  hop(){if(!sOK())return;const t0=SND.ctx.currentTime;for(let i=0;i<5;i++)sNoise(t0+i*.03,.02,'bandpass',R(5500,7000),6,.05);},
+  seed(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.6,1600,2400,'sine',.015,null,.1);},
+  flower(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.25,700,500,'sine',.04,null,.05);sTone(t0+.18,.4,900,1300,'sine',.03,null,.05);},
+  bird(){if(!sOK())return;let t0=SND.ctx.currentTime;const pan=R(-.8,.8),b=R(2600,3800),n=(R(2,6))|0,sty=rnd()<.5;
+    for(let i=0;i<n;i++){const d=R(.05,.12);sTone(t0,d,b*R(.9,1.1),b*(sty?R(1.2,1.5):R(.6,.8)),'sine',.022,SND.amb,.005,pan);t0+=d+R(.03,.12);}},
+  caw(){if(!sOK())return;let t0=SND.ctx.currentTime;for(let i=0;i<2;i++){sTone(t0,.22,520,380,'sawtooth',.03,SND.amb,.01);sNoise(t0,.2,'bandpass',1200,3,.05,SND.amb);t0+=.3;}},
+  pop(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.12,900,1300,'sine',.05);}};
+/* música: acordes suaves que cambian despacio y notas sueltas de una escala pentatónica */
+const MUS={ch:[[62,66,69,73,76],[59,62,66,69,74],[55,59,62,66,71],[57,62,64,69,71]],sc:[62,64,66,69,71,74,76,78,81,83]};
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function musStep(){const c=SND.ctx;if(!c||c.state!=='running')return;const now=c.currentTime;
+  while(SND.mt<now+.3){const t0=SND.mt,ch=MUS.ch[SND.ci%4];SND.ci++;
+    for(const n of ch.slice(0,4)){for(const det of[-4,4]){const o=c.createOscillator();o.type='triangle';o.frequency.value=mf(n-12);o.detune.value=det;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=c.createGain();
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.022,t0+2.5);g.gain.setValueAtTime(.022,t0+6);g.gain.linearRampToValueAtTime(0,t0+9.5);o.connect(f);f.connect(g);g.connect(SND.music);o.start(t0);o.stop(t0+9.6);}}
+    {const o=c.createOscillator();o.type='sine';o.frequency.value=mf(ch[0]-24);const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+1.5);g.gain.linearRampToValueAtTime(0,t0+8.5);o.connect(g);g.connect(SND.music);o.start(t0);o.stop(t0+8.6);}
+    SND.mt+=8;SND.pt=Math.max(SND.pt,t0+R(.5,2));}
+  /* notas sueltas: a veces una pequeña frase, a veces silencio */
+  while(SND.pt<now+.3){const t0=SND.pt,ch=MUS.ch[(SND.ci+3)%4];if(rnd()<.6){const pool=MUS.sc.filter(n=>rnd()<.5||ch.includes(n%12+60)||ch.includes(n%12+72));const n=pool[(rnd()*pool.length)|0]||MUS.sc[0];
+      const o=c.createOscillator();o.type='sine';o.frequency.value=mf(n);const o2=c.createOscillator();o2.type='triangle';o2.frequency.value=mf(n)*2;const g=c.createGain(),g2=c.createGain();
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+2.2);g2.gain.setValueAtTime(0,t0);g2.gain.linearRampToValueAtTime(.012,t0+.01);g2.gain.exponentialRampToValueAtTime(.0001,t0+.6);
+      o.connect(g);o2.connect(g2);g.connect(SND.music);g2.connect(SND.music);o.start(t0);o2.start(t0);o.stop(t0+2.3);o2.stop(t0+.7);}
+    SND.pt+=rnd()<.25?R(2.5,5):[.5,.75,1][(rnd()*3)|0];}}
+/* cada fotograma: mira qué ha pasado y suena lo que toca */
+function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='running')SND.ctx.suspend();return;}else if(SND.ctx.state==='suspended'&&SND.unlocked)SND.ctx.resume();
+  if(SND.ctx.state!=='running')return;const now=SND.ctx.currentTime;
+  if(SND.mus)musStep();
+  /* viento y hojas con las ráfagas */
+  const gs=GRASS.u&&GRASS.u.uGA?GRASS.u.uGA.value:0;SND.wg.gain.setTargetAtTime(.025+gs*.09,now,.25);SND.wf.frequency.setTargetAtTime(380+gs*500,now,.3);SND.lg.gain.setTargetAtTime(gs*.035,now,.3);
+  /* pájaros de vez en cuando */
+  SND.nextBird-=dt;if(SND.nextBird<=0){SND.nextBird=R(5,14);SFX.bird();}
+  /* pasos: cuando un pie baja y toca el suelo */
+  const fh=AL.fh||[0,0];if(P.speed>3&&!(P.sitK>.1)){for(let i=0;i<2;i++){if(SND.lfh[i]>.6&&fh[i]<=.6){const[fx,fz]=[P.x,P.y];const kind=stoneH(fx,fz)>.5?'stone':isDirt(fx,fz)?'dirt':(tallAt(fx,fz)>.25?'tall':'grass');sStep(P.speed>70,kind);}}}
+  SND.lfh=[fh[0],fh[1]];
+  /* gestos */
+  const a=P.act;if(a!==SND.lact){SND.lact=a;if(a){({giggle:SFX.giggle,sneeze:SFX.sneezeIn,stretch:SFX.yawn,wave:()=>sVoice(2,560,'up'),flor:SFX.flower}[a.k]||(()=>{}))();}}
+  if(a&&a.k==='sneeze'){const x=a.t/a.d;if(SND.lsx<.55&&x>=.55)SFX.sneeze();SND.lsx=x;}else SND.lsx=0;
+  /* saltos */
+  if((P.sHop||0)>.97&&!SND.sh){SND.sh=1;SFX.boing(1.3);}if((P.sHop||0)<.5)SND.sh=0;
+  if((P.hop||0)>.97&&!SND.hh){SND.hh=1;SFX.boing(1);}if((P.hop||0)<.5)SND.hh=0;
+  if(P.stum>.7&&!SND.st){SND.st=1;SFX.oof();}if(!(P.stum>0))SND.st=0;
+  /* dormir: ronquido suave; al despertar, un respingo */
+  if(P.sleep){SND.nextSnore-=dt;if(SND.nextSnore<=0){SND.nextSnore=R(3.2,4.2);SFX.snore();}}if(SND.lsl&&!P.sleep)SFX.wake();SND.lsl=P.sleep?1:0;
+  /* el cuervo grazna al echar a volar */
+  const C=LIFE.crow;if(C){if(C.st!==SND.crow&&C.st==='fly')SFX.caw();SND.crow=C.st;}}
+$('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});$('musb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('mus');});sndUI();
+addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
@@ -1306,7 +1400,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,r
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
-  fadeStep(dt);grassStep(t,dt);poseAlien();render();thoughtStep(dt);requestAnimationFrame(frame);}
+  fadeStep(dt);grassStep(t,dt);poseAlien();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 </script>
 <script>
