@@ -297,9 +297,9 @@ function buildGrass(){const pos=[];const blade=(ang,ox,oz,lean,wd)=>{const c=Mat
   im.receiveShadow=true;im.castShadow=false;im.frustumCulled=false;im.layers.set(L_FLOOR);scene.add(im);
   // flores pequeñas entre la hierba
   const NF=900,fm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshToonMaterial({gradientMap:GM,flatShading:true}),NF);
-  for(let i=0;i<NF;i++){const rr=Math.sqrt(rnd())*900,a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(onPath(x,z,0)){i--;continue;}d.position.set(x,hgt(x,z)+R(5,11),z);d.rotation.set(0,0,0);d.scale.setScalar(R(1.6,2.6));d.updateMatrix();fm.setMatrixAt(i,d.matrix);fm.setColorAt(i,col.setHex([0xf2efe0,0xf3d35a,0xe9e2ff][i%3]));}
+  for(let i=0;i<NF;i++){const rr=Math.sqrt(rnd())*900,a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(onPath(x,z,0)){i--;continue;}FLW.push([x,z]);d.position.set(x,hgt(x,z)+R(5,11),z);d.rotation.set(0,0,0);d.scale.setScalar(R(1.6,2.6));d.updateMatrix();fm.setMatrixAt(i,d.matrix);fm.setColorAt(i,col.setHex([0xf2efe0,0xf3d35a,0xe9e2ff][i%3]));}
   fm.receiveShadow=true;fm.layers.set(L_FLOOR);scene.add(fm);}
-const TREES=[];
+const TREES=[],FLW=[];
 /* ráfagas: cada 7-14 s un frente de viento cruza el claro; las estelas blancas viajan con él */
 const GUST={next:4,on:false,t:0,dir:new THREE.Vector2(1,0),streaks:[]};
 function gustInit(){const mt=new THREE.MeshBasicMaterial({color:0xf4f8ff,transparent:true,opacity:0,depthWrite:false,fog:false});
@@ -642,7 +642,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y),GD=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(7,(hgt(wx,wz)-h0)/RS))*(1-SL);}
@@ -659,7 +659,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       knee.lerp(kL,SL);ank.lerp(aL,SL);top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt;return 2.3+1.5*(1-u)*(1-u*.4);});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)+.15*SL,-s*1.2*SL,s*1.05*SL);});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex)*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -675,7 +675,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const sc=i===0?AC.scratch:0,st=AC.stretch;
      bt+=(2.55+.13*Math.sin(t*16)-bt)*sc;et+=(1.8-et)*sc;bt+=(2.95-bt)*st;et+=(.15-et)*st;
      {const cr=SC*(1-SL);bt+=((P.sitUp?1.15:.9)-bt)*cr;et+=(.45-et)*cr;bt+=(.42+.03*Math.sin(t*1.6+i)-bt)*SL;et+=(1.05-et)*SL;}
-     {const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
+     bt+=(.95-bt)*AC.flor;et+=(.55-et)*AC.flor;{const hh=i===1?AC.hand:0;bt+=(1.5-bt)*hh;et+=(1.8+.08*Math.sin(t*2.3)-et)*hh;const wv=i===0?AC.wave:0;bt+=(2.5-bt)*wv;et+=(.6+.5*Math.sin(t*12)-et)*wv;const sz=AC.sx>.5?Math.max(0,AC.snz)*1.4:0;bt+=sz*.6;et+=sz*.8;}
      {const st=P.stum>0?Math.sin(P.stum/.75*Math.PI):0;bt+=((i===0?1.5:1.1)-bt)*st;et+=(.35-et)*st;}
      {const hA=i===0?(P.holdA||0):0;bt+=(2.62-bt)*hA;et+=(1.9-et)*hA;
       const sk=P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0;bt+=((.05+.42*Math.sin(t*15+i*Math.PI))-bt)*sk;et+=(1.15-et)*sk;}bt+=(.3-bt)*TW;et+=(.12-et)*TW;}
@@ -705,7 +705,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   let op=1;if(E.b>=0){E.b+=ed;const q=E.b;op=q<.055?1-q/.055:q<.085?0:Math.min(1,(q-.085)/.09);if(q>.175){E.b=-1;if(E.dbl===1){E.dbl=2;E.nx=.12;}else E.dbl=0;}}
   /* hacia dónde miran las pupilas: al punto que le llama la atención, o pequeños saltos al azar */
   E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
-  if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}else if(P.act&&P.act.k==='hand'&&P.act.t>.5){E.tx=.15*Math.sin(t*1.3);E.ty=-.05;}
+  if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}else if(P.act&&P.act.k==='flor'&&P.act.t>.6){E.tx=.08*Math.sin(t*1.7);E.ty=-.7;}else if(P.act&&P.act.k==='hand'&&P.act.t>.5){E.tx=.15*Math.sin(t*1.3);E.ty=-.05;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
   /* al fijar la vista en algo, microsaltos pequeñitos: la mirada nunca está muerta */
   E.mj=(E.mj??.4)-ed;if(E.mj<=0){E.mj=R(.25,.7);E.jx=P.look!=null||P.eyesUp?R(-.09,.09):0;E.jy=P.look!=null||P.eyesUp?R(-.06,.06):0;}
@@ -779,10 +779,10 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
-function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,hand:0,wave:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
+function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,hand:0,wave:0,flor:0,snz:0,sx:-1};const x=a.t/a.d,e=Math.max(0,Math.min(1,x/.22,(1-x)/.22));
   /* estornudo: se va hacia atrás tomando aire y de golpe ¡achís! hacia delante */
   let snz=0;if(a.k==='sneeze'){const ss=v=>v<=0?0:v>=1?1:v*v*(3-2*v);snz=x<.55?-.14*ss(x/.55):x<.6?-.14+.48*ss((x-.55)/.05):.34*(1-ss((x-.6)/.4));}
-  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,snz,sx:a.k==='sneeze'?x:-1};}
+  return{scratch:a.k==='scratch'?e:0,stretch:a.k==='stretch'?e:0,hand:a.k==='hand'?e:0,wave:a.k==='wave'?e:0,flor:a.k==='flor'?e:0,snz,sx:a.k==='sneeze'?x:-1};}
 function playerLift(){return Math.sin(P.hop*Math.PI)*14;}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
@@ -822,10 +822,13 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
   if(!wantsMove&&P.speed<3&&!P.act&&!P.sit&&!busyBody&&P.idle>6&&P.actCd<=0){
     if(P.idle>26){P.sit=1;if(LIFE.tcd<6){think('yo','sentarse');LIFE.tcd=14;}}
-    else{const r=rnd(),k=r<.3?'scratch':r<.55?'stretch':r<.82?'hand':'sneeze';P.act={k,t:0,d:{scratch:1.9,stretch:2.6,hand:3.4,sneeze:1.7}[k]};if(k!=='sneeze'&&LIFE.tcd<=0&&rnd()<.4){think('yo',{scratch:'rascarse',stretch:'estirarse',hand:'mano'}[k]);LIFE.tcd=14;}}
+    else{let fl=null,fd=38;for(const f of FLW){const d=Math.hypot(f[0]-P.x,f[1]-P.y);if(d<fd&&d>6){fd=d;fl=f;}}const r=rnd(),k=fl&&r<.45?'flor':r<.6?'scratch':r<.72?'stretch':r<.88?'hand':'sneeze';if(k==='flor'){P.tyaw=Math.atan2(-(fl[0]-P.x),fl[1]-P.y);}P.act={k,t:0,d:{scratch:1.9,stretch:2.6,hand:3.4,sneeze:1.7,flor:4.2}[k]};if(k!=='sneeze'&&LIFE.tcd<=0&&rnd()<(k==='flor'?.7:.4)){think('yo',{scratch:'rascarse',stretch:'estirarse',hand:'mano',flor:'flor'}[k]);LIFE.tcd=14;}}
     P.actCd=R(5,9);}
   P.sitK=Math.max(0,Math.min(1,(P.sitK||0)+(P.sit?dt/1.8:-dt/1.1)));P.sitUp=!P.sit&&P.sitK>0;P.sitW=P.sitK;P.sitT=P.sit?(P.sitT||0)+dt:0;
-  {const e=actEnv();P.lidCap=Math.min(e.sx>.3&&e.sx<.72?.05:1,1-.45*(P.wind||0)*(P.holdA||0),e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1);P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
+  /* sentado mucho rato le entra sueño: cabecea despacio y se despierta de golpe */
+  if(P.sitT>38&&(P.sitK||0)>.98){P.nodT=(P.nodT||0)+dt;const per=5.5;const x=(P.nodT%per)/per;const px=P.nodX??0;P.nodX=x;P.nod=x<.85?Math.pow(x/.85,2.2):Math.max(0,1-(x-.85)/.05);
+    if(px<.85&&x>=.85){P.stl=Math.max(P.stl||0,.35);antennaKick();if(!P.nodSaid&&LIFE.tcd<6){think('yo','dormir');LIFE.tcd=14;P.nodSaid=1;}}}else{P.nod=Math.max(0,(P.nod||0)-dt*3);P.nodT=0;if(!P.sit)P.nodSaid=0;}
+  {const e=actEnv();P.lidCap=Math.min((P.nod||0)>.25?.05:1,e.sx>.3&&e.sx<.72?.05:1,1-.45*(P.wind||0)*(P.holdA||0),e.stretch>.75?.05:P.sitT>30?.55:P.tiredW>.3?.72:1);P.droop=Math.max(P.tiredW,P.sitT>30?.5:0);}
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
@@ -1040,6 +1043,8 @@ Object.assign(THINK,{
       estirarse:['Mmmmh… Estirarse sienta bien en cualquier planeta.','Crac, crac. Tengo la espalda llena de viaje.'],
       viento:['¡Uy! Que se me lleva la antena.','Este viento trae olores nuevos. Hierba, óxido… y algo dulce.','Agárrate, antena. Agárrate.'],
       hipo:['¡Hip! …Ay, no. ¡Hip!','Correr me da hipo. En mi planeta también me pasaba. ¡Hip!'],
+      flor:['Una flor pequeñita. Huele a… a algo que no tiene nombre en mi idioma.','Hola, flor. No te voy a arrancar, tranquila.','Tiene polvo amarillo. Si estornudo, es culpa suya.'],
+      dormir:['Zzz… ¿Eh? No, no. No me estaba durmiendo.','Me he quedado traspuesto. El sol de aquí da sueño.'],
       tropiezo:['¡Uy! Casi.','Una raíz. Este planeta pone trampas.','¡Ups! Nadie lo ha visto. Nadie.'],
       estornudo:['¡ACHÍS! …Perdón, planeta.','¡Achís! Aquí el aire pica.','¡ACHÍS! Uy. Casi se me sale la antena.'],
       mano:['Mi mano. Con esta luz brilla un poco. En casa no brillaba.','Abro, cierro. Abro, cierro. Sigue funcionando.','Tengo tierra en los dedos. Es la primera vez que toco tierra de verdad.'],
