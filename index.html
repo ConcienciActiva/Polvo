@@ -642,9 +642,14 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,aw=P.antic>0?Math.min(1,(.17-P.antic)/.07):0,drop=hipH-22.5+lift;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnv(),G=gaitSpec(P.speed),hs0=25.6+(hipY(ph,G)-25.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6,hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(8.6-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
+  const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y),GD=[0,0];
+  for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(7,(hgt(wx,wz)-h0)/RS))*(1-SL);}
+  if(!A.gd)A.gd=[0,0];for(let i=0;i<2;i++)A.gd[i]+=(GD[i]-A.gd[i])*Math.min(1,Math.max(0,t-(A.lt??t))*14||1);
+  const drop=hipH-22.5+lift+Math.min(0,A.gd[0],A.gd[1])*.85;
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w,pt=f[2]*w;(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;
-    const dY=ANK+y+lift-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
+    const dY=ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop),d=Math.min(19.05,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
   const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
@@ -669,7 +674,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     const d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+.55*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
-  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd));hd=Math.max(-1.1,Math.min(1.1,hd));const hd0=hd;
+  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
   const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));A.U.rotation.y=tw+lead;hd=hd+tw-lead*.6;
   const sR=Math.sin(leg[0].a),sL=Math.sin(leg[1].a),legMove=Math.abs(sR)+Math.abs(sL)>1e-4;
   if(Math.abs(hd-(A.lastHd||0))>1e-4||legMove||A.legDef){A.lastHd=hd;A.legDef=legMove;const g=A.body.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,B=A.base,BN=A.baseN;
@@ -800,10 +805,10 @@ function move(dt){if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.j
   else if(P.speed<3&&P.then){if(P.face!==null)P.tyaw=P.face;const f=P.then;P.then=null;setTimeout(f,240);}
   let dyaw=P.tyaw-P.yaw;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));
   /* giro con inercia: cuanto más rápido corre, más abierta la curva */
-  const mt=9-4.8*Math.min(1,P.speed/105),want_r=Math.max(-mt,Math.min(mt,dyaw*9));P.yv=(P.yv||0)+(want_r-(P.yv||0))*Math.min(1,dt*10);
+  const mt=(9-4.8*Math.min(1,P.speed/105))*(1-Math.min(1,(P.sitK||0)/.35))*(P.speed<8?.55:1),want_r=Math.max(-mt,Math.min(mt,dyaw*9));P.yv=(P.yv||0)+(want_r-(P.yv||0))*Math.min(1,dt*10);
   if(Math.abs(dyaw)<.002&&Math.abs(P.yv)<.05)P.yv=0;const yr=P.yv*dt;P.yaw+=yr;
   P.bank=(P.bank||0)+(Math.max(-.2,Math.min(.2,yr/Math.max(dt,1e-3)*P.speed*.0011))-(P.bank||0))*Math.min(1,dt*6);
-  P.w+=((P.speed>3?1:0)-P.w)*Math.min(1,dt*(P.speed>3?7:4.5));P.ph+=P.mv*Math.PI/LsW(Math.max(P.speed,1));
+  const spin=P.speed<8&&Math.abs(P.yv)>1.1;P.w+=((P.speed>3||spin?1:0)-P.w)*Math.min(1,dt*(P.speed>3?7:4.5));P.ph+=P.mv*Math.PI/LsW(Math.max(P.speed,1))+(spin?Math.abs(P.yv)*dt*1.6:0);
   if(P.hop>0)P.hop=Math.max(0,P.hop-dt*1.4);antennaStep(dt,playerLift());puppetStep(dt);}
 
 /* ---------- humo de la nave ---------- */
@@ -1020,7 +1025,7 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');logEl.i
 
 /* =================== ARRANQUE =================== */
 reset();ui();resize();buildGround();const vm=buildScene();dirtAll();buildAlien();
-window.__game={think:(...a)=>think(...a),LIFE,DUST,isDirt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={think:(...a)=>think(...a),LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 function frame(now){const dt=P.freeze?0:Math.min(.05,(now-last)/1000);last=now;t+=dt;
