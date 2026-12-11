@@ -117,6 +117,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 .stb{display:block;width:100%;margin:.45em 0 0!important;font-size:1.05em!important;padding:.7em 1em!important}.stb.warn{background:#e05a50!important;color:#fff!important}
 .cpsec{margin-top:1em;padding-top:.7em;border-top:2px solid #efe7da;font-weight:600}
 #start{background:rgba(10,14,8,.55);z-index:30}
+.cuo .cuabar{margin:.4em 0 .3em}.cuo.ok{border-color:#9fd37f;background:#f4fbef}
 #ctlt{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(255,253,247,.95);color:#4a2f22;font:600 1em 'Fredoka',sans-serif;padding:.55em 1.1em;border-radius:1.2em;box-shadow:0 3px 12px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#ctlt.on{opacity:1}
 .ov{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(30,32,20,.86);padding:2em}
 .ov.on{display:grid}.ov h2{font:700 2.6em/1.05 "Barlow Condensed",sans-serif;margin:0 0 .4em}.ov p{max-width:30em;margin:0 auto 1em}
@@ -134,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v61</div>
+  <div id="verv">v62</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -916,7 +917,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   let op=1;if(E.b>=0){E.b+=ed;const q=E.b;op=q<.055?1-q/.055:q<.085?0:Math.min(1,(q-.085)/.09);if(q>.175){E.b=-1;if(E.dbl===1){E.dbl=2;E.nx=.12;}else E.dbl=0;}}
   /* hacia dónde miran las pupilas: al punto que le llama la atención, o pequeños saltos al azar */
   E.sc-=ed;if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
-  if(ITEMS.tk&&ITEMS.tk.look){E.tx=ITEMS.tk.look[0];E.ty=ITEMS.tk.look[1];}else if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}else if(P.act&&P.act.k==='flor'&&P.act.t>.6){E.tx=.08*Math.sin(t*1.7);E.ty=-.7;}else if(P.act&&P.act.k==='hand'&&P.act.t>.5){E.tx=.15*Math.sin(t*1.3);E.ty=-.05;}
+  {const LK=(ITEMS.tk&&ITEMS.tk.look)||(typeof REP!=='undefined'&&REP.run&&REP.look);if(LK){E.tx=LK[0];E.ty=LK[1];}}if(0){}else if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}else if(P.act&&P.act.k==='flor'&&P.act.t>.6){E.tx=.08*Math.sin(t*1.7);E.ty=-.7;}else if(P.act&&P.act.k==='hand'&&P.act.t>.5){E.tx=.15*Math.sin(t*1.3);E.ty=-.05;}
   else if(E.sc<=0){const run=Math.min(1,P.speed/60);E.tx=(Math.random()*2-1)*(1-.6*run);E.ty=(Math.random()*.9-.5)*(1-.5*run);E.sc=.5+Math.random()*1.8;}
   /* al fijar la vista en algo, microsaltos pequeñitos: la mirada nunca está muerta */
   E.mj=(E.mj??.4)-ed;if(E.mj<=0){E.mj=R(.25,.7);E.jx=P.look!=null||P.eyesUp?R(-.09,.09):0;E.jy=P.look!=null||P.eyesUp?R(-.06,.06):0;}
@@ -1154,7 +1155,7 @@ function move(dt){navStep();if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v)
 
 /* ---------- humo de la nave ---------- */
 const smoke=[],pgeo=new THREE.IcosahedronGeometry(1,0),pmat=tm(0x4a4a50,{flatShading:true,transparent:true,opacity:.85});let t=0;
-function smokeStep(dt,ship){if(Math.random()<dt*3){let p=smoke.find(p=>!p.m.visible);if(!p&&smoke.length<40){p={m:new THREE.Mesh(pgeo,pmat)};scene.add(p.m);smoke.push(p);}
+function smokeStep(dt,ship){const rk=typeof REP==='undefined'?0:REP.n/REP.need;pmat.color.setRGB(.29+.45*rk,.29+.45*rk,.31+.45*rk);if(Math.random()<dt*3*(1-rk)*(1-rk*.3)){let p=smoke.find(p=>!p.m.visible);if(!p&&smoke.length<40){p={m:new THREE.Mesh(pgeo,pmat)};scene.add(p.m);smoke.push(p);}
     if(p){Object.assign(p,{x:ship.x-18,y:ship.y-27,h:70,r:8,life:3.5});p.m.visible=true;p.m.rotation.set(R(0,3),R(0,3),0);}}
   for(const p of smoke){if(!p.m.visible)continue;p.h+=55*dt;p.x+=13*dt;p.r=Math.min(30,p.r+6*dt);p.life-=dt*.8;if(p.life<=0){p.m.visible=false;continue;}
     p.m.position.set(p.x,p.h+shipO.m.position.y,p.y);p.m.scale.setScalar(p.r*Math.min(1,p.life));}}
@@ -1422,7 +1423,9 @@ const THINK={
          faros:['Dos ojos redondos, uno roto. Me mira torcido.','Si los faros fueran ojos, este coche habría visto el final de todo.','Están sucios de barro seco. Iba deprisa cuando se detuvo.'],
          maletero:['El maletero está entreabierto. Dentro: una manta, una cantimplora vacía.','Huele a lluvia vieja. Lo cargaron para un viaje largo.','Hay una caja con fotos mojadas. Las caras ya no se ven.'],
          chapa:['El óxido dibuja mapas en la chapa. Mapas de sitios que no existen.','Está tibia del sol. Me apoyo un momento. Se está bien.','Tiene arañazos en forma de rayas, como si alguien hubiera contado días.']},
-  nave:{far:['Mi nave. Sigue echando humo. No pienso en eso todavía.','Desde aquí casi parece que está bien. Casi.'],
+  nave:{reparar:['Un tornillo menos de los que faltan. La grieta tose menos.','Clic. Encaja. Esta nave aún me quiere.','Va mejorando. Necesito más tornillos de los viejos.'],
+    arreglada:['¡Ya no echa humo! Las luces dan vueltas… como cuando era nueva.','Está arreglada. Podría irme… pero todavía no quiero.'],
+    far:['Mi nave. Sigue echando humo. No pienso en eso todavía.','Desde aquí casi parece que está bien. Casi.'],
         near:['El casco está abollado y caliente. Le faltan piezas. Muchas.','Si consigo arreglarla podré volver. Si es que quiero volver.','Huele a quemado. Huele a mi culpa.'],
         cupula:['La cúpula está rayada. Desde aquí veía las estrellas antes de caer.','Mi asiento sigue ahí dentro, con la forma de mi cuerpo.','Dentro está mi taza favorita, volcada. Qué tontería pensar en eso ahora.'],
         borde:['Las lucecitas del borde siguen parpadeando. Rojo, gris, rojo, gris. Una avería tranquila.','El borde está mellado, como si la hubieran mordido. Fue el aterrizaje.','Faltan dos luces. Las busco con la mirada por el suelo. Nada.'],
@@ -1544,11 +1547,13 @@ function itemsStep(dt){let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on|
   {const o=ITEMS.pend;if(o){const fT=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];if(!o.on||P.joy||Math.hypot(fT[0]-o.x,fT[1]-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
   tkStep(dt);
   const busy=ITEMS.tk||ITEMS.pend;ITEMS.near=busy?null:best;const b=$('actb');
-  if(ITEMS.near&&!P.sleep){b.querySelector('.ai').textContent=ITEM_T[ITEMS.near.k].ic;b.classList.add('on');}else b.classList.remove('on');
+  REP.near=!busy&&!REP.run&&repCan();
+  if(REP.near&&!P.sleep){b.querySelector('.ai').textContent='🔧';b.querySelector('.al').textContent='Reparar';b.classList.add('on');}
+  else if(ITEMS.near&&!P.sleep){b.querySelector('.ai').textContent=ITEM_T[ITEMS.near.k].ic;b.querySelector('.al').textContent='Atraer';b.classList.add('on');}else b.classList.remove('on');
   ITEMS.pb=(ITEMS.pb||0)*Math.exp(-dt*7);
   for(let i=ITEMS.fly.length-1;i>=0;i--){const f=ITEMS.fly[i];f.t+=dt/.75;const e=f.t>=1?1:1-Math.pow(1-f.t,3);f.el.style.transform=`translate(${f.x0+(f.x1-f.x0)*e}px,${f.y0+(f.y1-f.y0)*e-Math.sin(e*Math.PI)*80}px) scale(${1.4-.6*e})`;f.el.style.opacity=f.t<.08?f.t/.08:1;
     if(f.t>=1){f.el.remove();ITEMS.fly.splice(i,1);const bb=$('bagb');bb.classList.remove('bump');void bb.offsetWidth;bb.classList.add('bump');}}}
-function doAction(it){const o=(it&&it.on)?it:ITEMS.near;if(!o||ITEMS.tk)return;P.sit=0;const d=itemDist(o);
+function doAction(it){if(!it&&REP.near){repStart();return;}const o=(it&&it.on)?it:ITEMS.near;if(!o||ITEMS.tk)return;P.sit=0;const d=itemDist(o);
   if(d>TKR-6){ITEMS.pend=o;ITEMS.pt=0;const ux=(P.x-o.x)/d,uz=(P.y-o.z)/d;if(!go(o.x+ux*(TKR-12),o.z+uz*(TKR-12),null,null,1))ITEMS.pend=null;}else{ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}
 function tkStart(o){const first=!(ITEMS.inv[o.k]>0);P.sit=0;P.tyaw=Math.atan2(-(o.x-P.x),o.z-P.y);
   P.act={k:'tk',t:0,d:first?3.1:1.45};P.actCd=Math.max(P.actCd||0,4);antennaKick();
@@ -1578,7 +1583,7 @@ function tkStep(dt){const K=ITEMS.tk,fx=TKFX;let beam=0,glowK=0;
       glowK=K.first?(T<F.go?1:T<F.hold?.35:.8):1;if(K.done){ITEMS.tk=null;P.tkArm=0;}}}
   else P.tkArm=0;
   /* efectos: bola de luz en la antena, halo en el objeto y chispas entre ambos */
-  ITEMS.gl=(ITEMS.gl||0)+((ITEMS.tk?glowK:0)-(ITEMS.gl||0))*Math.min(1,dt*8);ITEMS.bm=(ITEMS.bm||0)+(beam-(ITEMS.bm||0))*Math.min(1,dt*10);
+  ITEMS.gl=(ITEMS.gl||0)+(Math.max(ITEMS.tk?glowK:0,REP.run?1:0)-(ITEMS.gl||0))*Math.min(1,dt*8);ITEMS.bm=(ITEMS.bm||0)+(beam-(ITEMS.bm||0))*Math.min(1,dt*10);
   const gl=ITEMS.gl,bm=ITEMS.bm;AL.knob.material.emissive.setRGB(.45*gl,.85*gl,.7*gl);
   AL.knob.getWorldPosition(_tw);fx.kg.visible=gl>.02;if(fx.kg.visible){fx.kg.position.copy(_tw);fx.kg.scale.setScalar(1.6+.9*gl+.25*Math.sin(t*14));fx.kg.material.opacity=.45*gl;}
   const K2=ITEMS.tk;fx.glow.visible=!!K2&&gl>.02;if(fx.glow.visible){fx.glow.position.copy(K2.o.g.position);fx.glow.position.y+=1;fx.glow.scale.setScalar((2.4+.4*Math.sin(t*9))*K2.o.g.scale.x);fx.glow.material.opacity=.35*gl;}
@@ -1616,6 +1621,7 @@ function cuaVisit(o,part){if(!CUA_PARTS[o.id])return;const e=CUA.pl[o.id]||(CUA.
 function cuaItem(k){CUA.lastNew['i.'+k]=1;cuaNew(ITEM_T[k].n);}
 function cuaUI(){const {have,tot}=cuaTotals(),pc=Math.round(have/tot*100);$('cuapb').style.width=pc+'%';$('cuapt').textContent=pc+'% explorado';
   const box=$('cual');let h='';const nw=k=>CUA.lastNew[k]?'<span class="new">nuevo</span>':'';
+  {const k=REP.n/REP.need,done=REP.n>=REP.need;h+=`<div class="cue cuo${done?' ok':''}"><h4><span>🔧 ${done?'Nave reparada':'Arreglar la nave'}${CUA.lastNew.rep?'<span class="new">nuevo</span>':''}</span><small>${REP.n}/${REP.need} tornillos</small></h4><div class="cuabar"><i style="width:${k*100}%"></i></div><div class="st">${done?'Ya no echa humo y las luces giran. ¿Y ahora qué?':'Recoge 🔩 tornillos viejos y llévalos a tu nave. Junto a ella, pulsa 🔧 Reparar.'}</div></div>`;}
   if(CUA.tab==='l'){for(const o of cuaPlaces()){const e=CUA.pl[o.id],P2=cuaParts(o.id);
       if(!e||!e.s){h+=`<div class="cue no"><h4>???</h4><div class="st">Algo por descubrir. Sigue la antena: se inclina hacia lo importante.</div></div>`;continue;}
       const n=e?Object.keys(e.parts).length:0;h+=`<div class="cue"><h4><span>${o.n}${nw(o.id)}</span><small>${e.v?n+'/'+P2.length+' detalles':''}</small></h4>`;
@@ -1625,6 +1631,37 @@ function cuaUI(){const {have,tot}=cuaTotals(),pc=Math.round(have/tot*100);$('cua
       :`<div class="cue no cuh no"><span class="ic">${T.ic}</span><div><h4>???</h4><div class="st">Busca cosas que brillen en el suelo.</div></div></div>`;}}
   box.innerHTML=h;for(const b of document.querySelectorAll('.cuat button'))b.classList.toggle('on',b.dataset.t===CUA.tab);}
 function cuaOpen(on){$('cua').classList.toggle('on',on);if(on){cuaUI();CUA.newp=0;$('cuan').classList.remove('on');if(SFX.page)SFX.page();if(P.joy)endJoy();}else CUA.lastNew={};}
+
+/* ---------- reparar la nave: cada tornillo de la mochila vuela con la antena hasta la grieta ---------- */
+const REP={n:0,need:10,run:null,near:false,look:null,lights:[],lit:0,hum:0};
+function repShip(){return OBJ.find(o=>o.ship);}
+function repCan(){const S=repShip();return S&&REP.n<REP.need&&(ITEMS.inv.tornillo||0)>0&&Math.hypot(S.x-P.x,S.y-P.y)<S.r+48&&!P.act;}
+function repCrack(out){const S=repShip();return out.set(S.x-14,S.m.position.y+26,S.y-20);}
+function repInit(){const S=repShip();if(!S||REP.lights.length)return;S.m.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.geometry.type==='SphereGeometry'){o.material=o.material.clone();REP.lights.push(o);}});
+  REP.dome=null;S.m.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xc5ecf3){o.material=o.material.clone();REP.dome=o;}});repLights();}
+function repLights(){const k=Math.round(REP.n/REP.need*REP.lights.length);REP.lit=k;REP.lights.forEach((m,i)=>m.material.color.setHex(i<k?0x7ff2e0:(i%2?0xe85a48:0x5f7075)));}
+function repStart(){const S=repShip();if(!S)return;repInit();const n=Math.min(ITEMS.inv.tornillo||0,REP.need-REP.n);if(n<=0)return;
+  P.tx=P.x;P.ty=P.y;P.then=null;P.path=null;P.tyaw=Math.atan2(-(S.x-P.x),S.y-P.y);P.sit=0;const d=.7+n*.42+.6;P.act={k:'rep',t:0,d};P.actCd=Math.max(P.actCd||0,4);antennaKick();
+  const it=ITEMS.list.find(o=>o.k==='tornillo');REP.run={t:0,n,sent:0,fly:[],mesh:it.g.children[0]};if(SFX.tk)SFX.tk(0);}
+const _rv=new THREE.Vector3(),_rw=new THREE.Vector3();
+function repStep(dt){const R=REP.run,S=repShip();
+  if(R){if(!(P.act&&P.act.k==='rep')){/* interrumpido: los que van por el aire vuelven a la mochila */for(const f of R.fly){scene.remove(f.m);}REP.run=null;P.tkArm=0;}
+    else{R.t+=dt;P.tkArm=Math.min(1,R.t/.4)*(.75+.25*Math.sin(R.t*5));
+      /* lanza un tornillo cada 0,42 s */
+      if(R.sent<R.n&&R.t>.55+R.sent*.42&&(ITEMS.inv.tornillo||0)>0){ITEMS.inv.tornillo--;if(!ITEMS.inv.tornillo)delete ITEMS.inv.tornillo;bagUI();ITEMS.pb=1;
+        const m=new THREE.Mesh(R.mesh.geometry,R.mesh.material);m.scale.setScalar(2.2);scene.add(m);const a=AL.pack.localToWorld(_rv.set(0,54,-12.6)).clone();R.fly.push({m,t:0,a});R.sent++;SFX.plop();}
+      const Q=repCrack(_rw).clone();
+      for(let i=R.fly.length-1;i>=0;i--){const f=R.fly[i];f.t+=dt/.75;const u=Math.min(1,f.t),e=u*u*(3-2*u),C=new THREE.Vector3((f.a.x+Q.x)/2,Math.max(f.a.y,Q.y)+18,(f.a.z+Q.z)/2);
+        bez(f.a,C,Q,e,f.m.position);f.m.rotation.x+=dt*9;f.m.rotation.y+=dt*6;
+        if(u>=1){scene.remove(f.m);R.fly.splice(i,1);REP.n++;repLights();SFX.clank&&SFX.clank(REP.n/REP.need);S.m.position.x+=(rnd()-.5)*.8;REP.bump=1;
+          puff(Q.x,Q.y-4,Q.z,3,.6);if(REP.n>=REP.need)repDone();}}
+      _rv.copy(R.fly.length?R.fly[R.fly.length-1].m.position:Q);{const a=Math.atan2(-(_rv.x-P.x),_rv.z-P.y);let r=a-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));AL.head.getWorldPosition(_tw);const dh=Math.hypot(_rv.x-_tw.x,_rv.z-_tw.z)||1;REP.look=[Math.max(-1.35,Math.min(1.35,-r*1.6)),Math.max(-.9,Math.min(.9,(_rv.y-_tw.y)/dh*1.1))];}
+      if(R.sent>=R.n&&!R.fly.length&&!R.end){R.end=1;P.act.d=Math.min(P.act.d,R.t+.5);cuaRep();if(REP.n<REP.need){think('nave','reparar');LIFE.tcd=10;}setTimeout(()=>saveGame(0),50);}}}
+  /* la nave mejora: menos humo, más luces; reparada, las luces giran y la cúpula brilla */
+  if(S){if(REP.bump){REP.bump*=Math.exp(-dt*8);if(REP.bump<.01)REP.bump=0;}
+    if(REP.n>=REP.need&&REP.lights.length){const k=(t*6)|0;REP.lights.forEach((m,i)=>m.material.color.setHex((i+k)%4===0?0xffffff:0x7ff2e0));if(REP.dome)REP.dome.material.emissive.setRGB(.15+.08*Math.sin(t*3),.35,.4);}}}
+function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tcd=14;SFX.fixed&&SFX.fixed();cuaNew('¡La nave, reparada!');},400);}
+function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
 window.__game={JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
@@ -1687,6 +1724,8 @@ const SFX={
   pop(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.12,900,1300,'sine',.05);},
   tk(first){if(!sOK())return;const t0=SND.ctx.currentTime,d=first?1.3:.8;sTone(t0,d,330,880,'sine',.035);sTone(t0+.04,d,495,1320,'triangle',.016);sTone(t0+.1,d*.8,660,1760,'sine',.012);},
   page(){if(!sOK())return;const t0=SND.ctx.currentTime;sNoise(t0,.18,'bandpass',2600,.8,.03);sTone(t0+.05,.12,700,980,'sine',.018);},
+  clank(k){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.07,1400+600*k,900,'square',.025);sTone(t0+.03,.18,520+300*k,480+300*k,'triangle',.03);sNoise(t0,.06,'highpass',3000,.7,.03);},
+  fixed(){if(!sOK())return;const t0=SND.ctx.currentTime;[523,659,784,1047].forEach((f,i)=>sTone(t0+i*.12,.5,f,f,'sine',.04));sTone(t0+.5,1.6,110,220,'sawtooth',.012);},
   plop(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.1,420,170,'sine',.08);sTone(t0+.06,.14,1200,1700,'sine',.025);}};
 /* música: acordes suaves que cambian despacio y notas sueltas de una escala pentatónica */
 const MUS={ch:[[62,66,69,73,76],[59,62,66,69,74],[55,59,62,66,71],[57,62,64,69,71]],sc:[62,64,66,69,71,74,76,78,81,83]};
@@ -1737,10 +1776,10 @@ $('tut').querySelector('.cpx').addEventListener('click',()=>tutOpen(false));$('t
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('tut').classList.contains('on'))tutOpen(false);else if($('ctlp').classList.contains('on'))ctlOpen(false);});
 try{if(!localStorage.getItem('polvo-tut')){const tt=()=>{if($('start').classList.contains('on'))setTimeout(tt,500);else tutOpen(true);};setTimeout(tt,900);}}catch(e){}$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
 $('bagx').addEventListener('click',e=>{e.stopPropagation();bagOpen(false);});$('bag').addEventListener('click',e=>{if(e.target.id==='bag')bagOpen(false);});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near||REP.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 /* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
 const SAVE={k:'polvo-save',on:true,ready:false,t:0,play:0,dist:0,cue:0};/* ready: no se guarda nada hasta elegir Continuar o Nueva partida */
-function saveGame(cue){if(!SAVE.on||!SAVE.ready||P.freeze)return;let pc=0;try{const T=cuaTotals();pc=Math.round(T.have/T.tot*100);}catch(e){}try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,pc,cua:CUA.pl,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
+function saveGame(cue){if(!SAVE.on||!SAVE.ready||P.freeze)return;let pc=0;try{const T=cuaTotals();pc=Math.round(T.have/T.tot*100);}catch(e){}try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,pc,cua:CUA.pl,rep:REP.n,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
   if(cue){const el=$('savei');el.textContent='✓ Partida guardada';el.classList.add('on');clearTimeout(SAVE.cue);SAVE.cue=setTimeout(()=>el.classList.remove('on'),1600);}}
 function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}if(!d||d.v!==1||!isFinite(d.x)||!isFinite(d.y)||Math.abs(d.x)>1400||Math.abs(d.y)>1400)return false;
   P.x=P.tx=d.x;P.y=P.ty=d.y;if(isFinite(d.yaw))P.yaw=P.tyaw=P.hyaw=d.yaw;cam.x=P.x;cam.y=P.y;if(isFinite(d.ck)){snapTo(d.ck);cam.az=cam.taz;}if(isFinite(d.z))cam.z=cam.tz=Math.max(.3,Math.min(3,d.z));
@@ -1748,10 +1787,11 @@ function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null')
   if(d.inv&&typeof d.inv==='object')for(const k in ITEM_T)if(isFinite(d.inv[k])&&d.inv[k]>0)ITEMS.inv[k]=d.inv[k]|0;
   if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}
   if(d.cua&&typeof d.cua==='object')for(const k in d.cua){const e=d.cua[k];if(CUA_PARTS[k]&&e&&typeof e==='object'){const parts={};if(e.parts&&typeof e.parts==='object')for(const q in e.parts)if(typeof e.parts[q]==='string')parts[q]=e.parts[q];CUA.pl[k]={s:e.s?1:0,v:e.v?1:0,near:typeof e.near==='string'?e.near:null,parts};}}
+  if(isFinite(d.rep))REP.n=Math.max(0,Math.min(REP.need,d.rep|0));repInit();repLights();
   bagUI();return true;}
 function saveTick(dt){if(!SAVE.on||!SAVE.ready)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
-if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go,CUA,cuaOpen,HOT});
+if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go,CUA,cuaOpen,HOT,REP,repStart,repStep});
 /* al abrir: si hay partida guardada, elegir Continuar o Nueva partida */
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
@@ -1766,7 +1806,7 @@ $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarge
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);keyJoy();itemsStep(dt);tapMarkStep(dt);
+function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
