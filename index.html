@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v74</div>
+  <div id="verv">v75</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -812,7 +812,7 @@ const amats={};function amat(c){return amats[c]||(amats[c]=new THREE.MeshToonMat
 const AL={root:new THREE.Group()};
 /* contorno fino: una copia de la pieza, por dentro y un poco más gruesa, en color tinta */
 /* grosor mínimo del contorno en píxeles: de lejos la línea no desaparece (como en los dibujos, siempre se ve) */
-const OUTU={uVH:{value:600},uPX:{value:1.35}};
+const OUTU={uVH:{value:600},uPX:{value:.7}};
 const outPV=(base,kexpr)=>'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalMatrix*normal;vec2 d=vn.xy;float l=length(d);float px=2./(projectionMatrix[1][1]*uVH);float ex=max(0.,uPX*px-'+base+'*sc)*('+kexpr+');mvPosition.xyz+=(l>1e-4?vec3(d/l,0.):vec3(0.))*ex;}gl_Position=projectionMatrix*mvPosition;';
 const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:false});hullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,OUTU);sh.vertexShader='uniform float uVH;uniform float uPX;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5;').replace('#include <project_vertex>',outPV('.5','1.'));};
 /* contorno del cuerpo más fino abajo (sin media luna negra entre las piernas) y de las piernas que se desvanece al entrar en el cuerpo */
@@ -852,7 +852,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const rrect=(x,y,a)=>{const l=Math.hypot(x,y);if(l<1e-6)return[0,0];const dx=Math.abs(x/l),dy=Math.abs(y/l);let t=Math.min(dx>1e-6?1/dx:1e9,dy>1e-6?1/dy:1e9);
     if(t*dx>1-a&&t*dy>1-a){const c=1-a,A2=(dx*dx+dy*dy)/(a*a),B=-2*c*(dx+dy)/(a*a),Cc=2*c*c/(a*a)-1;t=(-B+Math.sqrt(Math.max(0,B*B-4*A2*Cc)))/(2*A2);}
     return[Math.sign(x)*dx*t*l,Math.sign(y)*dy*t*l];};
-  A.eyes=[];for(const s of[1,-1]){const c=headPt(s*10.65,69.15,20,0),[F,Zf]=prof(69.15),n=V(s*Math.abs(c.x/F)**1.5/F,0,Math.abs(c.z/Zf)**1.5/Zf).normalize(),T1=V(n.z,0,-n.x).normalize();
+  A.eyes=[];for(const s of[1,-1]){const c=headPt(s*9.5,69.15,20,0),[F,Zf]=prof(69.15),n=V(s*Math.abs(c.x/F)**1.5/F,0,Math.abs(c.z/Zf)**1.5/Zf).normalize(),T1=V(n.z,0,-n.x).normalize();
     const disc=(g0,rx,ry,ox,oy,off,col,rr)=>{const g=new THREE.CircleGeometry(1,rr?64:32),p=g.attributes.position;for(let i=0;i<p.count;i++){let px=p.getX(i),py=p.getY(i);if(rr){[px,py]=rrect(px,py,rr);}const u=ox+px*rx,v=oy+py*ry,q=c.clone().addScaledVector(T1,u);const h=headPt(q.x,q.y+v,q.z,off);p.setXYZ(i,h.x,h.y,h.z);}
       g.computeVertexNormals();const m=part(g,col,g0,false);m.castShadow=false;return m;};
     const open=new THREE.Group(),closed=new THREE.Group();A.head.add(open,closed);closed.visible=false;
