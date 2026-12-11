@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v78</div>
+  <div id="verv">v79</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -788,7 +788,7 @@ function hFwd(p){const q=hRot(new p.constructor(p.x,p.y-57,p.z),AL.hR||0,AL.hP||
 function hInv(p){const rl=-(AL.hR||0),pt=-(AL.hP||0),y0=p.y-57,cp=Math.cos(pt),sp=Math.sin(pt),y1=y0*cp-p.z*sp,z1=y0*sp+p.z*cp,c=Math.cos(rl),s=Math.sin(rl),x2=p.x*c-y1*s,a=AL.lastHd||0,ca=Math.cos(a),sa=Math.sin(a);return new p.constructor(x2*ca+z1*sa,p.x*s+y1*c+57,-x2*sa+z1*ca);}
 function headOut0(p,r){const o=headSkin(p,r);let q=o?p.clone().add(o):p.clone(),moved=!!o;
   /* los ojos: la mano no se posa encima de ellos */
-  if(AL.eyes)for(const e of AL.eyes){const d=q.clone().sub(e.c),l=d.length(),R=7.3+r;if(l<R){if(l<1e-4)d.set(e.s,0,0);else d.multiplyScalar(1/l);q.copy(e.c).addScaledVector(d,R);moved=true;}}
+  if(AL.eyes)for(const e of AL.eyes){const d=q.clone().sub(e.c),l=d.length(),R=7.9+r;if(l<R){if(l<1e-4)d.set(e.s,0,0);else d.multiplyScalar(1/l);q.copy(e.c).addScaledVector(d,R);moved=true;}}
   if(!moved)return null;const f=q.sub(p);return f;}
 function headSkin(p,r){if(p.y>66)return headSkinR(p,r);
   /* el tubo tiene grosor: se mira el centro y también su borde de arriba, que es lo que roza la barbilla */
@@ -806,7 +806,7 @@ function ring(F,Zf,Zb,phi){const c=Math.cos(phi),s=Math.sin(phi);return[F*Math.s
 function surf(y,deg,off=0){const[F,Zf,Zb]=prof(y);const[x,z]=ring(F+off,Zf+off,Zb+off,deg*Math.PI/180);return new THREE.Vector3(x,y,z);}
 /* el alien usa el mismo cel shading que el escenario */
 /* el alien usa una luz más suave que el escenario: degradado continuo y sombra clara, para que no se marquen bandas ni formas */
-const AEM=.4;const AGM=(()=>{const n=16,d=new Uint8Array(n*4);for(let i=0;i<n;i++){const t=i/(n-1),v=Math.round(178+77*(t*t*(3-2*t))**.8);d.set([v,v,v,255],i*4);}const T=new THREE.DataTexture(d,n,1);T.minFilter=T.magFilter=THREE.LinearFilter;T.needsUpdate=true;return T;})();
+const AEM=.3;const AGM=(()=>{const n=16,d=new Uint8Array(n*4);for(let i=0;i<n;i++){const t=i/(n-1),v=Math.round(205+50*(t*t*(3-2*t))**.8);d.set([v,v,v,255],i*4);}const T=new THREE.DataTexture(d,n,1);T.minFilter=T.magFilter=THREE.LinearFilter;T.needsUpdate=true;return T;})();
 /* colores del personaje como en los dibujos de referencia: relleno plano y claro, con una sombra suave para el volumen */
 const amats={};function amat(c){return amats[c]||(amats[c]=new THREE.MeshToonMaterial({color:c,gradientMap:AGM,emissive:new THREE.Color(c).multiplyScalar(AEM),fog:false}));}
 /* brazos un poco más largos, como en los dibujos (la mano llega a medio muslo) */
@@ -854,11 +854,11 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const rrect=(x,y,a)=>{const l=Math.hypot(x,y);if(l<1e-6)return[0,0];const dx=Math.abs(x/l),dy=Math.abs(y/l);let t=Math.min(dx>1e-6?1/dx:1e9,dy>1e-6?1/dy:1e9);
     if(t*dx>1-a&&t*dy>1-a){const c=1-a,A2=(dx*dx+dy*dy)/(a*a),B=-2*c*(dx+dy)/(a*a),Cc=2*c*c/(a*a)-1;t=(-B+Math.sqrt(Math.max(0,B*B-4*A2*Cc)))/(2*A2);}
     return[Math.sign(x)*dx*t*l,Math.sign(y)*dy*t*l];};
-  A.eyes=[];for(const s of[1,-1]){const c=headPt(s*9.5,69.15,20,0),[F,Zf]=prof(69.15),n=V(s*Math.abs(c.x/F)**1.5/F,0,Math.abs(c.z/Zf)**1.5/Zf).normalize(),T1=V(n.z,0,-n.x).normalize();
+  A.eyes=[];for(const s of[1,-1]){const c=headPt(s*8.9,69.15,20,0),[F,Zf]=prof(69.15),n=V(s*Math.abs(c.x/F)**1.5/F,0,Math.abs(c.z/Zf)**1.5/Zf).normalize(),T1=V(n.z,0,-n.x).normalize();
     const disc=(g0,rx,ry,ox,oy,off,col,rr)=>{const g=new THREE.CircleGeometry(1,rr?64:32),p=g.attributes.position;for(let i=0;i<p.count;i++){let px=p.getX(i),py=p.getY(i);if(rr){[px,py]=rrect(px,py,rr);}const u=ox+px*rx,v=oy+py*ry,q=c.clone().addScaledVector(T1,u);const h=headPt(q.x,q.y+v,q.z,off);p.setXYZ(i,h.x,h.y,h.z);}
       g.computeVertexNormals();const m=part(g,col,g0,false);m.castShadow=false;return m;};
     const open=new THREE.Group(),closed=new THREE.Group();A.head.add(open,closed);closed.visible=false;
-    const ring=disc(open,5.6,5.5,0,0,.3,0x1c201c),iris=disc(open,4.75,4.7,0,0,.42,C.eye);const pu=disc(open,2.3,1.2,-s*.45,0,.62,C.pupil,.37);pu.material=pu.material.clone();Object.assign(pu.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});pu.renderOrder=2;
+    const ring=disc(open,6.25,6.15,0,0,.3,0x1c201c),iris=disc(open,5.35,5.3,0,0,.42,C.eye);const pu=disc(open,2.55,1.35,-s*.45,0,.62,C.pupil,.37);pu.material=pu.material.clone();Object.assign(pu.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});pu.renderOrder=2;
     /* párpados: al parpadear o entornar el ojo no se aplasta (se despegaba de la cabeza y el borde se rompía); se recorta arriba y abajo y una línea oscura marca el borde del párpado */
     const EU={uTop:{value:99},uBot:{value:-99},uCy:{value:c.y}};
     const cut=m=>{const mt=m.material.clone(),mu={uOy:{value:0},uS:{value:1}};mt.onBeforeCompile=sh=>{Object.assign(sh.uniforms,EU,mu);sh.vertexShader='uniform float uOy;uniform float uS;uniform float uCy;varying float vEy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvEy=position.y*uS+uOy-uCy;');sh.fragmentShader='uniform float uTop;uniform float uBot;varying float vEy;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(vEy>uTop||vEy<uBot)discard;');};mt.customProgramCacheKey=()=>'eyecut';m.material=mt;return mu;};
@@ -866,24 +866,28 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const mkLine=()=>{const n=24,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array((n+1)*6),3));const ix=[];for(let i=0;i<n;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}g.setIndex(ix);
       const mt=amat(0x1c201c).clone();Object.assign(mt,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-10});const m=new THREE.Mesh(g,mt);m.layers.set(L_ALIEN);m.frustumCulled=false;m.renderOrder=3;m.visible=false;open.add(m);m.userData.y=null;return m;};
     const lidL=[mkLine(),mkLine()];
-    const setLine=(m,y)=>{const R=5.6;if(Math.abs(y)>=R-.25){m.visible=false;return;}m.visible=true;if(m.userData.y!==null&&Math.abs(m.userData.y-y)<.02)return;m.userData.y=y;const w=Math.sqrt(R*R-y*y)+.05,p=m.geometry.attributes.position,n=p.count/2-1;
+    const setLine=(m,y)=>{const R=6.25;if(Math.abs(y)>=R-.25){m.visible=false;return;}m.visible=true;if(m.userData.y!==null&&Math.abs(m.userData.y-y)<.02)return;m.userData.y=y;const w=Math.sqrt(R*R-y*y)+.05,p=m.geometry.attributes.position,n=p.count/2-1;
       for(let i=0;i<=n;i++){const u=-w+2*w*i/n;for(let r=0;r<2;r++){const v=y+(r?.32:-.32),q=c.clone().addScaledVector(T1,u),h=headPt(q.x,q.y+v,q.z,.72);p.setXYZ(i*2+r,h.x,h.y,h.z);}}p.needsUpdate=true;m.geometry.computeBoundingSphere();};
-    disc(closed,5.6,5.5,0,0,.3,C.skin);disc(closed,5.2,.75,0,-.6,.42,0x1c201c);
+    disc(closed,6.25,6.15,0,0,.3,C.skin);disc(closed,5.8,.8,0,-.6,.42,0x1c201c);
     A.eyes.push({open,closed,pu,T1,c,s,pc:c.clone().addScaledVector(T1,-s*.45),EU,puU,lidL,setLine});}
   const sp=[];for(let y=82;y<=94.01;y+=1.5)sp.push(new THREE.Vector3(0,y,prof(y)[1]-.2));
   const sg=Tube(16,8);tubeSet(sg,sp,(d,L)=>{const e=Math.min(d,L-d);return e<1?Math.sqrt(Math.max(0,1-(1-e)**2)):1;});part(sg,C.blue,A.head);
   A.ant=Tube(10,8);part(A.ant,C.skin,A.head);A.knob=part(new THREE.SphereGeometry(2.35,16,12),C.skin,A.head);A.knob.material=A.knob.material.clone();
   /* mochila, solapa y botón */
   A.pack=new THREE.Group();A.UB.add(A.pack);
-  const rbox=(hw,hh,hd)=>{const g=new THREE.SphereGeometry(1,24,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=v=>Math.sign(v)*Math.abs(v)**.42;p.setXYZ(i,f(p.getX(i))*hw,f(p.getY(i))*hh,f(p.getZ(i))*hd);}g.computeVertexNormals();return g;};
-  part(rbox(12.4,12,5.3).translate(0,43.2,-14.2),C.red,A.pack);
+  const rbox=(hw,hh,hd,ex=.42,exB)=>{const g=new THREE.SphereGeometry(1,24,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=(v,e=ex)=>Math.sign(v)*Math.abs(v)**e;const yy=p.getY(i),e2=exB!=null&&yy<0?exB:ex;p.setXYZ(i,f(p.getX(i),e2)*hw,f(yy)*hh,f(p.getZ(i))*hd);}g.computeVertexNormals();return g;};
+  part(rbox(12.4,12,6.6,.5).translate(0,43.2,-14.9),C.red,A.pack);
   /* tapa con bisagra arriba: se abre hacia atrás para que entre lo que atraes y se cierra de golpe; debajo, la boca oscura */
-  {const lid=new THREE.Group();lid.position.set(0,55,-18.9);A.pack.add(lid);A.lid=lid;
-   part(rbox(11,5.6,1.4).translate(0,-5.4,.2),C.redD,lid);part(new THREE.SphereGeometry(1.2,10,8).translate(0,-10.4,-1.1),0x8b2f2a,lid);
-   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(10,1.3,6).translate(0,55.5,-15),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(10.6,1.0,6.5).translate(0,55.2,-15),0x7a2a24,A.pack,false));A.mouth.visible=false;}
-  /* correas: bajan por delante, rodean el brazo por la axila y se cierran abajo en la mochila */
-  for(const s of[1,-1]){const m=v=>(v.x*=s,v);const pts=[new THREE.Vector3(6,52.5,-10.5),surf(54.6,-45,1.9),surf(55.5,0,2.3),surf(54.6,42,1.6),surf(51.4,60,1.3),surf(48.8,42,1.3),surf(47.4,4,1.25),surf(47.6,-35,1.4),new THREE.Vector3(8.8,41,-10.4)].map(m);
-    const g=Tube(40,12);tubeSet(g,pts,()=>2.1,.32);part(g,C.red,A.UB);}
+  {const lid=new THREE.Group();lid.position.set(0,55,-21.7);A.pack.add(lid);A.lid=lid;
+   part(rbox(9.6,7.2,.4,.35,.95).translate(0,-6.6,.05),C.red,lid);{/* la tapa en U con su contorno negro y el botón con aro, como en el dibujo de espaldas */
+    const bz=(x,y)=>-14.9-6.6*Math.pow(Math.max(0,1-(x/12.4)**4-((y-43.2)/12)**4),.25),pts=[];
+    for(let k=0;k<=24;k++){const a=Math.PI*k/24,x=-9.6*Math.cos(a),y=54.2-7.2*Math.sin(a);pts.push(new THREE.Vector3(x,y-55,bz(x,y)-.55+21.7));}
+    const ul=Tube(48,8);tubeSet(ul,pts,()=>.42);part(ul,0x1c201c,lid,false);
+    const by=47.0,bzz=bz(0,by)-.5+21.7;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-55,bzz);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-55,bzz-.05),C.red,lid,false);}
+   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(10,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(10.6,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
+  /* correas: como en el dibujo, un arco vertical que sale de la mochila, pasa por encima del hombro y baja por el pecho hasta acabar en punta redonda */
+  for(const s of[1,-1]){const m=v=>(v.x*=s,v);const pts=[new THREE.Vector3(6,50.5,-11),new THREE.Vector3(5.7,53.7,-5.6),new THREE.Vector3(5.5,55.1,-1),new THREE.Vector3(5.8,54.3,3.3),surf(50.5,52,1.35),surf(46.5,47,1.35),surf(43,45,1.3),surf(39.6,44,1.25)].map(m);
+    const g=Tube(40,12);tubeSet(g,pts,(d,L)=>{const e=L-d;return e<2.2?2.15*Math.sqrt(Math.max(.02,1-(1-e/2.2)**2)):2.15;},.34);part(g,C.red,A.UB);}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
@@ -894,14 +898,14 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     /* estilo Converse: lona azul, puntera de goma blanca, suela blanca con franja azul marino, cordones blancos y ojales */
     const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,32,20),q=g.attributes.position;
       for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.75*Math.max(0,1-((u-.3)/.95)**2),H=2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2,
-        Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.9):Y)+spr,3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
+        Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.97):Y)+spr,3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
     part(upper(1),C.blue,sh);
-    part(upper(1.07,.42),0xe9eaee,sh);
+    part(upper(1.07,.26),0xe9eaee,sh);
     const so=new THREE.SphereGeometry(1,32,12),qs=so.attributes.position;
     for(let k=0;k<qs.count;k++){const x=qs.getX(k),y=qs.getY(k),z=qs.getZ(k),wd=3.95+.75*Math.max(0,1-((z-.3)/.95)**2),spr=1.1*Math.max(0,z-.6)**2/.16;qs.setXYZ(k,x*wd,-5.55+Math.max(-.55,y*.95)+spr,3.6+z*9.8);}so.computeVertexNormals();
     part(so,0xf7f7f5,sh);
     const cu=new THREE.TorusGeometry(2.6,.62,10,24);cu.rotateX(Math.PI/2).scale(1.22,1,1.32).translate(0,-.7,-.9);part(cu,C.blue,sh);
-    ell(C.blue,sh,1.15,1.6,.7,0,.35,-5.45);
+    ell(C.blue,sh,.8,1.5,.6,0,.35,-5.45);
         /* lengüeta y cordones: una franja negra por encima, del cuello a la puntera (como en el dibujo) */
     {const g=new THREE.SphereGeometry(1,24,12);g.scale(2.4,.62,4.4).rotateX(.08).translate(0,-.62,4.9);part(g,0x1d1d1f,sh);}
     A.shoes.push(sh);}
@@ -1030,7 +1034,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   const shE=SHD.on?Math.sin(Math.min(1,SHD.t/1.6)*Math.PI):0;op*=1-.35*shE;const gEnv=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0,sur=Math.min(1,P.stl||0),cur=Math.max(gEnv,(P.pt||0)*.55,P.eyesUp?.7:0,P.cur&&P.cur.tgt&&P.cur.tgt.W?.5:0);
   const dT=1+.32*cur-.42*sur;E.dil=(E.dil??1)+(dT-(E.dil??1))*Math.min(1,ed*(dT<(E.dil??1)?14:3));
   const wT=1+.14*sur+.04*cur;E.wd=(E.wd??1)+(wT-(E.wd??1))*Math.min(1,ed*(wT>(E.wd??1)?18:3));op*=1-.14*gEnv;P.curio=cur;
-  op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;const sx=E.wd,R=5.6,k=1-lid;
+  op=Math.min(op,P.lidCap??1);const lid=Math.max(.18,op);for(const e of A.eyes){const cl=op<.22;e.open.visible=!cl;e.closed.visible=cl;const sx=E.wd,R=6.25,k=1-lid;
     /* el ojo crece entero (sorpresa) sin deformarse; el párpado de arriba baja más que el de abajo */
     e.open.scale.setScalar(sx);e.open.position.copy(e.c).multiplyScalar(1-sx);
     const top=R-2*R*k*.8,bot=-R+2*R*k*.2;e.EU.uTop.value=k>.01?top:99;e.EU.uBot.value=k>.01?bot:-99;e.setLine(e.lidL[0],k>.01?top:99);e.setLine(e.lidL[1],k>.01?bot:-99);
