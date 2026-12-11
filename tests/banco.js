@@ -24,9 +24,9 @@
   T.shoeGap = () => { const bb = A.shoes.map(s => { s.updateWorldMatrix(true, true); const pts = []; s.traverse(o => { if (o.isMesh && o.geometry) { const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) pts.push(new V3().fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld)); } }); return pts; }); let d = 1e9; for (const p of bb[0]) for (const q of bb[1]) d = Math.min(d, p.distanceTo(q)); return +(d / .41).toFixed(2); };
   // escena: esconder lo que tape cerca del alien
   T.hid = [];
-  T.clear = (r = 160) => { let root = A.root; while (root.parent && root.parent.type !== 'Scene') root = root.parent; for (const c of root.parent.children) { if (c !== root && c.visible && (c.isMesh || c.isInstancedMesh || c.isGroup)) { const p = c.position; if (c.isInstancedMesh || Math.hypot(p.x - P.x, p.z - P.y) < r) { c.visible = false; T.hid.push(c); } } } };
+  T.clear = (r = 160) => { let root = A.root; while (root.parent && root.parent.type !== 'Scene') root = root.parent; const big = []; for (const c of root.parent.children) { if (c === root || !c.visible || c.isLight || c.isCamera) continue; if (c.isInstancedMesh) { c.visible = false; T.hid.push(c); continue; } let near = false; c.traverse(o => { if (near || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; if (!bs) return; o.updateWorldMatrix(true, false); const cx = bs.center.clone().applyMatrix4(o.matrixWorld); const sc = o.matrixWorld.getMaxScaleOnAxis(), R = bs.radius * sc; if (R > 900) return; if (Math.hypot(cx.x - P.x, cx.z - P.y) < r + R && cx.y + R > -5) near = true; }); if (near) { c.visible = false; T.hid.push(c); } } };
   T.restore = () => { for (const c of T.hid) c.visible = true; T.hid = []; };
-  T.place = (x = 300, y = 200) => { P.x = P.tx = x; P.y = P.ty = y; P.path = null; P.act = null; P.sit = 0; P.idle = 0; g.sim(1 / 60, 60); };
+  T.place = (x = 300, y = 200) => { if (!isFinite(x) || !isFinite(y)) throw new Error('T.place: coordenadas no válidas'); P.freeze = 1; P.x = P.tx = x; P.y = P.ty = y; P.path = null; P.act = null; P.sit = 0; P.idle = 0; g.sim(1 / 60, 60); };
   // fijar un gesto en una fracción (0..1) de su duración, aunque el juego siga corriendo
   T.pin = null;
   const loop = () => { if (T.pin) { const p = T.pin; if (p.sit != null) P.sit = p.sit; P.idle = 0; if (p.k) { if (!P.act || P.act.k !== p.k) P.act = { k: p.k, t: 0, d: p.d }; P.act.t = p.f * p.d; P.act.d = p.d; } } requestAnimationFrame(loop); };
@@ -49,5 +49,11 @@
     for (const o of Object.values(out)) if (typeof o === 'object') for (const k in o) o[k] = +(+o[k]).toFixed(3);
     return out;
   };
+  // salto máximo de un vértice entre dos fotogramas seguidos (pops/parpadeos), en unidades del alien
+  T.snap = () => [...T.arms, ...T.legs].map(m => Float32Array.from(m.geometry.attributes.position.array));
+  T.jump = (a, b) => { let mx = 0; for (let k = 0; k < a.length; k++) { const x = a[k], y = b[k]; for (let i = 0; i < x.length; i += 3) { const d = Math.hypot(x[i] - y[i], x[i + 1] - y[i + 1], x[i + 2] - y[i + 2]); if (d > mx) mx = d; } } return mx; };
+  T.jumps = () => { const out = {}; for (const k of ['scratch', 'hand', 'wave', 'stretch', 'giggle', 'sneeze']) { let mx = 0; for (let rep = 0; rep < 3; rep++) { T.place(300, 260); P.act = { k, t: 0, d: 3 }; let a = T.snap(); while (P.act) { P.idle = 0; g.sim(1 / 60, 1); const b = T.snap(); mx = Math.max(mx, T.jump(a, b)); a = b; } g.sim(1 / 60, 1); mx = Math.max(mx, T.jump(a, T.snap())); } out[k] = +mx.toFixed(2); }
+    T.place(300, 260); let a = T.snap(), mx = 0; P.sit = 1; for (let i = 0; i < 200; i++) { P.idle = 0; g.sim(1 / 60, 1); const b = T.snap(); mx = Math.max(mx, T.jump(a, b)); a = b; } P.sit = 0; for (let i = 0; i < 150; i++) { g.sim(1 / 60, 1); const b = T.snap(); mx = Math.max(mx, T.jump(a, b)); a = b; } out.sentarse = +mx.toFixed(2);
+    T.place(300, 260); g.go(P.x + 300, P.y + 80); P.run = 1; a = T.snap(); mx = 0; for (let i = 0; i < 200; i++) { g.sim(1 / 60, 1); const b = T.snap(); mx = Math.max(mx, T.jump(a, b)); a = b; } out.correr = +mx.toFixed(2); return out; };
   T.ready = true;
 })();
