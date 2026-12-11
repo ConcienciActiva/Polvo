@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v68</div>
+  <div id="verv">v69</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -353,6 +353,12 @@ function buildGround(){const SZ=2800,N=2048,k=N/SZ,c=mkc(N,N),g=c.getContext('2d
   const out=new THREE.Mesh(new THREE.RingGeometry(1370,16000,96,1).rotateX(-Math.PI/2),tm(0x78a446));out.position.y=-.3;out.receiveShadow=true;out.layers.set(L_FLOOR);scene.add(out);
   buildGrass();}
 /* hierba alta: matas de hojas que ondean con el viento en oleadas y se apartan al paso del alien */
+/* viento: ruido suave que se desplaza en la dirección del viento → manchas que ruedan por el prado */
+const WIND_GLSL=`float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
+const vec2 WD=vec2(.917,.4);
+float windAt(vec2 xz,float t){vec2 p=xz*.0042-WD*t*.32;return (wn(p)*.62+wn(p*2.35+vec2(7.3,1.9)-WD*t*.25)*.38)*1.55-.3;}
+`;
 const GRASS={u:{uHd:{value:new THREE.Vector4(0,0,-1e5,-1e5)},uHw:{value:0},uBack:{value:0},uTr:{value:Array.from({length:24},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
 function buildGrass(){const pos=[];
   /* mata en abanico: hojas anchas en la base que se afinan, salen del centro y se abren hacia fuera curvándose */
@@ -362,14 +368,14 @@ function buildGrass(){const pos=[];
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const nor=new Float32Array(pos.length);for(let i=1;i<nor.length;i+=3)nor[i]=1;geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   const mat=new THREE.MeshToonMaterial({gradientMap:GM,side:THREE.DoubleSide});
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GRASS.u);
-    sh.vertexShader='attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[24];uniform vec4 uHd;uniform float uHw;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+    sh.vertexShader=WIND_GLSL+'attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[24];uniform vec4 uHd;uniform float uHw;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
       /* cada mata se dobla como un arco desde la raíz (sin encogerse ni aplastarse): viento + ráfaga + alien + rastro */
       vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);vec4 b0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
       float L=length((modelMatrix*instanceMatrix*vec4(0.,1.,0.,0.)).xyz);float hh=clamp(position.y,0.,1.);vH=hh;vGr=aGround;
       float hsh=fract(sin(dot(b0.xz,vec2(12.9898,78.233)))*43758.5453);
       vTint=.5+.5*sin(b0.x*.0031+sin(b0.z*.0023)*2.)*sin(b0.z*.0027-1.3+sin(b0.x*.0017));
-      float wv=sin(uTime*1.6+b0.x*.010+b0.z*.006)*.65+sin(uTime*2.7+b0.x*.029-b0.z*.017)*.22+.25;vWv=wv;
-      vec2 T=vec2(.92,.4)*wv*.2+vec2(-.4,.92)*sin(uTime*4.3+hsh*6.283)*.045;
+      float wv=windAt(b0.xz,uTime);vWv=wv;
+      vec2 T=WD*wv*.24+vec2(-.4,.92)*sin(uTime*4.3+hsh*6.283)*.045;
       float gf=dot(b0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA*(.8+.2*sin(uTime*9.+b0.x*.05));T+=uGD*gs*.95;
       float fl=0.;vec2 dd=b0.xz-uP.xz;float r=length(dd);
       if(r<240.){
@@ -424,9 +430,9 @@ function buildGrass(){const pos=[];
   // flores pequeñas entre la hierba
   const fmat=new THREE.MeshToonMaterial({gradientMap:GM,flatShading:true});
   /* las flores se mecen con el viento y se apartan cuando pasa el alien */
-  fmat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GRASS.u);sh.vertexShader='uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+  fmat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GRASS.u);sh.vertexShader=WIND_GLSL+'uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;\n'+sh.vertexShader.replace('#include <project_vertex>',`
     vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);vec4 c0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float hy=max(0.,c0.y-wp.y+8.)*.12+.6;
-    float wv=sin(uTime*1.6+c0.x*.010+c0.z*.006)*.65+sin(uTime*2.7+c0.x*.029-c0.z*.017)*.22+.25;wp.x+=wv*2.2;wp.z+=wv*1.;
+    float wv=windAt(c0.xz,uTime);wp.xz+=WD*wv*2.4*hy;
     float gf=dot(c0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA;wp.xz+=uGD*gs*7.;
     vec2 dd=c0.xz-uP.xz;float r=length(dd);float push=(1.-smoothstep(3.,18.,r))*(1.-uP.y);wp.xz+=dd/max(r,.001)*push*6.;wp.y-=push*push*2.;
     vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);};
