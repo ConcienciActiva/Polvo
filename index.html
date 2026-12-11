@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v70</div>
+  <div id="verv">v71</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -689,7 +689,7 @@ function dirtify(mt){if(!mt||!mt.isMeshToonMaterial||mt.userData.dirt)return;mt.
   mt.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader=DIRT_GLSL+'\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
   float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.12,.45,litK);
-  vec3 shadeC=outgoingLight*vec3(.62,.76,1.12)+vec3(.03,.06,.14)*length(diffuseColor.rgb);
+  vec3 shadeC=outgoingLight*vec3(.7,.8,1.0)+vec3(.035,.055,.085)*length(diffuseColor.rgb);
   vec3 sunC=outgoingLight*vec3(1.08,1.04,.9);
   outgoingLight=mix(shadeC,sunC,lk);
   #include <opaque_fragment>`).replace('#include <color_fragment>',`#include <color_fragment>
@@ -814,7 +814,7 @@ const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});hu
 /* contorno del cuerpo más fino abajo (sin media luna negra entre las piernas) y de las piernas que se desvanece al entrar en el cuerpo */
 const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});bodyHullMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalMatrix*normal;vec2 d=vn.xy;float l=length(d);mvPosition.xyz+=(l>1e-4?vec3(d/l,0.)*.5:vec3(0.))*sc;mvPosition.z-=.4*sc;}gl_Position=projectionMatrix*mvPosition;');};
 const legHullU={uH0:{value:new THREE.Vector3(0,-99,0)},uH1:{value:new THREE.Vector3(0,-99,0)}};
-const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;\n'+sh.vertexShader.replace('#include <begin_vertex>','float hd=min(distance(position,uH0),distance(position,uH1));vec3 transformed=position+normal*mix(-.8,.5,smoothstep(5.,10.,hd));');};
+const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;\n'+sh.vertexShader.replace('#include <begin_vertex>','float d0=distance(position,uH0),d1=distance(position,uH1),hd=min(d0,d1);float hy=d0<d1?uH0.y:uH1.y;/* el contorno solo se esconde donde la pierna entra en el cuerpo; por debajo de la cadera (entrepierna) se dibuja */float bl=1.-smoothstep(-5.,-1.5,position.y-hy);vec3 transformed=position+normal*mix(-.8,.5,max(smoothstep(5.,10.,hd),bl));');};
 function part(geo,col,parent,hull=true){const m=new THREE.Mesh(geo,amat(col));m.layers.set(L_ALIEN);m.castShadow=m.receiveShadow=true;parent.add(m);
   if(hull){const h=new THREE.Mesh(geo,hullMat);h.layers.set(L_ALIEN);m.add(h);m.userData.hull=h;}return m;}
 /* pieza ovalada con la forma ya horneada en la geometría (el contorno mantiene el mismo grosor) */
@@ -865,7 +865,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   /* tapa con bisagra arriba: se abre hacia atrás para que entre lo que atraes y se cierra de golpe; debajo, la boca oscura */
   {const lid=new THREE.Group();lid.position.set(0,55,-15.6);A.pack.add(lid);A.lid=lid;
    part(rbox(11,5.6,1.4).translate(0,-5.4,.2),C.redD,lid);part(new THREE.SphereGeometry(1.2,10,8).translate(0,-10.4,-1.1),0x8b2f2a,lid);
-   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(9.4,.9,3.1).translate(0,55.4,-14.2),0x2a0f0d,A.pack,false);A.mouth.visible=false;}
+   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(10,1.3,4.4).translate(0,55.5,-13.6),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(10.6,1.0,4.9).translate(0,55.2,-13.6),0x7a2a24,A.pack,false));A.mouth.visible=false;}
   /* correas: bajan por delante, rodean el brazo por la axila y se cierran abajo en la mochila */
   for(const s of[1,-1]){const m=v=>(v.x*=s,v);const pts=[new THREE.Vector3(6,52.5,-10.5),surf(55.6,-45,1.9),surf(56.9,0,2.3),surf(55.6,42,1.6),surf(52.2,62,1.3),surf(49.8,42,1.4),surf(49,0,1.6),surf(49,-35,1.5),new THREE.Vector3(8.8,41,-10.4)].map(m);
     const g=Tube(40,12);tubeSet(g,pts,()=>2.1,.32);part(g,C.redD,A.UB);}
@@ -929,10 +929,17 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   {/* cambio de peso de un pie a otro al estar de pie mucho rato */
     const dS=Math.max(0,Math.min(.05,t-(A.lst??t)));A.lst=t;const still=(1-w)*(1-SC)*(1-TW)*((P.idle||0)>3?1:0);
     A.wsT=(A.wsT??0)-dS;if(A.wsT<=0){A.wsT=R(3.5,7);A.wsG=still?(rnd()<.5?-1:1)*R(.6,1):0;}if(!still)A.wsG=0;
-    A.ws=(A.ws||0)+((A.wsG||0)-(A.ws||0))*Math.min(1,dS*1.8);A.U.position.x=A.ws*1.4;A.U.rotation.z+=-A.ws*.035;}A.pack.position.y=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);
+    A.ws=(A.ws||0)+((A.wsG||0)-(A.ws||0))*Math.min(1,dS*1.8);A.U.position.x=A.ws*1.4;A.U.rotation.z+=-A.ws*.035;}{/* mochila con inercia: cuelga de las correas, se va atrás al arrancar, adelante al frenar, de lado al girar y rebota con los pasos */
+    const dS=Math.max(0,Math.min(.05,t-(A.pkt??t)));A.pkt=t;if(dS>0){const acc=((P.speed||0)-(A.pkv??(P.speed||0)))/dS;A.pkv=P.speed||0;
+      const tx=Math.max(-.22,Math.min(.22,-acc*.0019))+bb*.05,tz=Math.max(-.2,Math.min(.2,-(P.yv||0)*.03*Math.min(1,(P.speed||0)/40)));
+      A.pr=A.pr||{x:0,z:0,vx:0,vz:0};const R=A.pr;R.vx+=((tx-R.x)*95-R.vx*8.5)*dS;R.vz+=((tz-R.z)*80-R.vz*8)*dS;R.x+=R.vx*dS;R.z+=R.vz*dS;}
+      if(A.pr){A.pack.rotation.set(A.pr.x,0,A.pr.z);const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
+    A.pack.position.y+=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);}
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
   /* la cabeza se ladea hacia la mano que la toca (rascarse) y se apoya en la mano (pensar): giro alrededor del cuello */
-  {const dk=Math.min(1,dtp*7),rT=-.26*AC.scratch+.04*AC.scratch*Math.sin(t*7.5)+.3*AC.hand,pT=.05*AC.scratch+.2*AC.hand-.04*AC.stretch;A.hR=(A.hR||0)+(rT-(A.hR||0))*(dtp>0?dk:1);A.hP=(A.hP||0)+(pT-(A.hP||0))*(dtp>0?dk:1);}
+  {const dk=Math.min(1,dtp*7);let rT=-.26*AC.scratch+.04*AC.scratch*Math.sin(t*7.5)+.3*AC.hand,pT=.05*AC.scratch+.2*AC.hand-.04*AC.stretch;
+   /* al andar la cabeza acompaña el paso: se mece hacia el pie que apoya y cabecea un poco en cada pisada (más al correr) */
+   {const wk=w*(1-SC)*(1-Math.max(AC.scratch,AC.hand));rT+=wk*(.045-.015*G.g)*Math.sin(ph);pT+=wk*(.022*Math.cos(2*ph)*(1+G.g)+.035*G.g);}A.hR=(A.hR||0)+(rT-(A.hR||0))*(dtp>0?dk:1);A.hP=(A.hP||0)+(pT-(A.hP||0))*(dtp>0?dk:1);}
   const arm=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){let ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
       et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
@@ -949,7 +956,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     const sh=V(s*8.2,54.2+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize().lerp(V(s,-.1+.12*Math.sin(t*4.2+i*Math.PI),.1),P.balW||0).normalize(),el=sh.clone().addScaledVector(d1,14);
     let d2=V(s*Math.sin(.2-.18*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize().lerp(V(s,.08,.25),P.balW||0).normalize(),hd=el.clone().addScaledVector(d2,13.2);
     /* rascarse: la mano va por fuera hasta el lado del cráneo (IK de dos huesos con el codo abierto) y rasca sin meterse en la cabeza */
-    if(i===0&&AC.scratch>.001){const k=AC.scratch,kk=k*k*(3-2*k),T=hFwd(V(s*25.2,71+1.3*Math.sin(t*15),2.5+1.1*Math.sin(t*7.5))),D=T.clone().sub(sh),dl=Math.min(D.length(),27),u=D.normalize(),ea=(196+dl*dl-174.24)/(2*dl),eh=Math.sqrt(Math.max(0,196-ea*ea)),po=V(s,-.75,.3);po.addScaledVector(u,-po.dot(u)).normalize();
+    if(i===0&&AC.scratch>.001){const k=AC.scratch,kk=k*k*(3-2*k),T=hFwd(V(s*24.6,74.5+1.3*Math.sin(t*15),2.5+1.1*Math.sin(t*7.5))),D=T.clone().sub(sh),dl=Math.min(D.length(),27),u=D.normalize(),ea=(196+dl*dl-174.24)/(2*dl),eh=Math.sqrt(Math.max(0,196-ea*ea)),po=V(s,-.75,.3);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bump=Math.sin(Math.PI*kk)*5;
       el.lerp(E,kk).add(V(s*bump*.6,0,0));hd.lerp(H,kk).add(V(s*bump,0,0));d2=hd.clone().sub(el).normalize().lerp(V(-s*.55,1,.1).normalize(),kk*.22).normalize();}
     /* sentado: las manos descansan juntas sobre la barriga, los codos abiertos */
@@ -959,8 +966,8 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const wv=i===0?AC.wave:0,st=AC.stretch,k0=Math.max(wv,st);if(k0>.001){const kk=k0*k0*(3-2*k0),T=wv>=st?V(s*(29.5+2.6*Math.sin(t*11)),64+1.4*Math.cos(t*22),6.5):hFwd(V(s*24.2,76+.6*Math.sin(t*3),-5.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),26.8),u=D.normalize(),ea=(196+dl*dl-174.24)/(2*dl),eh=Math.sqrt(Math.max(0,196-ea*ea)),po=wv>=st?V(s,-1,.15):V(s,-.2,-.6);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bmp=Math.sin(Math.PI*kk)*7;el.lerp(E,kk).add(V(s*bmp*.6,0,0));hd.lerp(H,kk).add(V(s*bmp,0,0));d2=hd.clone().sub(el).normalize().lerp(wv>=st?V(0,1,.15):V(-s*.4,1,-.2),kk*.35).normalize();}}
     /* mano en la cara: la palma se apoya bajo la mejilla y la cabeza descansa en ella; el codo baja */
-    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*13.5,57.2+.5*Math.sin(t*2.3),16.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),27),u=D.normalize(),ea=(196+dl*dl-174.24)/(2*dl),eh=Math.sqrt(Math.max(0,196-ea*ea)),po=V(s*.45,-1,.2);po.addScaledVector(u,-po.dot(u)).normalize();
-      const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.25,.55,.8).normalize(),kk*.7).normalize();}
+    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*17.5,58.6+.5*Math.sin(t*2.3),13.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),27),u=D.normalize(),ea=(196+dl*dl-174.24)/(2*dl),eh=Math.sqrt(Math.max(0,196-ea*ea)),po=V(s*.85,-1,.25);po.addScaledVector(u,-po.dot(u)).normalize();
+      const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.45,.7,.5).normalize(),kk*.7).normalize();}
     /* el brazo nunca entra en la cabeza: codo, mano y los tramos entre ellos se empujan fuera del cráneo */
     {const el0=el.clone(),hd0=hd.clone();for(let it=0;it<6;it++){const m1=headOut(el,2.4);if(m1)el.add(m1);const m2=headOut(hd,2.9);if(m2)hd.add(m2);
        for(const f of[.3,.55,.8]){const mA=headOut(sh.clone().lerp(el,f),2.2);if(mA)el.addScaledVector(mA,Math.min(1.6,1/f));}
@@ -974,7 +981,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     if(!A.hf)A.hf=[0,0];A.hf[i]+=(hT-A.hf[i])*Math.min(1,dtp*9);const fi=Math.max(0,A.hf[i]),op=Math.max(0,-A.hf[i]);
     tubeSet(A.arms[i],[V(s*4,55.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
-  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd))*(1-.75*Math.max(AC.scratch,AC.hand));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
+  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd))*(1-.85*Math.max(AC.scratch,AC.hand,AC.stretch,AC.wave));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
   const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));const bsg=(P.brushSide>0?1:-1)*(P.brush||0);A.U.rotation.y=tw+lead-.34*bsg;A.U.rotation.z+=-.1*bsg;hd=hd+tw-lead*.6;
   const sR=Math.sin(leg[0].a),sL=Math.sin(leg[1].a),legMove=Math.abs(sR)+Math.abs(sL)>1e-4;
   const tlt=(A.hR||0)*7+(A.hP||0)*13;if(Math.abs(hd-(A.lastHd||0))>1e-4||Math.abs(tlt-(A.lastTl||0))>1e-4||legMove||A.legDef){A.lastHd=hd;A.lastTl=tlt;const hR=A.hR||0,hP=A.hP||0,tl=Math.abs(hR)+Math.abs(hP)>1e-5;A.legDef=legMove;const g=A.body.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,B=A.base,BN=A.baseN;
