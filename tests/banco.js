@@ -26,7 +26,7 @@
   T.hid = [];
   T.clear = (r = 160) => { let root = A.root; while (root.parent && root.parent.type !== 'Scene') root = root.parent; const big = []; for (const c of root.parent.children) { if (c === root || !c.visible || c.isLight || c.isCamera) continue; if (c.isInstancedMesh) { c.visible = false; T.hid.push(c); continue; } let near = false; c.traverse(o => { if (near || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere; if (!bs) return; o.updateWorldMatrix(true, false); const cx = bs.center.clone().applyMatrix4(o.matrixWorld); const sc = o.matrixWorld.getMaxScaleOnAxis(), R = bs.radius * sc; if (R > 900) return; if (Math.hypot(cx.x - P.x, cx.z - P.y) < r + R && cx.y + R > -5) near = true; }); if (near) { c.visible = false; T.hid.push(c); } } };
   T.restore = () => { for (const c of T.hid) c.visible = true; T.hid = []; };
-  T.place = (x = 300, y = 200) => { if (!isFinite(x) || !isFinite(y)) throw new Error('T.place: coordenadas no válidas'); P.freeze = 1; P.x = P.tx = x; P.y = P.ty = y; P.path = null; P.act = null; P.sit = 0; P.idle = 0; g.sim(1 / 60, 60); };
+  T.place = (x = 300, y = 200) => { if (!isFinite(x) || !isFinite(y)) throw new Error('T.place: coordenadas no válidas'); P.freeze = 1; P.x = P.tx = x; P.y = P.ty = y; P.path = null; P.act = null; P.run = 0; P.speed = 0; P.sit = 0; P.idle = 0; g.sim(1 / 60, 60); };
   // fijar un gesto en una fracción (0..1) de su duración, aunque el juego siga corriendo
   T.pin = null;
   const loop = () => { if (T.pin) { const p = T.pin; if (p.sit != null) P.sit = p.sit; P.idle = 0; if (p.k) { if (!P.act || P.act.k !== p.k) P.act = { k: p.k, t: 0, d: p.d }; P.act.t = p.f * p.d; P.act.d = p.d; } } requestAnimationFrame(loop); };

@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v71</div>
+  <div id="verv">v72</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -931,15 +931,16 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     A.wsT=(A.wsT??0)-dS;if(A.wsT<=0){A.wsT=R(3.5,7);A.wsG=still?(rnd()<.5?-1:1)*R(.6,1):0;}if(!still)A.wsG=0;
     A.ws=(A.ws||0)+((A.wsG||0)-(A.ws||0))*Math.min(1,dS*1.8);A.U.position.x=A.ws*1.4;A.U.rotation.z+=-A.ws*.035;}{/* mochila con inercia: cuelga de las correas, se va atrás al arrancar, adelante al frenar, de lado al girar y rebota con los pasos */
     const dS=Math.max(0,Math.min(.05,t-(A.pkt??t)));A.pkt=t;if(dS>0){const acc=((P.speed||0)-(A.pkv??(P.speed||0)))/dS;A.pkv=P.speed||0;
-      const tx=Math.max(-.22,Math.min(.22,-acc*.0019))+bb*.05,tz=Math.max(-.2,Math.min(.2,-(P.yv||0)*.03*Math.min(1,(P.speed||0)/40)));
+      const vm=Math.max(P.speed||0,A.pkm||0),lim=.04+.14*Math.min(1,vm/100);A.pkm=Math.max(P.speed||0,(A.pkm||0)-dS*90);const kw=Math.min(1,(P.speed||0)/40),tx=Math.max(-lim*.3,Math.min(lim,acc*.0016))+.02*kw,tz=Math.max(-.2,Math.min(.2,-(P.yv||0)*.03*Math.min(1,(P.speed||0)/40)));
       A.pr=A.pr||{x:0,z:0,vx:0,vz:0};const R=A.pr;R.vx+=((tx-R.x)*95-R.vx*8.5)*dS;R.vz+=((tz-R.z)*80-R.vz*8)*dS;R.x+=R.vx*dS;R.z+=R.vz*dS;}
-      if(A.pr){A.pack.rotation.set(A.pr.x,0,A.pr.z);const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
+      if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+.045*kw2*Math.sin(2*(P.ph||0)-1.1),0,A.pr.z+.025*kw2*Math.sin((P.ph||0)-.9));const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
     A.pack.position.y+=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);}
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
   /* la cabeza se ladea hacia la mano que la toca (rascarse) y se apoya en la mano (pensar): giro alrededor del cuello */
   {const dk=Math.min(1,dtp*7);let rT=-.26*AC.scratch+.04*AC.scratch*Math.sin(t*7.5)+.3*AC.hand,pT=.05*AC.scratch+.2*AC.hand-.04*AC.stretch;
    /* al andar la cabeza acompaña el paso: se mece hacia el pie que apoya y cabecea un poco en cada pisada (más al correr) */
-   {const wk=w*(1-SC)*(1-Math.max(AC.scratch,AC.hand));rT+=wk*(.045-.015*G.g)*Math.sin(ph);pT+=wk*(.022*Math.cos(2*ph)*(1+G.g)+.035*G.g);}A.hR=(A.hR||0)+(rT-(A.hR||0))*(dtp>0?dk:1);A.hP=(A.hP||0)+(pT-(A.hP||0))*(dtp>0?dk:1);}
+   const wk=w*(1-SC)*(1-Math.max(AC.scratch,AC.hand,AC.stretch,AC.wave));pT+=wk*.02*G.g;A.hR0=(A.hR0||0)+(rT-(A.hR0||0))*(dtp>0?dk:1);A.hP0=(A.hP0||0)+(pT-(A.hP0||0))*(dtp>0?dk:1);
+   A.hR=A.hR0+wk*(.062-.025*G.g)*Math.sin(ph-.5);A.hP=A.hP0+wk*(.038-.012*G.g)*Math.cos(2*ph+2.4);}
   const arm=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){let ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
       et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
