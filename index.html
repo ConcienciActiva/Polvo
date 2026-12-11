@@ -135,10 +135,10 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v63</div>
+  <div id="verv">v64</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
-  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
+  <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
   <div id="ctlt"></div>
   <div id="start" class="cp"><div class="cpc stc"><div class="stt">Polvo de otro cielo</div><div class="sts">Tienes una partida guardada</div><div id="stinfo"></div>
     <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button></div></div>
@@ -1679,7 +1679,7 @@ function sndInit(){if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();ret
   SND.rev=c.createConvolver();SND.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.55;SND.rev.connect(rg);rg.connect(comp);
   /* buses */
   SND.sfx=c.createGain();SND.sfx.gain.value=.9;SND.sfx.connect(comp);const sr=c.createGain();sr.gain.value=.18;SND.sfx.connect(sr);sr.connect(SND.rev);
-  SND.music=c.createGain();SND.music.gain.value=SND.mus?.5:0;SND.music.connect(comp);const mr=c.createGain();mr.gain.value=.7;SND.music.connect(mr);mr.connect(SND.rev);
+  SND.music=c.createGain();SND.music.gain.value=0;SND.music.connect(comp);const mr=c.createGain();mr.gain.value=.7;SND.music.connect(mr);mr.connect(SND.rev);
   SND.amb=c.createGain();SND.amb.gain.value=.8;SND.amb.connect(comp);
   /* viento continuo: ruido filtrado que sube con las ráfagas */
   const w=c.createBufferSource();w.buffer=nb;w.loop=true;const wf=c.createBiquadFilter();wf.type='bandpass';wf.frequency.value=380;wf.Q.value=.7;const wg=c.createGain();wg.gain.value=.025;w.connect(wf);wf.connect(wg);wg.connect(SND.amb);w.start();SND.wf=wf;SND.wg=wg;
@@ -1689,15 +1689,15 @@ function sndInit(){if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();ret
 /* ---------- canción «Polvo»: suena la primera vez que llega a la nave y luego, de vez en cuando ---------- */
 const TRK={buf:null,loading:0,src:null,playing:0,first:0,next:Infinity,vol:.42};
 function trkLoad(){if(TRK.buf||TRK.loading||!SND.ctx)return;TRK.loading=1;fetch('audio/polvo.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>SND.ctx.decodeAudioData(b,ok,ko))).then(buf=>{TRK.buf=buf;}).catch(()=>{TRK.loading=0;});}
-function trkPlay(){if(!TRK.buf||TRK.playing||!sOK()||!SND.mus)return false;const c=SND.ctx,s=c.createBufferSource();s.buffer=TRK.buf;s.connect(SND.trk);
+function trkPlay(){if(!TRK.buf||TRK.playing||!sOK())return false;const c=SND.ctx,s=c.createBufferSource();s.buffer=TRK.buf;s.connect(SND.trk);
   const now=c.currentTime;SND.trk.gain.cancelScheduledValues(now);SND.trk.gain.setValueAtTime(0,now);SND.trk.gain.linearRampToValueAtTime(TRK.vol,now+2.5);
   s.onended=()=>{if(TRK.src!==s)return;TRK.playing=0;TRK.src=null;TRK.next=SND.ctx.currentTime+240+Math.random()*360;};s.start(now+.05);TRK.src=s;TRK.t0=now;TRK.playing=1;return true;}
 function trkStep(now){if(!TRK.buf){trkLoad();return;}
   if(!TRK.first){const S=OBJ.find(o=>o.ship);if(S&&Math.hypot(S.x-P.x,S.y-P.y)<S.r+110&&trkPlay())TRK.first=1;}
   else if(!TRK.playing&&now>TRK.next&&!trkPlay())TRK.next=now+60;
   /* mientras suena: baja el ambiente y calla la música de fondo; el botón ♪ también la silencia */
-  const on=TRK.playing;SND.amb.gain.setTargetAtTime(on?.42:.8,now,1.4);SND.music.gain.setTargetAtTime(SND.mus&&!on?.5:0,now,on?1:2.5);
-  if(on&&now>TRK.t0+2.6)SND.trk.gain.setTargetAtTime(SND.mus?TRK.vol:0,now,.4);}
+  const on=TRK.playing;SND.amb.gain.setTargetAtTime(on?.42:.8,now,1.4);
+  }
 function sndToggle(k){if(k==='mus'){SND.mus=!SND.mus;localStorage.setItem('polvo-mus',SND.mus?'1':'0');if(SND.ctx)SND.music.gain.setTargetAtTime(SND.mus?.5:0,SND.ctx.currentTime,.3);}
   else{SND.on=!SND.on;localStorage.setItem('polvo-snd',SND.on?'1':'0');if(SND.ctx)SND.master.gain.setTargetAtTime(SND.on?1.9:0,SND.ctx.currentTime,.05);}sndUI();}
 function sndUI(){const a=document.getElementById('sndb'),b=document.getElementById('musb');if(a){a.textContent=SND.on?'🔊':'🔇';a.style.opacity=SND.on?1:.6;}if(b){b.style.opacity=SND.mus&&SND.on?1:.45;b.style.textDecoration=SND.mus?'none':'line-through';}}
@@ -1738,7 +1738,7 @@ const SFX={
   tk(first){if(!sOK())return;const t0=SND.ctx.currentTime,d=first?1.3:.8;sTone(t0,d,330,880,'sine',.035);sTone(t0+.04,d,495,1320,'triangle',.016);sTone(t0+.1,d*.8,660,1760,'sine',.012);},
   page(){if(!sOK())return;const t0=SND.ctx.currentTime;sNoise(t0,.18,'bandpass',2600,.8,.03);sTone(t0+.05,.12,700,980,'sine',.018);},
   clank(k){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.07,1400+600*k,900,'square',.025);sTone(t0+.03,.18,520+300*k,480+300*k,'triangle',.03);sNoise(t0,.06,'highpass',3000,.7,.03);},
-  fixed(){if(!sOK())return;const t0=SND.ctx.currentTime;[523,659,784,1047].forEach((f,i)=>sTone(t0+i*.12,.5,f,f,'sine',.04));sTone(t0+.5,1.6,110,220,'sawtooth',.012);},
+  fixed(){if(!sOK())return;const t0=SND.ctx.currentTime;sNoise(t0,1.4,'bandpass',900,1.2,.05,null,.8);sTone(t0+.2,1.8,70,140,'sawtooth',.014);},
   plop(){if(!sOK())return;const t0=SND.ctx.currentTime;sTone(t0,.1,420,170,'sine',.08);sTone(t0+.06,.14,1200,1700,'sine',.025);}};
 /* música: acordes suaves que cambian despacio y notas sueltas de una escala pentatónica */
 const MUS={ch:[[62,66,69,73,76],[59,62,66,69,74],[55,59,62,66,71],[57,62,64,69,71]],sc:[62,64,66,69,71,74,76,78,81,83]};
@@ -1758,7 +1758,7 @@ function musStep(){const c=SND.ctx;if(!c||c.state!=='running')return;const now=c
 /* cada fotograma: mira qué ha pasado y suena lo que toca */
 function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='running')SND.ctx.suspend();return;}else if(SND.ctx.state==='suspended'&&SND.unlocked)SND.ctx.resume();
   if(SND.ctx.state!=='running')return;const now=SND.ctx.currentTime;
-  trkStep(now);if(SND.mus)musStep();
+  trkStep(now);/* sin música generada: solo ambiente y la canción */
   /* viento y hojas con las ráfagas */
   const gs=GRASS.u&&GRASS.u.uGA?GRASS.u.uGA.value:0;SND.wg.gain.setTargetAtTime(.025+gs*.09,now,.25);SND.wf.frequency.setTargetAtTime(380+gs*500,now,.3);SND.lg.gain.setTargetAtTime(gs*.035,now,.3);
   /* pájaros de vez en cuando */
@@ -1777,7 +1777,7 @@ function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='
   if(P.sleep){SND.nextSnore-=dt;if(SND.nextSnore<=0){SND.nextSnore=R(3.2,4.2);SFX.snore();}}if(SND.lsl&&!P.sleep)SFX.wake();SND.lsl=P.sleep?1:0;
   /* el cuervo grazna al echar a volar */
   const C=LIFE.crow;if(C){if(C.st!==SND.crow&&C.st==='fly')SFX.caw();SND.crow=C.st;}}
-$('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});$('musb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('mus');});sndUI();
+$('sndb').addEventListener('click',e=>{e.stopPropagation();sndInit();SND.unlocked=1;sndToggle('snd');});sndUI();
 addEventListener('pointerdown',()=>{sndInit();SND.unlocked=1;});
 $('actb').addEventListener('click',e=>{e.stopPropagation();doAction();});$('ctlb').addEventListener('click',e=>{e.stopPropagation();ctlOpen(!$('ctlp').classList.contains('on'));});
 $('cuab').addEventListener('click',e=>{e.stopPropagation();cuaOpen(!$('cua').classList.contains('on'));});$('cua').addEventListener('pointerup',e=>e.stopPropagation());
