@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v62</div>
+  <div id="verv">v63</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1684,7 +1684,20 @@ function sndInit(){if(SND.ctx){if(SND.ctx.state!=='running')SND.ctx.resume();ret
   /* viento continuo: ruido filtrado que sube con las ráfagas */
   const w=c.createBufferSource();w.buffer=nb;w.loop=true;const wf=c.createBiquadFilter();wf.type='bandpass';wf.frequency.value=380;wf.Q.value=.7;const wg=c.createGain();wg.gain.value=.025;w.connect(wf);wf.connect(wg);wg.connect(SND.amb);w.start();SND.wf=wf;SND.wg=wg;
   const l=c.createBufferSource();l.buffer=nb;l.loop=true;l.playbackRate.value=.7;const lf=c.createBiquadFilter();lf.type='highpass';lf.frequency.value=3200;const lg=c.createGain();lg.gain.value=0;l.connect(lf);lf.connect(lg);lg.connect(SND.amb);l.start(.37);SND.lg=lg;
+  SND.trk=c.createGain();SND.trk.gain.value=0;SND.trk.connect(comp);trkLoad();
   SND.mt=c.currentTime+.5;}
+/* ---------- canción «Polvo»: suena la primera vez que llega a la nave y luego, de vez en cuando ---------- */
+const TRK={buf:null,loading:0,src:null,playing:0,first:0,next:Infinity,vol:.42};
+function trkLoad(){if(TRK.buf||TRK.loading||!SND.ctx)return;TRK.loading=1;fetch('audio/polvo.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>SND.ctx.decodeAudioData(b,ok,ko))).then(buf=>{TRK.buf=buf;}).catch(()=>{TRK.loading=0;});}
+function trkPlay(){if(!TRK.buf||TRK.playing||!sOK()||!SND.mus)return false;const c=SND.ctx,s=c.createBufferSource();s.buffer=TRK.buf;s.connect(SND.trk);
+  const now=c.currentTime;SND.trk.gain.cancelScheduledValues(now);SND.trk.gain.setValueAtTime(0,now);SND.trk.gain.linearRampToValueAtTime(TRK.vol,now+2.5);
+  s.onended=()=>{if(TRK.src!==s)return;TRK.playing=0;TRK.src=null;TRK.next=SND.ctx.currentTime+240+Math.random()*360;};s.start(now+.05);TRK.src=s;TRK.t0=now;TRK.playing=1;return true;}
+function trkStep(now){if(!TRK.buf){trkLoad();return;}
+  if(!TRK.first){const S=OBJ.find(o=>o.ship);if(S&&Math.hypot(S.x-P.x,S.y-P.y)<S.r+110&&trkPlay())TRK.first=1;}
+  else if(!TRK.playing&&now>TRK.next&&!trkPlay())TRK.next=now+60;
+  /* mientras suena: baja el ambiente y calla la música de fondo; el botón ♪ también la silencia */
+  const on=TRK.playing;SND.amb.gain.setTargetAtTime(on?.42:.8,now,1.4);SND.music.gain.setTargetAtTime(SND.mus&&!on?.5:0,now,on?1:2.5);
+  if(on&&now>TRK.t0+2.6)SND.trk.gain.setTargetAtTime(SND.mus?TRK.vol:0,now,.4);}
 function sndToggle(k){if(k==='mus'){SND.mus=!SND.mus;localStorage.setItem('polvo-mus',SND.mus?'1':'0');if(SND.ctx)SND.music.gain.setTargetAtTime(SND.mus?.5:0,SND.ctx.currentTime,.3);}
   else{SND.on=!SND.on;localStorage.setItem('polvo-snd',SND.on?'1':'0');if(SND.ctx)SND.master.gain.setTargetAtTime(SND.on?1.9:0,SND.ctx.currentTime,.05);}sndUI();}
 function sndUI(){const a=document.getElementById('sndb'),b=document.getElementById('musb');if(a){a.textContent=SND.on?'🔊':'🔇';a.style.opacity=SND.on?1:.6;}if(b){b.style.opacity=SND.mus&&SND.on?1:.45;b.style.textDecoration=SND.mus?'none':'line-through';}}
@@ -1745,7 +1758,7 @@ function musStep(){const c=SND.ctx;if(!c||c.state!=='running')return;const now=c
 /* cada fotograma: mira qué ha pasado y suena lo que toca */
 function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='running')SND.ctx.suspend();return;}else if(SND.ctx.state==='suspended'&&SND.unlocked)SND.ctx.resume();
   if(SND.ctx.state!=='running')return;const now=SND.ctx.currentTime;
-  if(SND.mus)musStep();
+  trkStep(now);if(SND.mus)musStep();
   /* viento y hojas con las ráfagas */
   const gs=GRASS.u&&GRASS.u.uGA?GRASS.u.uGA.value:0;SND.wg.gain.setTargetAtTime(.025+gs*.09,now,.25);SND.wf.frequency.setTargetAtTime(380+gs*500,now,.3);SND.lg.gain.setTargetAtTime(gs*.035,now,.3);
   /* pájaros de vez en cuando */
@@ -1791,7 +1804,7 @@ function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null')
   bagUI();return true;}
 function saveTick(dt){if(!SAVE.on||!SAVE.ready)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
-if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go,CUA,cuaOpen,HOT,REP,repStart,repStep});
+if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go,CUA,cuaOpen,HOT,REP,repStart,repStep,TRK});
 /* al abrir: si hay partida guardada, elegir Continuar o Nueva partida */
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
