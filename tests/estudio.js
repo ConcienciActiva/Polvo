@@ -9,7 +9,7 @@ window.SHOT=async function(opts={}){const g=window.__game,R=g.renderer,C=g.camer
  try{for(let i=0;i<views.length;i++){const fw=new C.position.constructor(0,0,1).transformDirection(root.matrixWorld);const a=Math.atan2(fw.x,fw.z)+views[i];const d=400;
   // dirección hacia delante del alien: ajustada abajo con FW
   const fx=Math.sin(a)*(opts.fs||1),fz=Math.cos(a)*(opts.fs||1);
-  C.position.set(wp.x+fx*d,wp.y+(opts.h||40)*(opts.k||1),wp.z+fz*d);C.lookAt(wp.x,wp.y+(opts.h||40)*(opts.k||1),wp.z);
+  C.position.set(wp.x+fx*d,wp.y+(opts.h||40)*(opts.k||1)+(opts.el||0)*d,wp.z+fz*d);C.lookAt(wp.x,wp.y+(opts.h||40)*(opts.k||1),wp.z);
   const asp=R.domElement.width/R.domElement.height,hh=(opts.half||62)*(opts.k||1);C.left=-hh*asp;C.right=hh*asp;C.top=hh;C.bottom=-hh;C.zoom=1;C.near=1;C.far=2000;C.updateProjectionMatrix();
   R.render(sc,C);const src=R.domElement,sw=src.width,shh=src.height,cw=shh*W/H;cx.drawImage(src,(sw-cw)/2,0,cw,shh,i*W,0,W,H);}}finally{
  Object.assign(C,{left:save.l,right:save.r,top:save.t,bottom:save.b,zoom:save.z,near:save.near,far:save.far});C.position.copy(save.p);C.quaternion.copy(save.q);C.updateProjectionMatrix();
