@@ -112,6 +112,11 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 .cue .st{font-size:.78em;color:#8a6f5e}.cue ul{margin:.35em 0 0;padding:0;list-style:none}.cue li{font-size:.84em;margin:.2em 0;padding-left:.9em;position:relative}.cue li:before{content:'•';position:absolute;left:0;color:#7cbf5a}
 .cue li.q{color:#b8a899;font-style:normal}.cue li.q:before{color:#d8cbb6}.cue li i{color:#5a4033}.cue .new{display:inline-block;background:#f2b84b;color:#fff;font-size:.65em;border-radius:6px;padding:0 .35em;margin-left:.3em;vertical-align:middle}
 .cuh{display:flex;gap:.6em;align-items:center}.cuh .ic{font-size:1.6em;width:1.6em;text-align:center}.cuh.no .ic{filter:grayscale(1) opacity(.35)}
+.stc{width:min(400px,88vw);text-align:center;padding:1.4em 1.4em 1.2em}.stt{font:600 1.7em 'Fredoka',sans-serif;color:#4a2f22}.sts{color:#7a6254;margin:.2em 0 .8em}
+#stinfo{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-bottom:1em}#stinfo span{background:#f4efe6;border-radius:999px;padding:.25em .7em;font-size:.85em}
+.stb{display:block;width:100%;margin:.45em 0 0!important;font-size:1.05em!important;padding:.7em 1em!important}.stb.warn{background:#e05a50!important;color:#fff!important}
+.cpsec{margin-top:1em;padding-top:.7em;border-top:2px solid #efe7da;font-weight:600}
+#start{background:rgba(10,14,8,.55);z-index:30}
 #ctlt{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(255,253,247,.95);color:#4a2f22;font:600 1em 'Fredoka',sans-serif;padding:.55em 1.1em;border-radius:1.2em;box-shadow:0 3px 12px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#ctlt.on{opacity:1}
 .ov{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(30,32,20,.86);padding:2em}
 .ov.on{display:grid}.ov h2{font:700 2.6em/1.05 "Barlow Condensed",sans-serif;margin:0 0 .4em}.ov p{max-width:30em;margin:0 auto 1em}
@@ -129,17 +134,19 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v60</div>
+  <div id="verv">v61</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="musb" aria-label="Música">♪</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
   <div id="ctlt"></div>
+  <div id="start" class="cp"><div class="cpc stc"><div class="stt">Polvo de otro cielo</div><div class="sts">Tienes una partida guardada</div><div id="stinfo"></div>
+    <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button></div></div>
   <div id="cua" class="cp" role="dialog" aria-label="Cuaderno"><div class="cpc"><div class="cph"><b>📓 Cuaderno de campo</b><button class="cpx" aria-label="Cerrar">✕</button></div>
     <div class="cuap"><div class="cuabar"><i id="cuapb"></i></div><span id="cuapt"></span></div>
     <div class="cuat"><button data-t="l" class="on">Lugares</button><button data-t="h">Hallazgos</button></div><div id="cual"></div></div></div>
   <div id="ctlp" class="cp" role="dialog" aria-label="Controles"><div class="cpc"><div class="cph"><b>🎮 Controles</b><button class="cpx" aria-label="Cerrar">✕</button></div>
     <p class="cps">Elige cómo prefieres mover al alien. Puedes cambiarlo cuando quieras.</p><div class="mods"></div>
-    <button class="cpb" id="tutopen">📖 Cómo jugar</button></div></div>
+    <button class="cpb" id="tutopen">📖 Cómo jugar</button><div class="cpsec">Partida</div><p class="cps">Se guarda sola cada poco y al salir.</p><button class="cpb2 stb" id="ngb">🆕 Nueva partida</button></div></div>
   <div id="tut" class="cp" role="dialog" aria-label="Cómo jugar"><div class="cpc tutc"><div class="cph"><b id="tutt"></b><button class="cpx" aria-label="Saltar tutorial">Saltar</button></div>
     <div id="tutb"></div><div class="tutf"><span id="tutd"></span><div><button class="cpb2" id="tutp">Atrás</button><button class="cpb" id="tutn">Siguiente</button></div></div></div></div>
   <div id="panel"><div id="log" aria-live="polite"></div><div id="skip">Toca para adelantar</div><div id="choices"></div></div>
@@ -1336,7 +1343,7 @@ const KJ={};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)&&!e.metaKey&&!e.ctrlKey){KJ[k]=1;e.preventDefault();}if(e.key==='Shift')KJ.sh=1;});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete KJ[k];if(e.key==='Shift')delete KJ.sh;});
 addEventListener('blur',()=>{for(const k in KJ)delete KJ[k];});
-function keyJoy(){if((down&&drag)||$('tut').classList.contains('on')||$('ctlp').classList.contains('on')||$('cua').classList.contains('on')){if(KJ.on&&!(down&&drag)){KJ.on=0;endJoy();}return;}const mx=(KJ.d||KJ.arrowright?1:0)-(KJ.a||KJ.arrowleft?1:0),my=(KJ.s||KJ.arrowdown?1:0)-(KJ.w||KJ.arrowup?1:0);
+function keyJoy(){if((down&&drag)||$('tut').classList.contains('on')||$('ctlp').classList.contains('on')||$('cua').classList.contains('on')||$('start').classList.contains('on')){if(KJ.on&&!(down&&drag)){KJ.on=0;endJoy();}return;}const mx=(KJ.d||KJ.arrowright?1:0)-(KJ.a||KJ.arrowleft?1:0),my=(KJ.s||KJ.arrowdown?1:0)-(KJ.w||KJ.arrowup?1:0);
   if(!mx&&!my){if(KJ.on){KJ.on=0;endJoy();}return;}if(busy()||$('end').classList.contains('on'))return;KJ.on=1;ITEMS.pend=null;P.then=null;
   const a=cam.az,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;P.joy={dx:Math.cos(a)*ux+Math.sin(a)*uy,dy:-Math.sin(a)*ux+Math.cos(a)*uy,v:KJ.sh?105:55};}
 /* cambiar de modo */
@@ -1728,23 +1735,37 @@ for(const id of['ctlp','tut'])$(id).addEventListener('pointerup',e=>e.stopPropag
 $('ctlp').addEventListener('click',e=>{if(e.target.id==='ctlp'||e.target.closest('.cpx'))ctlOpen(false);});$('tutopen').addEventListener('click',e=>{e.stopPropagation();tutOpen(true);});
 $('tut').querySelector('.cpx').addEventListener('click',()=>tutOpen(false));$('tutp').addEventListener('click',()=>tutShow(TUT.i-1));$('tutn').addEventListener('click',()=>{if(TUT.i===TUT.steps.length-1)tutOpen(false);else tutShow(TUT.i+1);});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('tut').classList.contains('on'))tutOpen(false);else if($('ctlp').classList.contains('on'))ctlOpen(false);});
-try{if(!localStorage.getItem('polvo-tut'))setTimeout(()=>tutOpen(true),900);}catch(e){}$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
+try{if(!localStorage.getItem('polvo-tut')){const tt=()=>{if($('start').classList.contains('on'))setTimeout(tt,500);else tutOpen(true);};setTimeout(tt,900);}}catch(e){}$('bagb').addEventListener('click',e=>{e.stopPropagation();bagOpen(!$('bag').classList.contains('on'));});
 $('bagx').addEventListener('click',e=>{e.stopPropagation();bagOpen(false);});$('bag').addEventListener('click',e=>{if(e.target.id==='bag')bagOpen(false);});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='e'||e.key==='E'||e.key===' '){if(ITEMS.near){e.preventDefault();doAction();}}else if(e.key==='i'||e.key==='I'||e.key==='m'||e.key==='M')bagOpen(!$('bag').classList.contains('on'));else if(e.key==='Escape')bagOpen(false);});bagUI();addEventListener('keydown',()=>{sndInit();SND.unlocked=1;});
 /* partida guardada: se guarda sola cada medio minuto y al salir de la app; al abrir, sigue donde estaba */
-const SAVE={k:'polvo-save',on:false,t:0,play:0,dist:0,cue:0};/* guardado desactivado por ahora: cada vez que se abre, partida nueva */
-function saveGame(cue){if(!SAVE.on||P.freeze)return;try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
+const SAVE={k:'polvo-save',on:true,ready:false,t:0,play:0,dist:0,cue:0};/* ready: no se guarda nada hasta elegir Continuar o Nueva partida */
+function saveGame(cue){if(!SAVE.on||!SAVE.ready||P.freeze)return;let pc=0;try{const T=cuaTotals();pc=Math.round(T.have/T.tot*100);}catch(e){}try{localStorage.setItem(SAVE.k,JSON.stringify({v:1,pc,cua:CUA.pl,x:P.x,y:P.y,yaw:P.yaw,ck:cam.k,z:cam.tz,th:TH.idx,inv:ITEMS.inv,taken:[...ITEMS.taken],play:Math.round(SAVE.play),dist:Math.round(SAVE.dist),when:Date.now()}));}catch(e){return;}
   if(cue){const el=$('savei');el.textContent='✓ Partida guardada';el.classList.add('on');clearTimeout(SAVE.cue);SAVE.cue=setTimeout(()=>el.classList.remove('on'),1600);}}
 function loadGame(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}if(!d||d.v!==1||!isFinite(d.x)||!isFinite(d.y)||Math.abs(d.x)>1400||Math.abs(d.y)>1400)return false;
   P.x=P.tx=d.x;P.y=P.ty=d.y;if(isFinite(d.yaw))P.yaw=P.tyaw=P.hyaw=d.yaw;cam.x=P.x;cam.y=P.y;if(isFinite(d.ck)){snapTo(d.ck);cam.az=cam.taz;}if(isFinite(d.z))cam.z=cam.tz=Math.max(.3,Math.min(3,d.z));
   if(d.th&&typeof d.th==='object')for(const k in d.th)if(isFinite(d.th[k]))TH.idx[k]=d.th[k];SAVE.play=+d.play||0;SAVE.dist=+d.dist||0;
   if(d.inv&&typeof d.inv==='object')for(const k in ITEM_T)if(isFinite(d.inv[k])&&d.inv[k]>0)ITEMS.inv[k]=d.inv[k]|0;
-  if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}bagUI();return true;}
-function saveTick(dt){if(!SAVE.on)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
+  if(Array.isArray(d.taken))for(const id of d.taken){const o=ITEMS.list[id];if(o){o.on=false;o.g.visible=false;ITEMS.taken.add(id);}}
+  if(d.cua&&typeof d.cua==='object')for(const k in d.cua){const e=d.cua[k];if(CUA_PARTS[k]&&e&&typeof e==='object'){const parts={};if(e.parts&&typeof e.parts==='object')for(const q in e.parts)if(typeof e.parts[q]==='string')parts[q]=e.parts[q];CUA.pl[k]={s:e.s?1:0,v:e.v?1:0,near:typeof e.near==='string'?e.near:null,parts};}}
+  bagUI();return true;}
+function saveTick(dt){if(!SAVE.on||!SAVE.ready)return;SAVE.play+=dt;SAVE.dist+=Math.max(0,P.speed||0)*dt;SAVE.t+=dt;if(SAVE.t>=30){SAVE.t=0;saveGame(1);}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame(0);});addEventListener('pagehide',()=>saveGame(0));
 if(window.__game)Object.assign(window.__game,{SAVE,saveGame,loadGame,itemsStep,camera,CTL,findPath,NAV,go,CUA,cuaOpen,HOT});
-try{if(!SAVE.on)localStorage.removeItem(SAVE.k);}catch(e){}
-if(SAVE.on&&loadGame())setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},600);
+/* al abrir: si hay partida guardada, elegir Continuar o Nueva partida */
+function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
+function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
+function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
+function startMenu(){const d=saveInfo();if(!d){SAVE.ready=true;return;}const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);
+  $('stinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}% explorado</span><span>🎒 ${n} ${n===1?'cosa':'cosas'}</span>${min?`<span>⏱ ${min} min jugados</span>`:''}`;
+  $('start').classList.add('on');}
+function startClose(){$('start').classList.remove('on');SAVE.ready=true;}
+$('stc').addEventListener('click',e=>{e.stopPropagation();loadGame();startClose();setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},300);});
+$('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3500);return;}
+  try{localStorage.removeItem(SAVE.k);}catch(_){}startClose();saveGame(0);});
+$('start').addEventListener('pointerup',e=>e.stopPropagation());
+$('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
+startMenu();
 function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);keyJoy();itemsStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
