@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v84</div>
+  <div id="verv">v85</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -910,18 +910,17 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
-  /* zapatillas detalladas, al estilo del dibujo: lona azul con costuras, lengüeta negra acolchada que asoma por el cuello,
-     ojales metálicos con cordones cruzados y lazo, ribetes del ojalillo, puntera de goma con raya, suela de dos capas,
-     cuello acolchado, pestaña y etiqueta en el talón. Las geometrías se construyen una vez y las comparten los dos pies. */
+  /* zapatillas al estilo del dibujo, sin cordones: lona azul con costuras, lengüeta negra acolchada que asoma por el cuello,
+     ribetes a los lados, puntera de goma discreta con raya, suela de dos capas, cuello acolchado y talón liso. Las geometrías se construyen una vez y las comparten los dos pies. */
   const SHOEP=[];{
     const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
     const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,64,40),q=g.attributes.position;
       for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.75*Math.max(0,1-((u-.3)/.95)**2),H=2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2,
-        Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.97):Y)+spr,3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
+        Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.9):Y)+spr*(u0==null?1:.75),3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
     const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,64,20),q=g.attributes.position;
       for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),wd=3.95+.75*Math.max(0,1-((z-.3)/.95)**2),spr=1.1*Math.max(0,z-.6)**2/.16,yy=Math.max(-1,Math.min(1,y*1.25));
         q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+spr,3.6+z*9.8*inf);}g.computeVertexNormals();return g;};
-    const up=upper(1),cap=upper(1.07,.3),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
+    const up=upper(1),cap=upper(1.012,.32),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
     const hit=(m,o,d)=>{rc.set(o,d.normalize());const h=rc.intersectObject(m,false)[0];return h?{p:h.point,n:h.face.normal.clone()}:null;};
     const top=(x,z,m=mU)=>hit(m,v3(x,14,z),v3(0,-1,0));
     const add=(g,c,hull=false)=>SHOEP.push([g,c,hull]);
@@ -944,22 +943,8 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     add(new THREE.SphereGeometry(1,24,14).scale(1.7,1.2,.4).rotateX(-.5).translate(0,.05,2.55),0x1d1d1f,true);
     /* ribetes del ojalillo a los dos lados de la lengüeta */
     for(const sx of[1,-1])add(conform(sx*2.1,.5,2.2,6.3,.08,.28,mU,20),0x3f86c8,true);
-    /* ojales y cordones cruzados */
-    const RZ=[2.9,3.8,4.7,5.6],EX=2.05,ey=(x,z)=>{const h=top(x,z);return h;};
-    for(const z of RZ)for(const sx of[1,-1]){const h=ey(sx*EX,z);if(!h)continue;const g=new THREE.TorusGeometry(.34,.12,8,18);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0,0,1),h.n)).translate(h.p.x+h.n.x*.25,h.p.y+h.n.y*.25,h.p.z+h.n.z*.25);add(g,0xc9ccd2);}
-    const ly=(x,z,arc)=>{const h=top(x,z,mU);return(h?h.p.y:-1)+.5+arc;};
-    const lace=(x0,z0,x1,z1)=>{const pts=[];for(let k=0;k<=6;k++){const f=k/6,x=x0+(x1-x0)*f,z=z0+(z1-z0)*f;pts.push(v3(x,ly(x,z,.22*Math.sin(f*Math.PI)),z));}line(pts,.19,0xf2f2ef,18);};
-    lace(-EX,RZ[3],EX,RZ[3]);
-    for(let i=RZ.length-1;i>0;i--){lace(-EX,RZ[i],EX,RZ[i-1]+.05);lace(EX,RZ[i],-EX,RZ[i-1]-.05);}
-    /* lazo: dos lazadas y dos cabos que cuelgan a los lados */
-    {const z=RZ[0]-.15,y=ly(0,z,.25);
-     for(const sx of[1,-1]){line([v3(0,y,z),v3(sx*.9,y+.55,z-.35),v3(sx*1.85,y+.35,z-.15),v3(sx*1.5,y,z+.35),v3(sx*.3,y+.05,z+.1)],.17,0xf2f2ef,20);
-       line([v3(sx*.15,y,z+.05),v3(sx*.9,y-.2,z+.7),v3(sx*1.45,ly(sx*1.45,z+1.4,-.05),z+1.4)],.16,0xf2f2ef,14);}
-     add(new THREE.SphereGeometry(.34,12,10).translate(0,y+.05,z),0xf2f2ef);}
-    /* cuello acolchado y pestaña del talón con etiqueta */
+    /* cuello acolchado; el talón queda liso */
     add(new THREE.TorusGeometry(2.6,.62,16,48).rotateX(Math.PI/2).scale(1.22,1,1.12).translate(0,-.7,-1.5),C.blue,true);
-    add(new THREE.SphereGeometry(1,24,16).scale(.8,1.5,.6).translate(0,.35,-5.45),C.blue,true);
-    add(rbox(1.25,.42,.2,.3).translate(0,-5.45,-6.25),0x3f86c8);
   }
   A.shoes=[];for(const s of[1,-1]){const sh=new THREE.Group();root.add(sh);for(const[g,c,h]of SHOEP)part(g,c,sh,h);A.shoes.push(sh);}
   /* sombra */
@@ -1118,8 +1103,14 @@ const camera=new THREE.OrthographicCamera(-1,1,1,-1,1,6000);const EL=Math.atan(1
 let CW=1,CH=1,DPR=1;
 function resize(){const r=game.getBoundingClientRect();if(!r.width)return;DPR=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(DPR);renderer.setSize(r.width,r.height,false);OUTU.uVH.value=r.height;CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);}
 new ResizeObserver(resize).observe(game);
-function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=.56*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
-function placeCam(){const D=2500,tx=cam.x,tz=cam.y;{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};camera.position.y+=hgt(tx,tz);camera.lookAt(tx,hgt(tx,tz),tz);frust(camera);
+function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=(.56-.06*camNear())*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
+/* 0 con la cámara lejos, 1 muy cerca */
+/* de cerca la cámara sigue al personaje casi sin retraso, para que no se salga del centro al moverse */
+function camFollow(dt){const kc=Math.min(1,dt*(3+24*camNear()));cam.x+=(P.x-cam.x)*kc;cam.y+=(P.y-cam.y)*kc;}
+function camNear(){return Math.max(0,Math.min(1,(cam.z-1)/1.4));}
+function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(P.sitK||0));{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};
+  /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
+  camera.position.y+=hgt(tx,tz)+L;camera.lookAt(tx,hgt(tx,tz)+L,tz);frust(camera);
   sun.target.position.set(tx,0,tz);sun.position.set(tx-380,700,tz+300);}
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
 const SIL=new THREE.MeshBasicMaterial({color:0x8fe08a,transparent:true,opacity:.55,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
@@ -1856,7 +1847,7 @@ function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tc
 function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={florStart,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 /* ---------- sonido: todo generado aquí, sin archivos ---------- */
@@ -2019,7 +2010,7 @@ function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,r
   move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
   if(rot&&rot.done&&!rot.spun&&performance.now()-rot.ts>=SPIN.HOLD*1000)rot.spun=1;SPIN.touch=rot&&rot.spun?(rot.sd||0):0;
   {const sd=spinDir();if(sd){cam.taz+=sd*SPIN.speed*Math.min(dt,.05);cam.az+=(cam.taz-cam.az)*Math.min(1,dt*14);}}
-  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);cam.x+=(P.x-cam.x)*Math.min(1,dt*3);cam.y+=(P.y-cam.y)*Math.min(1,dt*3);
+  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
   fadeStep(dt);grassStep(t,dt);poseAlien();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
