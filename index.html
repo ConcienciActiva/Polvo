@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v128</div>
+  <div id="verv">v129</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1025,7 +1025,15 @@ const HZB=[[58.3,5],[60.3,11.1],[62.6,14.3],[65,16.2],[67.3,17.8],[69.6,18.9],[7
 const TF=[[15.5,8.1],[17,8.4],[19,8.85],[21.6,9.2],[25,9.3],[30,9.1],[34,8.9],[40,8.3],[46,7.6],[51,7.0],[53.3,6.5],[54.7,4.6],[55.8,3.4],[57.2,3.1],[58.6,3.6]];
 const TZF=[[15.5,3],[17,3.6],[19,6],[21.6,8.4],[25,9.9],[29,10.7],[33,10.8],[37,10.2],[41,9.2],[45,8.7],[50,8.6],[53.3,7.7],[54.7,5.4],[55.8,3.8],[57.2,3.4],[58.6,4.2]];
 const TZB=[[15.5,3.1],[17,3.7],[19,5.8],[21.6,7.6],[25,8.3],[30,9],[35,9],[45,8.8],[53,8.3],[54.7,5.6],[55.8,3.8],[57.2,3.4],[58.6,4.2]];
-function tab(T,y){if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,ra]=T[i-1],[b,rb]=T[i];const t=(y-a)/(b-a);return ra+(rb-ra)*(t*t*(3-2*t));}return T[T.length-1][1];}
+/* interpolación cúbica monótona (Fritsch–Carlson): la silueta pasa por cada punto de la tabla con pendiente continua.
+   Antes cada tramo se suavizaba por separado y la curva se quedaba plana en cada punto: el cuerpo tenía ondas y la línea negra las marcaba */
+function tabM(T){if(T._m)return T._m;const n=T.length,d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++)d.push((T[i+1][1]-T[i][1])/(T[i+1][0]-T[i][0]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0){m[i]=0;continue;}const h0=T[i][0]-T[i-1][0],h1=T[i+1][0]-T[i][0],w1=2*h1+h0,w2=h1+2*h0;m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]);}
+  return T._m=m;}
+function tab(T,y){if(y<=T[0][0])return T[0][1];const m=tabM(T);for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,ra]=T[i-1],[b,rb]=T[i],h=b-a,t=(y-a)/h,t2=t*t,t3=t2*t;
+  return(2*t3-3*t2+1)*ra+(t3-2*t2+t)*h*m[i-1]+(-2*t3+3*t2)*rb+(t3-t2)*h*m[i];}return T[T.length-1][1];}
+/* cuello: la cabeza está NK más arriba que en las tablas; entre 53,5 y 59 la malla se estira suave */
+const NK=3.2,neckY=y=>{const t=Math.max(0,Math.min(1,(y-53.5)/5.5));return y+NK*t*t*t*(t*(t*6-15)+10);},neckYi=y=>{if(y<=53.5)return y;if(y>=59+NK)return y-NK;let a=53.5,b=59;for(let k=0;k<24;k++){const c=(a+b)/2;if(neckY(c)<y)a=c;else b=c;}return(a+b)/2;};
 /* culete redondeado: el cuerpo se cierra en cúpula justo por debajo de las caderas, sin faldón */
 const BOT={y0:17,y1:25.5};
 /* empuje mínimo (en x,z) para sacar un punto del cráneo con un margen r; null si ya está fuera */
@@ -1036,15 +1044,15 @@ function hFwd(p){const q=hRot(new p.constructor(p.x,p.y-57,p.z),AL.hR||0,AL.hP||
 function hInv(p){const rl=-(AL.hR||0),pt=-(AL.hP||0),y0=p.y-57,cp=Math.cos(pt),sp=Math.sin(pt),y1=y0*cp-p.z*sp,z1=y0*sp+p.z*cp,c=Math.cos(rl),s=Math.sin(rl),x2=p.x*c-y1*s,a=AL.lastHd||0,ca=Math.cos(a),sa=Math.sin(a);return new p.constructor(x2*ca+z1*sa,p.x*s+y1*c+57,-x2*sa+z1*ca);}
 function headOut0(p,r){const o=headSkin(p,r);let q=o?p.clone().add(o):p.clone(),moved=!!o;
   /* los ojos: la mano no se posa encima de ellos */
-  if(AL.eyes)for(const e of AL.eyes){const d=q.clone().sub(e.c),l=d.length(),R=7.9+r;if(l<R){if(l<1e-4)d.set(e.s,0,0);else d.multiplyScalar(1/l);q.copy(e.c).addScaledVector(d,R);moved=true;}}
+  if(AL.eyes)for(const e of AL.eyes){const d=q.clone().sub(e.c).setY(q.y-e.c.y-NK),l=d.length(),R=7.9+r;if(l<R){if(l<1e-4)d.set(e.s,0,0);else d.multiplyScalar(1/l);q.copy(e.c).setY(e.c.y+NK).addScaledVector(d,R);moved=true;}}
   if(!moved)return null;const f=q.sub(p);return f;}
-function headSkin(p,r){if(p.y>66)return headSkinR(p,r);
+function headSkin(p,r){if(p.y>66+NK)return headSkinR(p,r);
   /* el tubo tiene grosor: se mira el centro y también su borde de arriba, que es lo que roza la barbilla */
   const up=new p.constructor(p.x,p.y+r*.75,p.z),o1=headSkinR(p,r),o2=headSkinR(up,r*.62);if(!o1&&!o2)return null;
   let hz=o1;if(o2&&(!hz||o2.length()>hz.length()))hz=o2;
   let yb=null;for(let yy=Math.max(50,up.y-10);yy<=up.y;yy+=.35){if(headSkinR(new p.constructor(p.x,yy,p.z),r*.62)){yb=yy;break;}}
   if(yb!==null){const dn=yb-.35-up.y;if(-dn<hz.length())return new p.constructor(0,dn,0);}return hz;}
-function headSkinR(p,r){if(p.y<57-r*.8||p.y>100.5+r)return null;const yy=Math.min(Math.max(p.y,57.4),100.2),[F,Zf,Zb]=prof(yy),cap=p.y>96?Math.max(0,1-(p.y-96)/(4.5+r)):1,Z=p.z>=0?Zf:Zb,FX=F*cap+r,FZ=Math.abs(Z)*cap+r;if(FX<=0||FZ<=0)return null;
+function headSkinR(p0,r){const p=new p0.constructor(p0.x,neckYi(p0.y),p0.z);if(p.y<57-r*.8||p.y>100.5+r)return null;const yy=Math.min(Math.max(p.y,57.4),100.2),[F,Zf,Zb]=prof(yy),cap=p.y>96?Math.max(0,1-(p.y-96)/(4.5+r)):1,Z=p.z>=0?Zf:Zb,FX=F*cap+r,FZ=Math.abs(Z)*cap+r;if(FX<=0||FZ<=0)return null;
   const q=Math.pow(Math.abs(p.x/FX)**2.5+Math.abs(p.z/FZ)**2.5,.4);if(q>=1)return null;if(q<1e-4)return new p.constructor(FX,0,0);const k=1/q-1;return new p.constructor(p.x*k,0,p.z*k);}
 function prof(y){if(y<BOT.y1){const h=BOT.y1-BOT.y0,k=Math.pow(Math.max(0,1-Math.pow((BOT.y1-y)/h,2.3)),1/2.3);return[tab(TF,BOT.y1)*k,tab(TZF,BOT.y1)*k,tab(TZB,BOT.y1)*Math.pow(k,1.6)];}
   if(y<=58.4)return[tab(TF,y),tab(TZF,y),tab(TZB,y)];return[tab(HF,y),tab(HZF,y),tab(HZB,y)];}
@@ -1088,8 +1096,11 @@ function catmull(pts,n){const out=[],m=pts.length-1;for(let k=0;k<=n;k++){const 
   out.push(new THREE.Vector3().addScaledVector(p0,-.5*t3+t2-.5*t).addScaledVector(p1,1.5*t3-2.5*t2+1).addScaledVector(p2,-1.5*t3+2*t2+.5*t).addScaledVector(p3,.5*t3-.5*t2));}return out;}
 function tubeSet(g,pts,rad,flat=0,nf=null){const{nSeg,nRad}=g.userData,P=catmull(pts,nSeg),pos=g.attributes.position.array;let len=[0];for(let i=1;i<=nSeg;i++)len.push(len[i-1]+P[i].distanceTo(P[i-1]));const Lt=len[nSeg];
   _T.subVectors(P[1],P[0]).normalize();_N.set(0,0,1);if(Math.abs(_T.z)>.9)_N.set(1,0,0);_N.addScaledVector(_T,-_N.dot(_T)).normalize();
+  /* cinta: la orientación se suaviza a lo largo del recorrido (sin giros bruscos, que hacían picos en el contorno) */
+  let NS=null;if(flat&&nf){NS=P.map(p=>nf(p,new THREE.Vector3()));for(let i=1;i<NS.length;i++)if(NS[i].dot(NS[i-1])<0)NS[i].negate();
+    for(let it=0;it<10;it++){const Q=NS.map(v=>v.clone());for(let i=1;i<NS.length-1;i++)NS[i].copy(Q[i-1]).add(Q[i+1]).addScaledVector(Q[i],2).normalize();}}
   for(let i=0;i<=nSeg;i++){const tn=i<nSeg?_P.subVectors(P[i+1],P[i]):_P.subVectors(P[i],P[i-1]);if(i>0&&i<nSeg)tn.subVectors(P[i+1],P[i-1]);tn.normalize();
-    if(flat&&nf){const px=_N.x,py=_N.y,pz=_N.z;nf(P[i],_N);_N.addScaledVector(tn,-_N.dot(tn)).normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else if(flat){/* cinta plana pegada al cuerpo: normal hacia fuera, sin voltearse donde la cinta va hacia fuera (antes se retorcía y el contorno hacía picos) */const px=_N.x,py=_N.y,pz=_N.z;_N.set(P[i].x,0,P[i].z);_N.addScaledVector(tn,-_N.dot(tn));if(_N.length()<.35*Math.hypot(P[i].x,P[i].z)&&i>0)_N.set(px,py,pz).addScaledVector(tn,-_N.dot(tn));_N.normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else _N.addScaledVector(tn,-_N.dot(tn)).normalize();_B.crossVectors(tn,_N);const r=rad(len[i],Lt);
+    if(flat&&nf){const px=_N.x,py=_N.y,pz=_N.z;_N.copy(NS[i]);_N.addScaledVector(tn,-_N.dot(tn)).normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else if(flat){/* cinta plana pegada al cuerpo: normal hacia fuera, sin voltearse donde la cinta va hacia fuera (antes se retorcía y el contorno hacía picos) */const px=_N.x,py=_N.y,pz=_N.z;_N.set(P[i].x,0,P[i].z);_N.addScaledVector(tn,-_N.dot(tn));if(_N.length()<.35*Math.hypot(P[i].x,P[i].z)&&i>0)_N.set(px,py,pz).addScaledVector(tn,-_N.dot(tn));_N.normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else _N.addScaledVector(tn,-_N.dot(tn)).normalize();_B.crossVectors(tn,_N);const r=rad(len[i],Lt);
     for(let j=0;j<nRad;j++){const a=j/nRad*Math.PI*2,c=Math.cos(a)*r*(flat||1),s=Math.sin(a)*r,o=(i*nRad+j)*3;pos[o]=P[i].x+_N.x*c+_B.x*s;pos[o+1]=P[i].y+_N.y*c+_B.y*s;pos[o+2]=P[i].z+_N.z*c+_B.z*s;}}
   g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
 const capEnd=(r0,r1,cap)=>(d,L)=>{const r=r0+(r1-r0)*d/L,e=L-d;return e<cap?r*Math.sqrt(Math.max(0,1-(1-e/cap)**2)):r;};
@@ -1099,9 +1110,9 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const ys=[];for(let y=BOT.y0;y<BOT.y1;y+=.4)ys.push(y);for(let y=BOT.y1;y<58;y+=1.2)ys.push(y);for(let y=58;y<=99.3;y+=.9)ys.push(y);ys.push(99.8,100.1,100.25);
   const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0;}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));const idx=[];for(let i=0;i<rows-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
-  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){/* en el borde de abajo la normal mira un poco hacia abajo: así queda una línea fina en la base, entre las piernas */const tg=.08-.5*Math.max(0,1-(pos[i+1]-BOT.y0)/1.8);if(pos[i+1]>28||n[i+1]>tg)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(tg-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;A.body.material=A.body.material.clone();A.body.material.side=THREE.DoubleSide;
+  for(let i=1;i<pos.length;i+=3)pos[i]=neckY(pos[i]);bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){/* en el borde de abajo la normal mira un poco hacia abajo: así queda una línea fina en la base, entre las piernas */const tg=.08-.5*Math.max(0,1-(pos[i+1]-BOT.y0)/1.8);if(pos[i+1]>28||n[i+1]>tg)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(tg-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;A.body.material=A.body.material.clone();A.body.material.side=THREE.DoubleSide;
   /* cabeza: ojos, raya y antena giran con ella */
-  A.head=new THREE.Group();A.UB.add(A.head);
+  A.headO=new THREE.Group();A.UB.add(A.headO);A.head=new THREE.Group();A.head.position.y=NK;A.headO.add(A.head);
   /* ojos: discos pegados a la superficie del cráneo, como dibujados en él */
   const headPt=(x,y,z,off)=>{const[F,Zf,Zb]=prof(y),r0=Math.hypot(x,z)||1e-6,dx=x/r0,dz=z/r0,Z=dz>=0?Zf:Zb,r=Math.pow(Math.abs(dx/F)**2.5+Math.abs(dz/Z)**2.5,-.4);return V(dx*(r+off),y,dz*(r+off));};
   /* pupila en forma de rectángulo con esquinas redondeadas: lleva cada punto del borde del círculo al borde de esa forma */
@@ -1160,7 +1171,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
        new THREE.Vector3(8.4,41.2,-9.0),new THREE.Vector3(8.7,39.0,-10.6)].map(m);
      A.strapPts.push(pts);
      /* acolchada por el hombro, se estrecha un poco al rodear la axila */
-     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q);return 1.75-.45*e;},.4,strapN);part(g,C.red,A.UB);}}
+     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q);return 1.6-.4*e;},.55,strapN);part(g,C.red,A.UB);}}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
@@ -1169,12 +1180,14 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const SHOEP=[];{
     const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
     const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,48,30),q=g.attributes.position;
-      for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.75*Math.max(0,1-((u-.3)/.95)**2),H=2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2,
-        Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.9):Y)+spr*(u0==null?1:.75),3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
-    const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,48,16),q=g.attributes.position;
-      for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),wd=3.95+.75*Math.max(0,1-((z-.3)/.95)**2),spr=1.1*Math.max(0,z-.6)**2/.16,yy=Math.max(-1,Math.min(1,y*1.25));
-        q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+spr,3.6+z*9.8*inf);}g.computeVertexNormals();return g;};
-    const up=upper(1),cap=upper(1.012,.32),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
+      for(let k=0;k<q.count;k++){let x=q.getX(k),y=q.getY(k),z=q.getZ(k);const u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.6*Math.max(0,1-((u-.3)/.95)**2),tq=Math.max(0,(u-.45)/.55),H=(2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2)*(1-.42*tq*tq),
+        Y=y>0?y*H:Math.max(y*2.4,-1.95),Z=3.6+u*8.6*(u>0?inf:1);/* puntera baja y plana que acaba dentro del borde de la suela */q.setXYZ(k,x*wd*(y<0?1:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.97):Y)+SPR(Z),Z);}g.computeVertexNormals();return g;};
+    /* puntera levantada: la misma curva para la lona y la suela, así la una se apoya en la otra */
+    const SPR=Z=>{const t=Math.max(0,(Z-9.5)/4);return 1.0*t*t;};
+    const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,48,24),q=g.attributes.position;
+      for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),wd=3.95+.62*Math.max(0,1-((z-.3)/.95)**2),yy=Math.max(-1,Math.min(1,y*4));
+        /* losa plana con canto casi vertical: el borde de arriba llega hasta la punta */const Z=3.6+z*9.8*inf;q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+SPR(Z),Z);}g.computeVertexNormals();return g;};
+    const up=upper(1),cap=upper(1.006,.32),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
     const hit=(m,o,d)=>{rc.set(o,d.normalize());const h=rc.intersectObject(m,false)[0];return h?{p:h.point,n:h.face.normal.clone()}:null;};
     const top=(x,z,m=mU)=>hit(m,v3(x,14,z),v3(0,-1,0));
     const add=(g,c,hull=false)=>SHOEP.push([g,c,hull]);
@@ -1281,7 +1294,7 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
     const sh=V(s*8.2,52.4+(A.br||0)*.55+.7*Math.max(0,b)*G.g*w,0),d1=V(s*Math.sin(ab),-Math.cos(b),Math.sin(b)).normalize().lerp(V(s,-.1+.12*Math.sin(t*4.2+i*Math.PI),.1),P.balW||0).normalize(),el=sh.clone().addScaledVector(d1,ARM1);
     let d2=V(s*Math.sin(.3-.2*G.g*w),-Math.cos(b+eb),Math.sin(b+eb)).normalize().lerp(V(s,.08,.25),P.balW||0).normalize(),hd=el.clone().addScaledVector(d2,ARM2);
     /* rascarse: la mano va por fuera hasta el lado del cráneo (IK de dos huesos con el codo abierto) y rasca sin meterse en la cabeza */
-    if(i===0&&AC.scratch>.001){const k=AC.scratch,kk=k*k*(3-2*k),T=(sh.y+=.6*kk,hFwd(V(s*21.1,72.6+1.1*Math.sin(t*15),1.2+1.0*Math.sin(t*7.5)))),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s,-.75,.3);po.addScaledVector(u,-po.dot(u)).normalize();
+    if(i===0&&AC.scratch>.001){const k=AC.scratch,kk=k*k*(3-2*k),T=(sh.y+=.6*kk,hFwd(V(s*21.1,72.6+NK+1.1*Math.sin(t*15),1.2+1.0*Math.sin(t*7.5)))),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s,-.75,.3);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bump=Math.sin(Math.PI*kk)*5;
       el.lerp(E,kk).add(V(s*bump*.6,0,0));hd.lerp(H,kk).add(V(s*bump,0,0));d2=hd.clone().sub(el).normalize().lerp(V(-s*.55,1,.1).normalize(),kk*.22).normalize();}
     /* sentado: las manos descansan juntas sobre la barriga, los codos abiertos */
@@ -1290,10 +1303,10 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
     if(SL>.001&&gA<.999&&!(P.tkArm>.05)){const kk=SL*SL*(3-2*SL)*(1-gA),br=Math.sin(t*1.6)*.35,T=V(s*4.6,37+br,12.6+br*.4),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s,-.35,-.25);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.5,-.3,.5).normalize(),kk*.3).normalize();}
     /* saludar: la mano arriba y hacia fuera, al lado de la cabeza, moviéndose de lado a lado; estirarse: manos a los lados del cráneo, por detrás de los ojos */
-    {const wv=i===0?AC.wave:0,st=AC.stretch,k0=Math.max(wv,st);if(k0>.001){const kk=k0*k0*(3-2*k0),T=wv>=st?V(s*(29.5+2.6*Math.sin(t*11)),64+1.4*Math.cos(t*22),6.5):hFwd(V(s*27.6,71.4+.6*Math.sin(t*3),-6.0)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=wv>=st?V(s,-1,.15):V(s,-.2,-.6);po.addScaledVector(u,-po.dot(u)).normalize();
+    {const wv=i===0?AC.wave:0,st=AC.stretch,k0=Math.max(wv,st);if(k0>.001){const kk=k0*k0*(3-2*k0),T=wv>=st?V(s*(29.5+2.6*Math.sin(t*11)),64+1.4*Math.cos(t*22),6.5):hFwd(V(s*27.6,71.4+NK+.6*Math.sin(t*3),-6.0)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=wv>=st?V(s,-1,.15):V(s,-.2,-.6);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bmp=Math.sin(Math.PI*kk)*7;el.lerp(E,kk).add(V(s*bmp*.6,0,0));hd.lerp(H,kk).add(V(s*bmp,0,0));d2=hd.clone().sub(el).normalize().lerp(wv>=st?V(0,1,.15):V(-s*.4,1,-.2),kk*.35).normalize();}}
     /* mano en la cara: la palma se apoya bajo la mejilla y la cabeza descansa en ella; el codo baja */
-    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*17.5,58.6+.5*Math.sin(t*2.3),13.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*1.25,-1,.5)/* codo algo más fuera y adelante: el antebrazo pasa por delante de la correa */;po.addScaledVector(u,-po.dot(u)).normalize();
+    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*17.5,58.6+NK*.8+.5*Math.sin(t*2.3),13.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*1.25,-1,.5)/* codo algo más fuera y adelante: el antebrazo pasa por delante de la correa */;po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.45,.7,.5).normalize(),kk*.7).normalize();}
     /* el brazo nunca entra en la cabeza: codo, mano y los tramos entre ellos se empujan fuera del cráneo */
     {const el0=el.clone(),hd0=hd.clone();for(let it=0;it<6;it++){const m1=headOut(el,2.4);if(m1)el.add(m1);const m2=headOut(hd,2.9);if(m2)hd.add(m2);
@@ -1350,7 +1363,7 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
           ph=-(Lg.al+A.U.rotation.x*w*JUN.tl)*JUN.k*sw*wy,c2=Math.cos(ph),s2=Math.sin(ph),yy=y-22.5,zz=pa[i+2],ny=na[i+1],nz=na[i+2];
         pa[i+1]=22.5+yy*c2-zz*s2;pa[i+2]=yy*s2+zz*c2;na[i+1]=ny*c2-nz*s2;na[i+2]=ny*s2+nz*c2;}}
     g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;}
-  {const rl=A.hR||0,pt=A.hP||0;A.head.rotation.order='XZY';A.head.rotation.set(pt,-hd,rl);A.head.position.set(57*Math.sin(rl),57-57*Math.cos(rl)*Math.cos(pt),-57*Math.cos(rl)*Math.sin(pt));}
+  {const rl=A.hR||0,pt=A.hP||0;A.headO.rotation.order='XZY';A.headO.rotation.set(pt,-hd,rl);A.headO.position.set(57*Math.sin(rl),57-57*Math.cos(rl)*Math.cos(pt),-57*Math.cos(rl)*Math.sin(pt));}
   /* parpadeo */
   if(!A.ey)A.ey={nx:2,b:-1,dbl:0,px:0,py:0,tx:0,ty:0,sc:.8,last:null};const E=A.ey,ed=Math.min(dtp,.05);
   E.nx-=ed;if(E.b<0&&E.nx<=0){E.b=0;E.nx=2.2+Math.random()*4;if(!E.dbl&&Math.random()<.2)E.dbl=1;}
