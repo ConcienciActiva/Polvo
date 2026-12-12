@@ -25,7 +25,27 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
   - `window.__game`, que expone `camera`, `DNAV`, `herdFlee`, `grazeStart`, `deer` y `deerPose`.
 - Cada criatura nueva debe añadir sus botones de "Colocar" y "Forzar" en `lab.js`.
 
-## Próxima tanda
-- Tomar el control de una criatura.
-- Enfrentamientos con el alien.
-- Repetir la misma prueba con una semilla fija.
+## Tanda 1 (v113)
+- Límites: valla con postes, barandas y torres rojas en las esquinas. El alien y los ciervos no pueden salir. Tocar fuera avisa "Fuera de la zona de pruebas".
+- Menú por pestañas: Crear · Probar · Ver · Medir · Escenas. La barra de tiempo siempre está visible. Botón ? con los atajos.
+- Escenas que se repiten igual (semilla fija):
+  - manada en el llano;
+  - galope por rampas;
+  - bosque cerrado;
+  - troncos en el camino;
+  - estampida;
+  - caja vacía.
+- Atajos:
+  - P pausa, N un fotograma, 1–4 velocidad;
+  - X esqueleto, C choques, G fantasma;
+  - F seguir, V perfil;
+  - Esc soltar herramienta, Supr borrar la manada elegida, R repetir escena.
+
+## Próximas tandas (cómo lo hacen los estudios)
+1. Cámara libre de depuración, separada del alien, con encuadres guardados (frente, perfil, arriba). Apagar los pensamientos y la historia dentro del laboratorio.
+2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
+3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
+4. Consola de órdenes y panel de variables vivas (`tune`): cambiar velocidades, muelles y umbrales sin tocar el código.
+5. Gráficas de rendimiento (fps y ms por sistema) y avisos automáticos si algo supera un límite.
+6. Pruebas automáticas: cada escena con su "aprobado/suspenso" (tirón, deslizamiento, atravesar obstáculos) para el probador.
+7. Tomar el control de una criatura y enfrentamientos.

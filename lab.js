@@ -57,6 +57,21 @@ P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam
   RAMPS.forEach(r => label('Rampa ' + r.deg + '°', (r.x0 + r.x1) / 2, 150)); label('Escalones 5 u', -210, -150); label('Baches', 210, -150); label('Llano', 0, 40);
 }
 
+/* ---------- límites de la caja: valla visible, esquinas marcadas, nadie sale ---------- */
+const BOX = 430;
+{ const post = new THREE.CylinderGeometry(2.2, 2.6, 22, 6), tower = new THREE.CylinderGeometry(7, 8, 54, 8), flag = new THREE.ConeGeometry(9, 16, 4), rail = new THREE.BoxGeometry(1, 2, 1);
+  const wood = new THREE.MeshLambertMaterial({ color: 0x8a6a48 }), stone = new THREE.MeshLambertMaterial({ color: 0xb8b2a6, flatShading: true }), red = new THREE.MeshLambertMaterial({ color: 0xd9605a, flatShading: true });
+  const grp = new THREE.Group(), E = BOX + 12;
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = sx * E, z = sz * E, t = new THREE.Mesh(tower, stone); t.position.set(x, labH(x, z) + 27, z); const f = new THREE.Mesh(flag, red); f.position.set(x, labH(x, z) + 62, z); grp.add(t, f); }
+  for (let k = -E + 30; k < E - 10; k += 30) for (const [x, z] of [[k, E], [k, -E], [E, k], [-E, k]]) { const p = new THREE.Mesh(post, wood); p.position.set(x, labH(x, z) + 11, z); grp.add(p); }
+  for (const [x, z, w, d] of [[0, E, 2 * E, 0], [0, -E, 2 * E, 0], [E, 0, 0, 2 * E], [-E, 0, 0, 2 * E]]) for (const hy of [8, 17]) { const r = new THREE.Mesh(rail, wood); r.scale.set(w || 1.6, 1, d || 1.6); r.position.set(x, labH(x, z) + hy, z); grp.add(r); }
+  g.scene.add(grp); KEEP.add(grp); }
+const clampBox = () => { const c = v => Math.max(-BOX, Math.min(BOX, v));
+  if (Math.abs(P.x) > BOX || Math.abs(P.y) > BOX) { P.x = c(P.x); P.y = c(P.y); } if (Math.abs(P.tx) > BOX || Math.abs(P.ty) > BOX) { P.tx = c(P.tx); P.ty = c(P.ty); P.path = null; }
+  for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); } };
+const inBox = p => Math.abs(p.x) <= BOX && Math.abs(p.z) <= BOX;
+let toastT = 0; const toast = msg => { let t = document.getElementById('labtoast'); if (!t) { t = document.createElement('div'); t.id = 'labtoast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600); };
+
 /* ---------- circuito: los ciervos dan vueltas pasando por rampas, escalones y baches ---------- */
 const SPOTS = [[-400, 245], [400, 245], [400, -245], [-400, -245]].map(([x, z]) => ({ x, z }));
 let LEGS = null;
@@ -140,30 +155,44 @@ const css = document.createElement('style'); css.textContent = `
 #lab .feet{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:3px 0}#lab .feet div{border-radius:6px;padding:2px;text-align:center;font-size:11px}
 #labhud{position:fixed;left:8px;top:8px;background:rgba(24,30,26,.75);color:#eef;font:12px ui-monospace,monospace;border-radius:10px;padding:5px 8px;z-index:60;white-space:pre;pointer-events:none}
 #labmin{position:fixed;right:8px;top:8px;z-index:61;display:none;font-size:20px;border:0;border-radius:12px;padding:6px 10px;background:rgba(24,30,26,.86);color:#fff}
-#lab canvas{width:100%;height:70px;background:rgba(0,0,0,.25);border-radius:8px}`;
+#lab canvas{width:100%;height:70px;background:rgba(0,0,0,.25);border-radius:8px}
+#lab .tabs{display:flex;gap:3px;margin-bottom:4px}#lab .tab{flex:1;padding:6px 2px;margin:0;border-radius:8px 8px 4px 4px;font-size:12px}
+#lab .pane{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#lab .pane.on{display:block}#lab .grp{font-size:11px;opacity:.6;margin:6px 0 1px;text-transform:uppercase;letter-spacing:.05em}
+#lab .col{display:flex;flex-direction:column}#lab .col button{text-align:left}#lab .tbar{background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:4px}
+#labhelp{display:none;margin-top:8px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}#lab.help #labhelp{display:block}
+#labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
 document.head.appendChild(css);
 const el = document.createElement('div'); el.id = 'lab'; const hud = document.createElement('div'); hud.id = 'labhud'; const mini = document.createElement('button'); mini.id = 'labmin'; mini.textContent = '🧪';
 const B = (id, t) => `<button data-a="${id}">${t}</button>`;
-el.innerHTML = `<h3>🧪 Laboratorio <span>${B('min', '—')}${B('exit', 'Salir')}</span></h3>
-<details open><summary>Tiempo</summary><div class="row">${B('pause', '⏸')}${B('step', '⏭ 1 fot.')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}</div></details>
-<details open><summary>Colocar (toca el suelo)</summary><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
-<div class="row">${B('t:rock', 'Roca')}${B('t:tree', 'Árbol')}${B('t:log', 'Tronco')}${B('t:erase', '🗑 Borrar')}${B('clear', 'Vaciar todo')}</div></details>
-<details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
-<details open><summary>Ciervo elegido</summary><div id="labsel" class="k">Toca un ciervo para elegirlo</div>
-<div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
-<div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
-<div class="row">${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div><canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></details>
-<details><summary>Alien</summary><div class="row">${B('al:here', 'Al centro')}${B('al:far', 'Al rincón')}</div></details>
-<details open><summary>Medición</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>`;
+const TAB = (id, t) => `<button class="tab" data-a="tab:${id}">${t}</button>`;
+el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${B('exit', 'Salir')}</span></h3>
+<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('medir', 'Medir')}${TAB('escenas', 'Escenas')}</div>
+<div class="row tbar">${B('pause', '⏸')}${B('step', '⏭')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}</div>
+<div class="pane" data-p="crear"><div class="k">Elige y toca el suelo dentro de la valla</div>
+ <div class="grp">Criaturas</div><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
+ <div class="grp">Obstáculos</div><div class="row">${B('t:rock', 'Roca')}${B('t:tree', 'Árbol')}${B('t:log', 'Tronco')}</div>
+ <div class="grp">Editar</div><div class="row">${B('t:erase', '🗑 Borrar')}${B('clear', 'Vaciar todo')}</div></div>
+<div class="pane" data-p="probar"><div id="labsel" class="k">Toca un ciervo para elegirlo</div>
+ <div class="grp">Marcha</div><div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
+ <div class="grp">Conducta</div><div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
+ <div class="grp">Alien</div><div class="row">${B('al:here', 'Al centro')}${B('al:far', 'Al rincón')}</div></div>
+<div class="pane" data-p="ver"><div class="grp">Rayos X</div><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div>
+ <div class="grp">Cámara</div><div class="row">${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div>
+ <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
+<div class="pane" data-p="medir"><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></div>
+<div class="pane" data-p="escenas"><div class="k">Pruebas listas para repetir</div><div class="col">
+ ${B('sc:llano', '🌾 Manada en el llano')}${B('sc:rampas', '⛰ Galope por rampas')}${B('sc:bosque', '🌲 Bosque cerrado')}${B('sc:troncos', '🪵 Troncos en el camino')}${B('sc:estampida', '💨 Estampida')}${B('sc:vacio', '⬜ Caja vacía')}</div>
+ <div class="row">${B('sc:again', '↺ Repetir escena')}</div></div>
+<div id="labhelp"><b>Atajos</b><br>P pausa · N un fotograma · 1 2 3 4 velocidad (¼ ½ 1 2)<br>X esqueleto · C choques · G fantasma<br>F seguir · V perfil · Esc soltar herramienta<br>Supr borrar la manada elegida · R repetir escena</div>`;
 document.body.append(el, hud, mini);
 const btn = id => el.querySelector(`[data-a="${id}"]`);
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
-  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
+  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)]; else if (a.startsWith('tab:')) on = LAB.tab === a.slice(4); else if (a === 'help') on = el.classList.contains('help');
   else if (a === 'follow') on = LAB.follow; else if (a === 'side') on = LAB.side; else if (a === 'rec') on = !!REC;
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); }
 el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
@@ -179,7 +208,7 @@ mini.onclick = () => { el.style.display = ''; mini.style.display = 'none'; };
 /* tocar el suelo: colocar, borrar o elegir; si no, el alien camina como siempre */
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2(), cv = g.renderer.domElement;
 function groundAt(ev) { const r = cv.getBoundingClientRect(); NDC.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, g.camera); const hit = RC.intersectObject(LAB.ground)[0]; return hit ? hit.point : null; }
-cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) return;
+cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) return; if (!inBox(p)) { ev.stopImmediatePropagation(); ev.preventDefault(); toast('Fuera de la zona de pruebas'); return; }
   let best = null, bd = 1e9; for (const a of ANI.list) { const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < bd) { bd = d; best = a; } }
   const T = LAB.tool; if (!T && !(best && bd < 26)) return; ev.stopImmediatePropagation(); ev.preventDefault();
   if (!T) { select(best); return; }
@@ -191,7 +220,7 @@ cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) retur
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0;
-function tick(dt, rdt) {
+function tick(dt, rdt) { clampBox();
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
@@ -216,7 +245,26 @@ function tick(dt, rdt) {
   syncButtons();
 }
 
-/* ---------- arranque: una manada dando vueltas ---------- */
-spawn(['doe', 'doe', 'fawn', 'buck'], -300, 0);
+/* ---------- pestañas ---------- */
+function setTab(t) { LAB.tab = t; el.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === t)); syncButtons(); }
+/* ---------- escenas preparadas (se pueden repetir igual) ---------- */
+let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+function wipe() { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; resetMet(); }
+function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; rs = 12345; wipe(); P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; LAB.paused = false; LAB.ts = 1;
+  if (k === 'llano') spawn(['doe', 'doe', 'fawn', 'buck'], -300, 0);
+  if (k === 'rampas') { const h = spawn(['doe'], -400, 245); if (h) h.fv = 95; P.x = P.tx = 0; P.y = P.ty = -380; }
+  if (k === 'bosque') { for (let i = 0; i < 16; i++) addObj('tree', -320 + rnd() * 640, -130 + rnd() * 260); spawn(['doe', 'fawn', 'doe'], -400, 0); }
+  if (k === 'troncos') { for (const x of [-250, -50, 150, 330]) addObj('log', x, 245 + (rnd() - .5) * 40, Math.PI / 2 * (rnd() < .5 ? 1 : 0) + (rnd() - .5) * .6); spawn(['doe', 'doe', 'fawn'], -400, 245); }
+  if (k === 'estampida') { for (const [x, z] of [[-300, -100], [0, 60], [300, -60]]) spawn(['doe', 'doe', 'fawn', 'buck'], x, z); setTimeout(() => ANI.herds.forEach(h => force.flee(h)), 400); }
+  if (ANI.list[0]) select(ANI.list[0]); toast('Escena: ' + ({ llano: 'manada en el llano', rampas: 'galope por rampas', bosque: 'bosque cerrado', troncos: 'troncos en el camino', estampida: 'estampida', vacio: 'caja vacía' })[k]); syncButtons(); }
+/* ---------- atajos de teclado ---------- */
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); let hit = true;
+  if (k === 'p') LAB.paused = !LAB.paused; else if (k === 'n') { LAB.paused = true; LAB.stepN++; } else if ('1234'.includes(k) && k.length === 1) { LAB.ts = [.25, .5, 1, 2][+k - 1]; LAB.paused = false; }
+  else if (k === 'x') LAB.xr.bones = !LAB.xr.bones; else if (k === 'c') LAB.xr.col = !LAB.xr.col; else if (k === 'g') LAB.xr.ghost = !LAB.xr.ghost;
+  else if (k === 'f') LAB.follow = !LAB.follow; else if (k === 'v') LAB.side = !LAB.side; else if (k === 'escape') LAB.tool = null; else if (k === 'r') scene('again');
+  else if ((k === 'delete' || k === 'backspace') && LAB.sel) { delHerd(LAB.sel.h); refreshSel(); } else hit = false;
+  if (hit) { e.preventDefault(); e.stopPropagation(); syncButtons(); } }, true);
+setTab('crear');
+scene('llano');
 syncButtons();
 console.log('[Laboratorio] listo');
