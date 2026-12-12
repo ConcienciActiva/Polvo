@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v122</div>
+  <div id="verv">v123</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1226,8 +1226,8 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   if(!A.gd)A.gd=[0,0];for(let i=0;i<2;i++)A.gd[i]+=(GD[i]-A.gd[i])*Math.min(1,Math.max(0,t-(A.lt??t))*14||1);
   /* agachado en cuesta, el pie de arriba no puede quedar por encima de la cadera (la rodilla se doblaba al revés): la cadera sube lo necesario */
   const dB=hipH-22.5+lift,drop=dB+Math.min(0,A.gd[0],A.gd[1])*.85+Math.max(0,Math.max(A.gd[0],A.gd[1])-Math.max(0,dB+22.5-ANK-8))*(1-SL);
-  const leg=[];const fwx=-Math.sin(P.yaw),fwz=Math.cos(P.yaw),FL=A.fl||(A.fl=[{},{}]),fdt=Math.max(0,Math.min(.05,t-(A.flt??t)));A.flt=t;for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),cph=P.clm?P.clm.hk*Math.PI+(s>0?0:Math.PI):0,cw=P.clm&&P.clm.kind==='wall'&&P.clm.hk>0,y=(cw?5*(1+Math.sin(cph)):0)+f[1]*w*(1-.7*(P.duck||0))*(1+.45*(P.snk||0)),pt=f[2]*w*(1-.5*(P.duck||0));(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;let z=f[0]*w;if(P.clm){const C=P.clm;z=cw?9+4*Math.sin(cph):z*(1-C.reach)+(C.tuck>3?7:0)*C.reach;}/* pie bloqueado: mientras apoya, guarda su sitio en el mundo y no patina al frenar, parar o girar */{const F=FL[s>0?0:1],pl=y<.25&&!(P.sitK>.05)&&!P.hop&&!P.duck&&!P.clm&&!((A.vy||0)<0)&&!A.root.userData.noLock;const bx=s*5.5+(A.ws||0)*2;if(pl&&!F.on&&!F.rel){F.on=1;F.wx=P.x+(fwx*z+fwz*bx)*.41;F.wz=P.y+(fwz*z-fwx*bx)*.41;}if(!pl){F.on=0;F.rel=0;}if(F.on){F.zl=((F.wx-P.x)*fwx+(F.wz-P.y)*fwz)/.41;F.xl=((F.wx-P.x)*fwz-(F.wz-P.y)*fwx)/.41-bx;if(Math.hypot(F.zl-z,F.xl)>11){F.on=0;F.rel=1;}}F.k=F.on?Math.min(1,(F.k||0)+fdt*20):Math.max(0,(F.k||0)-fdt*7);if(F.k>0&&F.zl!=null)z+=(F.zl-z)*F.k;F.dx=F.k>0?(F.xl||0)*F.k:0;}
-    const dY=Math.min(-.5,ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop)),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.max(-1.2,Math.min(1.2,Math.atan2(z,-dY))),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
+  const leg=[];const fwx=-Math.sin(P.yaw),fwz=Math.cos(P.yaw),FL=A.fl||(A.fl=[{},{}]),fdt=Math.max(0,Math.min(.05,t-(A.flt??t)));A.flt=t;for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),cph=P.clm?P.clm.hk*Math.PI+(s>0?0:Math.PI):0,cw=P.clm?P.clm.wk||0:0,y=cw*5*(1+Math.sin(cph))+f[1]*w*(1-.7*(P.duck||0))*(1+.45*(P.snk||0)),pt=f[2]*w*(1-.5*(P.duck||0));(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;let z=f[0]*w;if(P.clm){const C=P.clm,zc=z*(1-C.reach)+Math.min(1,C.tuck/6)*7*C.reach;z=zc+(9+4*Math.sin(cph)-zc)*cw;}/* pie bloqueado: mientras apoya, guarda su sitio en el mundo y no patina al frenar, parar o girar */{const F=FL[s>0?0:1],pl=y<.25&&!(P.sitK>.05)&&!((P.hop||0)>.02)&&!((P.duck||0)>.05)&&!P.clm&&!((A.vy||0)<0)&&!A.root.userData.noLock;const bx=s*5.5+(A.ws||0)*2;if(pl&&!F.on&&!F.rel){F.on=1;F.wx=P.x+(fwx*z+fwz*bx)*.41;F.wz=P.y+(fwz*z-fwx*bx)*.41;}if(!pl){F.on=0;F.rel=0;}if(F.on){F.zl=((F.wx-P.x)*fwx+(F.wz-P.y)*fwz)/.41;F.xl=((F.wx-P.x)*fwz-(F.wz-P.y)*fwx)/.41-bx;if(Math.hypot(F.zl-z,F.xl)>11){F.on=0;F.rel=1;}}F.k=F.on?Math.min(1,(F.k||0)+fdt*20):Math.max(0,(F.k||0)-fdt*(F.rel?6:9));if(F.k>0&&F.zl!=null)z+=(F.zl-z)*F.k;F.dx=F.k>0?(F.xl||0)*F.k:0;/* si el pie se queda muy atrás, no se arrastra: da un pasito corto hasta su sitio */F.yb=F.rel&&F.k>0?Math.sin(Math.PI*F.k)*4:0;if(F.yb)A.fh[s>0?0:1]=y+F.yb;}
+    const dY=Math.min(-.5,ANK+y+(FL[s>0?0:1].yb||0)+lift+A.gd[s>0?0:1]-(22.5+drop)),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.max(-1.2,Math.min(1.2,Math.atan2(z,-dY))),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,al,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
   const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
@@ -1242,7 +1242,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     /* la punta y el talón no se meten en el suelo: si al despegar (o en terreno irregular) la suela queda por debajo, el pie sube lo justo */
     if(SL<1&&A.root.matrixWorld){const eu=new THREE.Euler(L.pt*(1-SL)-.12*SL-gF*(1-SL),s*.1*SL,-s*1.5*SL+gS*(1-SL),'YXZ'),rY=A.root.position.y;let lift=0;
       for(const q of[V(0,-4.8,13.9),V(0,-5.5,13.4),V(0,-5.9,11.5),V(3,-5.9,9),V(-3,-5.9,9),V(0,-6,-5.4),V(2.8,-6,-3),V(-2.8,-6,-3),V(3.4,-6,3),V(-3.4,-6,3)]){const pl=q.applyEuler(eu).add(ank),w=pl.clone().applyMatrix4(A.root.matrixWorld);w.x+=P.x-A.root.position.x;w.z+=P.y-A.root.position.z;/* (la matriz es del fotograma anterior: se corrige el avance) */lift=Math.max(lift,(hgt(w.x,w.z)-rY)/.41-pl.y);}
-      lift=Math.min(5,lift)*(1-SL);if(lift>0){ank.y+=lift;toe.y+=lift;knee.y+=lift*.5;}}
+      lift=Math.min(5,lift)*(1-SL);{/* la suela sube y baja sin saltos */const SLf=A.slf||(A.slf=[0,0]),mx2=Math.max(.6,dtp*110);lift=SLf[i]=SLf[i]+Math.max(-mx2,Math.min(mx2,lift-SLf[i]));}if(lift>0){ank.y+=lift;toe.y+=lift;knee.y+=lift*.5;}}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt,r=2.3+1.5*(1-u)*(1-u*.4),uh=6.5/Lt;const hs=u<uh?.88:u<uh+.14?.88+.12*((u-uh)/.14):1;return u<uh?r*hs*(.62+.38*(u/uh)):r*hs;});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)-.12*SL-gF*(1-SL),s*.1*SL,-s*1.5*SL+gS*(1-SL));});
   A.U.position.y=22+drop;A.U.rotation.x=(P.clm?P.clm.lean:0)+.32*(P.snk||0)+.22*(P.land||0)-.18*(P.brk||0)+(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.4*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
@@ -1314,8 +1314,8 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     if((P.snk||0)>.001&&!(P.clm&&P.clm.reach>.01)){const k=P.snk,kk=k*k*(3-2*k),T=V(s*10.5,41+Math.sin(t*2.2+s)*.5,13.5),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*.9,-.4,-.1);po.addScaledVector(u,-po.dot(u)).normalize();
       el.lerp(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),kk);hd.lerp(sh.clone().addScaledVector(u,dl),kk);d2=d2.clone().lerp(V(0,-.6,.8).normalize(),kk*.8).normalize();}
     /* escalar: las manos se agarran al borde (o trepan por la pared, una y otra) */
-    if(P.clm&&P.clm.reach>.001&&A.UB.matrixWorld){const C=P.clm,k=C.reach,kk=k*k*(3-2*k),rx=C.nz,rz=-C.nx,sd=s*12*.41,ph2=C.hk*Math.PI+(i?Math.PI:0),up=C.kind==='wall'&&C.hk>0?Math.min(C.top,C.y+(29+6*Math.sin(ph2))):C.top+.5,
-       Tw=V(C.ex+rx*sd-C.nx*(C.kind==='wall'&&up<C.top?.6:-1.2),up,C.ez+rz*sd-C.nz*(C.kind==='wall'&&up<C.top?.6:-1.2)),T=Tw.applyMatrix4(A.UB.matrixWorld.clone().invert()),
+    if(P.clm&&P.clm.reach>.001&&A.UB.matrixWorld){const C=P.clm,k=C.reach,kk=k*k*(3-2*k),rx=C.nz,rz=-C.nx,sd=s*12*.41,ph2=C.hk*Math.PI+(i?Math.PI:0),wk=C.wk||0,up=C.top+.5+(Math.min(C.top,C.y+(29+6*Math.sin(ph2)))-C.top-.5)*wk,ins=-1.2+1.8*wk,
+       Tw=V(C.ex+rx*sd-C.nx*ins,up,C.ez+rz*sd-C.nz*ins),T=Tw.applyMatrix4(A.UB.matrixWorld.clone().invert()),
        D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*.8,-.5,-.3);po.addScaledVector(u,-po.dot(u)).normalize();
       el.lerp(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),kk);hd.lerp(sh.clone().addScaledVector(u,dl),kk);d2=d2.clone().lerp(V(0,.2,1).normalize(),kk).normalize();}
     /* el brazo nunca se alarga: tras todas las poses se recoloca el codo para que brazo y antebrazo midan lo mismo */
@@ -1527,18 +1527,18 @@ function climbTry(mx,my){const h0=hgt(P.x,P.y);let e=-1;for(let k=0;k<=14;k+=.5)
   /* arriba tiene que haber sitio para ponerse de pie */
   for(let k=e+3;k<=e+12;k+=3)if(Math.abs(hgt(P.x+mx*k,P.y+my*k)-top)>8){P.speed=0;return;}
   const kind=H<CLIMB.step?'step':H<CLIMB.mantle?'mantle':'wall',ex=P.x+mx*e,ez=P.y+my*e,D=kind==='step'?4:6.5;
-  const tA=kind==='step'?.12:.22,tB=kind==='wall'?(H-30)/38:0,tC=kind==='step'?.3:kind==='mantle'?.5+H/90:.55,tD=kind==='step'?.18:.35;
-  P.clm={kind,t:0,nx:mx,nz:my,ex,ez,h0,top,H,x0:P.x,y0:P.y,D,tA,tB,tC,tD,d:tA+tB+tC+tD,y:h0,reach:0,tuck:0,lean:0,hk:0,v0:P.speed};
-  P.tyaw=P.yaw=Math.atan2(-mx,my);P.yv=0;P.speed=0;P.w=Math.min(P.w,.4);if(kind!=='step')SFX&&SFX.boing&&SFX.boing(.7);}
-function climbStep(dt){const C=P.clm,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);C.t+=dt;const t=C.t,{tA,tB,tC,tD}=C;
+  const tA=kind==='step'?.14:.5,tB=kind==='wall'?(H-30)/38:0,tC=kind==='step'?.32:kind==='mantle'?.55+H/80:.85,tD=kind==='step'?.2:.4;
+  P.clm={wk:0,kind,t:0,nx:mx,nz:my,ex,ez,h0,top,H,x0:P.x,y0:P.y,D,tA,tB,tC,tD,d:tA+tB+tC+tD,y:h0,reach:0,tuck:0,lean:0,hk:0,v0:P.speed};
+  P.tyaw=Math.atan2(-mx,my);P.yv=0;if(kind!=='step')SFX&&SFX.boing&&SFX.boing(.7);}
+function climbStep(dt){const C=P.clm,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);C.t+=dt;const t=C.t,{tA,tB,tC,tD}=C;C.wk=Math.max(0,Math.min(1,C.wk+((t>=tA&&t<tA+tB)?1:-1)*dt*4));
   const bx=C.ex-C.nx*C.D,bz=C.ez-C.nz*C.D,yB=C.kind==='wall'?C.top-30:C.h0;
-  if(t<tA){const u=ss(t/tA);P.x=C.x0+(bx-C.x0)*u;P.y=C.y0+(bz-C.y0)*u;C.y=C.h0;C.reach=u;C.tuck=0;C.lean=-.05*u;}
-  else if(t<tA+tB){const u=(t-tA)/tB;P.x=bx;P.y=bz;C.y=C.h0+(yB-C.h0)*u+Math.sin(u*tB*Math.PI*2.6)*1.2;C.reach=1;C.hk=u*tB*2.6;C.tuck=6+5*Math.abs(Math.sin(u*tB*Math.PI*2.6));C.lean=.1;}
+  if(t<tA){const u=ss(t/tA);P.x=C.x0+(bx-C.x0)*u;P.y=C.y0+(bz-C.y0)*u;C.y=C.h0;C.reach=ss(Math.min(1,t/tA*1.15));C.tuck=0;C.lean=-.05*u;}
+  else if(t<tA+tB){const u=(t-tA)/tB;P.x=bx;P.y=bz;C.y=C.h0+(yB-C.h0)*u+Math.sin(u*tB*Math.PI*2.6)*1.2;C.reach=1;C.hk=u*tB*2.6;C.tuck=(6+5*Math.abs(Math.sin(u*tB*Math.PI*2.6)))*C.wk;C.lean=.1;}
   else if(t<tA+tB+tC){const u=(t-tA-tB)/tC,a=ss(u);/* tirón: sube el cuerpo, se echa sobre el borde y recoge las piernas */
-    C.y=yB+(C.top-yB)*ss(Math.min(1,u*1.25));const f=ss(Math.max(0,(u-.45)/.55));P.x=bx+(C.ex+C.nx*2-bx)*f;P.y=bz+(C.ez+C.nz*2-bz)*f;C.reach=1;C.tuck=(C.kind==='step'?7:13)*Math.sin(Math.PI*Math.min(1,u*1.1));C.lean=(C.kind==='step'?.25:.55)*Math.sin(Math.PI*a);C.hk=0;}
+    C.y=yB+(C.top-yB)*ss(Math.min(1,u*1.25));const f=ss(Math.max(0,(u-.45)/.55));P.x=bx+(C.ex+C.nx*2-bx)*f;P.y=bz+(C.ez+C.nz*2-bz)*f;C.reach=1;C.tuck=Math.max((C.kind==='step'?7:13)*Math.sin(Math.PI*Math.min(1,u*1.1)),(6+5*Math.abs(Math.sin(C.hk*Math.PI)))*C.wk);C.lean=(C.kind==='step'?.25:.55)*Math.sin(Math.PI*a);if(C.wk<=0)C.hk=0;else C.hk+=dt*2.6*C.wk;}
   else if(t<C.d){const u=ss((t-tA-tB-tC)/tD);P.x=C.ex+C.nx*(2+8*u);P.y=C.ez+C.nz*(2+8*u);C.y=C.top;C.reach=1-u;C.tuck=0;C.lean=.15*(1-u);}
   else{P.clm=null;const g=hgt(P.x,P.y);P.speed=Math.min(16,C.v0);P.w=0;if(Math.hypot(P.tx-P.x,P.ty-P.y)<12||P.tx===C.x0){P.tx=P.x;P.ty=P.y;}P.land=.6;if(AL)AL.ry=g;}
-  P.mv=0;P.w+=(0-P.w)*Math.min(1,dt*6);antennaStep(dt,playerLift());puppetStep(dt);}
+  {let r=P.tyaw-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));P.yaw+=r*Math.min(1,dt*12);}P.mv=0;P.speed=Math.max(0,P.speed-160*dt);P.w+=(0-P.w)*Math.min(1,dt*6);antennaStep(dt,playerLift());puppetStep(dt);}
 /* cerca de un lugar importante el alien frena solo y camina con cuidado, mirándolo */
 function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.ob;if(!o)continue;const d=Math.hypot(o.x-P.x,o.y-P.y)-(o.rad||0)*.5;if(d<bd){bd=d;best=o;}}return best&&bd<300?{o:best,d:bd}:null;}
 function sneakStep(dt){/* sigilo: agachado, pasos lentos y largos, casi sin ruido */const on=!!P.sneak&&!P.clm&&!(P.sitK>.1);P.snk=(P.snk||0)+((on?1:0)-(P.snk||0))*Math.min(1,dt*5);if(on)P.run=0;
@@ -1633,7 +1633,7 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
   const mt=(9-4.8*Math.min(1,P.speed/105))*(1-Math.min(1,(P.sitK||0)/.35))*(P.speed<8?.55:1),want_r=Math.max(-mt,Math.min(mt,dyaw*9));P.yv=(P.yv||0)+(want_r-(P.yv||0))*Math.min(1,dt*10);
   if(Math.abs(dyaw)<.002&&Math.abs(P.yv)<.05)P.yv=0;const yr=P.yv*dt;P.yaw+=yr;
   P.bank=(P.bank||0)+(Math.max(-.2,Math.min(.2,yr/Math.max(dt,1e-3)*P.speed*.0011))-(P.bank||0))*Math.min(1,dt*6);
-  const spin=P.speed<8&&Math.abs(P.yv)>1.1;P.w+=((P.speed>3||spin?1:0)-P.w)*Math.min(1,dt*(P.speed>3?7:4.5));P.ph+=P.mv*Math.PI/LsW(Math.max(P.speed,1))+(spin?Math.abs(P.yv)*dt*1.6:0);
+  const spin=P.speed<8&&Math.abs(P.yv)>1.1;P.w+=((P.speed>3||spin?1:0)-P.w)*Math.min(1,dt*(P.speed>3?7:4.5));P.ph+=P.mv*Math.PI/LsW(Math.max(P.speed,1))+(spin?Math.abs(P.yv)*dt*3:0);
   if(P.hop>0)P.hop=Math.max(0,P.hop-dt*1.4);antennaStep(dt,playerLift());puppetStep(dt);}
 
 /* ---------- humo de la nave ---------- */

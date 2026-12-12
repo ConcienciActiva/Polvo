@@ -196,7 +196,7 @@ el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${
 <div class="pane" data-p="ajustar"><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan los ciervos. Solo afecta al laboratorio; "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
  <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}${B('tests', '▶ Pasar pruebas')}</div></div>
 <div class="pane" data-p="medir"><div class="grp">En vivo</div><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div>
- <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
+ <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('atests', '👽 Pruebas del alien')}</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
 <div class="pane" data-p="escenas"><div class="k">Pruebas listas para repetir</div><div class="col">
  ${B('sc:llano', '🌾 Manada en el llano')}${B('sc:rampas', '⛰ Galope por rampas')}${B('sc:bosque', '🌲 Bosque cerrado')}${B('sc:troncos', '🪵 Troncos en el camino')}${B('sc:estampida', '💨 Estampida')}${B('sc:vacio', '⬜ Caja vacía')}</div>
  <div class="row">${B('sc:again', '↺ Repetir escena')}</div></div>
@@ -209,7 +209,7 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); }
 el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Q)' : 'Sigilo desactivado'); syncButtons(); return; } if (a === 'ctrl') { setCtrl(!LAB.ctrl && LAB.sel); syncButtons(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Q)' : 'Sigilo desactivado'); syncButtons(); return; } if (a === 'ctrl') { setCtrl(!LAB.ctrl && LAB.sel); syncButtons(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
@@ -301,6 +301,35 @@ async function runTests() { const out = document.getElementById('labtests'); if 
   out.innerHTML = `<table><tr><td></td><td>tirón %</td><td>desliz.</td><td>error</td><td>choq.</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}</td><td>${f(r.tiron, LIM.tiron)}</td><td>${f(r.desliz, LIM.desliz)}</td><td>${f(r.error, LIM.error)}</td><td>${f(r.choque + r.fuera, 0, 0)}</td></tr>`).join('')}</table>
     <div class="k" style="font-size:11px">Aprueba si: tirón ≤ ${LIM.tiron} %, deslizamiento ≤ ${LIM.desliz}, error de apoyo ≤ ${LIM.error}, 0 choques y 0 fuera de la caja</div>`;
   LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; scene(keep); }
+/* ---------- pruebas automáticas del alien ---------- */
+const ALIM = { pie: .6, pose: 2.5, salto: 1.6 };
+async function alienTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const keep = LAB.scene || 'llano', A = g.AL, v = new THREE.Vector3(), res = [];
+  scene('vacio'); const inv = new THREE.Matrix4();
+  /* mide: patinaje del pie apoyado (por fotograma), salto de pose (codos, manos y pies respecto al cuerpo) y salto del cuerpo */
+  const measure = (n, fn) => { let pie = 0, pose = 0, salto = 0, prevF = [null, null], prevJ = null, prevY = null;
+    g.sim(1 / 60, n, i => { fn && fn(i); A.root.updateMatrixWorld(true); inv.copy(A.root.matrixWorld).invert();
+      for (let k = 0; k < 2; k++) { A.shoes[k].getWorldPosition(v); const pl = (A.fh[k] || 0) < .01 && !P.clm; if (pl && prevF[k]) pie = Math.max(pie, Math.hypot(v.x - prevF[k][0], v.z - prevF[k][1])); prevF[k] = pl ? [v.x, v.z] : null; }
+      const J = []; for (const j of A.armJ || []) { J.push(j.el.clone(), j.hd.clone()); } for (const sh of A.shoes) J.push(sh.position.clone());
+      if (prevJ && i > 2) for (let q = 0; q < J.length; q++) pose = Math.max(pose, J[q].distanceTo(prevJ[q]) * .41);
+      prevJ = J; const y = A.root.position.y; if (prevY != null && !(A.vy < 0)) salto = Math.max(salto, Math.abs(y - prevY)); prevY = y; });
+    return { pie, pose, salto }; };
+  const place = (x, z) => { P.clm = null; P.sneak = false; P.run = 0; P.x = P.tx = x; P.y = P.ty = z; P.path = null; P.speed = 0; A.ry = undefined; g.sim(1 / 60, 40); };
+  const cases = [
+    ['andar', () => { place(-300, 60); P.tx = 100; return measure(240); }],
+    ['correr', () => { place(-300, 60); P.tx = 200; P.run = 1; return measure(240); }],
+    ['frenar', () => { place(-300, 60); P.tx = 300; P.run = 1; g.sim(1 / 60, 110); P.tx = P.x; P.ty = P.y; return measure(90); }],
+    ['girar 180°', () => { place(-100, 60); P.tyaw = P.yaw + Math.PI; return measure(90); }],
+    ['sigilo', () => { place(-300, 60); P.sneak = true; P.tx = 0; const r = measure(240); P.sneak = false; return r; }],
+    ['rampa 30°', () => { place(130, 245); P.tx = 385; P.ty = 245; P.run = 1; return measure(240); }],
+    ['bajar en diagonal', () => { place(255, 250); P.tx = 370; P.ty = 300; return measure(260); }],
+    ['escalar', () => { place(170, 0); P.tx = 345; let fin = false; const r = measure(620, () => {}); fin = Math.abs(g.hgt(P.x, P.y) - 100) < 1 && !P.clm; r.ok2 = fin; return r; }],
+  ];
+  for (const [k, fn] of cases) { out.innerHTML = `<div class="k">Probando alien: ${k}…</div>`; await new Promise(r => setTimeout(r, 0)); const r = fn(); r.k = k;
+    r.ok = r.pie <= ALIM.pie && r.pose <= ALIM.pose && r.salto <= ALIM.salto && (r.ok2 !== false); res.push(r); }
+  P.sneak = false; const f = (v, lim) => `<span style="color:${v <= lim ? '#9be27a' : '#ff8a7a'}">${(+v).toFixed(2)}</span>`;
+  out.innerHTML = `<table><tr><td>alien</td><td>pie</td><td>pose</td><td>cuerpo</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}${r.ok2 === false ? ' (no llegó)' : ''}</td><td>${f(r.pie, ALIM.pie)}</td><td>${f(r.pose, ALIM.pose)}</td><td>${f(r.salto, ALIM.salto)}</td></tr>`).join('')}</table>
+    <div class="k" style="font-size:11px">Por fotograma: pie apoyado que patina ≤ ${ALIM.pie}, salto de pose (codos, manos, pies) ≤ ${ALIM.pose}, salto del cuerpo ≤ ${ALIM.salto}; al escalar tiene que llegar arriba</div>`;
+  LAB.atests = res; LAB.testing = false; place(0, -80); scene(keep); }
 /* ---------- ajustes en vivo ---------- */
 const TDEF = { ...g.DTUNE };
 const TUNE = [['Conducta'], ['alert', 'Distancia de alerta', 120, 400, 5], ['flee', 'Distancia de huida (alien quieto)', 40, 250, 5], ['fleeRun', 'Distancia de huida (alien corriendo)', 60, 350, 5],
