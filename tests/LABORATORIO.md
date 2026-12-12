@@ -232,3 +232,18 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - la suela es una sola pieza con un solo contorno; la goma gris es una franja pintada encima (antes salían dos rayas negras entre blanco y gris).
 - **Contorno negro de abajo:** ya no se estira hacia el suelo, así no se mete en la tierra, la rampa ni las rocas al pisar (antes se veía dentado).
 - Pruebas del alien: 7 de 8 como antes (escalar sigue un pelo por encima del límite de pose, 2.66 de 2.5).
+
+## v135: Manos sin bultitos, correas cosidas a la mochila y zapatillas con contorno limpio
+
+- **Manos:** al correr ya no salen los circulitos con contorno en el puño.
+  - Causa: los anillos del brazo se repartían por tramo, no por longitud; el último tramo (muñeca → punta) es muy corto y se le amontonaban, acabando en un bultito diminuto con su propio contorno.
+  - Ahora se reparten por longitud, con más anillos en la cúpula de la punta (34 anillos de 12 lados, antes 22 de 10).
+- **Correas y mochila de una pieza:**
+  - la mochila se balancea con inercia al correr y las correas se quedaban quietas, así que la punta de abajo se salía de la mochila; ahora ese tramo acompaña a la mochila y se funde suave con el resto de la correa;
+  - entra recta en la mochila (antes se doblaba hacia abajo y hacía un gancho), un poco ensanchada como si estuviera cosida;
+  - el contorno se apaga justo al llegar y la correa toma la luz de la mochila: sin escalón, rayitas ni muñón de otro tono.
+- **Zapatillas, contorno limpio (simplificado):**
+  - la suela vuelve a ser una losa plana que sobresale igual por todo el borde (se quitó la subida por la puntera, que ponía dos superficies blancas en el mismo sitio y dentaba el borde);
+  - la lona y la puntera se meten un poco al entrar en la suela, y por abajo la puntera ya no sale del contorno de la lona (antes tapaba la suela en las esquinas de la punta);
+  - dentro de la suela no se dibuja el contorno de la lona (antes salía una raya fina a lo largo), y la puntera no lleva contorno propio (el de la lona ya rodea la punta).
+- Pruebas del alien: 7 de 8 como antes (escalar sigue un pelo por encima del límite de pose, 2.68 de 2.5). Sin errores en la consola, en el laboratorio ni en el juego.
