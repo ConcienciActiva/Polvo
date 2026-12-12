@@ -196,3 +196,19 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
 - **Autoguardado:** cada 2 s y al salir se guardan diseño, manadas, alien, cámara, paneles y ajustes. Al volver todo sigue igual (siempre arranca sin pausa).
 - **Deshacer/rehacer:** Ctrl+Z, Ctrl+Y (60 pasos). Ctrl+D duplica. V elegir, B borrar. Ctrl solo sigue siendo sigilo.
 - En el Laboratorio el juego ocupa toda la pantalla (sin franjas).
+
+## v132: Revisión a fondo de los controles
+
+- **Mover al alien siempre funciona:**
+  - tocar el suelo lo manda en las dos cámaras y en los dos modos de control (antes, en la cámara del juego con Joystick, tocar no hacía nada);
+  - el toque en espectador usa el mismo camino del juego, que rodea las rocas;
+  - si se pierde un "soltar" (ventana, menú), el siguiente clic empieza de cero.
+- **Cámara del juego:** sigue siempre al alien (antes, tras controlar un ciervo o encuadrar, se quedaba quieta). Encuadrar pasa a espectador. ↺ ↻ − + abajo a la derecha.
+- **WASD en espectador:** va hacia donde mira la cámara. Al volver a la cámara del juego recupera su ángulo.
+- **Controlar un ciervo:** aviso naranja arriba "Controlas: …" con ✕ Dejar; al dejarlo, el alien vuelve a donde estaba.
+- **Datos (fps, ms, ciervos, piezas, tiempo, cámara):** arriba a la izquierda. 📊 o H los muestra u oculta.
+- **Consejos:** una línea abajo que cambia según la herramienta y la cámara.
+- **⚙ Opciones:** datos, consejos, nombres de las piezas, controles del alien (Tocar y ir / Joystick), paneles y sonido. Se guardan.
+- Los botones ya no se quedan con el foco del teclado (Espacio no los vuelve a pulsar).
+- **Pantallas pequeñas:** barra con solo iconos, un panel lateral cada vez, datos abajo a la izquierda.
+- Prueba automática de los 81 botones sin errores. Taps, giros, vuelo, rueda, deshacer y ciervo controlado comprobados en las dos cámaras.
