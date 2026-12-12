@@ -56,6 +56,21 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
   - "Copiar informe" da el resultado en JSON para el probador.
 - Primer resultado (v115): llano, bosque y troncos ✅; galope por rampas ❌ (tirón 3,9 %) y estampida ❌ (tirón 3,0 %).
 
+## Arreglo de los suspensos (v116)
+- Diagnóstico con el laboratorio: los tirones venían todos del aterrizaje (último 10 % del vuelo y primer 20 % del apoyo).
+- Cambios:
+  - el cierre del final del vuelo es suave;
+  - al empezar el apoyo, la velocidad de cada articulación tiene un límite de cambio que se suelta poco a poco.
+- Resultado:
+
+| Escena | Tirón | Desliz. | Resultado |
+|---|---|---|---|
+| Llano | 0,15 % | 1,8 | ✅ |
+| Rampas | 2,4 % | 1,9 | ✅ |
+| Bosque | 0,07 % | 0,4 | ✅ |
+| Troncos | 0,14 % | 0,5 | ✅ |
+| Estampida | 1,6 % | 2,9 | ✅ |
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.

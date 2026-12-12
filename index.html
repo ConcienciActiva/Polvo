@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v115</div>
+  <div id="verv">v116</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1712,9 +1712,10 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
     const sat=(x,lo,hi,m=.22)=>x>hi-m?hi-m+m*Math.tanh((x-hi+m)/m):x<lo+m?lo+m-m*Math.tanh((lo+m-x)/m):x,p1=l.front?sat(t0+be,-.05,1.5+.2*gal,.35):t0-be,Jz=-Math.sin(p1)*l0,Jy=-Math.cos(p1)*l0,p2=Math.atan2(-(Cz-Jz),-(Cy-Jy));
     const wr=v=>Math.atan2(Math.sin(v),Math.cos(v)),k2=a.t>.15?Math.min(1,dt*(25+45*sst(0,.15,f.sp||0))):1,
       /* muelle implícito (estable): en el aire cada articulación tiene masa e inercia; al apoyar sigue al objetivo */
-      J=(o,v,w,z,q)=>{const ud=o.userData,e=wr(wr(v)-o.rotation.x);if(!f.sw||a.t<=.15){ud.tvs=0;const nr=o.rotation.x+e*q;ud.v=(nr-o.rotation.x)/Math.max(dt,1e-4);o.rotation.x=wr(nr);}
-        else{const tv=ud.tp===undefined?0:Math.max(-16,Math.min(16,wr(wr(v)-ud.tp)/Math.max(dt,1e-4)));ud.tvs=sm(ud.tvs||0,tv,12,dt);const vr=((ud.v||0)-ud.tvs+w*w*e*dt)/(1+2*z*w*dt+w*w*dt*dt);ud.v=vr+ud.tvs;o.rotation.x=wr(o.rotation.x+ud.v*dt);/* llegada asegurada: al final del vuelo se cierra sobre el objetivo */const q2=sst(.75,1,f.k)**3;o.rotation.x=wr(o.rotation.x+wr(wr(v)-o.rotation.x)*q2);}ud.tp=wr(v);};
-    const w1=55+15*gal,w2=62;J(l.L,p1,w1,1,k2);l.L.rotation.z=ab;J(l.j2,p2-p1,w1,1,k2);J(l.j3,ca-p2,w2,.9,k2);J(l.j4,pa-ca,w2,.9,k2);});
+      J=(o,v,w,z,q)=>{const ud=o.userData,e=wr(wr(v)-o.rotation.x);if(a.t<=.15){ud.tvs=0;const nr=o.rotation.x+e*q;ud.v=(nr-o.rotation.x)/Math.max(dt,1e-4);o.rotation.x=wr(nr);}
+        else if(!f.sw){/* apoyo: sigue al objetivo, pero la velocidad no puede cambiar de golpe (sin tirones) */ud.tvs=0;const D=Math.max(dt,1e-4),nv=e*Math.min(1,q)/D,st0=f.st||0,A=(st0<.35?AMX+20000*(st0/.35)**2:1e9)*D,v0=ud.v||0;ud.v=v0+Math.max(-A,Math.min(A,nv-v0));o.rotation.x=wr(o.rotation.x+ud.v*D);}
+        else{const tv=ud.tp===undefined?0:Math.max(-16,Math.min(16,wr(wr(v)-ud.tp)/Math.max(dt,1e-4)));ud.tvs=sm(ud.tvs||0,tv,12,dt);const vr=((ud.v||0)-ud.tvs+w*w*e*dt)/(1+2*z*w*dt+w*w*dt*dt);ud.v=vr+ud.tvs;o.rotation.x=wr(o.rotation.x+ud.v*dt);/* llegada asegurada: al final del vuelo se cierra sobre el objetivo */const q2=.35*sst(.6,1,f.k)**2;o.rotation.x=wr(o.rotation.x+wr(wr(v)-o.rotation.x)*q2);}ud.tp=wr(v);};
+    const w1=55+15*gal,w2=62,AMX=650;J(l.L,p1,w1,1,k2);l.L.rotation.z=ab;J(l.j2,p2-p1,w1,1,k2);J(l.j3,ca-p2,w2,.9,k2);J(l.j4,pa-ca,w2,.9,k2);});
   /* cuello y cabeza: el cuello cabecea con el paso; la cabeza se estabiliza (mira fija aunque el cuerpo rebote), abajo al pastar */
   a.alT=a.al>0?(a.alT||0)+dt:0;const feint=a.alT>.8&&a.alT<1.7?Math.sin(Math.PI*(a.alT-.8)/.9)**2:0,nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08,neckT=nT+(2.5-nT)*Math.max(a.gz,feint*.75)+nod+a.gz*(a.mzc=sm(a.mzc||0,a.mzd||0,5,dt));
   spr(a,'nk',neckT,a.al>0?9:a.gz>.5?4.5:6,.85,dt);u.neck.rotation.x=a.nk;
