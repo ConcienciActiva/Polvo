@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v136 | 63eb1cb | v136: Hoja de revisión en el laboratorio (poses × ángulos + primeros planos) |
+| v135 | 2946c86 | Registro de versiones |
 | v135 | 2295d2d | v135: manos sin bultitos, correas que acompañan a la mochila, zapatillas con contorno limpio |
 | v134 | dca5afe | Registro de versiones |
 | v134 | 0b608f8 | v134: correas con curva suave y suela unida a puntera y talón, contorno de la suela sin meterse en el suelo |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | d9186e1 | Deslizar en la derecha cambia de vista |
 |  | 50e1a9e | Pantalla dividida (izquierda mueve, derecha gira la vista), giros con inercia, brazos con muelle y balanceo |
 |  | 56288c2 | Joystick invisible al arrastrar, cautela junto a lugares importantes, sin zoom del navegador |
-|  | 5a37000 | Carrera nueva: pisadas apoyadas, zancadas largas con vuelo, caminar o correr según la distancia |
-|  | 2dd4761 | Polvo de otro cielo: primera versión de la app web |
