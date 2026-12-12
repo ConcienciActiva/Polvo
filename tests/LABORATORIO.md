@@ -151,3 +151,25 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
 5. Gráficas de rendimiento (fps y ms por sistema) y avisos automáticos si algo supera un límite.
 7. Enfrentamientos: el alien contra las criaturas (cuando haya criaturas que ataquen o se defiendan).
+
+## v130: Laboratorio libre (sin escenas)
+
+La pestaña **Escenas** ya no existe. En **Crear** se elige todo:
+
+- **✋ Elegir y mover:** toca una pieza, planta u objeto para elegirlo.
+  - Arrástralo para moverlo.
+  - Estíralo con las barras: largo, ancho, alto (o densidad y altura en las plantas, tamaño en los objetos) y giro.
+  - Botones Duplicar, Quitar y Soltar. Supr quita lo elegido.
+- **Terreno:** Rampa, Muro, Escalones, Baches. La rampa muestra su inclinación en grados según su alto y largo.
+- **Plantas:** las mismas especies del juego, con viento, rastro y manos:
+  - hierba alta, corta y fina;
+  - espigas, helechos, llantén, trébol y flores;
+  - la hierba alta (y algo la fina) esconde al alien.
+- **Objetos:**
+  - del Laboratorio: roca, tronco y pino;
+  - del mundo: árbol grande, arbusto, escombros, muro roto, abedul, costillar, arcos de hueso, cráneo, huesos, coche enterrado, bloque, señal, aro y postes.
+- **Criaturas:** cría, hembra, macho y manada.
+- **Diseño:** 💾 Guardar y 📂 Cargar (se guarda en el navegador), ↺ Por defecto y Vaciar todo.
+  - Al abrir el Laboratorio se carga el diseño guardado.
+  - Si no hay ninguno, se carga el de siempre: tres rampas, escalones, baches, muros y hierba alta.
+- **Pruebas automáticas:** montan el diseño por defecto, pasan las pruebas y devuelven tu diseño tal como estaba.

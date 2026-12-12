@@ -2,8 +2,8 @@
 //  LABORATORIO — banco de pruebas dentro del mismo motor del juego
 //  Se abre con ?lab (o desde el menú). No guarda partida.
 //  Piezas (como en los estudios):
-//    1. Mapa de pruebas ("gym"): llano, rampas 10/20/30°, escalones, baches, cuadrícula de 40 u
-//    2. Colocar / borrar (spawner): crías, hembras, machos, manadas, rocas, árboles, troncos
+//    1. Mapa de pruebas ("gym") editable: rampas, muros, escalones y baches que se ponen, se mueven, se estiran y se quitan
+//    2. Catálogo libre: todas las hierbas y plantas del juego, objetos del mundo y criaturas; el diseño se guarda
 //    3. Control de tiempo: pausa, ¼ ½ 1 2×, avance de 1 fotograma
 //    4. Rayos X (debug draw): esqueleto, objetivos de pezuña, zonas de choque, cuerpo fantasma
 //    5. Forzar comportamiento: paso / trote / galope / libre, pastar, alerta, huir, pisotón
@@ -12,20 +12,21 @@
 const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/* ---------- 1. terreno de pruebas ---------- */
-const RAMPS = [{ x0: -360, x1: -150, deg: 10 }, { x0: -105, x1: 105, deg: 20 }, { x0: 150, x1: 360, deg: 30 }];
-function labH(x, z) {
-  let h = 0;
-  if (z > 165 && z < 325) { const fz = sst(165, 182, z) * (1 - sst(308, 325, z));
-    for (const r of RAMPS) if (x > r.x0 && x < r.x1) { const a = (r.x1 - r.x0 - 50) / 2; h += Math.min(x - r.x0, r.x1 - x, a) * Math.tan(r.deg / D2R) * fz; } }
-  if (z < -165 && z > -325) { const fz = sst(-325, -308, z) * (1 - sst(-182, -165, z));
-    if (x > -360 && x < -60) { const d = Math.min(x + 360, -60 - x); h += Math.floor(d / 30) * 5 * (fz > .5 ? 1 : 0); }
-    if (x > 60 && x < 360) h += 5 * Math.sin(x * .09) * Math.sin(z * .1) * fz * sst(60, 80, x) * (1 - sst(340, 360, x)); }
-  /* muros de escalada: escalón alto (12), borde para encaramarse (+28) y muro para trepar (+60); detrás, caída */
-  if (z > -70 && z < 70 && x > 205 && x < 370) h += x > 310 ? 100 : x > 255 ? 40 : 12;
-  const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6;
-  return h;
-}
+/* ---------- 1. terreno de pruebas: piezas que se ponen, se mueven, se estiran y se quitan ----------
+   cada pieza: centro (x,z), largo L (su eje), ancho W, alto H y giro yaw. La altura del suelo es la suma de todas */
+const TERR = [];
+const TINFO = { ramp: { n: 'Rampa', col: 0xc9b98a }, wall: { n: 'Muro', col: 0xa49a8a }, steps: { n: 'Escalones', col: 0xb5b0a4 }, bumps: { n: 'Baches', col: 0xa7a774 } };
+const loc = (d, x, z) => { const dx = x - d.x, dz = z - d.z, c = Math.cos(d.yaw || 0), s = Math.sin(d.yaw || 0); return [dx * c - dz * s, dx * s + dz * c]; };
+const wld = (d, u, v) => { const c = Math.cos(d.yaw || 0), s = Math.sin(d.yaw || 0); return [d.x + u * c + v * s, d.z - u * s + v * c]; };
+const rampDeg = d => Math.atan(d.H / Math.max(1, (d.L - 50) / 2)) * D2R;
+function pieceH(d, x, z) { const [u, v] = loc(d, x, z), du = d.L / 2 - Math.abs(u), dv = d.W / 2 - Math.abs(v); if (du <= 0 || dv <= 0) return 0;
+  if (d.t === 'wall') return d.H;
+  const fz = sst(0, 17, dv);
+  if (d.t === 'ramp') return d.H * Math.min(1, du / Math.max(1, (d.L - 50) / 2)) * fz;
+  if (d.t === 'steps') return fz > .5 ? Math.floor(du / 30) * d.H : 0;
+  if (d.t === 'bumps') return d.H * Math.sin(x * .09) * Math.sin(z * .1) * fz * sst(0, 20, du);
+  return 0; }
+function labH(x, z) { let h = 0; for (const d of TERR) h += pieceH(d, x, z); const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6; return h; }
 const LAB = window.__lab = {
   ts: 1, paused: false, stepN: 0, sel: null, follow: false, side: false, tool: null,
   xr: { bones: true, feet: true, col: false, ghost: false }, objs: [], fps: 60, ms: 16,
@@ -44,27 +45,118 @@ document.getElementById('start')?.classList.remove('on'); g.startClose && g.star
 const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none'; document.body.classList.add('lab'); /* oculta todo lo de la historia (pensamientos, mochila, cuaderno, diálogos) */
 P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
 
-{ // suelo con cuadrícula y tintes por zona
-  const N = 220, geo = new THREE.PlaneGeometry(960, 960, N, N); geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+/* ---------- suelo, piezas, plantas y objetos: todo es un "elemento" que se puede elegir, mover, estirar y quitar ---------- */
+const GEO = new THREE.PlaneGeometry(960, 960, 220, 220); GEO.rotateX(-Math.PI / 2); GEO.setAttribute('color', new THREE.BufferAttribute(new Float32Array(GEO.attributes.position.count * 3), 3));
+LAB.ground = new THREE.Mesh(GEO, new THREE.MeshLambertMaterial({ vertexColors: true })); LAB.ground.receiveShadow = true; g.scene.add(LAB.ground); KEEP.add(LAB.ground);
+LAB.items = [];
+const WALLM = new THREE.MeshLambertMaterial({ color: 0xa49a8a }), WALLT = new THREE.MeshLambertMaterial({ color: 0x8fa070 });
+function mkLabel() { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(64, 16, 1); sp.userData.cv = cv; sp.renderOrder = 30; g.scene.add(sp); KEEP.add(sp); return sp; }
+function setLabel(sp, txt) { if (sp.userData.txt === txt) return; sp.userData.txt = txt; const q = sp.userData.cv.getContext('2d'); q.clearRect(0, 0, 256, 64);
+  q.fillStyle = 'rgba(30,40,30,.55)'; q.beginPath(); q.roundRect(4, 8, 248, 48, 14); q.fill(); q.fillStyle = '#fff'; q.font = '600 28px Fredoka, sans-serif'; q.textAlign = 'center'; q.fillText(txt, 128, 42); sp.material.map.needsUpdate = true; }
+const terrName = d => d.t === 'ramp' ? `Rampa ${Math.round(rampDeg(d))}°` : d.t === 'wall' ? `Muro ${Math.round(d.H)} u` : d.t === 'steps' ? `Escalones ${Math.round(d.H)} u` : 'Baches';
+/* el suelo entero se recalcula (alturas y tintes) cuando cambia una pieza; los muros llevan además una caja con paredes rectas */
+function rebuildGround() { const pos = GEO.attributes.position, col = GEO.attributes.color.array, c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = labH(x, z); pos.setY(i, y);
     const chk = ((Math.floor(x / 40) + Math.floor(z / 40)) & 1) ? .93 : 1, line = (Math.abs(x % 40) < 1.6 || Math.abs(z % 40) < 1.6) ? .82 : 1;
-    let base = 0x9fc27e; if (z > 165 && z < 325 && Math.abs(x) < 365) base = 0xc9b98a; else if (z < -165 && z > -325 && x < -55 && x > -365) base = 0xb5b0a4; else if (z < -165 && z > -325 && x > 55 && x < 365) base = 0xa7a774;
-    c.setHex(base).multiplyScalar(chk * line * (1 + Math.min(.25, y * .004))); col.set([c.r, c.g, c.b], i * 3); }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; g.scene.add(m); KEEP.add(m); LAB.ground = m;
-  const label = (txt, x, z) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d');
-    q.fillStyle = 'rgba(30,40,30,.55)'; q.beginPath(); q.roundRect(4, 8, 248, 48, 14); q.fill(); q.fillStyle = '#fff'; q.font = '600 30px Fredoka, sans-serif'; q.textAlign = 'center'; q.fillText(txt, 128, 43);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(64, 16, 1); sp.position.set(x, labH(x, z) + 40, z); g.scene.add(sp); KEEP.add(sp); };
-  RAMPS.forEach(r => label('Rampa ' + r.deg + '°', (r.x0 + r.x1) / 2, 150)); label('Escalones 5 u', -210, -150); label('Baches', 210, -150); label('Llano', 0, 40); label('Muros: escalar', 285, -82); label('Hierba alta', -270, -100);
-  { /* hierba alta: el mismo material que el mundo (viento, rastro del alien, manos) para probar el sigilo */
-    const G = g.GRASS, src = G.chunks && G.chunks[0]; if (src) { const N = 2600, geo = src.geometry.clone(), m = new THREE.InstancedMesh(geo, src.material, N), d = new THREE.Object3D(), col = new THREE.Color(), gr = new Float32Array(N * 3); let sd = 77; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < N; i++) { const x = -360 + rr() * 175, z = -85 + rr() * 170, edge = Math.min(x + 360, -185 - x, z + 85, 85 - z) / 20, k = Math.min(1, edge); d.position.set(x, labH(x, z) - .6, z); d.rotation.set(0, rr() * 6.28, 0); const sx = 9 + rr() * 6, sy = (16 + rr() * 16) * (.5 + .5 * k); d.scale.set(sx, sy, sx); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, col.setHex([0x8fb85a, 0x9cc464, 0x86ad52][i % 3])); gr[i * 3] = .55; gr[i * 3 + 1] = .7; gr[i * 3 + 2] = .38; }
-      geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 40; m.receiveShadow = true; m.layers.mask = src.layers.mask; g.scene.add(m); KEEP.add(m); } }
-  window.__tallGrass = (x, z) => { const e = Math.min(x + 360, -185 - x, z + 85, 85 - z); return e <= 0 ? 0 : Math.min(1, e / 20); };
-  { const m = new THREE.MeshLambertMaterial({ color: 0xa49a8a }), top = new THREE.MeshLambertMaterial({ color: 0x8fa070 });
-    for (const [x0, hh] of [[205, 12], [255, 40], [310, 100]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(370 - x0, hh, 140), [m, m, top, m, m, m]); b.position.set((x0 + 370) / 2, hh / 2 - .3, 0); g.scene.add(b); KEEP.add(b); } }
-}
+    let base = 0x9fc27e; for (const d of TERR) { const [u, v] = loc(d, x, z); if (Math.abs(u) < d.L / 2 && Math.abs(v) < d.W / 2) base = TINFO[d.t].col; }
+    c.setHex(base).multiplyScalar(chk * line * (1 + Math.min(.25, y * .004))); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  pos.needsUpdate = GEO.attributes.color.needsUpdate = true; GEO.computeVertexNormals(); GEO.computeBoundingSphere();
+  for (const it of LAB.items) { if (it.type === 'terr') placeTerr(it); else if (it.type === 'plant') buildPlant(it); else if (it.type === 'obj') placeObj(it); }
+  g.DNAV.b = null; if (typeof rebuildRoutes === 'function') rebuildRoutes(); }
+function placeTerr(it) { const d = it.d; if (it.box) { g.scene.remove(it.box); it.box.geometry.dispose(); it.box = null; }
+  if (d.t === 'wall') { const top = labH(d.x, d.z), b = new THREE.Mesh(new THREE.BoxGeometry(d.L, d.H + 40, d.W), [WALLM, WALLM, WALLT, WALLM, WALLM, WALLM]); b.position.set(d.x, top - (d.H + 40) / 2 - .3, d.z); b.rotation.y = d.yaw || 0; b.castShadow = b.receiveShadow = true; g.scene.add(b); KEEP.add(b); it.box = b; }
+  if (!it.label) it.label = mkLabel(); setLabel(it.label, terrName(d)); const [lx, lz] = wld(d, 0, -d.W / 2 - 14); it.label.position.set(lx, labH(d.x, d.z) + 34, lz); }
+
+/* plantas: las mismas especies que el juego (mismo material: viento, rastro del alien, manos) */
+const GR = g.GRASS, GM0 = GR.chunks && GR.chunks[0];
+const PLANTS = {
+  alta: { n: 'Hierba alta', geo: () => GR.geos.mata, d: .087, sx: [9, 15], sy: [16, 32], cols: [0x8fb85a, 0x9cc464, 0x86ad52], hide: 1 },
+  corta: { n: 'Hierba corta', geo: () => GR.geos.mata, d: .05, sx: [3, 5], sy: [6, 12], cols: [0x8fc150, 0x9ccb5a, 0x82b648, 0xadd468] },
+  fina: { n: 'Hierba fina', geo: () => GR.geos.fina, d: .1, sx: [1.6, 2.4], sy: [16, 28], cols: [0xa9d061, 0xbcd975, 0x9cc858, 0xc8dc84], hide: .8 },
+  espiga: { n: 'Espigas', geo: () => GR.stalks.geometry, d: .02, sx: [1.6, 2.4], sy: [20, 30], cols: [0xe0c870, 0xd4c26a, 0xead48a, 0xc9c46a], hide: .3 },
+  helecho: { n: 'Helechos', geo: () => GR.ferns.geometry, d: .006, sx: [12, 19], sy: [11, 17], cols: [0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046] },
+  llanten: { n: 'Llantén', geo: () => GR.geos.llanten, d: .02, sx: [2.6, 3.6], sy: [2.4, 3.6], cols: [0x5f9a3c, 0x6aa242, 0x578f37, 0x74ac44] },
+  trebol: { n: 'Trébol', geo: () => GR.geos.trebol, d: .03, sx: [2.4, 3.4], sy: [2, 3.2], cols: [0x6fae4a, 0x7cb852, 0x64a043, 0x88c05a] },
+  flores: { n: 'Flores', geo: () => GR.flw.geo, mat: () => GR.flw.mat, d: .01, sx: [1.6, 2.6], sy: 'u', y: [5, 11], cols: [0xf2efe0, 0xf3d35a, 0xe9e2ff] },
+};
+function buildPlant(it) { const d = it.d, K = PLANTS[d.k]; if (it.mesh) { g.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.dispose && it.mesh.dispose(); }
+  const N = Math.max(1, Math.min(7000, Math.round(d.L * d.W * K.d * (d.dens ?? 1)))), geo = K.geo().clone(), m = new THREE.InstancedMesh(geo, K.mat ? K.mat() : GR.mat, N), o = new THREE.Object3D(), col = new THREE.Color(), gr = new Float32Array(N * 3);
+  let sd = 1 + Math.abs(Math.round(d.seed || (d.x * 13.7 + d.z * 7.3))) % 2147483646; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647, RR = ([a, b]) => a + rr() * (b - a), hs = d.hs ?? 1;
+  for (let i = 0; i < N; i++) { const u = (rr() - .5) * d.L, v = (rr() - .5) * d.W, [x, z] = wld(d, u, v), k = Math.min(1, Math.min(d.L / 2 - Math.abs(u), d.W / 2 - Math.abs(v)) / 20);
+    o.position.set(x, labH(x, z) - .6 + (K.y ? RR(K.y) * hs : 0), z); o.rotation.set(0, rr() * 6.28, 0); const sx = RR(K.sx);
+    if (K.sy === 'u') o.scale.setScalar(sx); else { const sy = RR(K.sy) * hs * (K.hide ? .5 + .5 * k : 1); o.scale.set(sx, sy, sx); }
+    o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.setHex(K.cols[i % K.cols.length])); gr[i * 3] = .55; gr[i * 3 + 1] = .7; gr[i * 3 + 2] = .38; }
+  geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 40; m.receiveShadow = true; if (GM0) m.layers.mask = GM0.layers.mask; g.scene.add(m); KEEP.add(m); it.mesh = m; }
+/* la hierba alta (y algo la fina) esconde al alien */
+window.__tallGrass = (x, z) => { let best = 0; for (const it of LAB.items) { if (it.type !== 'plant') continue; const K = PLANTS[it.d.k]; if (!K.hide) continue; const d = it.d, [u, v] = loc(d, x, z), e = Math.min(d.L / 2 - Math.abs(u), d.W / 2 - Math.abs(v)); if (e <= 0) continue;
+  best = Math.max(best, Math.min(1, e / 20) * K.hide * Math.min(1, (d.dens ?? 1) * (d.hs ?? 1))); } return best; };
+
+/* objetos: los del laboratorio (roca, tronco, pino) y todos los del mundo del juego */
+const MAT = { rock: new THREE.MeshLambertMaterial({ color: 0x8d8a86, flatShading: true }), bark: new THREE.MeshLambertMaterial({ color: 0x6b4a33 }), leaf: new THREE.MeshLambertMaterial({ color: 0x4f8a45, flatShading: true }) };
+const LABO = {
+  roca: { n: 'Roca', mk() { const g0 = new THREE.Group(), m = new THREE.Mesh(new THREE.DodecahedronGeometry(18, 0), MAT.rock); m.scale.set(1, .7, 1); m.position.y = 6; g0.add(m); g0.userData.cs = [[0, 0, 18]]; return g0; } },
+  tronco: { n: 'Tronco', mk() { const g0 = new THREE.Group(), t = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 80, 8), MAT.bark); t.rotation.z = Math.PI / 2; t.position.y = 5; g0.add(t); g0.userData.cs = [-2, -1, 0, 1, 2].map(i => [i * 17, 0, 8]); return g0; } },
+  pino: { n: 'Pino', mk() { const g0 = new THREE.Group(), t = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 60, 7), MAT.bark); t.position.y = 30; const c = new THREE.Mesh(new THREE.ConeGeometry(28, 60, 7), MAT.leaf); c.position.y = 75; g0.add(t, c); g0.userData.cs = [[0, 0, 8]]; return g0; } },
+};
+const OBJK = { ...LABO, ...(g.PROPS || {}) };
+function buildObj(it) { const d = it.d, K = OBJK[d.k]; if (it.grp) { g.scene.remove(it.grp); }
+  const grp = new THREE.Group(), inner = K.mk(), sc = (K.s || 1); inner.scale.multiplyScalar(sc); grp.add(inner); g.scene.add(grp); KEEP.add(grp); it.grp = grp;
+  grp.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  it.cs = inner.userData.cs ? inner.userData.cs.map(([a, b, r]) => [a * sc, b * sc, r * sc]) : K.r === 0 ? [] : [[0, 0, K.r || Math.max(4, new THREE.Box3().setFromObject(inner).getSize(new THREE.Vector3()).length() * .22)]];
+  placeObj(it); }
+function placeObj(it) { const d = it.d, s = d.s ?? 1; for (const o of it.parts || []) { const i = g.OBJ.indexOf(o); if (i >= 0) g.OBJ.splice(i, 1); } it.parts = [];
+  it.grp.position.set(d.x, labH(d.x, d.z) - (OBJK[d.k].sink ?? (LABO[d.k] ? 0 : 1.2)), d.z); it.grp.rotation.y = d.yaw || 0; it.grp.scale.setScalar(s); it.grp.updateMatrixWorld(true);
+  for (const [a, b, r] of it.cs) { const p = it.grp.localToWorld(new THREE.Vector3(a, 0, b)); const o = { x: p.x, y: p.z, r: r * s, lab: 1, m: it.grp }; g.OBJ.push(o); it.parts.push(o); } }
+
+/* crear, quitar y elegir elementos */
+function addItem(type, d, tmp) { const it = { type, d, tmp: !!tmp }; LAB.items.push(it);
+  if (type === 'terr') { TERR.push(d); rebuildGround(); } else if (type === 'plant') buildPlant(it); else { buildObj(it); g.DNAV.b = null; rebuildRoutes(); } return it; }
+function delItem(it) { const i = LAB.items.indexOf(it); if (i < 0) return; LAB.items.splice(i, 1); if (LAB.esel === it) setEsel(null);
+  for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); }
+  for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); }
+  if (it.type === 'terr') { TERR.splice(TERR.indexOf(it.d), 1); rebuildGround(); } else { g.DNAV.b = null; rebuildRoutes(); } }
+function itemAt(p) { let best = null, bs = 1e18;
+  for (const it of LAB.items) { const d = it.d; let sc;
+    if (it.type === 'obj') { const r = Math.max(14, ...it.cs.map(c => Math.hypot(c[0], c[1]) + c[2]).map(v => v * (d.s ?? 1))), dd = Math.hypot(d.x - p.x, d.z - p.z); if (dd > r + 6) continue; sc = dd; }
+    else { const [u, v] = loc(d, p.x, p.z); if (Math.abs(u) > d.L / 2 || Math.abs(v) > d.W / 2) continue; sc = (it.type === 'plant' ? 1e6 : 1e9) + d.L * d.W; }
+    if (sc < bs) { bs = sc; best = it; } } return best; }
+/* contorno del elemento elegido, pegado al suelo */
+const SELL = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd24a, depthTest: false, transparent: true })); SELL.renderOrder = 40; SELL.frustumCulled = false; g.scene.add(SELL); KEEP.add(SELL);
+function drawSel() { const it = LAB.esel; if (!it || !LAB.items.includes(it)) { SELL.visible = false; return; } const d = it.d, pts = [];
+  if (it.type === 'obj') { const r = Math.max(14, ...it.cs.map(c => Math.hypot(c[0], c[1]) + c[2])) * (d.s ?? 1); for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.283, x = d.x + Math.cos(a) * r, z = d.z + Math.sin(a) * r; pts.push(new THREE.Vector3(x, labH(x, z) + 1.5, z)); } }
+  else { const C = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]; for (let k = 0; k < 4; k++) for (let j = 0; j < 12; j++) { const t = j / 12, u = (C[k][0] + (C[k + 1][0] - C[k][0]) * t) * d.L / 2, v = (C[k][1] + (C[k + 1][1] - C[k][1]) * t) * d.W / 2, [x, z] = wld(d, u, v); pts.push(new THREE.Vector3(x, labH(x, z) + 1.5, z)); } pts.push(pts[0].clone()); }
+  SELL.geometry.setFromPoints(pts); SELL.visible = true; }
+/* el elemento elegido se estira con deslizadores */
+const SLD = {
+  ramp: [['L', 'Largo', 80, 600, 5], ['W', 'Ancho', 30, 400, 5], ['H', 'Alto', 0, 150, 1], ['yaw', 'Giro', 0, 180, 15]],
+  wall: [['L', 'Largo', 10, 500, 5], ['W', 'Ancho', 10, 500, 5], ['H', 'Alto', 2, 160, 1], ['yaw', 'Giro', 0, 180, 15]],
+  steps: [['L', 'Largo', 60, 600, 5], ['W', 'Ancho', 30, 400, 5], ['H', 'Alto del escalón', 1, 25, 1], ['yaw', 'Giro', 0, 180, 15]],
+  bumps: [['L', 'Largo', 40, 600, 5], ['W', 'Ancho', 40, 400, 5], ['H', 'Altura', 1, 25, 1], ['yaw', 'Giro', 0, 180, 15]],
+  plant: [['L', 'Largo', 10, 500, 5], ['W', 'Ancho', 10, 500, 5], ['dens', 'Densidad', .1, 2, .05], ['hs', 'Altura', .3, 2.5, .05], ['yaw', 'Giro', 0, 180, 15]],
+  obj: [['s', 'Tamaño', .3, 3, .05], ['yaw', 'Giro', 0, 360, 15]],
+};
+const itName = it => it.type === 'terr' ? terrName(it.d) : it.type === 'plant' ? PLANTS[it.d.k].n : OBJK[it.d.k].n;
+function setEsel(it) { LAB.esel = it; const box = document.getElementById('labedit'); if (!box) return; if (!it) { box.innerHTML = '<div class="k" style="font-size:11px">Con ✋ toca una pieza, planta u objeto para elegirlo; arrástralo para moverlo</div>'; drawSel(); return; }
+  const S = SLD[it.type === 'terr' ? it.d.t : it.type], d = it.d, val = k => k === 'yaw' ? Math.round(((d.yaw || 0) * D2R % 360 + 360) % 360) : (d[k] ?? 1);
+  box.innerHTML = `<div class="sel"><b>${itName(it)}</b></div>` + S.map(([k, n, a, b, st]) => `<label>${n} <b>${(+val(k)).toFixed(st < 1 ? 2 : 0)}</b><input type="range" data-e="${k}" min="${a}" max="${b}" step="${st}" value="${val(k)}"></label>`).join('')
+    + `<div class="row">${B('ed:dup', '⧉ Duplicar')}${B('ed:del', '🗑 Quitar')}${B('ed:none', '✕ Soltar')}</div>`; drawSel(); }
+let edT = 0, edPend = null;
+function editRefresh(it, final) { if (it.type !== 'obj') { const now = performance.now(); if (!final && now - edT < 90) { edPend = it; return; } edT = now; edPend = null; }
+  if (it.type === 'terr') rebuildGround(); else if (it.type === 'plant') buildPlant(it); else { placeObj(it); if (final) { g.DNAV.b = null; rebuildRoutes(); } } drawSel(); }
+/* guardar y cargar el diseño (también las manadas) */
+const DEFAULT = () => { const H = deg => +(80 * Math.tan(deg / D2R)).toFixed(2); return {
+  terr: [{ t: 'ramp', x: -255, z: 245, L: 210, W: 160, H: H(10), yaw: 0 }, { t: 'ramp', x: 0, z: 245, L: 210, W: 160, H: H(20), yaw: 0 }, { t: 'ramp', x: 255, z: 245, L: 210, W: 160, H: H(30), yaw: 0 },
+    { t: 'steps', x: -210, z: -245, L: 300, W: 160, H: 5, yaw: 0 }, { t: 'bumps', x: 210, z: -245, L: 300, W: 160, H: 5, yaw: 0 },
+    { t: 'wall', x: 287.5, z: 0, L: 165, W: 140, H: 12, yaw: 0 }, { t: 'wall', x: 312.5, z: 0, L: 115, W: 140, H: 28, yaw: 0 }, { t: 'wall', x: 340, z: 0, L: 60, W: 140, H: 60, yaw: 0 }],
+  plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
+function getLayout() { const L = { terr: [], plant: [], obj: [], herds: [] }; for (const it of LAB.items) { if (it.tmp) continue; (it.type === 'terr' ? L.terr : it.type === 'plant' ? L.plant : L.obj).push({ ...it.d }); }
+  for (const h of ANI.herds) if (h.list[0]) L.herds.push({ kinds: h.list.map(a => a.kind), x: +h.list[0].x.toFixed(1), z: +h.list[0].z.toFixed(1) }); return L; }
+function setLayout(L, noHerds) { setEsel(null); while (LAB.items.length) { const it = LAB.items.pop(); for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); } for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); } }
+  TERR.length = 0; while (ANI.herds.length) delHerd(ANI.herds[0]); LAB.sel = null;
+  for (const d of L.terr || []) { TERR.push({ ...d }); LAB.items.push({ type: 'terr', d: TERR[TERR.length - 1] }); }
+  for (const d of L.plant || []) LAB.items.push({ type: 'plant', d: { ...d } });
+  for (const d of L.obj || []) if (OBJK[d.k]) { const it = { type: 'obj', d: { ...d } }; LAB.items.push(it); buildObj(it); }
+  rebuildGround(); if (!noHerds) for (const h of L.herds || []) spawn(h.kinds, h.x, h.z); }
 
 /* ---------- límites de la caja: valla visible, esquinas marcadas, nadie sale ---------- */
 const BOX = 430;
@@ -95,17 +187,8 @@ function spawn(kinds, x, z) { const j = nearestSpot(x, z), path = straightOrNav(
   const home = { spots: SPOTS, legs: legs(), tgt: j, loop: 1 }; const h = g.aniSpawn({ path, home, kinds }); if (!h) return null; h.toSpot = true; select(h.list[0]); return h; }
 function rebuildRoutes() { LEGS = null; const L = legs(); for (const h of ANI.herds) if (h.home) h.home.legs = L; }
 
-/* ---------- obstáculos ---------- */
-const MAT = { rock: new THREE.MeshLambertMaterial({ color: 0x8d8a86, flatShading: true }), bark: new THREE.MeshLambertMaterial({ color: 0x6b4a33 }), leaf: new THREE.MeshLambertMaterial({ color: 0x4f8a45, flatShading: true }) };
-function addObj(kind, x, z, yaw = 0) { const grp = new THREE.Group(), y = labH(x, z), circles = [];
-  if (kind === 'rock') { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(18, 0), MAT.rock); m.scale.set(1, .7, 1); m.position.y = 6; grp.add(m); circles.push([0, 0, 18]); }
-  if (kind === 'tree') { const t = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 60, 7), MAT.bark); t.position.y = 30; const c = new THREE.Mesh(new THREE.ConeGeometry(28, 60, 7), MAT.leaf); c.position.y = 75; grp.add(t, c); circles.push([0, 0, 8]); }
-  if (kind === 'log') { const t = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 80, 8), MAT.bark); t.rotation.z = Math.PI / 2; t.position.y = 5; grp.add(t); for (let i = -2; i <= 2; i++) circles.push([i * 17, 0, 8]); }
-  grp.position.set(x, y, z); grp.rotation.y = yaw; g.scene.add(grp); KEEP.add(grp);
-  const ob = { kind, grp, parts: [] };
-  for (const [cx, cz, r] of circles) { const wx = x + cx * Math.cos(yaw), wz = z - cx * Math.sin(yaw); const o = { x: wx, y: wz, r, lab: 1, m: grp }; g.OBJ.push(o); ob.parts.push(o); }
-  LAB.objs.push(ob); g.DNAV.b = null; rebuildRoutes(); return ob; }
-function delObj(ob) { g.scene.remove(ob.grp); for (const o of ob.parts) { const i = g.OBJ.indexOf(o); if (i >= 0) g.OBJ.splice(i, 1); } LAB.objs.splice(LAB.objs.indexOf(ob), 1); g.DNAV.b = null; rebuildRoutes(); }
+/* ---------- obstáculos de las pruebas automáticas (temporales: no se guardan con el diseño) ---------- */
+function addObj(kind, x, z, yaw = 0) { return addItem('obj', { k: { rock: 'roca', tree: 'pino', log: 'tronco' }[kind], x, z, yaw, s: 1 }, true); }
 function delHerd(h) { if (h.susS) g.scene.remove(h.susS); for (const a of h.list) { g.scene.remove(a.m); const i = ANI.list.indexOf(a); if (i >= 0) ANI.list.splice(i, 1); } ANI.herds.splice(ANI.herds.indexOf(h), 1); if (LAB.sel && LAB.sel.h === h) LAB.sel = null; }
 
 /* ---------- selección y forzado ---------- */
@@ -169,6 +252,7 @@ const css = document.createElement('style'); css.textContent = `
 #lab .pane{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#lab .pane.on{display:block}#lab .grp{font-size:11px;opacity:.6;margin:6px 0 1px;text-transform:uppercase;letter-spacing:.05em}
 #lab .col{display:flex;flex-direction:column}#lab .col button{text-align:left}#lab .tbar{background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:4px}
 #labtests table{width:100%;font-size:11px;border-collapse:collapse;margin-top:4px}#labtests td{padding:2px 3px;border-top:1px solid rgba(255,255,255,.1)}
+#labedit label{display:block;font-size:12px;margin:5px 0 0}#labedit input{width:100%;accent-color:#ffd24a}#labedit label b{float:right;font-weight:600}#labedit .sel{margin:4px 0 0;color:#ffd24a}
 #labtune label{display:block;font-size:12px;margin:5px 0 0}#labtune input{width:100%;accent-color:#e0913a}#labtune b{float:right;font-weight:600}#labtune .ch b{color:#ffd24a}
 #labjoy{position:fixed;left:26px;bottom:96px;width:120px;height:120px;border-radius:50%;background:rgba(24,30,26,.45);border:2px solid rgba(255,255,255,.35);z-index:66;display:none;touch-action:none}
 #labjoy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffe2a8;box-shadow:0 2px 6px #0006}
@@ -181,12 +265,15 @@ const el = document.createElement('div'); el.id = 'lab'; const hud = document.cr
 const B = (id, t) => `<button data-a="${id}">${t}</button>`;
 const TAB = (id, t) => `<button class="tab" data-a="tab:${id}">${t}</button>`;
 el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${B('exit', 'Salir')}</span></h3>
-<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('ajustar', 'Ajustar')}${TAB('medir', 'Medir')}${TAB('escenas', 'Escenas')}</div>
+<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('ajustar', 'Ajustar')}${TAB('medir', 'Medir')}</div>
 <div class="row tbar">${B('pause', '⏸')}${B('step', '⏭')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}${B('sneak', '🤫')}</div>
-<div class="pane" data-p="crear"><div class="k">Elige y toca el suelo dentro de la valla</div>
+<div class="pane" data-p="crear"><div class="row">${B('t:pick', '✋ Elegir y mover')}${B('t:erase', '🗑 Borrar')}</div><div id="labedit"></div>
+ <div class="grp">Terreno</div><div class="row">${B('t:p:ramp', 'Rampa')}${B('t:p:wall', 'Muro')}${B('t:p:steps', 'Escalones')}${B('t:p:bumps', 'Baches')}</div>
+ <div class="grp">Plantas</div><div class="row">${Object.entries(PLANTS).map(([k, v]) => B('t:pl:' + k, v.n)).join('')}</div>
+ <div class="grp">Objetos</div><div class="row">${Object.entries(OBJK).map(([k, v]) => B('t:o:' + k, v.n)).join('')}</div>
  <div class="grp">Criaturas</div><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
- <div class="grp">Obstáculos</div><div class="row">${B('t:rock', 'Roca')}${B('t:tree', 'Árbol')}${B('t:log', 'Tronco')}</div>
- <div class="grp">Editar</div><div class="row">${B('t:erase', '🗑 Borrar')}${B('clear', 'Vaciar todo')}</div></div>
+ <div class="grp">Diseño</div><div class="row">${B('lay:save', '💾 Guardar')}${B('lay:load', '📂 Cargar')}${B('lay:def', '↺ Por defecto')}${B('clear', 'Vaciar todo')}</div>
+ <div class="k" style="font-size:11px">Elige algo y toca el suelo dentro de la valla para ponerlo. Con ✋ tocas una pieza para elegirla, la arrastras para moverla y la estiras con las barras.</div></div>
 <div class="pane" data-p="probar"><div id="labsel" class="k">Toca un ciervo para elegirlo</div>
  <div class="row">${B('ctrl', '🎮 Controlar este ciervo')}</div><div class="k" style="font-size:11px">Teclado: WASD o flechas, Mayús para huir. En pantalla: joystick y botón Correr. La marcha elegida abajo marca la velocidad máxima.</div>
  <div class="grp">Marcha</div><div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
@@ -195,17 +282,14 @@ el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${
 <div class="pane" data-p="ver"><div class="grp">Rayos X</div><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div>
  <div class="grp">Cámara</div><div class="row">${B('free', '🕹 Libre')}${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div>
  <div class="grp">Ángulo</div><div class="row">${B('el:iso', 'Isométrica')}${B('el:low', 'Baja')}${B('el:top', 'Cenital')}</div>
- <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:r', 'Rampas')}${B('go:s', 'Escalones')}${B('go:b', 'Baches')}${B('go:m', 'Muros')}${B('go:h', 'Hierba')}</div>
+ <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:a', 'Alien')}${B('go:e', 'Lo elegido')}</div>
  <div class="k" style="font-size:11px">Con la cámara libre, arrastra el suelo para moverte</div>
  <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
 <div class="pane" data-p="ajustar"><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan los ciervos. Solo afecta al laboratorio; "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
  <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}${B('tests', '▶ Pasar pruebas')}</div></div>
 <div class="pane" data-p="medir"><div class="grp">En vivo</div><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div>
  <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('atests', '👽 Pruebas del alien')}</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
-<div class="pane" data-p="escenas"><div class="k">Pruebas listas para repetir</div><div class="col">
- ${B('sc:llano', '🌾 Manada en el llano')}${B('sc:rampas', '⛰ Galope por rampas')}${B('sc:bosque', '🌲 Bosque cerrado')}${B('sc:troncos', '🪵 Troncos en el camino')}${B('sc:estampida', '💨 Estampida')}${B('sc:vacio', '⬜ Caja vacía')}</div>
- <div class="row">${B('sc:again', '↺ Repetir escena')}</div></div>
-<div id="labhelp"><b>Atajos</b><br>P pausa · N un fotograma · 1 2 3 4 velocidad (¼ ½ 1 2)<br>X esqueleto · K choques · G fantasma · Z o Ctrl sigilo del alien<br>L cámara libre · F seguir · V perfil · Esc soltar herramienta<br>Supr borrar la manada elegida · R repetir escena</div>`;
+<div id="labhelp"><b>Atajos</b><br>P pausa · N un fotograma · 1 2 3 4 velocidad (¼ ½ 1 2)<br>X esqueleto · K choques · G fantasma · Z o Ctrl sigilo del alien<br>L cámara libre · F seguir · V perfil · Esc soltar herramienta<br>Supr quitar lo elegido (pieza, planta, objeto o manada)</div>`;
 document.body.append(el, hud, mini);
 const btn = id => el.querySelector(`[data-a="${id}"]`);
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
@@ -214,15 +298,20 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); }
 el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); syncButtons(); return; } if (a === 'ctrl') { setCtrl(!LAB.ctrl && LAB.sel); syncButtons(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); syncButtons(); return; } if (a === 'ctrl') { setCtrl(!LAB.ctrl && LAB.sel); syncButtons(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
-  else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
+  else if (a === 'clear') { setLayout({}); refreshSel(); toast('Caja vacía'); }
+  else if (a === 'lay:save') { localStorage.setItem('labLayout', JSON.stringify(getLayout())); toast('Diseño guardado'); }
+  else if (a === 'lay:load') { let L = null; try { L = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} if (L) { setLayout(L); toast('Diseño cargado'); } else toast('No hay diseño guardado'); }
+  else if (a === 'lay:def') { setLayout(DEFAULT()); toast('Diseño por defecto'); }
+  else if (a === 'ed:del' && LAB.esel) delItem(LAB.esel); else if (a === 'ed:none') setEsel(null);
+  else if (a === 'ed:dup' && LAB.esel) { const o = LAB.esel, d = { ...o.d }, [x, z] = o.type === 'obj' ? [d.x + 40, d.z] : wld(d, 0, d.W / 2 + 20); d.x = Math.round(Math.max(-BOX, Math.min(BOX, x))); d.z = Math.round(Math.max(-BOX, Math.min(BOX, z))); if (d.seed) d.seed++; setEsel(addItem(o.type, d)); }
   else if (a.startsWith('x:')) { const k = a.slice(2); LAB.xr[k] = !LAB.xr[k]; if (k === 'ghost') for (const d of ANI.list) ghost(d, LAB.xr.ghost); }
   else if (a.startsWith('f:') && LAB.sel) force[a.slice(2)](LAB.sel.h);
   else if (a === 'free') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; }
   else if (a.startsWith('el:')) { cam.el = { iso: undefined, low: .2, top: 1.45 }[a.slice(3)]; g.placeCam(); }
-  else if (a.startsWith('go:')) { const [x, z] = { c: [0, 0], r: [0, 245], s: [-210, -245], b: [210, -245], m: [230, 0], h: [-270, 0] }[a.slice(3)]; LAB.free = true; LAB.follow = false; cam.x = x; cam.y = z; g.placeCam(); }
+  else if (a.startsWith('go:')) { const k = a.slice(3), e = LAB.esel, [x, z] = k === 'a' ? [P.x, P.y] : k === 'e' && e ? [e.d.x, e.d.z] : [0, 0]; LAB.free = true; LAB.follow = false; cam.x = x; cam.y = z; g.placeCam(); }
   else if (a === 'follow') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (a === 'side') LAB.side = !LAB.side;
   else if (a === 'al:here') { P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; } else if (a === 'al:far') { P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; }
   else if (a === 'rec') { resetMet(); REC = { t: 10 }; } else if (a === 'mreset') resetMet();
@@ -240,15 +329,25 @@ cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) retur
     const mv = e2 => { const q = groundAt(e2); if (!q) return; cam.x = Math.max(-520, Math.min(520, cam.x + prev.x - q.x)); cam.y = Math.max(-520, Math.min(520, cam.y + prev.z - q.z)); g.placeCam(); prev = groundAt(e2) || q; };
     const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); }; addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); return; } ev.stopImmediatePropagation(); ev.preventDefault();
   if (!T) { select(best); return; }
-  if (T === 'erase') { let ob = null, od = 1e9; for (const o of LAB.objs) { const d = Math.hypot(o.grp.position.x - p.x, o.grp.position.z - p.z); if (d < od) { od = d; ob = o; } }
-    if (best && bd < 30 && bd <= od) delHerd(best.h); else if (ob && od < 45) delObj(ob); refreshSel(); return; }
-  if (T === 'rock' || T === 'tree' || T === 'log') { addObj(T, p.x, p.z, T === 'log' ? Math.atan2(p.x - P.x, p.z - P.y) + Math.PI / 2 : 0); return; }
+  if (T === 'pick') { if (best && bd < 26) { select(best); return; } const it = itemAt(p); setEsel(it); if (it) dragItem(it, p); return; }
+  if (T === 'erase') { const it = itemAt(p), od = it ? (it.type === 'obj' ? Math.hypot(it.d.x - p.x, it.d.z - p.z) : 60) : 1e9;
+    if (best && bd < 30 && bd <= od) delHerd(best.h); else if (it) delItem(it); refreshSel(); return; }
+  const R0 = v => Math.round(v);
+  if (T.startsWith('p:')) { const t = T.slice(2), D = { ramp: { L: 210, W: 160, H: 29 }, wall: { L: 80, W: 80, H: 30 }, steps: { L: 200, W: 120, H: 5 }, bumps: { L: 200, W: 160, H: 5 } }[t];
+    setEsel(addItem('terr', { t, x: R0(p.x), z: R0(p.z), yaw: 0, ...D })); LAB.tool = 'pick'; syncButtons(); toast('Puesta. Arrástrala para moverla y estírala con las barras'); return; }
+  if (T.startsWith('pl:')) { setEsel(addItem('plant', { k: T.slice(3), x: R0(p.x), z: R0(p.z), L: 90, W: 90, dens: 1, hs: 1, yaw: 0, seed: 1 + ((Math.random() * 2e9) | 0) })); return; }
+  if (T.startsWith('o:')) { const k = T.slice(2); setEsel(addItem('obj', { k, x: R0(p.x), z: R0(p.z), yaw: k === 'tronco' ? Math.atan2(p.x - P.x, p.z - P.y) + Math.PI / 2 : +(Math.random() * 6.28).toFixed(2), s: 1 })); return; }
   const kinds = T === 'herd' ? ['doe', 'doe', 'fawn', 'buck'] : [T]; spawn(kinds, p.x, p.z); }, { capture: true });
 
+/* arrastrar lo elegido: sigue al dedo (el terreno se recalcula a ratos mientras se mueve) */
+function dragItem(it, p0) { const ox = it.d.x - p0.x, oz = it.d.z - p0.z; let moved = false;
+  const mv = e2 => { const q = groundAt(e2); if (!q) return; moved = true; it.d.x = Math.round(Math.max(-BOX, Math.min(BOX, q.x + ox))); it.d.z = Math.round(Math.max(-BOX, Math.min(BOX, q.z + oz))); editRefresh(it); };
+  const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); if (moved) editRefresh(it, true); }; addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); }
+const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar' : t.startsWith('p:') ? TINFO[t.slice(2)].n : t.startsWith('pl:') ? PLANTS[t.slice(3)].n : t.startsWith('o:') ? OBJK[t.slice(2)].n : (NAMES[t] || (t === 'herd' ? 'Manada' : t));
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0;
-function tick(dt, rdt) { clampBox(); ctrlInput();
+function tick(dt, rdt) { clampBox(); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
@@ -259,7 +358,7 @@ function tick(dt, rdt) { clampBox(); ctrlInput();
   drawXray();
   if (a) { CURVE.push([performance.now(), a.u.legs.map(l => l.j2.rotation.x)]); while (CURVE.length && performance.now() - CURVE[0][0] > 3000) CURVE.shift(); }
   metT -= rdt; if (metT > 0) return; metT = .12;
-  hud.textContent = `fps ${LAB.fps.toFixed(0)}  ${LAB.ms.toFixed(1)} ms\nciervos ${ANI.list.length}  tiempo ${LAB.paused ? 'pausa' : LAB.ts + '×'}\n${LAB.tool ? 'herramienta: ' + LAB.tool : 'toca un ciervo para elegirlo'}`;
+  hud.textContent = `fps ${LAB.fps.toFixed(0)}  ${LAB.ms.toFixed(1)} ms\nciervos ${ANI.list.length}  tiempo ${LAB.paused ? 'pausa' : LAB.ts + '×'}\n${LAB.tool ? 'herramienta: ' + toolName(LAB.tool) : 'toca un ciervo para elegirlo'}`;
   document.getElementById('labmet').innerHTML = `alien: ruido <b>${Math.round(100 * (P.noise || 0))} %</b>${P.sneak ? ' · 🤫' : ''}${(P.hid || 0) > .3 ? ' · 🌾 escondido' : ''} · tirón <b>${(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2)} %</b> · error apoyo <b>${(MET.err / Math.max(1, MET.ne)).toFixed(2)}</b> · desliz. máx <b>${MET.slide.toFixed(2)}</b>${REC ? `<br>midiendo… ${REC.t.toFixed(1)} s` : LAB.last ? '<br>informe listo para copiar' : ''}`;
   const s = document.getElementById('labsel');
   if (a) { const h = a.h, gw = a.gw || [1, 0, 0], vF = a.sp / Math.sqrt(2.5 * a.s);
@@ -277,7 +376,7 @@ function tick(dt, rdt) { clampBox(); ctrlInput();
 function setTab(t) { LAB.tab = t; el.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === t)); syncButtons(); }
 /* ---------- escenas preparadas (se pueden repetir igual) ---------- */
 let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
-function wipe() { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; resetMet(); }
+function wipe() { while (ANI.herds.length) delHerd(ANI.herds[0]); for (const it of LAB.items.filter(i => i.tmp)) delItem(it); LAB.sel = null; resetMet(); }
 function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; rs = 12345; wipe(); P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; LAB.paused = false; LAB.ts = 1;
   if (k === 'llano') spawn(['doe', 'doe', 'fawn', 'buck'], -300, 0);
   if (k === 'rampas') { const h = spawn(['doe'], -400, 245); if (h) h.fv = 95; P.x = P.tx = 0; P.y = P.ty = -380; }
@@ -289,12 +388,12 @@ function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; 
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); let hit = true;
   if (k === 'p') LAB.paused = !LAB.paused; else if (k === 'n') { LAB.paused = true; LAB.stepN++; } else if ('1234'.includes(k) && k.length === 1) { LAB.ts = [.25, .5, 1, 2][+k - 1]; LAB.paused = false; }
   else if (k === 'x') LAB.xr.bones = !LAB.xr.bones; else if (k === 'k') LAB.xr.col = !LAB.xr.col; else if (k === 'g') LAB.xr.ghost = !LAB.xr.ghost;
-  else if (k === 'l') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; } else if (k === 'f') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (k === 'v') LAB.side = !LAB.side; else if (k === 'escape') LAB.tool = null; else if (k === 'r') scene('again');
-  else if ((k === 'delete' || k === 'backspace') && LAB.sel) { delHerd(LAB.sel.h); refreshSel(); } else hit = false;
+  else if (k === 'l') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; } else if (k === 'f') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (k === 'v') LAB.side = !LAB.side; else if (k === 'escape') LAB.tool = null;
+  else if ((k === 'delete' || k === 'backspace') && (LAB.esel || LAB.sel)) { if (LAB.esel) delItem(LAB.esel); else { delHerd(LAB.sel.h); refreshSel(); } } else hit = false;
   if (hit) { e.preventDefault(); e.stopPropagation(); syncButtons(); } }, true);
 /* ---------- pruebas automáticas: cada escena con límites de aprobado ---------- */
 const LIM = { tiron: 3, desliz: 3, error: 1, choque: 0, fuera: 0 };
-async function runTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const keep = LAB.scene || 'llano', res = [];
+async function runTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const saved = getLayout(), res = []; setLayout(DEFAULT(), true);
   for (const k of ['llano', 'rampas', 'bosque', 'troncos', 'estampida']) {
     out.innerHTML = `<div class="k">Probando: ${k}…</div>`; scene(k); if (k === 'estampida') ANI.herds.forEach(h => force.flee(h)); resetMet(); let hit = 0, outB = 0;
     for (let c = 0; c < 12; c++) { g.sim(1 / 60, 60, () => { clampBox(); metrics(1 / 60);
@@ -305,10 +404,10 @@ async function runTests() { const out = document.getElementById('labtests'); if 
   const f = (v, lim, d = 2) => `<span style="color:${v <= lim ? '#9be27a' : '#ff8a7a'}">${(+v).toFixed(d)}</span>`;
   out.innerHTML = `<table><tr><td></td><td>tirón %</td><td>desliz.</td><td>error</td><td>choq.</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}</td><td>${f(r.tiron, LIM.tiron)}</td><td>${f(r.desliz, LIM.desliz)}</td><td>${f(r.error, LIM.error)}</td><td>${f(r.choque + r.fuera, 0, 0)}</td></tr>`).join('')}</table>
     <div class="k" style="font-size:11px">Aprueba si: tirón ≤ ${LIM.tiron} %, deslizamiento ≤ ${LIM.desliz}, error de apoyo ≤ ${LIM.error}, 0 choques y 0 fuera de la caja</div>`;
-  LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; scene(keep); }
+  LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; setLayout(saved); }
 /* ---------- pruebas automáticas del alien ---------- */
 const ALIM = { pie: .6, pose: 2.5, salto: 1.6 };
-async function alienTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const keep = LAB.scene || 'llano', A = g.AL, v = new THREE.Vector3(), res = [];
+async function alienTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const saved = getLayout(); setLayout(DEFAULT(), true); const A = g.AL, v = new THREE.Vector3(), res = [];
   scene('vacio'); const inv = new THREE.Matrix4();
   /* mide: patinaje del pie apoyado (por fotograma), salto de pose (codos, manos y pies respecto al cuerpo) y salto del cuerpo */
   const measure = (n, fn) => { let pie = 0, pose = 0, salto = 0, prevF = [null, null], prevJ = null, prevY = null;
@@ -334,7 +433,7 @@ async function alienTests() { const out = document.getElementById('labtests'); i
   P.sneak = false; const f = (v, lim) => `<span style="color:${v <= lim ? '#9be27a' : '#ff8a7a'}">${(+v).toFixed(2)}</span>`;
   out.innerHTML = `<table><tr><td>alien</td><td>pie</td><td>pose</td><td>cuerpo</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}${r.ok2 === false ? ' (no llegó)' : ''}</td><td>${f(r.pie, ALIM.pie)}</td><td>${f(r.pose, ALIM.pose)}</td><td>${f(r.salto, ALIM.salto)}</td></tr>`).join('')}</table>
     <div class="k" style="font-size:11px">Por fotograma: pie apoyado que patina ≤ ${ALIM.pie}, salto de pose (codos, manos, pies) ≤ ${ALIM.pose}, salto del cuerpo ≤ ${ALIM.salto}; al escalar tiene que llegar arriba</div>`;
-  LAB.atests = res; LAB.testing = false; place(0, -80); scene(keep); }
+  LAB.atests = res; LAB.testing = false; place(0, -80); setLayout(saved); }
 /* ---------- ajustes en vivo ---------- */
 const TDEF = { ...g.DTUNE };
 const TUNE = [['Conducta'], ['alert', 'Distancia de alerta', 120, 400, 5], ['flee', 'Distancia de huida (alien quieto)', 40, 250, 5], ['fleeRun', 'Distancia de huida (alien corriendo)', 60, 350, 5],
@@ -345,6 +444,10 @@ function buildTune() { const box = document.getElementById('labtune'); box.inner
 document.getElementById('labtune').addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; g.DTUNE[k] = +e.target.value; const l = e.target.parentElement; l.querySelector('b').textContent = g.DTUNE[k]; l.classList.toggle('ch', g.DTUNE[k] !== TDEF[k]); });
 ['pointerdown', 'keydown'].forEach(ev => document.getElementById('labtune').addEventListener(ev, e => e.stopPropagation()));
 buildTune();
+{ const ed = document.getElementById('labedit'); ['pointerdown', 'keydown'].forEach(ev => ed.addEventListener(ev, e => e.stopPropagation()));
+  const upd = (e, fin) => { const k = e.target.dataset.e, it = LAB.esel; if (!k || !it) return; const v = +e.target.value; if (k === 'yaw') it.d.yaw = v / D2R; else it.d[k] = v;
+    e.target.parentElement.querySelector('b').textContent = v.toFixed(+e.target.step < 1 ? 2 : 0); const sb = ed.querySelector('.sel b'); if (sb) sb.textContent = itName(it); editRefresh(it, fin); };
+  ed.addEventListener('input', e => upd(e)); ed.addEventListener('change', e => upd(e, true)); }
 /* ---------- tomar el control de un ciervo ---------- */
 const KEYS = new Set(), JOY = { x: 0, y: 0, run: false };
 const joy = document.createElement('div'); joy.id = 'labjoy'; joy.innerHTML = '<i></i>'; const runB = document.createElement('button'); runB.id = 'labrun'; runB.textContent = '💨 Correr'; document.body.append(joy, runB);
@@ -364,6 +467,6 @@ function ctrlInput() { const a = LAB.ctrl; if (!a) return; if (!ANI.list.include
   const az = cam.az, fx = -Math.sin(az), fz = -Math.cos(az), rx = Math.cos(az), rz = -Math.sin(az); let wx = rx * ix + fx * iy, wz = rz * ix + fz * iy; const l = Math.hypot(wx, wz) || 1;
   a.h.ctrl = { x: wx / l, z: wz / l, m, run: JOY.run || K('shift') }; }
 setTab('crear');
-scene('llano');
+{ let L0 = null; try { L0 = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} setLayout(L0 || DEFAULT()); if (ANI.list[0]) select(ANI.list[0]); }
 syncButtons();
 console.log('[Laboratorio] listo');

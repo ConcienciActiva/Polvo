@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v129</div>
+  <div id="verv">v130</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -528,10 +528,11 @@ function buildGrass(){const pos=[],nrm=[];
    const SPEC=[{geo:fine,n:5200,col:[0xa9d061,0xbcd975,0x9cc858,0xc8dc84,0xb3c66a],h:()=>RR(16,28),w:()=>RR(1.6,2.4),ok:(dz,w,tl)=>dz>w+10||r3()<.15,tall:1},
      {geo:plant,n:1700,col:[0x5f9a3c,0x6aa242,0x578f37,0x74ac44],h:()=>RR(2.4,3.6),w:()=>RR(2.6,3.6),ok:(dz,w)=>dz>w-20},
      {geo:clover,n:1800,col:[0x6fae4a,0x7cb852,0x64a043,0x88c05a],h:()=>RR(2,3.2),w:()=>RR(2.4,3.4),ok:(dz,w)=>dz>w-30&&r3()<.9}];
-   GRASS.spec=[];for(const sp of SPEC){const CHs=new Map();let k=0,tries=0;while(k<sp.n&&tries<sp.n*6){tries++;const rr=Math.sqrt(r3())*1000,a=RR(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,dz=Math.abs(z-pathZ(x)),w=pathW(x),tl=tallAt(x,z);
+   GRASS.geos={fina:fine,llanten:plant,trebol:clover};GRASS.spec=[];for(const sp of SPEC){const CHs=new Map();let k=0,tries=0;while(k<sp.n&&tries<sp.n*6){tries++;const rr=Math.sqrt(r3())*1000,a=RR(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,dz=Math.abs(z-pathZ(x)),w=pathW(x),tl=tallAt(x,z);
        if(!sp.ok(dz,w,tl))continue;if(sp.tall&&tl<.1&&r3()<.45)continue;d.position.set(x,hgt(x,z)-.6,z);d.rotation.set(0,RR(0,6.28),0);const ws=sp.w();d.scale.set(ws,sp.h()*(sp.tall?1+tl*.6:1),ws);d.updateMatrix();
        const ck=Math.floor(x/CS)+','+Math.floor(z/CS);let cb=CHs.get(ck);if(!cb){cb={m:[],c:[],g:[],geo:sp.geo};CHs.set(ck,cb);}cb.m.push(d.matrix.clone());cb.c.push(sp.col[(r3()*sp.col.length)|0]);const gc=groundRGB(x,z);cb.g.push(gc[0],gc[1],gc[2]);k++;}
      for(const cb of CHs.values())CH.set('s'+GRASS.spec.length+':'+Math.random(),cb);GRASS.spec.push(k);}}
+  GRASS.geos.mata=geo;
   GRASS.chunks=[];for(const cb of CH.values()){const k=cb.m.length,g2=(cb.geo||geo).clone(),cm=new THREE.InstancedMesh(g2,mat,k);
     for(let i=0;i<k;i++){cm.setMatrixAt(i,cb.m[i]);cm.setColorAt(i,col.setHex(cb.c[i]));}g2.setAttribute('aGround',new THREE.InstancedBufferAttribute(new Float32Array(cb.g),3));
     cm.computeBoundingSphere();cm.boundingSphere.radius+=40;cm.receiveShadow=true;cm.castShadow=false;cm.frustumCulled=true;cm.layers.set(L_FLOOR);cm.userData.full=k;scene.add(cm);GRASS.chunks.push(cm);}
@@ -560,7 +561,7 @@ function buildGrass(){const pos=[],nrm=[];
   fmat.customProgramCacheKey=()=>'flower';
   const NF=900,fm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),fmat,NF);
   for(let i=0;i<NF;i++){const rr=Math.sqrt(rnd())*900,a=R(0,6.28),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(onPath(x,z,0)){i--;continue;}{const fy=hgt(x,z)+R(5,11);FLW.push([x,z,fy]);d.position.set(x,fy,z);}d.rotation.set(0,0,0);d.scale.setScalar(R(1.6,2.6));d.updateMatrix();fm.setMatrixAt(i,d.matrix);fm.setColorAt(i,col.setHex([0xf2efe0,0xf3d35a,0xe9e2ff][i%3]));}
-  fm.receiveShadow=true;fm.layers.set(L_FLOOR);scene.add(fm);}
+  fm.receiveShadow=true;fm.layers.set(L_FLOOR);scene.add(fm);GRASS.flw={geo:fm.geometry,mat:fmat};}
 const TREES=[],FLW=[];
 /* ráfagas: cada 7-14 s un frente de viento cruza el claro; las estelas blancas viajan con él */
 const GUST={next:4,on:false,t:0,dir:new THREE.Vector2(1,0),streaks:[]};
@@ -592,6 +593,8 @@ function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&
 
 /* ---------- objetos ---------- */
 const OBJ=[],HOT=[];let PL;
+/* catálogo de piezas del mundo para el Laboratorio: cada una sabe construirse (mk) y a qué escala va (s) */
+const PROPS={};
 const add=(g,x,y,o={})=>{x*=WS;y*=WS;const sc=o.s||WS;g.scale.setScalar(sc);const fr=Math.min(o.rad||(o.r??6)*sc||8,260);let gy=hgt(x,y);for(let a=0;a<6.28;a+=1.05)gy=Math.min(gy,hgt(x+Math.cos(a)*fr,y+Math.sin(a)*fr));g.position.set(x,gy-1.5,y);g.rotation.y=-(o.yaw||0);scene.add(g);const ob={m:g,...o,x,y,yaw:o.yaw||0,r:(o.r??6)*sc,sc,st:o.st&&[o.st[0]*WS,o.st[1]*WS]};g.userData.ob=ob;OBJ.push(ob);
   if(ob.id){HOT.push(g);const b=new THREE.Box3().setFromObject(g);ob.h=b.max.y;}return ob;};
 const local=(o,lx,ly)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw);return[o.x+lx*c-ly*s,o.y+lx*s+ly*c];};
@@ -662,6 +665,7 @@ function bush(col){const g=new THREE.Group();for(let i=0;i<4;i++){const r=R(2.5,
 function rubble(){const g=new THREE.Group(),c=[0x8a8070,0x766b5e,0x9a9282];for(let i=0;i<4;i++){const h=R(1,3);const m=M(new THREE.DodecahedronGeometry(R(1,1.6),0),c[i%3],R(-2,2),h*.3,R(-2,2),{flat:1,cast:false});m.scale.set(R(.8,1.4),h/2.4,R(.8,1.4));m.rotation.set(R(-.3,.3),R(0,3),R(-.3,.3));g.add(m);}return g;}
 function pole(){const g=new THREE.Group(),wood=0x4b3a2e;g.add(M(cyl(.9,1.1,54,8),wood,0,27,0),M(box(14,1.6,1.2),wood,0,47.6,0));
   for(const[x,y]of[[-6,49],[6,49],[0,54.4]])g.add(M(cyl(.45,.55,1.4,6),0xf3efe6,x,y,0));return g;}
+Object.assign(PROPS,{arbol:{n:'Árbol grande',mk:()=>tree(),s:1,r:14},arbusto:{n:'Arbusto',mk:()=>bush(GREENS[(rnd()*5)|0]),s:4,r:5},escombros:{n:'Escombros',mk:rubble,s:3,r:0},muro:{n:'Muro roto',mk:()=>wallChunk(),s:1,r:35},abedul:{n:'Abedul',mk:()=>birch(R(30,42)),s:4,r:4}});
 function buildScene(){
   add(house(),-95,-60,{yaw:.25,r:22,s:4.5,rad:90});
   add(mural(),-15,-120,{id:'mural',n:'Pared pintada',st:[-15,-104],r:0,s:4.5,rad:105});
@@ -778,6 +782,8 @@ function buildRoad(){let sd=90217;const q=()=>{sd=(sd*16807)%2147483647;return s
   for(const[x,sg,k]of[[-240,-1,1],[420,1,0],[-500,1,1],[600,-1,0],[40,1,1]])put(signMound(k),x,y=>sg*(pathW(y)+10),{sp:30});
   for(const[x,off]of[[-470,x=>-pathW(x)+8],[-380,x=>-pathW(x)+14],[460,x=>pathW(x)+8],[200,x=>pathW(x)-6],[-60,x=>-pathW(x)+4]])put(block(),x,off,{yaw:along,cs:[[-14,0,12],[0,0,13],[14,0,12]],sp:30});
   for(const[x,off]of[[240,x=>-pathW(x)-10],[-600,x=>pathW(x)+6],[500,x=>-pathW(x)-14],[80,x=>pathW(x)+10]])put(ring(),x,off,{s:4.4,cs:[[0,0,11]],sp:12});
+  Object.assign(PROPS,{costillar:{n:'Costillar',mk:()=>ribcage(7),s:4.6},arcos:{n:'Arcos de hueso',mk:arches,s:4.6},craneo:{n:'Cráneo con cuernas',mk:skull,s:4.2},huesos:{n:'Huesos',mk:bones,s:4.2},
+    coche:{n:'Coche enterrado',mk:()=>carMound(pick([0x4f6f7a,0x8c8a5a,0x7a4a5a,0x5f6a52])),s:4.6},bloque:{n:'Bloque de hormigón',mk:block,s:4.6},senal:{n:'Señal enterrada',mk:()=>signMound(q()<.5?1:0),s:4.6},aro:{n:'Aro oxidado',mk:ring,s:4.4},postes:{n:'Postes torcidos',mk:railStubs,s:4.6}});
   put(ribcage(9),-330,x=>-pathW(x)-80,{yaw:.3,sp:80,need:90});
   put(ribcage(6),560,x=>pathW(x)+70,{yaw:2.2,sp:60,need:75});
   put(arches(),180,x=>pathW(x)+50,{yaw:.9,sp:50,need:60});
@@ -2387,7 +2393,7 @@ function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tc
 function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
 if(new URLSearchParams(location.search).has('lab'))import('./lab.js?v='+(document.getElementById('verv')||{}).textContent);
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
