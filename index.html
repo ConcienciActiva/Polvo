@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v98</div>
+  <div id="verv">v99</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1571,7 +1571,7 @@ function deer(kind){const kid=kind==='fawn',buck=kind==='buck',g=new THREE.Group
   for(const sx of[1,-1])B.add(new THREE.SphereGeometry(.3,6,4),0x141010,sx*1.15,.75,2.1);
   if(buck)for(const sx of[1,-1]){const v=(x,y,z)=>new THREE.Vector3(x,y,z),c=0xcdb894;B.seg(cyl(.2,.28,1,5),c,v(sx*.7,1.4,.4),v(sx*1.9,3.6,-.4));B.seg(cyl(.15,.2,1,5),c,v(sx*1.9,3.6,-.4),v(sx*2.4,5.6,.9));B.seg(cyl(.12,.16,1,5),c,v(sx*2.1,4.4,-.1),v(sx*1.4,5.6,-.6));B.seg(cyl(.12,.16,1,5),c,v(sx*2.3,5,.4),v(sx*3.1,6.2,.2));}
   B.build(head);const ears=[];for(const sx of[1,-1]){const e=new THREE.Group();e.position.set(sx*1.05,1.35,-.3);e.rotation.z=-sx*.75;head.add(e);B=bake();B.add(S(.55,1.6,.24),fur,0,1.3,0);B.add(S(.35,1.1,.12),pale,0,1.25,.13);B.build(e);ears.push(e);}
-  const legs=[];for(const[x,z,front]of[[1.55,4.6,1],[-1.55,4.6,1],[1.5,-4.7,0],[-1.5,-4.7,0]]){const len=front?[2.7,4.4,3.4,1.25]:[3.3,4.4,4.2,1.25];
+  const legs=[];for(const[x,z,front]of[[1.55,4.6,1],[-1.55,4.6,1],[1.5,-4.7,0],[-1.5,-4.7,0]]){const len=front?[2.6,4.0,3.9,1.25]:[3.3,4.4,4.2,1.25];
     const L=new THREE.Group();L.rotation.order='ZYX';L.position.set(x,(front?10.4:11)-PV,z);(front?chest:hips).add(L);B=bake();
     if(front)B.add(S(1.15,2.2,1.45),fur,0,-.9,.1);else B.add(S(1.25,2,1.6),fur,0,-.5,-.2);B.add(cyl(front?.75:.95,front?.6:.7,len[0],7).translate(0,-len[0]/2,0),fur);B.build(L);
     const j2=new THREE.Group();j2.position.y=-len[0];L.add(j2);B=bake();B.add(cyl(front?.58:.62,front?.34:.36,len[1],7).translate(0,-len[1]/2,0),fur);B.add(S(front?.72:.82,front?1.6:1.9,front?.8:.95),fur,0,front?-1.2:-1.4,front?.05:.15);B.build(j2);
@@ -1580,7 +1580,7 @@ function deer(kind){const kid=kind==='fawn',buck=kind==='buck',g=new THREE.Group
     legs.push({L,j2,j3,j4,front,len});}
   const sc=kid?1.55:buck?2.65:2.5;g.scale.setScalar(sc);g.userData={b,chest,hips,lung,neck,head,legs,tail,ears};return{g,s:sc};}
 /* marchas reales: paso (cuatro tiempos, laterales), trote (diagonales) y galope a saltos; orden de patas: DI, DD, TI, TD */
-const GAIT=[{off:[.25,.75,0,.5],duty:.64,str:8.5,lift:1.5,bob:.3},{off:[0,.5,.5,0],duty:.45,str:13,lift:2.3,bob:.6},{off:[.52,.42,.1,0],duty:.32,str:24,lift:3.8,bob:1.5}];
+const GAIT=[{off:[.25,.75,0,.5],duty:.64,hz:1.05,lift:1.1,bob:.3},{off:[0,.5,.5,0],duty:.45,hz:2,lift:2.3,bob:.6},{off:[.52,.42,.1,0],duty:.27,hz:2.45,lift:3.1,bob:1.5}];
 const sm=(c,t,k,dt)=>c+(t-c)*Math.min(1,dt*k);
 /* músculo: muelle con masa (frecuencia w, amortiguación z): sigue al objetivo con inercia y un pequeño rebote */
 const spr=(a,k,t,w,z,dt)=>{if(a[k]===undefined)a[k]=t;const v=(a[k+'V']||0)+((t-a[k])*w*w-2*z*w*(a[k+'V']||0))*dt;a[k+'V']=v;a[k]+=v*dt;return a[k];};
@@ -1588,26 +1588,27 @@ const DV=new THREE.Vector3(),DV2=new THREE.Vector3();
 function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),P2=Math.PI*2;
   /* pesos de marcha según velocidad, suavizados en el tiempo */
   const tw=[1-sst(6.5,10,vn),sst(6.5,10,vn)*(1-sst(17,24,vn)),sst(17,24,vn)];for(let i=0;i<3;i++)a.gw[i]=sm(a.gw[i],tw[i],2,dt);const W=a.gw,ws=W[0]+W[1]+W[2]||1;
-  const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const duty=mix(g=>g.duty),str=mix(g=>g.str),lift=mix(g=>g.lift),bobA=mix(g=>g.bob),gal=W[2]/ws;
+  const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const hz=mix(g=>g.hz)*(1+.1*sst(24,45,vn)),str=Math.max(4,vn/hz),duty=mix(g=>g.duty),lift=mix(g=>g.lift),bobA=mix(g=>g.bob),gal=W[2]/ws;
   const mv=sst(.2,2.2,vn),dph=dt*vn/str;a.ph=(a.ph+dph)%1;const ph=a.ph;
   /* pisadas: cada pezuña se queda clavada en el suelo mientras apoya (no patina) y, al levantarse, vuela en arco hasta donde caerá
      la siguiente, adelantada lo que avance el cuerpo durante el apoyo; quieto, recoloca una pata cada vez si se ha girado o desplazado */
-  const lead=s*duty*str/2*mv*(1-.18*gal),neutral=i=>{const l=u.legs[i],lz=(l.front?4.7+.7*a.gz:-4.6)*s,lx=l.L.position.x*.92*s;return[a.x+fx*lz+rx*lx,a.z+fz*lz+rz*lx];};
+  const lead=s*duty*str/2*mv*(1-.18*gal),neutral=i=>{const l=u.legs[i],lz=(l.front?4.7+1.2*a.gz:-4.6)*s,lx=l.L.position.x*.92*s;return[a.x+fx*lz+rx*lx,a.z+fz*lz+rz*lx];};
   if(!a.ft)a.ft=u.legs.map((l,i)=>{const n=neutral(i);return{x:n[0],z:n[1],sw:0,f:0,k:0,pp:0,lift:0};});
   let swn=a.ft.reduce((c,f)=>c+f.sw,0);
   a.ft.forEach((f,i)=>{const n=neutral(i),p=((ph+mix(g=>g.off[i]))%1+1)%1,err=Math.hypot(f.x-n[0],f.z-n[1]);
-    if(!f.sw){let go=0;if(mv>.15&&f.pp<duty&&p>=duty&&p-f.pp<.5)go=1;else if(mv<=.15&&swn===0&&err>1.2*s)go=1;if(err>(lead/s+2.4)*s*1.6||Math.abs((f.x-n[0])*rx+(f.z-n[1])*rz)>1.3*s)go=1;
+    if(!f.sw){let go=0;if(mv>.15&&f.pp<duty&&p>=duty&&p-f.pp<.5)go=1;else if(mv<=.15&&swn===0&&err>1.2*s)go=1;const mate=a.ft[i^1];if((err>(lead/s+2.4)*s*1.6||Math.abs((f.x-n[0])*rx+(f.z-n[1])*rz)>1.3*s)&&swn<2&&(!mate.sw||W[2]/ws>.5))go=1;
+      if(go&&W[0]/ws>.5&&mate.sw&&err<(lead/s+2.4)*s*2.4)go=0;
       if(go){f.sw=1;f.f=0;f.fx=f.x;f.fz=f.z;swn++;}}
-    f.pp=p;f.sp=p<duty?p/duty:1;
+    f.pp=p;if(!f.sw){f.st=(f.st||0)+Math.max(dph/duty,dt*.8);}f.sp=Math.min(1,f.st||0);
     if(f.sw){f.f+=Math.max(dph/(1-duty),dt*2.8);const k=Math.min(1,f.f),e=k*k*(3-2*k),tx=n[0]+fx*lead,tz=n[1]+fz*lead;
-      f.x=f.fx+(tx-f.fx)*e;f.z=f.fz+(tz-f.fz)*e;f.k=k;f.lift=lift*s*Math.sin(Math.PI*Math.pow(k,.8))*(u.legs[i].front?1:.85)*Math.max(.4,mv);if(k>=1){f.sw=0;f.k=0;f.lift=0;}}});
+      f.x=f.fx+(tx-f.fx)*e;f.z=f.fz+(tz-f.fz)*e;f.k=k;f.lift=lift*s*Math.sin(Math.PI*Math.pow(k,.8))*(u.legs[i].front?1:.85)*Math.max(.4,mv);if(k>=1){f.sw=0;f.k=0;f.lift=0;f.st=0;}}});
   /* cuerpo: apoyado sobre las pezuñas que pisan; la cadera y el pecho siguen el terreno con inercia de músculo */
   const gy=a.ft.map(f=>hgt(f.x,f.z)),yF=(gy[0]+gy[1])/2,yH=(gy[2]+gy[3])/2,lr=Math.abs((gy[0]+gy[2])-(gy[1]+gy[3]))/2;
-  const baseT=Math.min((yF+yH)/2,hgt(a.x,a.z))-.8-lr*.45;spr(a,'by',baseT,16,.8,dt);if(Math.abs(a.by-baseT)>6*s){a.by=baseT;a.byV=0;}
+  const baseT=Math.min((yF+yH)/2,hgt(a.x,a.z))-.8-lr*.3;spr(a,'by',baseT,16,.8,dt);if(Math.abs(a.by-baseT)>6*s){a.by=baseT;a.byV=0;}
   const bob=mv*(W[0]/ws*-bobA*Math.abs(Math.sin(P2*ph*2))+W[1]/ws*bobA*Math.cos(P2*ph*2)+gal*bobA*Math.sin(P2*ph+.6));
   const slope=Math.atan2(yH-yF,9.3*s),osc=gal*mv*.13*Math.sin(P2*ph+2.1);spr(a,'pitch',slope+osc+.07*a.gz,14,.75,dt);
   a.fat=sm(a.fat||0,a.flee?1:0,a.flee?.25:.06,dt);a.br=(a.br||0)+dt*(1.5+4.5*a.fat);
-  spr(a,'roll',Math.max(-.18,Math.min(.18,-a.yr*vn*.012))+(1-mv)*.015*Math.sin(a.t*.6+a.ph*9),9,.6,dt);
+  spr(a,'roll',Math.max(-.26,Math.min(.26,-a.yr*vn*.014))+(1-mv)*.015*Math.sin(a.t*.6+a.ph*9),9,.6,dt);
   a.m.position.set(a.x,a.by,a.z);a.m.rotation.y=a.yaw;u.b.position.y=bob;u.b.rotation.set(a.pitch,0,a.roll);
   /* columna: se encoge y se estira en cada salto del galope y se curva hacia el lado del giro; respiración que se acelera tras correr */
   const flex=gal*mv*.17*Math.sin(P2*ph+.9)+W[1]/ws*mv*.025*Math.sin(P2*ph*2),bend=Math.max(-.14,Math.min(.14,a.yr*.06));
@@ -1616,20 +1617,23 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
   a.m.updateMatrixWorld(true);
   /* patas: tres huesos por cinemática inversa: la cuartilla apoya plana y en el aire se dobla hacia atrás; la caña sigue casi vertical
      al apoyar y se recoge al volar; hombro-codo o cadera-babilla resuelven el resto (codo hacia atrás, babilla hacia delante) */
-  u.legs.forEach((l,i)=>{const f=a.ft[i],par=l.L.parent;let ty=gy[i]+f.lift;if(i===0&&a.stomp>0)ty+=2.6*s*Math.max(0,Math.sin(a.stomp*9));
+  u.legs.forEach((l,i)=>{const f=a.ft[i],par=l.L.parent;
+    /* escápula: sin clavícula, la paleta rota y se desliza con la mano (adelante al volar, atrás al empujar) */
+    if(l.front){l.base=l.base||l.L.position.clone();const n=neutral(i),rel=((f.x-n[0])*fx+(f.z-n[1])*fz)/s,sc=Math.max(-1,Math.min(1,rel/((lead/s)+2.2)))*(.35+.65*mv);
+      l.sc=sm(l.sc||0,sc,18,dt);l.L.position.set(l.base.x,l.base.y-.25*Math.abs(l.sc),l.base.z+.6*l.sc);}let ty=gy[i]+f.lift;if(i===0&&a.stomp>0)ty+=1.8*s*Math.max(0,Math.sin(a.stomp*9));
     l.L.getWorldPosition(DV2);ty=Math.min(ty,DV2.y-6.6*s);DV.set(f.x,ty,f.z);par.worldToLocal(DV);const R=l.L.position,dx=DV.x-R.x,dy=DV.y-R.y,dz=DV.z-R.z,ab=Math.max(-.3,Math.min(.3,Math.atan2(dx,-dy))),py=dy<0?-Math.hypot(dx,dy):dy;
-    const[l0,l1,l2,l3]=l.len,cur=Math.sin(Math.PI*f.k),m2=Math.max(.45,mv),push=f.sw?0:sst(.65,1,f.sp)*mv;
+    const[l0,l1,l2,l3]=l.len,cur=Math.sin(Math.PI*f.k),m2=Math.max(.45,mv),push=(f.pu=sm(f.pu||0,f.sw?0:sst(.65,1,f.sp)*mv,14,dt));
     const reachA=Math.atan2(-dz,-py)*.55;let pa,ca,Cz,Cy;
     /* si al recoger la pata en el aire el codo o la babilla no llegan, se recoge un poco menos */
-    const leg=(fs)=>{const c2=cur*fs;ca=l.front?.02+reachA+c2*1.75*m2+push*.35:-.12+reachA-c2*.7*m2+push*.35;pa=ca+(l.front?-.34+c2*.25*m2:-.16+c2*1.5*m2)+push*.55;
+    const leg=(fs)=>{const c2=cur*fs;ca=l.front?.02+reachA+c2*1.75*m2+push*.35:-.12+reachA-c2*.7*m2+push*.35;pa=ca+(l.front?-.34+c2*.25*m2:-.16+c2*1.5*m2)+push*.55-(f.sw?0:.35*Math.sin(Math.PI*Math.min(1,f.sp))*(.4+.6*mv));
       const Qz=dz+Math.sin(pa)*l3,Qy=py+Math.cos(pa)*l3;Cz=Qz+Math.sin(ca)*l2;Cy=Qy+Math.cos(ca)*l2;return Math.hypot(Cz,Cy)<l0+l1-.05;};
     let fsT=1;while(fsT>0&&!leg(fsT))fsT-=.1;f.fs=sm(f.fs??1,Math.max(0,fsT),14,dt);leg(f.fs);
     const d=Math.max(Math.abs(l0-l1)+.05,Math.min(Math.hypot(Cz,Cy),l0+l1-.02)),t0=Math.atan2(-Cz,-Cy),be=Math.acos(Math.max(-1,Math.min(1,(l0*l0+d*d-l1*l1)/(2*l0*d))));
     const p1=l.front?t0+be:t0-be,Jz=-Math.sin(p1)*l0,Jy=-Math.cos(p1)*l0,p2=Math.atan2(-(Cz-Jz),-(Cy-Jy));
-    const wr=v=>Math.atan2(Math.sin(v),Math.cos(v)),kk=a.t>.15&&f.sw?Math.min(1,dt*45):1,J=(o,v)=>o.rotation.x=wr(o.rotation.x+wr(wr(v)-o.rotation.x)*kk);
-    J(l.L,p1);l.L.rotation.z=ab;J(l.j2,p2-p1);J(l.j3,ca-p2);J(l.j4,pa-ca);});
+    const wr=v=>Math.atan2(Math.sin(v),Math.cos(v)),kk=a.t>.15&&f.sw?Math.min(1,dt*45):1,k2=a.t>.15?Math.min(1,dt*(f.sw?45:70)):1,J=(o,v,q)=>o.rotation.x=wr(o.rotation.x+wr(wr(v)-o.rotation.x)*q);
+    J(l.L,p1,kk);l.L.rotation.z=ab;J(l.j2,p2-p1,kk);J(l.j3,ca-p2,k2);J(l.j4,pa-ca,k2);});
   /* cuello y cabeza: el cuello cabecea con el paso; la cabeza se estabiliza (mira fija aunque el cuerpo rebote), abajo al pastar */
-  const nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08,neckT=nT+(2.45-nT)*a.gz+nod;
+  const nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08,neckT=nT+(2.65-nT)*a.gz+nod;
   spr(a,'nk',neckT,a.al>0?9:a.gz>.5?4.5:6,.85,dt);u.neck.rotation.x=a.nk;
   const hT=-neckT*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin(a.t*8.5):0)+gal*mv*.15-(a.pitch-slope)-(-a.fl)-(a.nk-neckT);
   spr(a,'hpitch',hT,18,.8,dt);u.head.rotation.x=a.hpitch;
@@ -1637,7 +1641,7 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
   /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];}
   /* orejas: giran cada una por su cuenta; al frente en alerta, pegadas atrás al huir */
   a.earC-=dt;if(a.earC<0){a.earC=AQ(.8,3.5);a.earI=(aq()*2)|0;a.earK=.3;a.earV=AQ(-.7,.5);}a.earK=Math.max(0,a.earK-dt);
-  u.ears.forEach((e,i)=>{const tgt=a.flee?-.8:a.al>0?.5:(a.earK>0&&a.earI===i?a.earV:.05);e.rotation.x=sm(e.rotation.x,tgt,a.earK>0?18:6,dt);});
+  u.ears.forEach((e,i)=>{const tgt=a.flee?-.8:a.al>0?.5:(a.earK>0&&a.earI===i?a.earV:.05);a['ea'+i]=a['ea'+i]??e.rotation.x;e.rotation.x=spr(a,'ea'+i,tgt,a.earK>0?26:14,.38,dt);});
   /* cola: baja y moviéndose a ratos; medio alta en alerta; en alto (bandera blanca) al huir */
   a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);spr(a,'tl',tT,a.flee?11:8,.4,dt);u.tail.rotation.x=a.tl;}
 const deerR=a=>a.s*3.3,dC=a=>{const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),k=a.s*4.3,c=[[a.x+fx*k,a.z+fz*k],[a.x,a.z],[a.x-fx*k,a.z-fz*k]];if(a.hp)c.push(a.hp);return c;};
@@ -1690,8 +1694,10 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
   for(const a of h.list){a.al=h.st==='alert'?1:0;if(a.al)a.lookT=Math.max(-1.3,Math.min(1.3,Math.atan2(Math.sin(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw),Math.cos(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))));
     a.stomp=Math.max(0,a.stomp-dt);const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
   /* separación: nadie se mete dentro de otro */
+  const pre=h.list.map(a=>[a.x,a.z]);
   for(let it=0;it<2;it++)for(let i=0;i<h.list.length;i++)for(let j=i+1;j<h.list.length;j++){const a=h.list[i],b=h.list[j];if(Math.hypot(b.x-a.x,b.z-a.z)>(a.s+b.s)*9)continue;const ra=a.s*3,rb=b.s*3,A=dC(a),Bc=dC(b);
     for(const p of A)for(const q2 of Bc){const dx=q2[0]-p[0],dz=q2[1]-p[1],d=Math.hypot(dx,dz),m=ra+rb+1;if(d<m&&d>.01){const f=(m-d)/2/d,wa=a===L?.25:b===L?.75:.5;a.x-=dx*f*wa*2;a.z-=dz*f*wa*2;b.x+=dx*f*(1-wa)*2;b.z+=dz*f*(1-wa)*2;}}}
+  /* la separación también va poco a poco */h.list.forEach((a,i)=>{const dx=a.x-pre[i][0],dz=a.z-pre[i][1],d=Math.hypot(dx,dz),m=.6*a.s+a.sp*dt;if(d>m){a.x=pre[i][0]+dx*m/d;a.z=pre[i][1]+dz*m/d;}});
   for(const a of h.list){a.t+=dt;deerPose(a,dt);}
   const far=h.list.every(a=>Math.hypot(a.x-cam.x,a.z-cam.y)>760);return h.t>8&&far&&h.st!=='alert'||h.t>260;}
 /* mover un ciervo hacia un punto: gira con límite, frena para girar cerrado, acelera fuerte al huir; nunca entra en obstáculos ni en el alien */
@@ -1699,7 +1705,8 @@ function moveDeer(a,tx,tz,vT,h,dt){const ty=Math.atan2(tx-a.x,tz-a.z);let dy=Mat
   const tr=a.sp>60?4.2:a.sp>25?3:2.2,y0=a.yaw;a.yaw+=Math.max(-tr*dt,Math.min(tr*dt,dy));a.yr=sm(a.yr,(a.yaw-y0)/Math.max(dt,1e-4),6,dt);
   const turnK=Math.abs(dy)>1.2?.35:1-.4*Math.abs(dy)/1.2;const v=vT*turnK,acc=v>a.sp?(h.st==='flee'?170:30):70;a.sp=a.sp<v?Math.min(v,a.sp+acc*dt):Math.max(v,a.sp-acc*dt);
   a.x+=Math.sin(a.yaw)*a.sp*dt;a.z+=Math.cos(a.yaw)*a.sp*dt;const R0=deerR(a);
-  for(const o of OBJ){if(!(o.r>0))continue;if(Math.hypot(a.x-o.x,a.z-o.y)>o.r+a.s*8)continue;for(const c of dC(a)){const ox=c[0]-o.x,oz=c[1]-o.y,od=Math.hypot(ox,oz),rr=o.r+a.s*3;if(od<rr&&od>.01){const f=(rr-od)/od;a.x+=ox*f;a.z+=oz*f;}}}
+  {let px=0,pz=0;for(const o of OBJ){if(!(o.r>0))continue;if(Math.hypot(a.x-o.x,a.z-o.y)>o.r+a.s*8)continue;for(const c of dC(a).slice(0,3)){const ox=c[0]-o.x,oz=c[1]-o.y,od=Math.hypot(ox,oz),rr=o.r+a.s*3;if(od<rr&&od>.01){const f=(rr-od)/od;px+=ox*f;pz+=oz*f;}}}
+    /* se aparta poco a poco (sin saltos de la malla) */const pl=Math.hypot(px,pz),pm=.5*a.s+a.sp*dt;if(pl>pm){px*=pm/pl;pz*=pm/pl;}a.x+=px;a.z+=pz;}
   {const ox=a.x-P.x,oz=a.z-P.y,od=Math.hypot(ox,oz),rr=R0+8;if(od<rr&&od>.01){a.x=P.x+ox/od*rr;a.z=P.y+oz/od*rr;}}}
 function animalStep(dt){ANI.cd-=dt;if(ANI.cd<=0&&ANI.herds.length===0){ANI.cd=AQ(35,70);if(!herdSpawn())ANI.cd=3;}
   for(let i=ANI.herds.length-1;i>=0;i--){const h=ANI.herds[i];if(herdStep(h,Math.min(dt,.05))){for(const a of h.list){scene.remove(a.m);a.m.traverse(m=>{if(m.isMesh)m.geometry.dispose();});ANI.list.splice(ANI.list.indexOf(a),1);}ANI.herds.splice(i,1);}}}
