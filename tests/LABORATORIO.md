@@ -221,3 +221,14 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - **🔘 Botones:** qué hace cada icono de la barra, la biblioteca, las propiedades y los botones de abajo a la derecha.
 - Se abre en la pestaña PC en ordenador y en Táctil en móvil.
 - Se cierra con ✕, Esc o tocando fuera.
+
+## v134: Correas de la mochila y suela de las zapatillas
+
+- **Correas:** el lazo de delante ya no tiene esquinas ni el "piquito" del contorno a media altura.
+  - El recorrido se alisa sin encogerse y se coloca a la misma distancia de la piel en toda su longitud, un poco más separado sobre el hombro.
+  - Visto de lado es una "D" redonda con el contorno parejo; por delante y por detrás también.
+- **Suela unida a la puntera y al talón:**
+  - el canto blanco sube en arco en la punta y en el talón y queda al ras de la puntera (sin "diente");
+  - la suela es una sola pieza con un solo contorno; la goma gris es una franja pintada encima (antes salían dos rayas negras entre blanco y gris).
+- **Contorno negro de abajo:** ya no se estira hacia el suelo, así no se mete en la tierra, la rampa ni las rocas al pisar (antes se veía dentado).
+- Pruebas del alien: 7 de 8 como antes (escalar sigue un pelo por encima del límite de pose, 2.66 de 2.5).
