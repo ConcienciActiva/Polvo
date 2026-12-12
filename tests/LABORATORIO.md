@@ -173,3 +173,26 @@ La pestaña **Escenas** ya no existe. En **Crear** se elige todo:
   - Al abrir el Laboratorio se carga el diseño guardado.
   - Si no hay ninguno, se carga el de siempre: tres rampas, escalones, baches, muros y hierba alta.
 - **Pruebas automáticas:** montan el diseño por defecto, pasan las pruebas y devuelven tu diseño tal como estaba.
+
+## v131: Interfaz de editor, cámara espectador y autoguardado
+
+Inspirado en cómo se organizan los editores profesionales (barra arriba, biblioteca a la izquierda, propiedades a la derecha):
+
+- **Barra de arriba:** 📚 biblioteca y 🔍 propiedades (mostrar u ocultar), tiempo (⏸ ⏭ ¼× ½× 1× 2×), ✋ elegir y 🗑 borrar, ↶ deshacer y ↷ rehacer, cámara 🎥 Espectador o 🎮 Juego, 🤫 sigilo, ? ayuda y Salir.
+- **Biblioteca (izquierda):** pestañas Terreno, Plantas, Objetos y Criaturas con fichas e iconos, buscador, y Diseño (copia, por defecto, vaciar).
+- **Propiedades (derecha):**
+  - lo elegido con sus barras;
+  - el ciervo elegido con marcha, conducta y curva;
+  - si no hay nada elegido, la lista de la escena (terreno, plantas, objetos, manadas y alien); tocar una línea la elige y la encuadra.
+  - Pestaña 🧪 Depurar: rayos X, medir, pruebas automáticas y ajustes de los ciervos.
+- **Cámara espectador** (perspectiva, desde cualquier ángulo):
+  - arrastrar gira alrededor;
+  - Mayús o botón central desplaza; rueda o pellizco acerca;
+  - botón derecho + WASD vuela (Q baja, E sube);
+  - F encuadra lo elegido; 📌 Seguir sigue al ciervo elegido o al alien;
+  - cubo de vistas abajo a la derecha: arriba, de frente al alien, izquierda, derecha, isométrica y a ras de suelo;
+  - C cambia entre espectador y la cámara del juego.
+  - Un toque sin arrastrar sigue poniendo cosas o mandando al alien.
+- **Autoguardado:** cada 2 s y al salir se guardan diseño, manadas, alien, cámara, paneles y ajustes. Al volver todo sigue igual (siempre arranca sin pausa).
+- **Deshacer/rehacer:** Ctrl+Z, Ctrl+Y (60 pasos). Ctrl+D duplica. V elegir, B borrar. Ctrl solo sigue siendo sigilo.
+- En el Laboratorio el juego ocupa toda la pantalla (sin franjas).

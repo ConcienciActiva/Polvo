@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v130</div>
+  <div id="verv">v131</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1147,15 +1147,15 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   /* mochila, solapa y botón */
   A.pack=new THREE.Group();A.UB.add(A.pack);
   const rbox=(hw,hh,hd,ex=.42,exB)=>{const g=new THREE.SphereGeometry(1,24,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=(v,e=ex)=>Math.sign(v)*Math.abs(v)**e;const yy=p.getY(i),e2=exB!=null&&yy<0?exB:ex;p.setXYZ(i,f(p.getX(i),e2)*hw,f(yy)*hh,f(p.getZ(i))*hd);}g.computeVertexNormals();return g;};
-  part(rbox(12.4,12,6.6,.5).translate(0,43.2,-14.9),C.red,A.pack);
+  part(rbox(11.1,12,6.6,.5).translate(0,43.2,-14.9),C.red,A.pack);
   /* tapa con bisagra arriba: se abre hacia atrás para que entre lo que atraes y se cierra de golpe; debajo, la boca oscura */
   {const lid=new THREE.Group();lid.position.set(0,55,-21.7);A.pack.add(lid);A.lid=lid;
-   part(rbox(9.6,7.2,.4,.35,.95).translate(0,-6.6,.05),C.red,lid);{/* la tapa en U con su contorno negro y el botón con aro, como en el dibujo de espaldas */
-    const bz=(x,y)=>-14.9-6.6*Math.pow(Math.max(0,1-(x/12.4)**4-((y-43.2)/12)**4),.25),pts=[];
-    for(let k=0;k<=24;k++){const a=Math.PI*k/24,x=-9.6*Math.cos(a),y=54.2-7.2*Math.sin(a);pts.push(new THREE.Vector3(x,y-55,bz(x,y)-.55+21.7));}
+   part(rbox(8.6,7.2,.4,.35,.95).translate(0,-6.6,.05),C.red,lid);{/* la tapa en U con su contorno negro y el botón con aro, como en el dibujo de espaldas */
+    const bz=(x,y)=>-14.9-6.6*Math.pow(Math.max(0,1-(x/11.1)**4-((y-43.2)/12)**4),.25),pts=[];
+    for(let k=0;k<=24;k++){const a=Math.PI*k/24,x=-8.6*Math.cos(a),y=54.2-7.2*Math.sin(a);pts.push(new THREE.Vector3(x,y-55,bz(x,y)-.55+21.7));}
     const ul=Tube(48,8);tubeSet(ul,pts,()=>.42);part(ul,0x1c201c,lid,false);
     const by=47.0,bzz=bz(0,by)-.5+21.7;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-55,bzz);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-55,bzz-.05),C.red,lid,false);}
-   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(10,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(10.6,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
+   A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(9,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(9.5,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
   /* correas, como en el dibujo: asa ancha y acolchada que sale de lo alto de la mochila, pasa por encima del hombro
      (entre el cuello y el brazo) y baja por el pecho hasta media altura del torso, donde acaba redondeada.
      La cinta se orienta con la normal real del cuerpo, así queda plana sobre el pecho y no de canto. */
@@ -1166,18 +1166,24 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
    /* punto sobre el hombro: baja desde arriba hasta tocar la piel */
    const onTop=(x,z,off)=>{let y=58;while(y>48&&bf(x,y,z)>0)y-=.05;const p=new THREE.Vector3(x,y,z);return p.addScaledVector(bodyN(p,new THREE.Vector3()),off);};
    /* sobre el hombro la cinta va casi horizontal, para que su borde exterior pase por encima del brazo y no lo atraviese */
-   const strapN=(p,o)=>{bodyN(p,o);const w=Math.max(0,Math.min(1,(p.y-52.6)/1.4))*Math.max(0,1-Math.abs(p.z)/4.2);o.addScaledVector(new THREE.Vector3(0,1,0),2.2*w);/* por delante y por detrás, la cinta mira de frente (en el dibujo se ve plana y ancha) */
-     const f=Math.max(0,Math.min(1,(Math.abs(p.z)-2.5)/2.5));return o.addScaledVector(new THREE.Vector3(0,0,Math.sign(p.z)),2.4*f).normalize();};
+   const strapN=(p,o)=>{bodyN(p,o);const w0=Math.max(0,Math.min(1,(p.y-52.2)/1.8)),wz=Math.max(0,1-Math.abs(p.z)/6.2),w=w0*w0*(3-2*w0)*wz*wz*(3-2*wz);o.addScaledVector(new THREE.Vector3(0,1,0),2.2*w);/* por delante y por detrás, la cinta mira de frente (en el dibujo se ve plana y ancha) */
+     const f0=Math.max(0,Math.min(1,(Math.abs(p.z)-2.2)/3.6)),f=f0*f0*(3-2*f0);return o.addScaledVector(new THREE.Vector3(0,0,Math.sign(p.z)),2.4*f).normalize();};
    A.strapN=strapN;A.strapPts=[];
    for(const s of[1,-1]){const m=v=>(v.x*=s,v),T=1.0;
      /* como al principio: lazo corto y ceñido. Sale de la mochila, pasa por encima del hombro, baja un poco por delante,
         rodea el brazo justo por la axila y vuelve a la mochila. Adaptado a los hombros actuales (más bajos) */
-     const pts=[new THREE.Vector3(5.2,50.8,-11.6),onBody(5.1,52.4,-1,T+.3),onTop(5.0,-4.6,T+.75),onTop(4.9,-2.4,T+.7),onTop(4.85,.4,T+.85),onTop(4.85,2.4,T+.7),onTop(4.75,4.4,T+.75),
-       onBody(4.7,51.2,1,T+.5),onBody(4.9,48.8,1,T+.7),onBody(5.25,47.4,1,T+.75),surf(45.5,34,1.3),surf(44.7,6,1.1),surf(44.4,-16,1.1),surf(43.8,-36,1.25),
+     const pts=[new THREE.Vector3(5.0,50.8,-11.6),onBody(4.8,52.4,-1,T+.55),onTop(4.6,-4.6,T+1.05),onTop(4.5,-2.4,T+1.05),onTop(4.45,.4,T+1.15),onTop(4.45,2.4,T+1.05),onTop(4.4,4.4,T+1.05),
+       onBody(4.45,51.2,1,T+.8),onBody(4.9,48.8,1,T+.7),onBody(5.25,47.4,1,T+.75),surf(45.5,34,1.3),surf(44.7,6,1.1),surf(44.4,-16,1.1),surf(43.8,-36,1.25),
        new THREE.Vector3(8.4,41.2,-9.0),new THREE.Vector3(8.7,39.0,-10.6)].map(m);
      A.strapPts.push(pts);
      /* acolchada por el hombro, se estrecha un poco al rodear la axila */
-     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q);return 1.6-.4*e;},.55,strapN);part(g,C.red,A.UB);}}
+     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q);return 1.6-.4*e;},.55,strapN);
+     /* la cinta nunca se mete en la piel: cada punto que quede a menos de .45 de la superficie (contando el cuello ya alargado) sale hacia fuera */
+     {const pa=g.attributes.position,p=new THREE.Vector3(),n=new THREE.Vector3(),bR=(x,y,z)=>bf(x,neckYi(y),z);
+      for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);if(p.y>60)continue;
+        for(let k=0;k<50;k++){bodyN(n.set(p.x,neckYi(p.y),p.z),n);if(bR(p.x-n.x*.45,p.y-n.y*.45,p.z-n.z*.45)>=0)break;p.addScaledVector(n,.04);}pa.setXYZ(i,p.x,p.y,p.z);}
+      pa.needsUpdate=true;g.computeBoundingSphere();}
+     part(g,C.red,A.UB);}}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
@@ -1186,13 +1192,16 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const SHOEP=[];{
     const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
     const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,48,30),q=g.attributes.position;
-      for(let k=0;k<q.count;k++){let x=q.getX(k),y=q.getY(k),z=q.getZ(k);const u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.6*Math.max(0,1-((u-.3)/.95)**2),tq=Math.max(0,(u-.45)/.55),H=(2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2)*(1-.42*tq*tq),
+      for(let k=0;k<q.count;k++){let x=q.getX(k),y=q.getY(k),z=q.getZ(k);
+        /* la mitad de abajo cae casi recta hasta la suela (antes se recogía como un huevo y la suela asomaba por fuera); el fondo plano se abre hasta la pared */
+        if(y<0){const rr=Math.sqrt(Math.max(1e-9,1-y*y)),nr=y>=-.81?1-.03*(y/.81)**2:.97*rr/.586;if(rr>1e-4){x*=nr/rr;z*=nr/rr;}}
+        const u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.6*Math.max(0,1-((u-.3)/.95)**2),tq=Math.max(0,(u-.45)/.55),H=(2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2)*(1-.42*tq*tq),
         Y=y>0?y*H:Math.max(y*2.4,-1.95),Z=3.6+u*8.6*(u>0?inf:1);/* puntera baja y plana que acaba dentro del borde de la suela */q.setXYZ(k,x*wd*(y<0?1:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.97):Y)+SPR(Z),Z);}g.computeVertexNormals();return g;};
     /* puntera levantada: la misma curva para la lona y la suela, así la una se apoya en la otra */
     const SPR=Z=>{const t=Math.max(0,(Z-9.5)/4);return 1.0*t*t;};
     const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,48,24),q=g.attributes.position;
-      for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),wd=3.95+.62*Math.max(0,1-((z-.3)/.95)**2),yy=Math.max(-1,Math.min(1,y*4));
-        /* losa plana con canto casi vertical: el borde de arriba llega hasta la punta */const Z=3.6+z*9.8*inf;q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+SPR(Z),Z);}g.computeVertexNormals();return g;};
+      for(let k=0;k<q.count;k++){let x=q.getX(k),y=q.getY(k),z=q.getZ(k);{/* canto recto justo en el contorno de la lona; arriba y abajo, tapas planas */const rr=Math.sqrt(Math.max(1e-9,1-y*y)),nr=Math.abs(y)<=.25?1:rr/.968;if(rr>1e-4){x*=nr/rr;z*=nr/rr;}}const wd=3.55+.6*Math.max(0,1-((z-.3)/.95)**2),yy=Math.max(-1,Math.min(1,y*4));
+        /* losa plana con el mismo contorno que la lona: no asoma por fuera, sigue la forma del zapato */const Z=3.6+z*8.6*inf;q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+SPR(Z),Z);}g.computeVertexNormals();return g;};
     const up=upper(1),cap=upper(1.006,.32),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
     const hit=(m,o,d)=>{rc.set(o,d.normalize());const h=rc.intersectObject(m,false)[0];return h?{p:h.point,n:h.face.normal.clone()}:null;};
     const top=(x,z,m=mU)=>hit(m,v3(x,14,z),v3(0,-1,0));
@@ -1203,7 +1212,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const line=(pts,r,c,n=24)=>{const g=Tube(n,8);tubeSet(g,pts,typeof r==='function'?r:()=>r);add(g,c);};
     add(up,C.blue,true);add(cap,0xe9eaee,true);
     /* suela: entresuela blanca y banda de goma gris abajo */
-    add(sole(1,-6.0,-4.85),0xf7f7f5,true);add(sole(1.035,-6.1,-5.55),0xc9cdd3,true);
+    add(sole(1,-5.5,-4.5),0xf7f7f5,true);add(sole(.995,-6.1,-5.45),0xc9cdd3,true);
     /* raya de la puntera y línea de unión con la suela */
     {const pts=[];for(let a=-95;a<=95;a+=9.5){const r=a*Math.PI/180,o=v3(Math.sin(r)*12,-3.9+Math.cos(r)*12,8.1),h=hit(mC,o,v3(0,-3.9,8.1).sub(o));if(h)pts.push(h.p.addScaledVector(h.n,.04));}
      if(pts.length>3)line(pts,.14,0x9aa0a8,40);}
@@ -1345,7 +1354,7 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
      if(dl>1e-3){const u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=el.clone().sub(sh);po.addScaledVector(u,-po.dot(u));
       if(po.lengthSq()<1e-6)po.set(0,-1,0).addScaledVector(u,-u.y);po.normalize();
     /* el codo no se mete en la mochila: si caería dentro, el plano del codo se abre hacia fuera (antes del suavizado, así sale poco a poco) */
-    {const inPack=q=>Math.abs(q.x)<14.2&&q.z<-7.4&&q.y>30&&q.y<57;if(inPack(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh))){const po2=V(s,0,.25);po2.addScaledVector(u,-po2.dot(u)).normalize();
+    {const inPack=q=>Math.abs(q.x)<12.9&&q.z<-7.4&&q.y>30&&q.y<57;if(inPack(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh))){const po2=V(s,0,.25);po2.addScaledVector(u,-po2.dot(u)).normalize();
       for(const k of[.25,.5,.75,1]){const pk=po.clone().lerp(po2,k).normalize();if(!inPack(sh.clone().addScaledVector(u,ea).addScaledVector(pk,eh))||k===1){po.copy(pk);break;}}}}
     /* el plano del codo gira como mucho ~13 rad/s: así el codo no da un vuelco de 30° por fotograma cuando el IK y la pose de reposo apuntan a lados distintos */
     {const PS=A.poleS||(A.poleS=[]),PT=A.poleT||(A.poleT=[]),pd=PS[i],pdt=Math.min(.1,Math.max(0,t-(PT[i]??t)));PT[i]=t;

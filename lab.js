@@ -136,10 +136,10 @@ const SLD = {
   obj: [['s', 'Tamaño', .3, 3, .05], ['yaw', 'Giro', 0, 360, 15]],
 };
 const itName = it => it.type === 'terr' ? terrName(it.d) : it.type === 'plant' ? PLANTS[it.d.k].n : OBJK[it.d.k].n;
-function setEsel(it) { LAB.esel = it; const box = document.getElementById('labedit'); if (!box) return; if (!it) { box.innerHTML = '<div class="k" style="font-size:11px">Con ✋ toca una pieza, planta u objeto para elegirlo; arrástralo para moverlo</div>'; drawSel(); return; }
+function setEsel(it) { LAB.esel = it; const box = document.getElementById('labedit'); if (!box) return; if (it) LAB.sel = null; if (!it) { box.innerHTML = ''; drawSel(); if (typeof renderInspector === 'function') renderInspector(true); return; }
   const S = SLD[it.type === 'terr' ? it.d.t : it.type], d = it.d, val = k => k === 'yaw' ? Math.round(((d.yaw || 0) * D2R % 360 + 360) % 360) : (d[k] ?? 1);
   box.innerHTML = `<div class="sel"><b>${itName(it)}</b></div>` + S.map(([k, n, a, b, st]) => `<label>${n} <b>${(+val(k)).toFixed(st < 1 ? 2 : 0)}</b><input type="range" data-e="${k}" min="${a}" max="${b}" step="${st}" value="${val(k)}"></label>`).join('')
-    + `<div class="row">${B('ed:dup', '⧉ Duplicar')}${B('ed:del', '🗑 Quitar')}${B('ed:none', '✕ Soltar')}</div>`; drawSel(); }
+    + `<div class="row">${B('ed:frame', '🎯 Encuadrar')}${B('ed:dup', '⧉ Duplicar')}${B('ed:del', '🗑 Quitar')}${B('ed:none', '✕ Soltar')}</div><div class="k" style="font-size:11px">Arrastra en el suelo para moverlo (con ✋). Ctrl+Z deshace.</div>`; drawSel(); renderInspector(true); }
 let edT = 0, edPend = null;
 function editRefresh(it, final) { if (it.type !== 'obj') { const now = performance.now(); if (!final && now - edT < 90) { edPend = it; return; } edT = now; edPend = null; }
   if (it.type === 'terr') rebuildGround(); else if (it.type === 'plant') buildPlant(it); else { placeObj(it); if (final) { g.DNAV.b = null; rebuildRoutes(); } } drawSel(); }
@@ -192,7 +192,7 @@ function addObj(kind, x, z, yaw = 0) { return addItem('obj', { k: { rock: 'roca'
 function delHerd(h) { if (h.susS) g.scene.remove(h.susS); for (const a of h.list) { g.scene.remove(a.m); const i = ANI.list.indexOf(a); if (i >= 0) ANI.list.splice(i, 1); } ANI.herds.splice(ANI.herds.indexOf(h), 1); if (LAB.sel && LAB.sel.h === h) LAB.sel = null; }
 
 /* ---------- selección y forzado ---------- */
-function select(a) { LAB.sel = a; refreshSel(); }
+function select(a) { if (a && LAB.esel) setEsel(null); LAB.sel = a; refreshSel(); }
 const force = {
   walk: h => h.fv = 16, trot: h => h.fv = 42, gallop: h => h.fv = 95, free: h => { h.fv = null; if (h.st === 'graze') { h.st = 'walk'; h.stT = 0; } },
   graze: h => g.grazeStart(h, 1e9), alert: h => { const L = h.list[0]; P.x = P.tx = L.x + Math.sin(L.yaw) * 215; P.y = P.ty = L.z + Math.cos(L.yaw) * 215; P.path = null; },
@@ -238,123 +238,251 @@ function report() { return { version: document.getElementById('verv')?.textConte
   tiron_pct: +(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2), error_apoyo_medio: +(MET.err / Math.max(1, MET.ne)).toFixed(3), deslizamiento_max: +MET.slide.toFixed(2),
   fps: +LAB.fps.toFixed(0), ms_fotograma: +LAB.ms.toFixed(1), manadas: ANI.herds.map(h => ({ estado: h.st, forzada: h.fv ?? 'libre', n: h.list.length, tipos: h.list.map(a => a.kind) })) }; }
 
-/* ---------- interfaz ---------- */
+/* ---------- interfaz: como los editores profesionales (barra arriba, biblioteca a la izquierda, propiedades a la derecha) ---------- */
 const css = document.createElement('style'); css.textContent = `
-#lab{position:fixed;top:8px;right:8px;width:250px;max-height:calc(100% - 16px);overflow:auto;background:rgba(24,30,26,.86);color:#eef;border-radius:14px;font:13px Fredoka,system-ui,sans-serif;z-index:60;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
-#lab h3{margin:2px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}#lab details{border-top:1px solid rgba(255,255,255,.12);padding:5px 0}#lab summary{cursor:pointer;font-weight:600;margin-bottom:4px}
-#lab button{background:#3d4a40;color:#eef;border:0;border-radius:8px;padding:5px 7px;margin:2px;font:inherit;cursor:pointer}#lab button.on{background:#e0913a;color:#1a1a1a}#lab .row{display:flex;flex-wrap:wrap}
-#lab .k{opacity:.7}#lab .bar{height:6px;border-radius:3px;background:#555;margin:2px 0;overflow:hidden}#lab .bar i{display:block;height:100%;background:#e0913a}
-#lab .feet{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:3px 0}#lab .feet div{border-radius:6px;padding:2px;text-align:center;font-size:11px}
-#labhud{position:fixed;left:8px;top:8px;background:rgba(24,30,26,.75);color:#eef;font:12px ui-monospace,monospace;border-radius:10px;padding:5px 8px;z-index:60;white-space:pre;pointer-events:none}
-#labmin{position:fixed;right:8px;top:8px;z-index:61;display:none;font-size:20px;border:0;border-radius:12px;padding:6px 10px;background:rgba(24,30,26,.86);color:#fff}
-#lab canvas{width:100%;height:70px;background:rgba(0,0,0,.25);border-radius:8px}
-#lab .tabs{display:flex;gap:3px;margin-bottom:4px}#lab .tab{flex:1;padding:6px 2px;margin:0;border-radius:8px 8px 4px 4px;font-size:12px}
-#lab .pane{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#lab .pane.on{display:block}#lab .grp{font-size:11px;opacity:.6;margin:6px 0 1px;text-transform:uppercase;letter-spacing:.05em}
-#lab .col{display:flex;flex-direction:column}#lab .col button{text-align:left}#lab .tbar{background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:4px}
+.lp{position:fixed;background:rgba(24,30,26,.9);color:#eef;font:13px Fredoka,system-ui,sans-serif;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.3);border-radius:14px}
+.lp button{background:#3d4a40;color:#eef;border:0;border-radius:8px;padding:5px 7px;margin:2px;font:inherit;cursor:pointer}.lp button.on{background:#e0913a;color:#1a1a1a}.lp button:disabled{opacity:.35}
+.lp .row{display:flex;flex-wrap:wrap;align-items:center}.lp .k{opacity:.7}.lp .grp{font-size:11px;opacity:.6;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.05em}
+.lp .sep{width:1px;height:24px;background:rgba(255,255,255,.18);margin:0 4px}
+#labtop{top:8px;left:0;right:0;margin:0 auto;width:max-content;padding:4px 6px;display:flex;flex-wrap:wrap;align-items:center;max-width:calc(100% - 16px);justify-content:center}
+#labtop .ttl{font-weight:600;margin:0 6px 0 4px}
+#lablib,#labins{top:60px;bottom:8px;width:236px;overflow:auto;padding:8px 10px}#lablib{left:8px}#labins{right:8px;width:262px}
+body.lab-nolib #lablib,body.lab-noins #labins{display:none}
+#lablib .cats{display:flex;gap:3px;margin-bottom:6px}#lablib .cats button{flex:1;margin:0;padding:6px 0;font-size:17px}
+#lablib input{width:100%;box-sizing:border-box;border:0;border-radius:8px;padding:6px 8px;background:#2c352f;color:#eef;font:inherit;margin-bottom:6px}
+#lablib .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}#lablib .tiles button{margin:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.15;min-height:58px}
+#lablib .tiles button i{font-style:normal;font-size:22px;margin-bottom:2px}
+#labins .tabs{display:flex;gap:3px;margin-bottom:6px}#labins .tabs button{flex:1;margin:0}
+#labins .pane{display:none}#labins .pane.on{display:block}
+#labins details{border-top:1px solid rgba(255,255,255,.12);padding:5px 0}#labins summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+#labins .bar{height:6px;border-radius:3px;background:#555;margin:2px 0;overflow:hidden}#labins .bar i{display:block;height:100%;background:#e0913a}
+#labins .feet{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:3px 0}#labins .feet div{border-radius:6px;padding:2px;text-align:center;font-size:11px}
+#labins canvas{width:100%;height:70px;background:rgba(0,0,0,.25);border-radius:8px}
+#labscene .it{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;border-radius:7px;cursor:pointer}#labscene .it:hover{background:rgba(255,255,255,.08)}#labscene .it.on{background:rgba(224,145,58,.35)}
+#labhud{position:fixed;left:252px;bottom:8px;background:rgba(24,30,26,.75);color:#eef;font:12px ui-monospace,monospace;border-radius:10px;padding:5px 8px;z-index:60;white-space:pre;pointer-events:none}body.lab-nolib #labhud{left:8px}
+#labcube{position:fixed;right:280px;bottom:12px;z-index:60;display:grid;grid-template-columns:repeat(3,34px);gap:3px}body.lab-noins #labcube{right:12px}#labcube button{margin:0;padding:5px 0;font-size:12px}
+body.lab #game{width:100vw!important;height:100vh!important}
+body.labspec #rl,body.labspec #rr,body.labspec #zo,body.labspec #zi{display:none!important}
 #labtests table{width:100%;font-size:11px;border-collapse:collapse;margin-top:4px}#labtests td{padding:2px 3px;border-top:1px solid rgba(255,255,255,.1)}
-#labedit label{display:block;font-size:12px;margin:5px 0 0}#labedit input{width:100%;accent-color:#ffd24a}#labedit label b{float:right;font-weight:600}#labedit .sel{margin:4px 0 0;color:#ffd24a}
-#labtune label{display:block;font-size:12px;margin:5px 0 0}#labtune input{width:100%;accent-color:#e0913a}#labtune b{float:right;font-weight:600}#labtune .ch b{color:#ffd24a}
+#labedit label,#labtune label{display:block;font-size:12px;margin:5px 0 0}#labedit input,#labtune input{width:100%;accent-color:#ffd24a}#labedit label b,#labtune b{float:right;font-weight:600}#labedit .sel{margin:2px 0 4px;color:#ffd24a;font-size:15px}#labtune .ch b{color:#ffd24a}
 #labjoy{position:fixed;left:26px;bottom:96px;width:120px;height:120px;border-radius:50%;background:rgba(24,30,26,.45);border:2px solid rgba(255,255,255,.35);z-index:66;display:none;touch-action:none}
 #labjoy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffe2a8;box-shadow:0 2px 6px #0006}
 #labrun{position:fixed;left:166px;bottom:110px;z-index:66;display:none;font:600 15px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 14px;background:rgba(217,96,90,.9);color:#fff;touch-action:none}
 body.labctrl #labjoy,body.labctrl #labrun{display:block}
-#labhelp{display:none;margin-top:8px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}#lab.help #labhelp{display:block}
+#labhelp{display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:62;padding:10px 14px;font-size:12px;line-height:1.6;max-width:520px}body.lab-help #labhelp{display:block}
 #labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
 document.head.appendChild(css);
-const el = document.createElement('div'); el.id = 'lab'; const hud = document.createElement('div'); hud.id = 'labhud'; const mini = document.createElement('button'); mini.id = 'labmin'; mini.textContent = '🧪';
-const B = (id, t) => `<button data-a="${id}">${t}</button>`;
-const TAB = (id, t) => `<button class="tab" data-a="tab:${id}">${t}</button>`;
-el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${B('exit', 'Salir')}</span></h3>
-<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('ajustar', 'Ajustar')}${TAB('medir', 'Medir')}</div>
-<div class="row tbar">${B('pause', '⏸')}${B('step', '⏭')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}${B('sneak', '🤫')}</div>
-<div class="pane" data-p="crear"><div class="row">${B('t:pick', '✋ Elegir y mover')}${B('t:erase', '🗑 Borrar')}</div><div id="labedit"></div>
- <div class="grp">Terreno</div><div class="row">${B('t:p:ramp', 'Rampa')}${B('t:p:wall', 'Muro')}${B('t:p:steps', 'Escalones')}${B('t:p:bumps', 'Baches')}</div>
- <div class="grp">Plantas</div><div class="row">${Object.entries(PLANTS).map(([k, v]) => B('t:pl:' + k, v.n)).join('')}</div>
- <div class="grp">Objetos</div><div class="row">${Object.entries(OBJK).map(([k, v]) => B('t:o:' + k, v.n)).join('')}</div>
- <div class="grp">Criaturas</div><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
- <div class="grp">Diseño</div><div class="row">${B('lay:save', '💾 Guardar')}${B('lay:load', '📂 Cargar')}${B('lay:def', '↺ Por defecto')}${B('clear', 'Vaciar todo')}</div>
- <div class="k" style="font-size:11px">Elige algo y toca el suelo dentro de la valla para ponerlo. Con ✋ tocas una pieza para elegirla, la arrastras para moverla y la estiras con las barras.</div></div>
-<div class="pane" data-p="probar"><div id="labsel" class="k">Toca un ciervo para elegirlo</div>
- <div class="row">${B('ctrl', '🎮 Controlar este ciervo')}</div><div class="k" style="font-size:11px">Teclado: WASD o flechas, Mayús para huir. En pantalla: joystick y botón Correr. La marcha elegida abajo marca la velocidad máxima.</div>
- <div class="grp">Marcha</div><div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
- <div class="grp">Conducta</div><div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
- <div class="grp">Alien</div><div class="row">${B('al:here', 'Al centro')}${B('al:far', 'Al rincón')}</div></div>
-<div class="pane" data-p="ver"><div class="grp">Rayos X</div><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div>
- <div class="grp">Cámara</div><div class="row">${B('free', '🕹 Libre')}${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div>
- <div class="grp">Ángulo</div><div class="row">${B('el:iso', 'Isométrica')}${B('el:low', 'Baja')}${B('el:top', 'Cenital')}</div>
- <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:a', 'Alien')}${B('go:e', 'Lo elegido')}</div>
- <div class="k" style="font-size:11px">Con la cámara libre, arrastra el suelo para moverte</div>
- <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
-<div class="pane" data-p="ajustar"><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan los ciervos. Solo afecta al laboratorio; "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
- <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}${B('tests', '▶ Pasar pruebas')}</div></div>
-<div class="pane" data-p="medir"><div class="grp">En vivo</div><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div>
- <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('atests', '👽 Pruebas del alien')}</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
-<div id="labhelp"><b>Atajos</b><br>P pausa · N un fotograma · 1 2 3 4 velocidad (¼ ½ 1 2)<br>X esqueleto · K choques · G fantasma · Z o Ctrl sigilo del alien<br>L cámara libre · F seguir · V perfil · Esc soltar herramienta<br>Supr quitar lo elegido (pieza, planta, objeto o manada)</div>`;
-document.body.append(el, hud, mini);
-const btn = id => el.querySelector(`[data-a="${id}"]`);
+const B = (id, t, tip) => `<button data-a="${id}"${tip ? ` title="${tip}"` : ''}>${t}</button>`;
+const ICON = { ramp: '⛰️', wall: '🧱', steps: '🪜', bumps: '〰️', alta: '🌾', corta: '🌱', fina: '🍃', espiga: '🌾', helecho: '🌿', llanten: '🥬', trebol: '☘️', flores: '🌼',
+  roca: '🪨', tronco: '🪵', pino: '🌲', arbol: '🌳', arbusto: '🫑', escombros: '🧱', muro: '🏚️', abedul: '🎋', costillar: '🦴', arcos: '🦴', craneo: '💀', huesos: '🦴', coche: '🚗', bloque: '⬜', senal: '🪧', aro: '⭕', postes: '🚧', fawn: '🦌', doe: '🦌', buck: '🦌', herd: '🦌🦌' };
+const CATS = { terr: { i: '⛰️', n: 'Terreno', l: Object.keys(TINFO).map(k => ['p:' + k, TINFO[k].n, ICON[k]]) },
+  plant: { i: '🌿', n: 'Plantas', l: Object.entries(PLANTS).map(([k, v]) => ['pl:' + k, v.n, ICON[k]]) },
+  obj: { i: '🪨', n: 'Objetos', l: Object.entries(OBJK).map(([k, v]) => ['o:' + k, v.n, ICON[k] || '📦']) },
+  crit: { i: '🦌', n: 'Criaturas', l: [['fawn', 'Cría', '🦌'], ['doe', 'Hembra', '🦌'], ['buck', 'Macho', '🦌'], ['herd', 'Manada', '🦌🦌']] } };
+LAB.cat = 'terr'; LAB.q = '';
+const top = document.createElement('div'); top.id = 'labtop'; top.className = 'lp';
+top.innerHTML = `<span class="ttl">🧪 Lab</span>${B('lib', '📚', 'Biblioteca')}${B('ins', '🔍', 'Propiedades')}<span class="sep"></span>
+${B('pause', '⏸', 'Pausa (P)')}${B('step', '⏭', 'Un fotograma (N)')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}<span class="sep"></span>
+${B('t:pick', '✋', 'Elegir y mover (V)')}${B('t:erase', '🗑', 'Borrar (B)')}${B('undo', '↶', 'Deshacer (Ctrl+Z)')}${B('redo', '↷', 'Rehacer (Ctrl+Y)')}<span class="sep"></span>
+${B('cam:spec', '🎥 Espectador', 'Cámara libre: se ve desde todos los ángulos')}${B('cam:game', '🎮 Juego', 'La cámara del juego, como la ve quien juega')}${B('sneak', '🤫', 'Sigilo del alien (Z o Ctrl)')}<span class="sep"></span>
+${B('help', '?', 'Atajos y controles')}${B('exit', 'Salir')}`;
+const lib = document.createElement('div'); lib.id = 'lablib'; lib.className = 'lp';
+lib.innerHTML = `<div class="cats">${Object.entries(CATS).map(([k, c]) => `<button data-a="cat:${k}" title="${c.n}">${c.i}</button>`).join('')}</div>
+<input id="labq" placeholder="Buscar…" autocomplete="off"><div class="grp" id="labcatn"></div><div class="tiles" id="labtiles"></div>
+<div class="k" style="font-size:11px;margin-top:6px">Elige y toca el suelo dentro de la valla. Las plantas y objetos se pueden poner seguidos; Esc suelta la herramienta.</div>
+<div class="grp">Diseño</div><div class="row">${B('lay:save', '💾 Guardar copia')}${B('lay:load', '📂 Cargar copia')}${B('lay:def', '↺ Por defecto')}${B('clear', '🧹 Vaciar')}</div>
+<div class="k" style="font-size:11px">Todo se guarda solo: al volver a entrar sigue como lo dejaste.</div>`;
+const ins = document.createElement('div'); ins.id = 'labins'; ins.className = 'lp';
+ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:dbg', '🧪 Depurar')}</div>
+<div class="pane" data-p="props">
+ <div id="labedit"></div>
+ <div id="labdeer"><div class="grp">Ciervo elegido</div><div id="labsel" class="k"></div>
+  <div class="row">${B('ctrl', '🎮 Controlarlo')}${B('follow', '📌 Seguir')}${B('ed:frame', '🎯 Encuadrar')}${B('sel:none', '✕ Soltar')}</div>
+  <div class="grp">Marcha</div><div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
+  <div class="grp">Conducta</div><div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
+  <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
+ <div id="labscene"></div></div>
+<div class="pane" data-p="dbg">
+ <details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
+ <details open><summary>Medir en vivo</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>
+ <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}</div><div id="labtests"></div></details>
+ <details><summary>Ajustes de los ciervos</summary><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan. "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
+  <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}</div></details></div>`;
+const help = document.createElement('div'); help.id = 'labhelp'; help.className = 'lp';
+help.innerHTML = `<b>Cámara espectador</b> (se ve desde todos los ángulos)<br>
+Arrastrar con el dedo o el ratón: girar alrededor · Botón derecho + arrastrar: girar · Mayús o botón central + arrastrar: desplazar · Rueda o pellizco: acercar<br>
+Botón derecho + WASD: volar (Q baja, E sube, Mayús rápido) · F: encuadrar lo elegido · cubo de vistas abajo: arriba, frente, lado…<br>
+<b>Editar</b> · V elegir y mover · B borrar · Supr quitar lo elegido · Ctrl+D duplicar · Ctrl+Z deshacer · Ctrl+Y rehacer · Esc soltar<br>
+<b>Tiempo</b> · P pausa · N un fotograma · 1 2 3 4 velocidad · <b>Rayos X</b> X esqueleto · K choques · G fantasma<br>
+<b>Alien</b> · toca el suelo para que vaya · WASD o flechas · Z o Ctrl sigilo · C cambia de cámara (espectador / juego)`;
+const cube = document.createElement('div'); cube.id = 'labcube'; cube.className = 'lp'; cube.style.background = 'transparent'; cube.style.boxShadow = 'none';
+cube.innerHTML = `${B('v:top', '⬆', 'Desde arriba')}${B('v:front', 'Fr', 'De frente al alien')}${B('v:iso', '◇', 'Isométrica')}${B('v:left', '◀', 'Lado izquierdo')}${B('v:low', '👁', 'A ras de suelo')}${B('v:right', '▶', 'Lado derecho')}`;
+const hud = document.createElement('div'); hud.id = 'labhud';
+document.body.append(top, lib, ins, help, cube, hud);
+const el = { querySelectorAll: s => document.querySelectorAll(['#labtop', '#lablib', '#labins', '#labcube'].map(p => s.split(',').map(x => p + ' ' + x).join(',')).join(',')) };
+if (innerWidth < 760) document.body.classList.add('lab-nolib', 'lab-noins');
+function renderLib() { const c = CATS[LAB.cat], q = LAB.q.trim().toLowerCase(), list = q ? Object.values(CATS).flatMap(c2 => c2.l) : c.l;
+  document.getElementById('labcatn').textContent = q ? 'Resultados' : c.n;
+  document.getElementById('labtiles').innerHTML = list.filter(([, n]) => !q || n.toLowerCase().includes(q)).map(([t, n, i]) => `<button data-a="t:${t}"><i>${i}</i>${n}</button>`).join('') || '<div class="k">Nada con ese nombre</div>'; syncButtons(); }
+function setPane(p) { LAB.pane = p; ins.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.dataset.p === p)); syncButtons(); }
+/* panel de propiedades: lo elegido; si no hay nada, la lista de la escena (como el "explorador" de los editores) */
+let sceneSig = '';
+function renderInspector(force) { const deer = !!(LAB.sel && ANI.list.includes(LAB.sel)); document.getElementById('labdeer').style.display = deer && !LAB.esel ? '' : 'none';
+  const sc = document.getElementById('labscene'); const show = !LAB.esel && !deer; sc.style.display = show ? '' : 'none'; if (!show) { sceneSig = ''; return; }
+  const sig = LAB.items.length + '|' + ANI.herds.length + '|' + LAB.items.map(i => i.d.k || i.d.t).join(); if (!force && sig === sceneSig) return; sceneSig = sig;
+  const grp = (n, arr) => arr.length ? `<div class="grp">${n} (${arr.length})</div>` + arr.join('') : '';
+  const row = (i, it) => `<div class="it" data-i="${i}"><span>${ICON[it.d.t || it.d.k] || '📦'} ${itName(it)}</span><span class="k">${Math.round(it.d.x)}, ${Math.round(it.d.z)}</span></div>`;
+  const L = LAB.items.map((it, i) => [i, it]).filter(([, it]) => !it.tmp);
+  sc.innerHTML = `<div class="grp">Escena</div><div class="k" style="font-size:11px">Nada elegido. Toca algo en la lista o en el suelo (con ✋).</div>
+   <div class="it" data-al="1"><span>👽 Alien</span><span class="row">${B('al:here', 'Al centro')}${B('follow', '📌')}${B('al:frame', '🎯')}</span></div>`
+   + grp('Terreno', L.filter(([, it]) => it.type === 'terr').map(([i, it]) => row(i, it))) + grp('Plantas', L.filter(([, it]) => it.type === 'plant').map(([i, it]) => row(i, it)))
+   + grp('Objetos', L.filter(([, it]) => it.type === 'obj').map(([i, it]) => row(i, it)))
+   + grp('Manadas', ANI.herds.map((h, i) => `<div class="it" data-h="${i}"><span>🦌 ${h.list.map(a => NAMES[a.kind] || a.kind).join(', ')}</span><span class="k">${h.st}</span></div>`)); }
+document.getElementById('labscene').addEventListener('click', e => { if (e.target.closest('button')) return; const r = e.target.closest('.it'); if (!r) return;
+  if (r.dataset.i != null) { const it = LAB.items[+r.dataset.i]; if (it) { setEsel(it); frameOn(it.d.x, it.d.z, it.type === 'obj' ? 60 : Math.max(it.d.L, it.d.W)); } }
+  else if (r.dataset.h != null) { const h = ANI.herds[+r.dataset.h]; if (h) { select(h.list[0]); frameOn(h.list[0].x, h.list[0].z, 90); } }
+  else if (r.dataset.al) frameOn(P.x, P.y, 50); renderInspector(true); syncButtons(); });
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
-  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)]; else if (a.startsWith('tab:')) on = LAB.tab === a.slice(4); else if (a === 'help') on = el.classList.contains('help');
-  else if (a === 'sneak') on = !!P.sneak; else if (a === 'ctrl') on = !!LAB.ctrl; else if (a === 'free') on = !!LAB.free; else if (a.startsWith('el:')) on = cam.el === { iso: undefined, low: .2, top: 1.45 }[a.slice(3)]; else if (a === 'follow') on = LAB.follow; else if (a === 'side') on = LAB.side; else if (a === 'rec') on = !!REC;
+  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
+  else if (a.startsWith('cat:')) on = LAB.cat === a.slice(4) && !LAB.q; else if (a.startsWith('pt:')) on = LAB.pane === a.slice(3); else if (a === 'help') on = document.body.classList.contains('lab-help');
+  else if (a === 'lib') on = !document.body.classList.contains('lab-nolib'); else if (a === 'ins') on = !document.body.classList.contains('lab-noins');
+  else if (a === 'cam:spec') on = LAB.cam === 'spec'; else if (a === 'cam:game') on = LAB.cam === 'game'; else if (a === 'undo') b.disabled = !UNDO.length; else if (a === 'redo') b.disabled = !REDO.length;
+  else if (a === 'follow') on = SP.follow; else if (a === 'sneak') on = !!P.sneak; else if (a === 'ctrl') on = !!LAB.ctrl; else if (a === 'rec') on = !!REC;
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
-  b.classList.toggle('on', on); }); }
-el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); syncButtons(); return; } if (a === 'ctrl') { setCtrl(!LAB.ctrl && LAB.sel); syncButtons(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  b.classList.toggle('on', on); }); renderInspector(); }
+function act(a, b) {
+  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
+  if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); }
+  else if (a === 'ctrl') setCtrl(!LAB.ctrl && LAB.sel);
+  else if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); } else if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); }
+  else if (a.startsWith('cat:')) { LAB.cat = a.slice(4); LAB.q = ''; document.getElementById('labq').value = ''; renderLib(); }
+  else if (a.startsWith('pt:')) setPane(a.slice(3));
+  else if (a === 'lib' || a === 'ins') document.body.classList.toggle('lab-no' + a);
+  else if (a === 'help') document.body.classList.toggle('lab-help'); else if (a === 'exit') { saveState(); location.href = location.pathname; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
-  else if (a === 'clear') { setLayout({}); refreshSel(); toast('Caja vacía'); }
-  else if (a === 'lay:save') { localStorage.setItem('labLayout', JSON.stringify(getLayout())); toast('Diseño guardado'); }
-  else if (a === 'lay:load') { let L = null; try { L = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} if (L) { setLayout(L); toast('Diseño cargado'); } else toast('No hay diseño guardado'); }
-  else if (a === 'lay:def') { setLayout(DEFAULT()); toast('Diseño por defecto'); }
-  else if (a === 'ed:del' && LAB.esel) delItem(LAB.esel); else if (a === 'ed:none') setEsel(null);
-  else if (a === 'ed:dup' && LAB.esel) { const o = LAB.esel, d = { ...o.d }, [x, z] = o.type === 'obj' ? [d.x + 40, d.z] : wld(d, 0, d.W / 2 + 20); d.x = Math.round(Math.max(-BOX, Math.min(BOX, x))); d.z = Math.round(Math.max(-BOX, Math.min(BOX, z))); if (d.seed) d.seed++; setEsel(addItem(o.type, d)); }
+  else if (a === 'undo') undo(); else if (a === 'redo') redo();
+  else if (a.startsWith('cam:')) setCam(a.slice(4)); else if (a.startsWith('v:')) viewPreset(a.slice(2));
+  else if (a === 'clear') { pushUndo(); setLayout({}); toast('Caja vacía (Ctrl+Z para deshacer)'); }
+  else if (a === 'lay:save') { localStorage.setItem('labLayout', JSON.stringify(getLayout())); toast('Copia guardada'); }
+  else if (a === 'lay:load') { let L = null; try { L = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} if (L) { pushUndo(); setLayout(L); toast('Copia cargada'); } else toast('No hay copia guardada'); }
+  else if (a === 'lay:def') { pushUndo(); setLayout(DEFAULT()); toast('Diseño por defecto'); }
+  else if (a === 'ed:del' && LAB.esel) { pushUndo(); delItem(LAB.esel); } else if (a === 'ed:none') setEsel(null); else if (a === 'sel:none') { LAB.sel = null; if (LAB.ctrl) setCtrl(null); }
+  else if (a === 'ed:frame') { const e = LAB.esel; if (e) frameOn(e.d.x, e.d.z, e.type === 'obj' ? 60 : Math.max(e.d.L, e.d.W)); else if (LAB.sel) frameOn(LAB.sel.x, LAB.sel.z, 90); }
+  else if (a === 'ed:dup' && LAB.esel) dupSel();
   else if (a.startsWith('x:')) { const k = a.slice(2); LAB.xr[k] = !LAB.xr[k]; if (k === 'ghost') for (const d of ANI.list) ghost(d, LAB.xr.ghost); }
   else if (a.startsWith('f:') && LAB.sel) force[a.slice(2)](LAB.sel.h);
-  else if (a === 'free') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; }
-  else if (a.startsWith('el:')) { cam.el = { iso: undefined, low: .2, top: 1.45 }[a.slice(3)]; g.placeCam(); }
-  else if (a.startsWith('go:')) { const k = a.slice(3), e = LAB.esel, [x, z] = k === 'a' ? [P.x, P.y] : k === 'e' && e ? [e.d.x, e.d.z] : [0, 0]; LAB.free = true; LAB.follow = false; cam.x = x; cam.y = z; g.placeCam(); }
-  else if (a === 'follow') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (a === 'side') LAB.side = !LAB.side;
-  else if (a === 'al:here') { P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; } else if (a === 'al:far') { P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; }
+  else if (a === 'follow') { if (LAB.cam !== 'spec') setCam('spec'); SP.follow = !SP.follow; } else if (a === 'al:here') { P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; } else if (a === 'al:frame') frameOn(P.x, P.y, 50);
   else if (a === 'rec') { resetMet(); REC = { t: 10 }; } else if (a === 'mreset') resetMet();
   else if (a === 'copy') { const txt = JSON.stringify(report(), null, 1); navigator.clipboard?.writeText(txt).catch(() => {}); LAB.last = txt; b.textContent = '✔ Copiado'; setTimeout(() => b.textContent = '📋 Copiar informe', 1500); }
-  syncButtons(); });
-mini.onclick = () => { el.style.display = ''; mini.style.display = 'none'; };
+  syncButtons(); }
+for (const p of [top, lib, ins, cube]) { p.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); act(b.dataset.a, b); });
+  ['pointerdown', 'wheel'].forEach(ev => p.addEventListener(ev, e => e.stopPropagation())); }
+document.getElementById('labq').addEventListener('input', e => { LAB.q = e.target.value; renderLib(); });
+document.getElementById('labq').addEventListener('keydown', e => e.stopPropagation());
+function dupSel() { const o = LAB.esel; if (!o) return; pushUndo(); const d = { ...o.d }, [x, z] = o.type === 'obj' ? [d.x + 40, d.z] : wld(d, 0, d.W / 2 + 20); d.x = Math.round(Math.max(-BOX, Math.min(BOX, x))); d.z = Math.round(Math.max(-BOX, Math.min(BOX, z))); if (d.seed) d.seed++; setEsel(addItem(o.type, d)); }
+
+/* ---------- deshacer / rehacer ---------- */
+const UNDO = [], REDO = [];
+function pushUndo() { if (LAB.testing) return; UNDO.push(JSON.stringify(getLayout())); if (UNDO.length > 60) UNDO.shift(); REDO.length = 0; setTimeout(syncButtons); }
+function undo() { if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(JSON.stringify(getLayout())); setLayout(JSON.parse(UNDO.pop())); toast('Deshecho'); syncButtons(); }
+function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(JSON.stringify(getLayout())); setLayout(JSON.parse(REDO.pop())); toast('Rehecho'); syncButtons(); }
+
+/* ---------- cámara espectador: órbita libre alrededor de un punto, desde cualquier ángulo, y vuelo ---------- */
+const SPC = new THREE.PerspectiveCamera(45, 1, 1, 8000); SPC.layers.mask = g.camera.layers.mask;
+const SP = { fx: 0, fy: 0, fz: 0, yaw: .6, pitch: .55, dist: 520, t: null, follow: false };
+const R0r = g.renderer.render.bind(g.renderer); g.renderer.render = (s, c) => { if (LAB.cam === 'spec' && c === g.camera) { SPC.layers.mask = c.layers.mask; c = SPC; } return R0r(s, c); };
+LAB.SP = SP; LAB.SPC = SPC; const activeCam = () => LAB.cam === 'spec' ? SPC : g.camera;
+function setCam(m) { LAB.cam = m; document.body.classList.toggle('labspec', m === 'spec'); LAB.free = m === 'spec';
+  if (m === 'spec') { SP.fx = cam.x; SP.fz = cam.y; SP.fy = labH(cam.x, cam.y); } else { cam.x = P.x; cam.y = P.y; LAB.free = false; g.placeCam(); } syncButtons(); }
+function frameOn(x, z, size) { if (LAB.cam !== 'spec') { LAB.free = true; cam.x = x; cam.y = z; g.placeCam(); return; } SP.t = { fx: x, fy: labH(x, z) + 6, fz: z, dist: Math.max(40, size * 1.6) }; }
+function viewPreset(k) { if (LAB.cam !== 'spec') setCam('spec'); const ay = g.AL.root.rotation.y; const T = { top: [SP.yaw, 1.5], iso: [.785, .62], low: [SP.yaw, .06], front: [ay, .12], left: [ay + Math.PI / 2, .15], right: [ay - Math.PI / 2, .15] }[k];
+  if (k === 'front' || k === 'left' || k === 'right') SP.t = { fx: P.x, fy: (g.AL.ry ?? labH(P.x, P.y)) + 17, fz: P.y, dist: 95, yaw: T[0], pitch: T[1] }; else SP.t = { yaw: T[0], pitch: T[1] }; }
+const KF = new Set(); let rmb = false;
+function specTick(rdt) { if (LAB.cam !== 'spec') return; const dt = Math.min(.05, rdt);
+  if (SP.t) { const k = Math.min(1, dt * 7); for (const q of ['fx', 'fy', 'fz', 'dist', 'pitch']) if (SP.t[q] != null) SP[q] += (SP.t[q] - SP[q]) * k;
+    if (SP.t.yaw != null) { let d = SP.t.yaw - SP.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); SP.yaw += d * k; }
+    if (['fx', 'fz', 'dist', 'pitch'].every(q => SP.t[q] == null || Math.abs(SP.t[q] - SP[q]) < .5) && (SP.t.yaw == null || Math.abs(Math.atan2(Math.sin(SP.t.yaw - SP.yaw), Math.cos(SP.t.yaw - SP.yaw))) < .01)) SP.t = null; }
+  const cp = Math.cos(SP.pitch), dir = new THREE.Vector3(-cp * Math.sin(SP.yaw), -Math.sin(SP.pitch), -cp * Math.cos(SP.yaw)), right = new THREE.Vector3(Math.cos(SP.yaw), 0, -Math.sin(SP.yaw));
+  if (rmb && KF.size) { const sp = Math.max(80, SP.dist * 1.4) * (KF.has('shift') ? 3 : 1) * dt, f = (KF.has('w') ? 1 : 0) - (KF.has('s') ? 1 : 0), r = (KF.has('d') ? 1 : 0) - (KF.has('a') ? 1 : 0), u = (KF.has('e') ? 1 : 0) - (KF.has('q') ? 1 : 0);
+    SP.fx += (dir.x * f + right.x * r) * sp; SP.fy += (dir.y * f + u) * sp; SP.fz += (dir.z * f + right.z * r) * sp; SP.t = null; }
+  if (SP.follow) { const a = LAB.sel && ANI.list.includes(LAB.sel) ? LAB.sel : null, tx = a ? a.x : P.x, tz = a ? a.z : P.y, ty = labH(tx, tz) + 12, k = Math.min(1, dt * 6); SP.fx += (tx - SP.fx) * k; SP.fz += (tz - SP.fz) * k; SP.fy += (ty - SP.fy) * k; }
+  SP.fx = Math.max(-520, Math.min(520, SP.fx)); SP.fz = Math.max(-520, Math.min(520, SP.fz)); SP.dist = Math.max(12, Math.min(2200, SP.dist)); SP.pitch = Math.max(-.35, Math.min(1.55, SP.pitch));
+  SPC.position.set(SP.fx - dir.x * SP.dist, SP.fy - dir.y * SP.dist, SP.fz - dir.z * SP.dist); const gy = labH(SPC.position.x, SPC.position.z) + 4; if (SPC.position.y < gy) SPC.position.y = gy;
+  SPC.lookAt(SP.fx, SP.fy, SP.fz); const r = cv.getBoundingClientRect(); SPC.aspect = r.width / Math.max(1, r.height); SPC.near = Math.max(.5, SP.dist / 400); SPC.updateProjectionMatrix(); SPC.updateMatrixWorld();
+  cam.x = SP.fx; cam.y = SP.fz; }
+/* ratón y dedos: arrastrar gira, botón derecho también (y vuela con WASD), Mayús o botón central desplaza, rueda o pellizco acerca.
+   Un toque sin arrastrar hace lo de siempre: poner, borrar, elegir o mandar al alien */
+const cv = g.renderer.domElement, PTR = new Map(); let gest = null;
+cv.addEventListener('contextmenu', e => { if (LAB.cam === 'spec') e.preventDefault(); });
+cv.addEventListener('wheel', e => { if (LAB.cam !== 'spec') return; e.preventDefault(); e.stopImmediatePropagation(); SP.dist *= Math.exp(e.deltaY * .0012); SP.t = null; }, { capture: true, passive: false });
+cv.addEventListener('pointerdown', ev => { if (LAB.cam !== 'spec' || ev.__syn) return;
+  const p = groundAt(ev); let near = null; if (p) { for (const a of ANI.list) if (Math.hypot(a.x - p.x, a.z - p.z) < 26) near = a; }
+  const passItem = ev.button === 0 && !ev.shiftKey && LAB.tool === 'pick' && p && (near || itemAt(p)); if (passItem && PTR.size === 0) return;
+  ev.stopImmediatePropagation(); ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  PTR.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, b: ev.button, sh: ev.shiftKey, ev });
+  if (ev.button === 2) rmb = true;
+  if (PTR.size === 2) { const [a, b] = [...PTR.values()]; gest = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, moved: true }; } }, { capture: true });
+addEventListener('pointermove', ev => { const q = PTR.get(ev.pointerId); if (!q || LAB.cam !== 'spec') return; const dx = ev.clientX - q.x, dy = ev.clientY - q.y; q.x = ev.clientX; q.y = ev.clientY;
+  if (Math.hypot(q.x - q.x0, q.y - q.y0) > 6) q.moved = true; if (!q.moved) return; SP.t = null;
+  if (PTR.size >= 2 && gest) { const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    SP.dist *= gest.d / Math.max(1, d); pan(cx - gest.cx, cy - gest.cy); gest.d = d; gest.cx = cx; gest.cy = cy; return; }
+  if (q.b === 1 || q.sh) pan(dx, dy); else { SP.yaw -= dx * .006; SP.pitch += dy * .005; } }, true);
+function pan(dx, dy) { const k = SP.dist * .0016, c = Math.cos(SP.yaw), s = Math.sin(SP.yaw); SP.fx += (-dx * c - dy * s) * k; SP.fz += (dx * s - dy * c) * k; }
+const ptrUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (q.b === 2) rmb = false; if (PTR.size < 2) gest = null;
+  if (q.moved || q.b !== 0 || ev.type === 'pointercancel' || gest) return;
+  /* toque: lo mismo que antes (herramienta, ciervo o el alien va al punto) */
+  const e2 = new PointerEvent('pointerdown', { clientX: q.x0, clientY: q.y0, bubbles: true, pointerId: ev.pointerId, button: 0 }); e2.__syn = 1; cv.dispatchEvent(e2);
+  if (!e2.__done) { const p = groundAt(q.ev); if (p && inBox(p)) { P.tx = p.x; P.ty = p.z; P.path = null; P.run = Math.hypot(p.x - P.x, p.z - P.y) > 220 ? 1 : 0; } } };
+addEventListener('pointerup', ptrUp, true); addEventListener('pointercancel', ptrUp, true);
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if (rmb && ['w', 'a', 's', 'd', 'q', 'e', 'shift'].includes(k)) { KF.add(k); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+addEventListener('keyup', e => { KF.delete(e.key.toLowerCase()); }, true);
+addEventListener('blur', () => { KF.clear(); rmb = false; });
+
+/* ---------- autoguardado: al volver a entrar, todo sigue como lo dejaste ---------- */
+let lastSave = '';
+function saveState() { if (LAB.testing) return; const st = { v: 1, layout: getLayout(), al: { x: +P.x.toFixed(1), z: +P.y.toFixed(1), yaw: +(P.yaw || 0).toFixed(3), sneak: !!P.sneak },
+  cam: LAB.cam, sp: { fx: SP.fx, fy: SP.fy, fz: SP.fz, yaw: SP.yaw, pitch: SP.pitch, dist: SP.dist }, ts: LAB.ts, paused: LAB.paused, xr: LAB.xr, tune: g.DTUNE, cat: LAB.cat, pane: LAB.pane,
+  lib: !document.body.classList.contains('lab-nolib'), ins: !document.body.classList.contains('lab-noins') };
+  const s = JSON.stringify(st); if (s === lastSave) return; lastSave = s; try { localStorage.setItem('labState', s); } catch (e) {} }
+addEventListener('pagehide', saveState); document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
 
 /* tocar el suelo: colocar, borrar o elegir; si no, el alien camina como siempre */
-const RC = new THREE.Raycaster(), NDC = new THREE.Vector2(), cv = g.renderer.domElement;
-function groundAt(ev) { const r = cv.getBoundingClientRect(); NDC.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, g.camera); const hit = RC.intersectObject(LAB.ground)[0]; return hit ? hit.point : null; }
+const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
+function groundAt(ev) { const r = cv.getBoundingClientRect(); NDC.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, activeCam()); const hit = RC.intersectObject(LAB.ground)[0]; return hit ? hit.point : null; }
 cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) return; if (!inBox(p)) { ev.stopImmediatePropagation(); ev.preventDefault(); toast('Fuera de la zona de pruebas'); return; }
   let best = null, bd = 1e9; for (const a of ANI.list) { const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < bd) { bd = d; best = a; } }
   const T = LAB.tool;
-  if (!T && !(best && bd < 26)) { if (!LAB.free) return; ev.stopImmediatePropagation(); ev.preventDefault(); let prev = p;
-    const mv = e2 => { const q = groundAt(e2); if (!q) return; cam.x = Math.max(-520, Math.min(520, cam.x + prev.x - q.x)); cam.y = Math.max(-520, Math.min(520, cam.y + prev.z - q.z)); g.placeCam(); prev = groundAt(e2) || q; };
-    const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); }; addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); return; } ev.stopImmediatePropagation(); ev.preventDefault();
+  if (!T && !(best && bd < 26)) return; ev.stopImmediatePropagation(); ev.preventDefault(); ev.__done = 1;
   if (!T) { select(best); return; }
   if (T === 'pick') { if (best && bd < 26) { select(best); return; } const it = itemAt(p); setEsel(it); if (it) dragItem(it, p); return; }
   if (T === 'erase') { const it = itemAt(p), od = it ? (it.type === 'obj' ? Math.hypot(it.d.x - p.x, it.d.z - p.z) : 60) : 1e9;
-    if (best && bd < 30 && bd <= od) delHerd(best.h); else if (it) delItem(it); refreshSel(); return; }
-  const R0 = v => Math.round(v);
+    if (best && bd < 30 && bd <= od) { pushUndo(); delHerd(best.h); } else if (it) { pushUndo(); delItem(it); } refreshSel(); return; }
+  const R0 = v => Math.round(v); if (T !== 'pick') pushUndo();
   if (T.startsWith('p:')) { const t = T.slice(2), D = { ramp: { L: 210, W: 160, H: 29 }, wall: { L: 80, W: 80, H: 30 }, steps: { L: 200, W: 120, H: 5 }, bumps: { L: 200, W: 160, H: 5 } }[t];
     setEsel(addItem('terr', { t, x: R0(p.x), z: R0(p.z), yaw: 0, ...D })); LAB.tool = 'pick'; syncButtons(); toast('Puesta. Arrástrala para moverla y estírala con las barras'); return; }
   if (T.startsWith('pl:')) { setEsel(addItem('plant', { k: T.slice(3), x: R0(p.x), z: R0(p.z), L: 90, W: 90, dens: 1, hs: 1, yaw: 0, seed: 1 + ((Math.random() * 2e9) | 0) })); return; }
   if (T.startsWith('o:')) { const k = T.slice(2); setEsel(addItem('obj', { k, x: R0(p.x), z: R0(p.z), yaw: k === 'tronco' ? Math.atan2(p.x - P.x, p.z - P.y) + Math.PI / 2 : +(Math.random() * 6.28).toFixed(2), s: 1 })); return; }
   const kinds = T === 'herd' ? ['doe', 'doe', 'fawn', 'buck'] : [T]; spawn(kinds, p.x, p.z); }, { capture: true });
+/* un toque repetido por la cámara espectador que no fue para el laboratorio no llega al juego (el alien ya va al punto) */
+cv.addEventListener('pointerdown', ev => { if (ev.__syn) ev.stopImmediatePropagation(); }, { capture: true });
 
 /* arrastrar lo elegido: sigue al dedo (el terreno se recalcula a ratos mientras se mueve) */
 function dragItem(it, p0) { const ox = it.d.x - p0.x, oz = it.d.z - p0.z; let moved = false;
-  const mv = e2 => { const q = groundAt(e2); if (!q) return; moved = true; it.d.x = Math.round(Math.max(-BOX, Math.min(BOX, q.x + ox))); it.d.z = Math.round(Math.max(-BOX, Math.min(BOX, q.z + oz))); editRefresh(it); };
+  const mv = e2 => { const q = groundAt(e2); if (!q) return; if (!moved) pushUndo(); moved = true; it.d.x = Math.round(Math.max(-BOX, Math.min(BOX, q.x + ox))); it.d.z = Math.round(Math.max(-BOX, Math.min(BOX, q.z + oz))); editRefresh(it); };
   const up = () => { removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); if (moved) editRefresh(it, true); }; addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); }
 const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar' : t.startsWith('p:') ? TINFO[t.slice(2)].n : t.startsWith('pl:') ? PLANTS[t.slice(3)].n : t.startsWith('o:') ? OBJK[t.slice(2)].n : (NAMES[t] || (t === 'herd' ? 'Manada' : t));
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
-let sweepT = 0, metT = 0;
+let sweepT = 0, metT = 0, saveT = 3;
 function tick(dt, rdt) { clampBox(); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
   metrics(dt); if (REC) { REC.t -= dt; if (REC.t <= 0) { REC = null; LAB.last = JSON.stringify(report(), null, 1); syncButtons(); } }
   const a = LAB.sel && ANI.list.includes(LAB.sel) ? LAB.sel : null;
-  if (a) { if (LAB.follow) { cam.x += (a.x - cam.x) * Math.min(1, rdt * 8); cam.y += (a.z - cam.y) * Math.min(1, rdt * 8); }
-    if (LAB.side) { cam.taz = a.yaw + Math.PI / 2; } if (LAB.follow || LAB.side) g.placeCam(); }
+  specTick(rdt); if (a && LAB.ctrl && LAB.cam === 'game') { LAB.free = true; cam.x += (a.x - cam.x) * Math.min(1, rdt * 8); cam.y += (a.z - cam.y) * Math.min(1, rdt * 8); g.placeCam(); }
+  saveT -= rdt; if (saveT < 0) { saveT = 2; saveState(); }
   drawXray();
   if (a) { CURVE.push([performance.now(), a.u.legs.map(l => l.j2.rotation.x)]); while (CURVE.length && performance.now() - CURVE[0][0] > 3000) CURVE.shift(); }
   metT -= rdt; if (metT > 0) return; metT = .12;
@@ -373,7 +501,6 @@ function tick(dt, rdt) { clampBox(); ctrlInput(); if (edPend && performance.now(
 }
 
 /* ---------- pestañas ---------- */
-function setTab(t) { LAB.tab = t; el.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === t)); syncButtons(); }
 /* ---------- escenas preparadas (se pueden repetir igual) ---------- */
 let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 function wipe() { while (ANI.herds.length) delHerd(ANI.herds[0]); for (const it of LAB.items.filter(i => i.tmp)) delItem(it); LAB.sel = null; resetMet(); }
@@ -385,12 +512,18 @@ function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; 
   if (k === 'estampida') { for (const [x, z] of [[-300, -100], [0, 60], [120, -120]]) spawn(['doe', 'doe', 'fawn', 'buck'], x, z); setTimeout(() => ANI.herds.forEach(h => force.flee(h)), 400); }
   if (ANI.list[0]) select(ANI.list[0]); toast('Escena: ' + ({ llano: 'manada en el llano', rampas: 'galope por rampas', bosque: 'bosque cerrado', troncos: 'troncos en el camino', estampida: 'estampida', vacio: 'caja vacía' })[k]); syncButtons(); }
 /* ---------- atajos de teclado ---------- */
+let ctrlSolo = false;
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); let hit = true;
+  if (e.key === 'Control') { ctrlSolo = true; e.stopImmediatePropagation(); return; } ctrlSolo = false;
+  if (e.ctrlKey || e.metaKey) { if (k === 'z' && !e.shiftKey) undo(); else if (k === 'y' || (k === 'z' && e.shiftKey)) redo(); else if (k === 'd') dupSel(); else return; e.preventDefault(); e.stopImmediatePropagation(); syncButtons(); return; }
+  if (rmb && 'wasdqe'.includes(k)) return;
   if (k === 'p') LAB.paused = !LAB.paused; else if (k === 'n') { LAB.paused = true; LAB.stepN++; } else if ('1234'.includes(k) && k.length === 1) { LAB.ts = [.25, .5, 1, 2][+k - 1]; LAB.paused = false; }
   else if (k === 'x') LAB.xr.bones = !LAB.xr.bones; else if (k === 'k') LAB.xr.col = !LAB.xr.col; else if (k === 'g') LAB.xr.ghost = !LAB.xr.ghost;
-  else if (k === 'l') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; } else if (k === 'f') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (k === 'v') LAB.side = !LAB.side; else if (k === 'escape') LAB.tool = null;
-  else if ((k === 'delete' || k === 'backspace') && (LAB.esel || LAB.sel)) { if (LAB.esel) delItem(LAB.esel); else { delHerd(LAB.sel.h); refreshSel(); } } else hit = false;
-  if (hit) { e.preventDefault(); e.stopPropagation(); syncButtons(); } }, true);
+  else if (k === 'f') act('ed:frame'); else if (k === 'v') LAB.tool = 'pick'; else if (k === 'b') LAB.tool = 'erase'; else if (k === 'c') setCam(LAB.cam === 'spec' ? 'game' : 'spec'); else if (k === 'escape') { LAB.tool = null; document.body.classList.remove('lab-help'); }
+  else if ((k === 'delete' || k === 'backspace') && (LAB.esel || LAB.sel)) { pushUndo(); if (LAB.esel) delItem(LAB.esel); else { delHerd(LAB.sel.h); refreshSel(); } } else hit = false;
+  if (hit) { e.preventDefault(); e.stopImmediatePropagation(); syncButtons(); } }, true);
+/* Ctrl solo (sin otra tecla) sigue siendo el sigilo; Ctrl+Z, Ctrl+Y y Ctrl+D no lo tocan */
+addEventListener('keyup', e => { if (e.key === 'Control' && ctrlSolo) { ctrlSolo = false; P.sneak = !P.sneak; syncButtons(); } }, true);
 /* ---------- pruebas automáticas: cada escena con límites de aprobado ---------- */
 const LIM = { tiron: 3, desliz: 3, error: 1, choque: 0, fuera: 0 };
 async function runTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const saved = getLayout(), res = []; setLayout(DEFAULT(), true);
@@ -444,7 +577,7 @@ function buildTune() { const box = document.getElementById('labtune'); box.inner
 document.getElementById('labtune').addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; g.DTUNE[k] = +e.target.value; const l = e.target.parentElement; l.querySelector('b').textContent = g.DTUNE[k]; l.classList.toggle('ch', g.DTUNE[k] !== TDEF[k]); });
 ['pointerdown', 'keydown'].forEach(ev => document.getElementById('labtune').addEventListener(ev, e => e.stopPropagation()));
 buildTune();
-{ const ed = document.getElementById('labedit'); ['pointerdown', 'keydown'].forEach(ev => ed.addEventListener(ev, e => e.stopPropagation()));
+{ const ed = document.getElementById('labedit'); ['pointerdown', 'keydown'].forEach(ev => ed.addEventListener(ev, e => { e.stopPropagation(); if (e.target.matches && e.target.matches('input[type=range]')) pushUndo(); }));
   const upd = (e, fin) => { const k = e.target.dataset.e, it = LAB.esel; if (!k || !it) return; const v = +e.target.value; if (k === 'yaw') it.d.yaw = v / D2R; else it.d[k] = v;
     e.target.parentElement.querySelector('b').textContent = v.toFixed(+e.target.step < 1 ? 2 : 0); const sb = ed.querySelector('.sel b'); if (sb) sb.textContent = itName(it); editRefresh(it, fin); };
   ed.addEventListener('input', e => upd(e)); ed.addEventListener('change', e => upd(e, true)); }
@@ -461,12 +594,19 @@ addEventListener('keydown', e => { if (!LAB.ctrl) return; const k = e.key.toLowe
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (KEYS.delete(k) && LAB.ctrl) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 function setCtrl(a) { if (LAB.ctrl) { const h = LAB.ctrl.h; h.ctrl = null; h.toSpot = false; h.pi = h.path.length; } LAB.ctrl = null; document.body.classList.remove('labctrl');
   if (!a) return; const h = a.h; if (h.list[0] !== a) { const old = h.list[0]; h.list = [a, ...h.list.filter(x => x !== a)]; old.gap = old.kind === 'fawn' ? 48 : 64; a.gap = 0; h.trail = [[a.x, a.z]]; }
-  h.ctrl = { x: 0, z: 0, m: 0, run: false }; LAB.ctrl = a; LAB.follow = true; LAB.free = false; P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; document.body.classList.add('labctrl'); toast('Controlas a ' + (NAMES[a.kind] || 'un ciervo').toLowerCase()); }
+  h.ctrl = { x: 0, z: 0, m: 0, run: false }; LAB.ctrl = a; if (LAB.cam === 'spec') SP.follow = true; P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; document.body.classList.add('labctrl'); toast('Controlas a ' + (NAMES[a.kind] || 'un ciervo').toLowerCase()); }
 function ctrlInput() { const a = LAB.ctrl; if (!a) return; if (!ANI.list.includes(a)) { setCtrl(null); return; } const K = k => KEYS.has(k);
   let ix = JOY.x + (K('d') || K('arrowright') ? 1 : 0) - (K('a') || K('arrowleft') ? 1 : 0), iy = JOY.y + (K('w') || K('arrowup') ? 1 : 0) - (K('s') || K('arrowdown') ? 1 : 0); const m = Math.min(1, Math.hypot(ix, iy));
   const az = cam.az, fx = -Math.sin(az), fz = -Math.cos(az), rx = Math.cos(az), rz = -Math.sin(az); let wx = rx * ix + fx * iy, wz = rz * ix + fz * iy; const l = Math.hypot(wx, wz) || 1;
   a.h.ctrl = { x: wx / l, z: wz / l, m, run: JOY.run || K('shift') }; }
-setTab('crear');
-{ let L0 = null; try { L0 = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} setLayout(L0 || DEFAULT()); if (ANI.list[0]) select(ANI.list[0]); }
+/* al entrar: lo que dejaste (diseño, manadas, alien, cámara, paneles y ajustes); si no hay nada, el diseño por defecto */
+{ let st = null; try { st = JSON.parse(localStorage.getItem('labState') || 'null'); } catch (e) {}
+  let L0 = st && st.layout; if (!L0) { try { L0 = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} }
+  if (st && st.tune) { Object.assign(g.DTUNE, st.tune); buildTune(); }
+  setLayout(L0 || DEFAULT());
+  if (st) { if (st.al) { P.x = P.tx = st.al.x; P.y = P.ty = st.al.z; P.yaw = P.tyaw = st.al.yaw; P.sneak = !!st.al.sneak; } if (st.sp) Object.assign(SP, st.sp); LAB.ts = st.ts || 1; /* siempre arranca en marcha: en pausa los pies no se colocan y las piernas se estiran */ if (st.xr) Object.assign(LAB.xr, st.xr);
+    if (st.cat) LAB.cat = st.cat; document.body.classList.toggle('lab-nolib', st.lib === false); document.body.classList.toggle('lab-noins', st.ins === false); }
+  setCam(st && st.cam === 'game' ? 'game' : 'spec'); if (st && st.sp) Object.assign(SP, st.sp); else SP.t = { fx: 0, fy: 0, fz: 0, dist: 820, pitch: .7, yaw: .6 };
+  setPane(st && st.pane || 'props'); renderLib(); if (ANI.list[0] && !st) select(ANI.list[0]); }
 syncButtons();
 console.log('[Laboratorio] listo');
