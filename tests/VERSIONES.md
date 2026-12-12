@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v127 | b5275f0 | Sigilo (informe alien 3): sospecha que crece con la distancia percibida y la visión de la guía, huida posible aunque el alien esté muy cerca, alerta sin parpadeos, calibración (sigilo ~100 de alerta), hierba alta del mundo real esconde, tecla Z o Ctrl (Q giraba la cámara), joystick suave = sigilo, pasos de sigilo largos |
+| v126 | 23e35e0 | Registro de versiones |
 | v126 | 6d420f4 | Alien: al borde de una caída alta se echa atrás y abre los brazos un momento (duda) |
 | v125 | b37ff5a | Registro de versiones |
 | v125 | 9354bde | Laboratorio: zona de hierba alta con la hierba del mundo |
