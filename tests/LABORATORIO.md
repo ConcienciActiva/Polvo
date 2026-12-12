@@ -88,6 +88,15 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - La cámara le sigue y el alien se aparta al rincón.
 - Al soltar, la manada vuelve sola a su circuito.
 
+## Tanda 6 (v120): escalar y pies fijos
+- Zona nueva **Muros** (Ver → Ir a → Muros), con tres alturas seguidas y caída por detrás:
+  - escalón alto (12): sube de una zancada;
+  - borde (+28): se encarama, con las manos en el borde, el cuerpo sobre él y las rodillas recogidas;
+  - muro (+60): trepa mano sobre mano con los pies en la pared y al llegar arriba se encarama.
+- Caída con gravedad y aterrizaje con peso: se agacha y levanta polvo.
+- El alien tiene pies fijos al suelo mientras apoyan, así no patinan al frenar ni al parar.
+- Los ciervos no suben muros: los rodean.
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
