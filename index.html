@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v90</div>
+  <div id="verv">v91</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -976,9 +976,10 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){const u=ph/(2*Math.PI)+(s>0?0:.5),lz=foot(u,G)[0]*w,lx=s*5.5,wx=P.x+(lx*tc+lz*ts)*RS,wz=P.y+(-lx*ts+lz*tc)*RS;GD[i]=Math.max(-7,Math.min(12,(hgt(wx,wz)+stoneH(wx,wz)-h0)/RS))*(1-SL);}
   if(!A.gd)A.gd=[0,0];for(let i=0;i<2;i++)A.gd[i]+=(GD[i]-A.gd[i])*Math.min(1,Math.max(0,t-(A.lt??t))*14||1);
-  const drop=hipH-22.5+lift+Math.min(0,A.gd[0],A.gd[1])*.85;
+  /* agachado en cuesta, el pie de arriba no puede quedar por encima de la cadera (la rodilla se doblaba al revés): la cadera sube lo necesario */
+  const dB=hipH-22.5+lift,drop=dB+Math.min(0,A.gd[0],A.gd[1])*.85+Math.max(0,Math.max(A.gd[0],A.gd[1])-Math.max(0,dB+22.5-ANK-8))*(1-SL);
   const leg=[];for(const s of[1,-1]){const u=ph/(2*Math.PI)+(s>0?0:.5),f=foot(u,G),z=f[0]*w,y=f[1]*w*(1-.7*(P.duck||0)),pt=f[2]*w*(1-.5*(P.duck||0));(A.fh||(A.fh=[0,0]))[s>0?0:1]=y;
-    const dY=ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
+    const dY=Math.min(-.5,ANK+y+lift+A.gd[s>0?0:1]-(22.5+drop)),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.atan2(z,-dY),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,al,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
   const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
@@ -1065,9 +1066,12 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const D=hd.clone().sub(sh);let dl=D.length();const R=ARM1+ARM2-.15;if(dl>R){hd.copy(sh).addScaledVector(D,R/dl);dl=R;}
      if(dl>1e-3){const u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=el.clone().sub(sh);po.addScaledVector(u,-po.dot(u));
       if(po.lengthSq()<1e-6)po.set(0,-1,0).addScaledVector(u,-u.y);po.normalize();
-    /* el plano del codo gira como mucho ~7 rad/s: así el codo no da un vuelco de 30° por fotograma cuando el IK y la pose de reposo apuntan a lados distintos */
+    /* el codo no se mete en la mochila: si caería dentro, el plano del codo se abre hacia fuera (antes del suavizado, así sale poco a poco) */
+    {const inPack=q=>Math.abs(q.x)<14.2&&q.z<-7.4&&q.y>30&&q.y<57;if(inPack(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh))){const po2=V(s,0,.25);po2.addScaledVector(u,-po2.dot(u)).normalize();
+      for(const k of[.25,.5,.75,1]){const pk=po.clone().lerp(po2,k).normalize();if(!inPack(sh.clone().addScaledVector(u,ea).addScaledVector(pk,eh))||k===1){po.copy(pk);break;}}}}
+    /* el plano del codo gira como mucho ~13 rad/s: así el codo no da un vuelco de 30° por fotograma cuando el IK y la pose de reposo apuntan a lados distintos */
     {const PS=A.poleS||(A.poleS=[]),PT=A.poleT||(A.poleT=[]),pd=PS[i],pdt=Math.min(.1,Math.max(0,t-(PT[i]??t)));PT[i]=t;
-     if(pd&&pdt>0){pd.addScaledVector(u,-pd.dot(u));if(pd.lengthSq()>1e-6){pd.normalize();const c=Math.max(-1,Math.min(1,pd.dot(po))),ang=Math.acos(c),mx=pdt*7;
+     if(pd&&pdt>0){pd.addScaledVector(u,-pd.dot(u));if(pd.lengthSq()>1e-6){pd.normalize();const c=Math.max(-1,Math.min(1,pd.dot(po))),ang=Math.acos(c),mx=pdt*13;
        if(ang>mx&&ang<3.1){const k=mx/ang,sa=Math.sin(ang);po.multiplyScalar(Math.sin(k*ang)/sa).addScaledVector(pd,Math.sin((1-k)*ang)/sa).normalize();}}}
      PS[i]=po.clone();}el.copy(sh).addScaledVector(u,ea).addScaledVector(po,eh);}}
     (A.armJ||(A.armJ=[]))[i]={sh:sh.clone(),el:el.clone(),hd:hd.clone(),tip:hd.clone().addScaledVector(d2,2.4)};
