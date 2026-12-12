@@ -2,7 +2,7 @@
 (() => {
   const g = window.__game, A = g.AL, V3 = A.root.position.constructor;
   const straps = [], arms = [];
-  A.UB.traverse(o => { if (!o.isMesh || o.material.side === 1) return; const u = o.geometry.userData; if (u && u.nSeg === 48 && u.nRad === 14) straps.push(o); if (A.arms.includes(o.geometry)) arms.push(o); });
+  A.UB.traverse(o => { if (!o.isMesh || o.material.side === 1) return; const u = o.geometry.userData; if (u && (u.nSeg === 48 || u.nSeg === 72) && u.nRad === 14) straps.push(o); if (A.arms.includes(o.geometry)) arms.push(o); });
   const W = m => { m.updateMatrixWorld(true); m.geometry.computeVertexNormals(); const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, e = m.matrixWorld.elements, Pp = [], Nn = [];
     for (let i = 0; i < p.count; i++) { Pp.push(new V3().fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)); const x = n.getX(i), y = n.getY(i), z = n.getZ(i); Nn.push(new V3(e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z).normalize()); } return { P: Pp, N: Nn }; };
   const pen = (S, B, out) => { for (const v of S.P) { let best = 1e9, bi = -1; for (let i = 0; i < B.P.length; i++) { const d = v.distanceToSquared(B.P[i]); if (d < best) { best = d; bi = i; } }
