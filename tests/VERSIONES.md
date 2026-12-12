@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v126 | 6d420f4 | Alien: al borde de una caída alta se echa atrás y abre los brazos un momento (duda) |
+| v125 | b37ff5a | Registro de versiones |
 | v125 | 9354bde | Laboratorio: zona de hierba alta con la hierba del mundo |
 | v124 | 51980cc | Registro de versiones |
 | v124 | 394899b | Alien (informe alien 2): el cuerpo no atraviesa muros, trepa de frente aunque llegue en diagonal, se para al borde de caídas altas andando, pose de caída, cámara a la altura real del cuerpo, transiciones de escalada más suaves |
