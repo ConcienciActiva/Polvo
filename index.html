@@ -135,13 +135,13 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v107</div>
+  <div id="verv">v108</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
   <div id="ctlt"></div>
   <div id="start" class="cp"><div class="cpc stc"><div class="stt">Polvo de otro cielo</div><div class="sts">Tienes una partida guardada</div><div id="stinfo"></div>
-    <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button></div></div>
+    <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button><button class="cpb2 stb" id="stl" onclick="location.href='?lab'">🧪 Laboratorio</button></div></div>
   <div id="cua" class="cp" role="dialog" aria-label="Cuaderno"><div class="cpc"><div class="cph"><b>📓 Cuaderno de campo</b><button class="cpx" aria-label="Cerrar">✕</button></div>
     <div class="cuap"><div class="cuabar"><i id="cuapb"></i></div><span id="cuapt"></span></div>
     <div class="cuat"><button data-t="l" class="on">Lugares</button><button data-t="h">Hallazgos</button></div><div id="cual"></div></div></div>
@@ -314,7 +314,7 @@ function ctex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColor
 const WS=4.5,WALK=760;
 const pathZ=x=>57+38*Math.sin(x*.0042)+16*Math.sin(x*.011+1),pathW=x=>62+12*Math.sin(x*.013+.5);
 const sst=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
-function hgt(x,z){let h=16*Math.sin(x*.0042+1.3)*Math.cos(z*.0051-.4)+9*Math.sin(x*.011+z*.008)+4*Math.sin(x*.027-z*.021+2);
+function hgt(x,z){if(window.__labH)return window.__labH(x,z);let h=16*Math.sin(x*.0042+1.3)*Math.cos(z*.0051-.4)+9*Math.sin(x*.011+z*.008)+4*Math.sin(x*.027-z*.021+2);
   h+=26*sst(-.2,.2,Math.sin(x*.0021+z*.0029+.7))-13;               // desniveles: lomas y escalones suaves
   const dz=Math.abs(z-pathZ(x)),w=pathW(x),k=1-sst(w,w+45,dz);     // el camino va algo hundido y con baches
   h-=k*(7+2.5*Math.sin(x*.06)*Math.sin(z*.08));
@@ -1650,12 +1650,12 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
 const deerR=a=>a.s*3.3,dC=a=>{const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),k=a.s*4.3,c=[[a.x+fx*k,a.z+fz*k],[a.x,a.z],[a.x-fx*k,a.z-fz*k]];if(a.hp)c.push(a.hp);return c;};
 function herdSpawn(o){if(!DNAV.b)dnavBuild();let path,st;if(o){path=o.path;st=path&&path[0];}else{const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
   st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520));const gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));path=dPath(st[0],st[1],gl[0],gl[1]);}if(!path||path.length<2)return false;
-  const n=o?3+((aq()*3)|0):2+((aq()*4)|0),kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');
+  const n=o?3+((aq()*3)|0):2+((aq()*4)|0);let kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');if(o&&o.kinds)kinds=o.kinds.slice();
   const h={list:[],path,pi:1,st:'walk',prev:'walk',t:0,stT:0,trail:[],grazed:0,len:0};const d0=Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]);
   let back=0;kinds.forEach((k,i)=>{const{g,s}=deer(k);scene.add(g);const gap=i===0?0:k==='fawn'?48:64;back+=gap;let x=st[0]-Math.sin(d0)*back,z=st[1]-Math.cos(d0)*back;if(!dFreeW(x,z)){x=st[0];z=st[1];}
     const a={m:g,u:g.userData,kind:k,s,x,z,yaw:d0,sp:0,yr:0,ph:aq(),gw:[1,0,0],pitch:0,roll:0,nk:.5,hpitch:-.4,look:0,lookT:0,earC:AQ(0,2),earK:0,earI:0,earV:0,tf:AQ(0,4),tl:.15,gz:0,al:0,stomp:0,flee:0,t:0,h,gap,ax:x,az:z,wt:0};
     h.list.push(a);ANI.list.push(a);});
-  for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);h.home=o?o.home:null;ANI.herds.push(h);return h;}
+  for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);h.home=o?o.home:null;if(h.home)h.grazed=1;ANI.herds.push(h);return h;}
 /* territorios: cada manada vive en su zona — querencia (donde descansa, lejos de la senda) y comederos unidos por trochas fijas que rodean todo obstáculo; cruzan la senda para ir al comedero del otro lado */
 function homeBuild(){const out=[],free=(x,z)=>Math.hypot(x,z)<1080&&[[0,0],[34,0],[-34,0],[0,34],[0,-34]].every(([dx,dz])=>dFreeW(x+dx,z+dz))&&Math.abs(z-pathZ(x))>pathW(x)+50;
   for(const[cx0,side]of[[-740,1],[-60,-1],[660,1]])for(let tr=0;tr<60;tr++){const cx=cx0+AQ(-130,130),pz=pathZ(cx);
@@ -1687,13 +1687,13 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
   /* la guía no deja a nadie atrás: si la fila se estira, afloja */
   let lag=0,acc=0;for(let i=1;i<h.list.length;i++){acc+=h.list[i].gap*(h.st==='flee'?1.25:1);lag=Math.max(lag,Math.hypot(h.list[i].x-L.x,h.list[i].z-L.z)-acc);}
   const wait=Math.max(h.st==='flee'?.72:.55,Math.min(1,1.2-lag/(h.st==='flee'?90:120)));
-  const vMax=(h.st==='flee'?100:h.st==='calm'?40:16)*wait,still=h.st==='graze'||h.st==='alert';
+  const vMax=(h.fv!=null&&h.st!=='graze'&&h.st!=='alert'?h.fv:(h.st==='flee'?100:h.st==='calm'?40:16)*wait),still=h.st==='graze'||h.st==='alert';
   /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
   if(h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
-    if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */const sp=H.spots[H.tgt];h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}
+    if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */const sp=H.spots[H.tgt];if(!H.loop){h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));}h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}
     else{/* tras huir vuelve a su zona, al sitio más cercano */let j=0,bd=1e9;H.spots.forEach((p,k)=>{const d=Math.hypot(p.x-L.x,p.z-L.z);if(d<bd){bd=d;j=k;}});const q=dPath(L.x,L.z,H.spots[j].x,H.spots[j].z);if(q&&q.length>1){h.path=q;h.pi=1;H.tgt=j;h.toSpot=true;}else{h.path=[[L.x,L.z],[H.spots[j].x,H.spots[j].z]];h.pi=1;H.tgt=j;h.toSpot=true;}}}
   if(h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
-  {const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<(h.st==='flee'?34:22))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
+  {const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<Math.max(h.st==='flee'?34:22,L.sp*.7))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
   const lp=h.trail[h.trail.length-1];const step=Math.hypot(L.x-lp[0],L.z-lp[1]);if(step>4){h.trail.push([L.x,L.z]);h.len+=step;if(h.trail.length>500)h.trail.shift();}
   /* las demás: cada una apunta a un punto del rastro de la guía, a su distancia en la fila, un poco a un lado si hay sitio */
   let need=0;for(let i=1;i<h.list.length;i++){const a=h.list[i];need+=a.gap*(h.st==='flee'?1.25:1);
@@ -2243,7 +2243,8 @@ function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tc
 function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+window.__game={camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,get S(){return S;}};
+if(new URLSearchParams(location.search).has('lab'))import('./lab.js?v='+(document.getElementById('verv')||{}).textContent);
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 /* ---------- sonido: todo generado aquí, sin archivos ---------- */
@@ -2389,24 +2390,24 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
-function startMenu(){const d=saveInfo();if(!d){SAVE.ready=true;return;}const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);
+function startMenu(){if(new URLSearchParams(location.search).has('lab'))return;const d=saveInfo();if(!d){/* sin partida: menú corto (empezar o laboratorio) */$('stc').textContent='▶ Empezar';$('stc').dataset.fresh=1;$('stn').style.display='none';document.querySelector('#start .sts').textContent='Un mundo por descubrir';$('start').classList.add('on');return;}const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);
   $('stinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}% explorado</span><span>🎒 ${n} ${n===1?'cosa':'cosas'}</span>${min?`<span>⏱ ${min} min jugados</span>`:''}`;
   $('start').classList.add('on');}
 function startClose(){$('start').classList.remove('on');SAVE.ready=true;}
-$('stc').addEventListener('click',e=>{e.stopPropagation();loadGame();startClose();setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},300);});
+$('stc').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarget.dataset.fresh){startClose();return;}loadGame();startClose();setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},300);});
 $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3500);return;}
   try{localStorage.removeItem(SAVE.k);}catch(_){}startClose();saveGame(0);});
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){const rdt=(now-last)/1000;const dt=P.freeze?0:Math.min(.05,rdt);last=now;t+=dt;saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
+function frame(now){const rdt=(now-last)/1000;let dt=P.freeze?0:Math.min(.05,rdt);const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
   move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
   if(rot&&rot.done&&!rot.spun&&performance.now()-rot.ts>=SPIN.HOLD*1000)rot.spun=1;SPIN.touch=rot&&rot.spun?(rot.sd||0):0;
   {const sd=spinDir();if(sd){cam.taz+=sd*SPIN.speed*Math.min(dt,.05);cam.az+=(cam.taz-cam.az)*Math.min(1,dt*14);}}
-  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);
+  cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);if(LB)LB.tick(dt,rdt);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
   fadeStep(dt);grassStep(t,dt);poseAlien();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}

@@ -1,0 +1,222 @@
+// ============================================================
+//  LABORATORIO — banco de pruebas dentro del mismo motor del juego
+//  Se abre con ?lab (o desde el menú). No guarda partida.
+//  Piezas (como en los estudios):
+//    1. Mapa de pruebas ("gym"): llano, rampas 10/20/30°, escalones, baches, cuadrícula de 40 u
+//    2. Colocar / borrar (spawner): crías, hembras, machos, manadas, rocas, árboles, troncos
+//    3. Control de tiempo: pausa, ¼ ½ 1 2×, avance de 1 fotograma
+//    4. Rayos X (debug draw): esqueleto, objetivos de pezuña, zonas de choque, cuerpo fantasma
+//    5. Forzar comportamiento: paso / trote / galope / libre, pastar, alerta, huir, pisotón
+//    6. Telemetría: fps, ms, marcha, fases de pata, ángulos, curvas, métricas y captura JSON
+// ============================================================
+const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
+const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* ---------- 1. terreno de pruebas ---------- */
+const RAMPS = [{ x0: -360, x1: -150, deg: 10 }, { x0: -105, x1: 105, deg: 20 }, { x0: 150, x1: 360, deg: 30 }];
+function labH(x, z) {
+  let h = 0;
+  if (z > 165 && z < 325) { const fz = sst(165, 182, z) * (1 - sst(308, 325, z));
+    for (const r of RAMPS) if (x > r.x0 && x < r.x1) { const a = (r.x1 - r.x0 - 50) / 2; h += Math.min(x - r.x0, r.x1 - x, a) * Math.tan(r.deg / D2R) * fz; } }
+  if (z < -165 && z > -325) { const fz = sst(-325, -308, z) * (1 - sst(-182, -165, z));
+    if (x > -360 && x < -60) { const d = Math.min(x + 360, -60 - x); h += Math.floor(d / 30) * 5 * (fz > .5 ? 1 : 0); }
+    if (x > 60 && x < 360) h += 5 * Math.sin(x * .09) * Math.sin(z * .1) * fz * sst(60, 80, x) * (1 - sst(340, 360, x)); }
+  const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6;
+  return h;
+}
+const LAB = window.__lab = {
+  ts: 1, paused: false, stepN: 0, sel: null, follow: false, side: false, tool: null,
+  xr: { bones: true, feet: true, col: false, ghost: false }, objs: [], fps: 60, ms: 16,
+  time(dt) { if (this.stepN > 0) { this.stepN--; return 1 / 60; } return this.paused ? 0 : dt * this.ts; },
+  tick(dt, rdt) { tick(dt, rdt); }
+};
+
+/* ---------- vaciar el mundo y montar el gimnasio ---------- */
+for (const h of ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
+ANI.herds.length = 0; ANI.list.length = 0; ANI.home = []; ANI.cd = 1e9;
+const KEEP = new Set();
+const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
+hideWorld();
+g.OBJ.splice(0); g.DNAV.b = null; window.__labH = labH;
+document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
+const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none';
+P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
+
+{ // suelo con cuadrícula y tintes por zona
+  const N = 220, geo = new THREE.PlaneGeometry(960, 960, N, N); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = labH(x, z); pos.setY(i, y);
+    const chk = ((Math.floor(x / 40) + Math.floor(z / 40)) & 1) ? .93 : 1, line = (Math.abs(x % 40) < 1.6 || Math.abs(z % 40) < 1.6) ? .82 : 1;
+    let base = 0x9fc27e; if (z > 165 && z < 325 && Math.abs(x) < 365) base = 0xc9b98a; else if (z < -165 && z > -325 && x < -55 && x > -365) base = 0xb5b0a4; else if (z < -165 && z > -325 && x > 55 && x < 365) base = 0xa7a774;
+    c.setHex(base).multiplyScalar(chk * line * (1 + Math.min(.25, y * .004))); col.set([c.r, c.g, c.b], i * 3); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; g.scene.add(m); KEEP.add(m); LAB.ground = m;
+  const label = (txt, x, z) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d');
+    q.fillStyle = 'rgba(30,40,30,.55)'; q.beginPath(); q.roundRect(4, 8, 248, 48, 14); q.fill(); q.fillStyle = '#fff'; q.font = '600 30px Fredoka, sans-serif'; q.textAlign = 'center'; q.fillText(txt, 128, 43);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(64, 16, 1); sp.position.set(x, labH(x, z) + 40, z); g.scene.add(sp); KEEP.add(sp); };
+  RAMPS.forEach(r => label('Rampa ' + r.deg + '°', (r.x0 + r.x1) / 2, 150)); label('Escalones 5 u', -210, -150); label('Baches', 210, -150); label('Llano', 0, 40);
+}
+
+/* ---------- circuito: los ciervos dan vueltas pasando por rampas, escalones y baches ---------- */
+const SPOTS = [[-400, 245], [400, 245], [400, -245], [-400, -245]].map(([x, z]) => ({ x, z }));
+let LEGS = null;
+const legs = () => { if (!LEGS) LEGS = SPOTS.map((p, i) => { const q = SPOTS[(i + 1) % SPOTS.length]; return straightOrNav(p.x, p.z, q.x, q.z); }); return LEGS; };
+// ruta: la navegación de ciervos del juego no está expuesta como tal; usamos puntos cada 40 u que rodean obstáculos sencillos
+function straightOrNav(ax, az, bx, bz) { const out = [], n = Math.max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / 40));
+  for (let i = 0; i <= n; i++) { let x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
+    for (const o of g.OBJ) { const dx = x - o.x, dz = z - o.y, d = Math.hypot(dx, dz), rr = o.r + 30; if (d < rr) { const k = d > .1 ? rr / d : 1; x = o.x + dx * k; z = o.y + dz * k + (d > .1 ? 0 : rr); } }
+    out.push([x, z]); } return out; }
+function nearestSpot(x, z) { let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } }); return j; }
+function spawn(kinds, x, z) { const j = nearestSpot(x, z), path = straightOrNav(x, z, SPOTS[j].x, SPOTS[j].z);
+  const home = { spots: SPOTS, legs: legs(), tgt: j, loop: 1 }; const h = g.aniSpawn({ path, home, kinds }); if (!h) return null; h.toSpot = true; select(h.list[0]); return h; }
+function rebuildRoutes() { LEGS = null; const L = legs(); for (const h of ANI.herds) if (h.home) h.home.legs = L; }
+
+/* ---------- obstáculos ---------- */
+const MAT = { rock: new THREE.MeshLambertMaterial({ color: 0x8d8a86, flatShading: true }), bark: new THREE.MeshLambertMaterial({ color: 0x6b4a33 }), leaf: new THREE.MeshLambertMaterial({ color: 0x4f8a45, flatShading: true }) };
+function addObj(kind, x, z, yaw = 0) { const grp = new THREE.Group(), y = labH(x, z), circles = [];
+  if (kind === 'rock') { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(18, 0), MAT.rock); m.scale.set(1, .7, 1); m.position.y = 6; grp.add(m); circles.push([0, 0, 18]); }
+  if (kind === 'tree') { const t = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 60, 7), MAT.bark); t.position.y = 30; const c = new THREE.Mesh(new THREE.ConeGeometry(28, 60, 7), MAT.leaf); c.position.y = 75; grp.add(t, c); circles.push([0, 0, 8]); }
+  if (kind === 'log') { const t = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 80, 8), MAT.bark); t.rotation.z = Math.PI / 2; t.position.y = 5; grp.add(t); for (let i = -2; i <= 2; i++) circles.push([i * 17, 0, 8]); }
+  grp.position.set(x, y, z); grp.rotation.y = yaw; g.scene.add(grp); KEEP.add(grp);
+  const ob = { kind, grp, parts: [] };
+  for (const [cx, cz, r] of circles) { const wx = x + cx * Math.cos(yaw), wz = z - cx * Math.sin(yaw); const o = { x: wx, y: wz, r, lab: 1, m: grp }; g.OBJ.push(o); ob.parts.push(o); }
+  LAB.objs.push(ob); g.DNAV.b = null; rebuildRoutes(); return ob; }
+function delObj(ob) { g.scene.remove(ob.grp); for (const o of ob.parts) { const i = g.OBJ.indexOf(o); if (i >= 0) g.OBJ.splice(i, 1); } LAB.objs.splice(LAB.objs.indexOf(ob), 1); g.DNAV.b = null; rebuildRoutes(); }
+function delHerd(h) { for (const a of h.list) { g.scene.remove(a.m); const i = ANI.list.indexOf(a); if (i >= 0) ANI.list.splice(i, 1); } ANI.herds.splice(ANI.herds.indexOf(h), 1); if (LAB.sel && LAB.sel.h === h) LAB.sel = null; }
+
+/* ---------- selección y forzado ---------- */
+function select(a) { LAB.sel = a; refreshSel(); }
+const force = {
+  walk: h => h.fv = 16, trot: h => h.fv = 42, gallop: h => h.fv = 95, free: h => { h.fv = null; if (h.st === 'graze') { h.st = 'walk'; h.stT = 0; } },
+  graze: h => g.grazeStart(h, 1e9), alert: h => { const L = h.list[0]; P.x = P.tx = L.x + Math.sin(L.yaw) * 215; P.y = P.ty = L.z + Math.cos(L.yaw) * 215; P.path = null; },
+  flee: h => { if (!g.herdFlee(h)) { const L = h.list[0]; P.x = P.tx = L.x + 90; P.y = P.ty = L.z; P.path = null; } },
+  stomp: h => { const L = h.list[0]; L.stomp = 1.4; L.alT = 2; },
+};
+
+/* ---------- 4. rayos X ---------- */
+const MAXV = 6000;
+const mkLines = (color) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXV * 3), 3)); geo.setDrawRange(0, 0);
+  const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true })); l.renderOrder = 999; l.frustumCulled = false; g.scene.add(l); KEEP.add(l); return l; };
+const mkPts = () => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXV * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXV * 3), 3)); geo.setDrawRange(0, 0);
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({ size: 7, vertexColors: true, depthTest: false, sizeAttenuation: false })); p.renderOrder = 1000; p.frustumCulled = false; g.scene.add(p); KEEP.add(p); return p; };
+const XB = mkLines(0xff8a3d), XC = mkLines(0x49c6ff), XP = mkPts(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+function drawXray() {
+  let nb = 0, nc = 0, np = 0; const bp = XB.geometry.attributes.position.array, cp = XC.geometry.attributes.position.array, pp = XP.geometry.attributes.position.array, pc = XP.geometry.attributes.color.array;
+  const seg = (arr, n, a, b) => { if (n + 2 > MAXV) return n; arr.set([a.x, a.y, a.z, b.x, b.y, b.z], n * 3); return n + 2; };
+  const pt = (p, r, gg, b) => { if (np >= MAXV) return; pp.set([p.x, p.y, p.z], np * 3); pc.set([r, gg, b], np * 3); np++; };
+  const circ = (x, z, r) => { const y = labH(x, z) + 1.5; for (let k = 0; k < 16; k++) { const a0 = k / 16 * 6.283, a1 = (k + 1) / 16 * 6.283; V.set(x + Math.sin(a0) * r, y, z + Math.cos(a0) * r); V2.set(x + Math.sin(a1) * r, y, z + Math.cos(a1) * r); nc = seg(cp, nc, V, V2); } };
+  for (const a of ANI.list) { if (!a.m.visible) continue; a.m.updateMatrixWorld(true);
+    if (LAB.xr.bones) a.u.legs.forEach(l => { const js = [l.L, l.j2, l.j3, l.j4]; let prev = null;
+      for (const j of js) { j.getWorldPosition(V); if (prev) nb = seg(bp, nb, prev, V); pt(V, 1, .55, .2); prev = V.clone(); }
+      V.set(0, -l.len[3], 0); l.j4.localToWorld(V); nb = seg(bp, nb, prev, V); pt(V, 1, .9, .3); });
+    if (LAB.xr.feet && a.ft) a.ft.forEach(f => { V.set(f.x, labH(f.x, f.z) + (f.lift || 0), f.z); f.sw ? pt(V, 1, .95, .2) : pt(V, .2, 1, .4); });
+    if (LAB.xr.col) { const s = a.s; for (const c of [[a.x + Math.sin(a.yaw) * s * 4.3, a.z + Math.cos(a.yaw) * s * 4.3], [a.x, a.z], [a.x - Math.sin(a.yaw) * s * 4.3, a.z - Math.cos(a.yaw) * s * 4.3]]) circ(c[0], c[1], s * 3); if (a.hp) circ(a.hp[0], a.hp[1], s * 3); } }
+  if (LAB.xr.col) for (const o of g.OBJ) circ(o.x, o.y, o.r);
+  XB.geometry.setDrawRange(0, nb); XB.geometry.attributes.position.needsUpdate = true; XC.geometry.setDrawRange(0, nc); XC.geometry.attributes.position.needsUpdate = true;
+  XP.geometry.setDrawRange(0, np); XP.geometry.attributes.position.needsUpdate = true; XP.geometry.attributes.color.needsUpdate = true;
+}
+function ghost(a, on) { a.m.traverse(m => { if (!m.isMesh) return; const ms = Array.isArray(m.material) ? m.material : [m.material]; for (const mt of ms) { if (on) { mt.__o ??= [mt.transparent, mt.opacity, mt.depthWrite]; mt.transparent = true; mt.opacity = .28; mt.depthWrite = false; } else if (mt.__o) { [mt.transparent, mt.opacity, mt.depthWrite] = mt.__o; } mt.needsUpdate = true; } }); a.__gh = on; }
+
+/* ---------- 6. telemetría y métricas ---------- */
+const MET = { jerk: 0, n: 0, slide: 0, err: 0, ne: 0, prev: new Map(), pf: new Map() };
+const CURVE = []; // [t, j2 por pata]
+function metrics(dt) { if (dt <= 0) return; for (const a of ANI.list) { if (!a.m.visible || !a.ft) continue;
+  a.u.legs.forEach((l, i) => { for (const j of [l.L, l.j2, l.j3, l.j4]) { const p = MET.prev.get(j), r = j.rotation.x; if (p) { const v1 = (r - p[1]), v0 = (p[1] - p[0]); MET.n++; if (Math.abs(v1 - v0) * (1 / 60) / dt > .26) MET.jerk++; MET.prev.set(j, [p[1], r]); } else MET.prev.set(j, [r, r]); }
+    const f = a.ft[i]; V.set(0, -l.len[3], 0); l.j4.localToWorld(V); const q = MET.pf.get(l);
+    if (!f.sw) { const e = Math.hypot(V.x - f.x, V.y - labH(f.x, f.z), V.z - f.z); MET.err += e; MET.ne++; if (q && !q.sw) MET.slide = Math.max(MET.slide, Math.hypot(V.x - q.x, V.z - q.z)); }
+    MET.pf.set(l, { x: V.x, z: V.z, sw: f.sw }); }); } }
+const resetMet = () => { MET.jerk = MET.n = MET.slide = MET.err = MET.ne = 0; MET.prev.clear(); MET.pf.clear(); };
+let REC = null;
+function report() { return { version: document.getElementById('verv')?.textContent, ciervos: ANI.list.length, velocidad_tiempo: LAB.ts,
+  tiron_pct: +(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2), error_apoyo_medio: +(MET.err / Math.max(1, MET.ne)).toFixed(3), deslizamiento_max: +MET.slide.toFixed(2),
+  fps: +LAB.fps.toFixed(0), ms_fotograma: +LAB.ms.toFixed(1), manadas: ANI.herds.map(h => ({ estado: h.st, forzada: h.fv ?? 'libre', n: h.list.length, tipos: h.list.map(a => a.kind) })) }; }
+
+/* ---------- interfaz ---------- */
+const css = document.createElement('style'); css.textContent = `
+#lab{position:fixed;top:8px;right:8px;width:250px;max-height:calc(100% - 16px);overflow:auto;background:rgba(24,30,26,.86);color:#eef;border-radius:14px;font:13px Fredoka,system-ui,sans-serif;z-index:60;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#lab h3{margin:2px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}#lab details{border-top:1px solid rgba(255,255,255,.12);padding:5px 0}#lab summary{cursor:pointer;font-weight:600;margin-bottom:4px}
+#lab button{background:#3d4a40;color:#eef;border:0;border-radius:8px;padding:5px 7px;margin:2px;font:inherit;cursor:pointer}#lab button.on{background:#e0913a;color:#1a1a1a}#lab .row{display:flex;flex-wrap:wrap}
+#lab .k{opacity:.7}#lab .bar{height:6px;border-radius:3px;background:#555;margin:2px 0;overflow:hidden}#lab .bar i{display:block;height:100%;background:#e0913a}
+#lab .feet{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:3px 0}#lab .feet div{border-radius:6px;padding:2px;text-align:center;font-size:11px}
+#labhud{position:fixed;left:8px;top:8px;background:rgba(24,30,26,.75);color:#eef;font:12px ui-monospace,monospace;border-radius:10px;padding:5px 8px;z-index:60;white-space:pre;pointer-events:none}
+#labmin{position:fixed;right:8px;top:8px;z-index:61;display:none;font-size:20px;border:0;border-radius:12px;padding:6px 10px;background:rgba(24,30,26,.86);color:#fff}
+#lab canvas{width:100%;height:70px;background:rgba(0,0,0,.25);border-radius:8px}`;
+document.head.appendChild(css);
+const el = document.createElement('div'); el.id = 'lab'; const hud = document.createElement('div'); hud.id = 'labhud'; const mini = document.createElement('button'); mini.id = 'labmin'; mini.textContent = '🧪';
+const B = (id, t) => `<button data-a="${id}">${t}</button>`;
+el.innerHTML = `<h3>🧪 Laboratorio <span>${B('min', '—')}${B('exit', 'Salir')}</span></h3>
+<details open><summary>Tiempo</summary><div class="row">${B('pause', '⏸')}${B('step', '⏭ 1 fot.')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}</div></details>
+<details open><summary>Colocar (toca el suelo)</summary><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
+<div class="row">${B('t:rock', 'Roca')}${B('t:tree', 'Árbol')}${B('t:log', 'Tronco')}${B('t:erase', '🗑 Borrar')}${B('clear', 'Vaciar todo')}</div></details>
+<details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
+<details open><summary>Ciervo elegido</summary><div id="labsel" class="k">Toca un ciervo para elegirlo</div>
+<div class="row">${B('f:walk', 'Paso')}${B('f:trot', 'Trote')}${B('f:gallop', 'Galope')}${B('f:free', 'Libre')}</div>
+<div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
+<div class="row">${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div><canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></details>
+<details><summary>Alien</summary><div class="row">${B('al:here', 'Al centro')}${B('al:far', 'Al rincón')}</div></details>
+<details open><summary>Medición</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>`;
+document.body.append(el, hud, mini);
+const btn = id => el.querySelector(`[data-a="${id}"]`);
+function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
+  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
+  else if (a === 'follow') on = LAB.follow; else if (a === 'side') on = LAB.side; else if (a === 'rec') on = !!REC;
+  else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
+  b.classList.toggle('on', on); }); }
+el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
+  if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
+  else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
+  else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
+  else if (a.startsWith('x:')) { const k = a.slice(2); LAB.xr[k] = !LAB.xr[k]; if (k === 'ghost') for (const d of ANI.list) ghost(d, LAB.xr.ghost); }
+  else if (a.startsWith('f:') && LAB.sel) force[a.slice(2)](LAB.sel.h);
+  else if (a === 'follow') LAB.follow = !LAB.follow; else if (a === 'side') LAB.side = !LAB.side;
+  else if (a === 'al:here') { P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; } else if (a === 'al:far') { P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; }
+  else if (a === 'rec') { resetMet(); REC = { t: 10 }; } else if (a === 'mreset') resetMet();
+  else if (a === 'copy') { const txt = JSON.stringify(report(), null, 1); navigator.clipboard?.writeText(txt).catch(() => {}); LAB.last = txt; b.textContent = '✔ Copiado'; setTimeout(() => b.textContent = '📋 Copiar informe', 1500); }
+  syncButtons(); });
+mini.onclick = () => { el.style.display = ''; mini.style.display = 'none'; };
+
+/* tocar el suelo: colocar, borrar o elegir; si no, el alien camina como siempre */
+const RC = new THREE.Raycaster(), NDC = new THREE.Vector2(), cv = g.renderer.domElement;
+function groundAt(ev) { const r = cv.getBoundingClientRect(); NDC.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, g.camera); const hit = RC.intersectObject(LAB.ground)[0]; return hit ? hit.point : null; }
+cv.addEventListener('pointerdown', ev => { const p = groundAt(ev); if (!p) return;
+  let best = null, bd = 1e9; for (const a of ANI.list) { const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < bd) { bd = d; best = a; } }
+  const T = LAB.tool; if (!T && !(best && bd < 26)) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  if (!T) { select(best); return; }
+  if (T === 'erase') { let ob = null, od = 1e9; for (const o of LAB.objs) { const d = Math.hypot(o.grp.position.x - p.x, o.grp.position.z - p.z); if (d < od) { od = d; ob = o; } }
+    if (best && bd < 30 && bd <= od) delHerd(best.h); else if (ob && od < 45) delObj(ob); refreshSel(); return; }
+  if (T === 'rock' || T === 'tree' || T === 'log') { addObj(T, p.x, p.z, T === 'log' ? Math.atan2(p.x - P.x, p.z - P.y) + Math.PI / 2 : 0); return; }
+  const kinds = T === 'herd' ? ['doe', 'doe', 'fawn', 'buck'] : [T]; spawn(kinds, p.x, p.z); }, { capture: true });
+
+function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
+const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
+let sweepT = 0, metT = 0;
+function tick(dt, rdt) {
+  LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
+  sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); }
+  for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
+  metrics(dt); if (REC) { REC.t -= dt; if (REC.t <= 0) { REC = null; LAB.last = JSON.stringify(report(), null, 1); syncButtons(); } }
+  const a = LAB.sel && ANI.list.includes(LAB.sel) ? LAB.sel : null;
+  if (a) { if (LAB.follow) { cam.x += (a.x - cam.x) * Math.min(1, rdt * 8); cam.y += (a.z - cam.y) * Math.min(1, rdt * 8); }
+    if (LAB.side) { cam.taz = a.yaw + Math.PI / 2; } if (LAB.follow || LAB.side) g.placeCam(); }
+  drawXray();
+  if (a) { CURVE.push([performance.now(), a.u.legs.map(l => l.j2.rotation.x)]); while (CURVE.length && performance.now() - CURVE[0][0] > 3000) CURVE.shift(); }
+  metT -= rdt; if (metT > 0) return; metT = .12;
+  hud.textContent = `fps ${LAB.fps.toFixed(0)}  ${LAB.ms.toFixed(1)} ms\nciervos ${ANI.list.length}  tiempo ${LAB.paused ? 'pausa' : LAB.ts + '×'}\n${LAB.tool ? 'herramienta: ' + LAB.tool : 'toca un ciervo para elegirlo'}`;
+  document.getElementById('labmet').innerHTML = `tirón <b>${(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2)} %</b> · error apoyo <b>${(MET.err / Math.max(1, MET.ne)).toFixed(2)}</b> · desliz. máx <b>${MET.slide.toFixed(2)}</b>${REC ? `<br>midiendo… ${REC.t.toFixed(1)} s` : LAB.last ? '<br>informe listo para copiar' : ''}`;
+  const s = document.getElementById('labsel');
+  if (a) { const h = a.h, gw = a.gw || [1, 0, 0], vF = a.sp / Math.sqrt(2.5 * a.s);
+    s.innerHTML = `<b>${NAMES[a.kind] || a.kind}</b> · manada: ${h.st}${h.fv != null ? ' (forzada)' : ''}<br>vel ${a.sp.toFixed(1)} · vel/tamaño ${(a.sp / a.s).toFixed(1)} · Froude ${vF.toFixed(1)}
+      ${['paso', 'trote', 'galope'].map((n, i) => `<div class="k">${n}</div><div class="bar"><i style="width:${(100 * (gw[i] || 0)).toFixed(0)}%"></i></div>`).join('')}
+      <div class="feet">${a.ft ? a.ft.map((f, i) => `<div style="background:${f.sw ? '#d8b23a' : '#3f9a57'}">${LEG[i]}<br>${f.sw ? 'vuelo ' + (100 * (f.k || 0)).toFixed(0) + '%' : 'apoyo'}</div>`).join('') : ''}</div>
+      <div class="k" style="font-size:11px">${a.u.legs.map((l, i) => `${LEG[i]} ${[l.L, l.j2, l.j3, l.j4].map(j => (j.rotation.x * D2R).toFixed(0)).join('/')}°`).join('<br>')}</div>`;
+    const c = document.getElementById('labcv'), q = c.getContext('2d'); q.clearRect(0, 0, c.width, c.height); const cols = ['#ff8a3d', '#ffd24a', '#49c6ff', '#9be27a'];
+    if (CURVE.length > 1) { const t0 = CURVE[0][0], t1 = CURVE[CURVE.length - 1][0] || t0 + 1; for (let i = 0; i < 4; i++) { q.strokeStyle = cols[i]; q.lineWidth = 2; q.beginPath();
+      CURVE.forEach(([t, v], k) => { const x = (t - t0) / Math.max(1, t1 - t0) * c.width, y = c.height / 2 - v[i] * 40; k ? q.lineTo(x, y) : q.moveTo(x, y); }); q.stroke(); } } }
+  syncButtons();
+}
+
+/* ---------- arranque: una manada dando vueltas ---------- */
+spawn(['doe', 'doe', 'fawn', 'buck'], -300, 0);
+syncButtons();
+console.log('[Laboratorio] listo');
