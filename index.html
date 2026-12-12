@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v117</div>
+  <div id="verv">v118</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1759,7 +1759,7 @@ function herdFlee(h){const c=h.list.reduce((s,a)=>[s[0]+a.x/h.list.length,s[1]+a
 function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const a of h.list)dA=Math.min(dA,Math.hypot(a.x-P.x,a.z-P.y));
   /* alerta y huida */
   h.wary=(h.wary||0)-dt;
-  if(h.st!=='flee'){if(dA<DTUNE.flee||(dA<DTUNE.fleeRun&&P.speed>45)){if(!herdFlee(h)){h.st='alert';h.stT=.8;L.stomp=.7;}}
+  if(h.ctrl){h.st='walk';}else if(h.st!=='flee'){if(dA<DTUNE.flee||(dA<DTUNE.fleeRun&&P.speed>45)){if(!herdFlee(h)){h.st='alert';h.stT=.8;L.stomp=.7;}}
     else if(dA<DTUNE.alert&&h.st!=='alert'&&!(h.wary>0)){h.prev=h.st==='graze'?'graze':'walk';h.st='alert';h.stT=AQ(3.3,4.5);L.stomp=AQ(1,1.4);}
     else if(h.st==='alert'&&(dA>300||h.stT<=0)){if(dA<210&&h.stT<=0){herdFlee(h);}else if(dA<300&&herdFlee(h)){/* no huyen: se alejan al trote, recelosas */h.st='calm';h.stT=7;h.wary=10;h.list.forEach(a=>a.flee=0);}else h.st=h.prev;}}
   else if(h.t>3&&dA>520){h.st='calm';h.stT=4;h.list.forEach(a=>a.flee=0);}
@@ -1772,11 +1772,12 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
   const wait=Math.max(h.st==='flee'?.72:.55,Math.min(1,1.2-lag/(h.st==='flee'?90:120)));
   const vMax=(h.fv!=null&&h.st!=='graze'&&h.st!=='alert'?h.fv:(h.st==='flee'?DTUNE.vFlee:h.st==='calm'?DTUNE.vCalm:DTUNE.vWalk)*wait),still=h.st==='graze'||h.st==='alert';
   /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
-  if(h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
+  if(!h.ctrl&&h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
     if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */const sp=H.spots[H.tgt];if(!H.loop){h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));}h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}
     else{/* tras huir vuelve a su zona, al sitio más cercano */let j=0,bd=1e9;H.spots.forEach((p,k)=>{const d=Math.hypot(p.x-L.x,p.z-L.z);if(d<bd){bd=d;j=k;}});const q=dPath(L.x,L.z,H.spots[j].x,H.spots[j].z);if(q&&q.length>1){h.path=q;h.pi=1;H.tgt=j;h.toSpot=true;}else{h.path=[[L.x,L.z],[H.spots[j].x,H.spots[j].z]];h.pi=1;H.tgt=j;h.toSpot=true;}}}
-  if(h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
-  {const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<Math.max(h.st==='flee'?34:22,L.sp*.7))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
+  if(!h.ctrl&&h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
+  if(h.ctrl){/* laboratorio: la guía la maneja el jugador */const c=h.ctrl;moveDeer(L,L.x+c.x*80,L.z+c.z*80,c.m*(c.run?DTUNE.vFlee:h.fv??42),h,dt);}
+  else{const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<Math.max(h.st==='flee'?34:22,L.sp*.7))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
   const lp=h.trail[h.trail.length-1];const step=Math.hypot(L.x-lp[0],L.z-lp[1]);if(step>4){h.trail.push([L.x,L.z]);h.len+=step;if(h.trail.length>500)h.trail.shift();}
   /* las demás: cada una apunta a un punto del rastro de la guía, a su distancia en la fila, un poco a un lado si hay sitio */
   let need=0;for(let i=1;i<h.list.length;i++){const a=h.list[i];need+=a.gap*(h.st==='flee'?1.25:1);

@@ -80,8 +80,16 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - Botones: restablecer, copiar los valores cambiados y pasar las pruebas automáticas con esos valores.
 - Solo afectan al laboratorio. Para llevarlos al juego se copian y se pasan a `DTUNE` en index.html.
 
+## Tanda 5 (v118): tomar el control
+- Probar → "🎮 Controlar este ciervo". Si el ciervo elegido no es la guía, pasa a serlo y la manada lo sigue.
+- Teclado: WASD o flechas, relativo a la cámara; Mayús para huir.
+- Pantalla: joystick y botón "💨 Correr".
+- La marcha elegida (paso, trote, galope) marca la velocidad máxima.
+- La cámara le sigue y el alien se aparta al rincón.
+- Al soltar, la manada vuelve sola a su circuito.
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
 5. Gráficas de rendimiento (fps y ms por sistema) y avisos automáticos si algo supera un límite.
-7. Tomar el control de una criatura y enfrentamientos.
+7. Enfrentamientos: el alien contra las criaturas (cuando haya criaturas que ataquen o se defiendan).
