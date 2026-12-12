@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v128 | b888566 | Ciervos: indicador de sospecha sobre la guía (un ? que crece con la sospecha y se vuelve ! al alertarse) |
+| v127 | 6ccf88d | Registro de versiones |
 | v127 | b5275f0 | Sigilo (informe alien 3): sospecha que crece con la distancia percibida y la visión de la guía, huida posible aunque el alien esté muy cerca, alerta sin parpadeos, calibración (sigilo ~100 de alerta), hierba alta del mundo real esconde, tecla Z o Ctrl (Q giraba la cámara), joystick suave = sigilo, pasos de sigilo largos |
 | v126 | 23e35e0 | Registro de versiones |
 | v126 | 6d420f4 | Alien: al borde de una caída alta se echa atrás y abre los brazos un momento (duda) |
