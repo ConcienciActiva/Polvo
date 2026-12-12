@@ -37,7 +37,7 @@ const LAB = window.__lab = {
 for (const h of ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
 ANI.herds.length = 0; ANI.list.length = 0; ANI.home = []; ANI.cd = 1e9;
 const KEEP = new Set();
-const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
+const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
 hideWorld();
 g.OBJ.splice(0); g.DNAV.b = null; window.__labH = labH;
 document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
@@ -106,7 +106,7 @@ function addObj(kind, x, z, yaw = 0) { const grp = new THREE.Group(), y = labH(x
   for (const [cx, cz, r] of circles) { const wx = x + cx * Math.cos(yaw), wz = z - cx * Math.sin(yaw); const o = { x: wx, y: wz, r, lab: 1, m: grp }; g.OBJ.push(o); ob.parts.push(o); }
   LAB.objs.push(ob); g.DNAV.b = null; rebuildRoutes(); return ob; }
 function delObj(ob) { g.scene.remove(ob.grp); for (const o of ob.parts) { const i = g.OBJ.indexOf(o); if (i >= 0) g.OBJ.splice(i, 1); } LAB.objs.splice(LAB.objs.indexOf(ob), 1); g.DNAV.b = null; rebuildRoutes(); }
-function delHerd(h) { for (const a of h.list) { g.scene.remove(a.m); const i = ANI.list.indexOf(a); if (i >= 0) ANI.list.splice(i, 1); } ANI.herds.splice(ANI.herds.indexOf(h), 1); if (LAB.sel && LAB.sel.h === h) LAB.sel = null; }
+function delHerd(h) { if (h.susS) g.scene.remove(h.susS); for (const a of h.list) { g.scene.remove(a.m); const i = ANI.list.indexOf(a); if (i >= 0) ANI.list.splice(i, 1); } ANI.herds.splice(ANI.herds.indexOf(h), 1); if (LAB.sel && LAB.sel.h === h) LAB.sel = null; }
 
 /* ---------- selección y forzado ---------- */
 function select(a) { LAB.sel = a; refreshSel(); }
