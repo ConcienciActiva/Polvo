@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v124 | 394899b | Alien (informe alien 2): el cuerpo no atraviesa muros, trepa de frente aunque llegue en diagonal, se para al borde de caídas altas andando, pose de caída, cámara a la altura real del cuerpo, transiciones de escalada más suaves |
+| v123 | ffd619e | Registro de versiones |
 | v123 | 0f758a1 | Alien: pruebas automáticas en el laboratorio (pie, pose y cuerpo en andar, correr, frenar, girar, sigilo, rampa, bajada en diagonal y escalar) |
 | v122 | 1d98479 | Registro de versiones |
 | v122 | 78a2249 | Alien: mira a los ciervos (más si se mueven), aplastar y estirar al aterrizar, frenar y encaramarse, respiración más visible y cambio de peso en reposo antes y más marcado |
