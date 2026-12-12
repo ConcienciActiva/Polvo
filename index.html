@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v106</div>
+  <div id="verv">v107</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1622,26 +1622,26 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
     if(l.front){l.base=l.base||l.L.position.clone();const n=neutral(i),rel=((f.x-n[0])*fx+(f.z-n[1])*fz)/s,sc=Math.max(-1,Math.min(1,rel/((lead/s)+2.2)))*(.35+.65*mv);
       l.sc=sm(l.sc||0,sc,18,dt);l.L.position.set(l.base.x,l.base.y-.25*Math.abs(l.sc),l.base.z+.6*l.sc);}let ty=gy[i]+f.lift;if(i===0&&a.stomp>0&&(a.alT||0)>1.8)ty+=1.8*s*Math.max(0,Math.sin(a.stomp*9));
     l.L.getWorldPosition(DV2);if(l.front&&f.sw)ty-=(1-(f.fs??1))*.5*f.lift;ty=Math.min(ty,DV2.y-6.6*s);DV.set(f.x,ty,f.z);par.worldToLocal(DV);const R=l.L.position,dx=DV.x-R.x,dy=DV.y-R.y,dz=DV.z-R.z,ab=Math.max(-.3,Math.min(.3,Math.atan2(dx,-dy))),py=dy<0?-Math.hypot(dx,dy):dy;
-    const[l0,l1,l2,l3]=l.len,cur=sst(.02,.38+(a.kind==='fawn'?.12:0),f.k)*(1-sst(.6,.92,f.k)),m2=Math.max(.45,mv),push=(f.pu=sm(f.pu||0,f.sw?0:sst(.65,1,f.sp)*mv,14,dt));
+    const[l0,l1,l2,l3]=l.len,cur=sst(.02,.38+(a.kind==='fawn'?.12:0)+(l.front?.08:0),f.k)*(1-sst(.6,.92,f.k)),m2=Math.max(.45,mv),push=(f.pu=sm(f.pu||0,f.sw?0:sst(.65,1,f.sp)*mv,14,dt));
     const reachA=Math.atan2(-dz,-py)*(l.front?.55-.15*gal:.55);let pa,ca,Cz,Cy;
     /* si al recoger la pata en el aire el codo o la babilla no llegan, se recoge un poco menos */
     const leg=(fs)=>{const c2=cur*fs;ca=l.front?.02+reachA+c2*1.75*m2+push*.35:-.12+reachA-c2*.7*m2+push*.35;pa=ca+(l.front?-.34+c2*.25*m2:-.16+c2*(1.5-.4*gal)*m2)+push*.55-(f.sw?0:.35*Math.sin(Math.PI*Math.min(1,f.sp))*(.4+.6*mv));
       const Qz=dz+Math.sin(pa)*l3,Qy=py+Math.cos(pa)*l3;Cz=Qz+Math.sin(ca)*l2;Cy=Qy+Math.cos(ca)*l2;const dd=Math.hypot(Cz,Cy);if(dd>=l0+l1-.05)return false;if(l.front){const t=Math.atan2(-Cz,-Cy)+Math.acos(Math.max(-1,Math.min(1,(l0*l0+dd*dd-l1*l1)/(2*l0*dd))));if(t<-.05)return false;}return true;};
     let fsT=1;while(fsT>0&&!leg(fsT))fsT-=.1;fsT=Math.max(l.front?.75*gal:0,fsT);f.fs=fsT<(f.fs??1)?fsT:sm(f.fs??1,fsT,14,dt);leg(f.fs);
     const d=Math.max(Math.abs(l0-l1)+.05,Math.min(Math.hypot(Cz,Cy),l0+l1-.02)),t0=Math.atan2(-Cz,-Cy),be=Math.acos(Math.max(-1,Math.min(1,(l0*l0+d*d-l1*l1)/(2*l0*d))));
-    const sat=(x,lo,hi,m=.22)=>x>hi-m?hi-m+m*Math.tanh((x-hi+m)/m):x<lo+m?lo+m-m*Math.tanh((lo+m-x)/m):x,p1=l.front?sat(t0+be,-.05,1.5+.2*gal):t0-be,Jz=-Math.sin(p1)*l0,Jy=-Math.cos(p1)*l0,p2=Math.atan2(-(Cz-Jz),-(Cy-Jy));
+    const sat=(x,lo,hi,m=.22)=>x>hi-m?hi-m+m*Math.tanh((x-hi+m)/m):x<lo+m?lo+m-m*Math.tanh((lo+m-x)/m):x,p1=l.front?sat(t0+be,-.05,1.5+.2*gal,.35):t0-be,Jz=-Math.sin(p1)*l0,Jy=-Math.cos(p1)*l0,p2=Math.atan2(-(Cz-Jz),-(Cy-Jy));
     const wr=v=>Math.atan2(Math.sin(v),Math.cos(v)),k2=a.t>.15?Math.min(1,dt*(25+45*sst(0,.15,f.sp||0))):1,
       /* muelle implícito (estable): en el aire cada articulación tiene masa e inercia; al apoyar sigue al objetivo */
-      J=(o,v,w,z,q)=>{const ud=o.userData,e=wr(wr(v)-o.rotation.x);if(!f.sw||a.t<=.15){const nr=o.rotation.x+e*q;ud.v=(nr-o.rotation.x)/Math.max(dt,1e-4);o.rotation.x=wr(nr);}
-        else{const tv=ud.tp===undefined?0:Math.max(-16,Math.min(16,wr(wr(v)-ud.tp)/Math.max(dt,1e-4)));ud.tvs=sm(ud.tvs||0,tv,12,dt);const vr=((ud.v||0)-ud.tvs+w*w*e*dt)/(1+2*z*w*dt+w*w*dt*dt);ud.v=vr+ud.tvs;o.rotation.x=wr(o.rotation.x+ud.v*dt);}ud.tp=wr(v);};
-    J(l.L,p1,55+15*gal,1,k2);l.L.rotation.z=ab;J(l.j2,p2-p1,55+15*gal,1,k2);J(l.j3,ca-p2,62,.9,k2);J(l.j4,pa-ca,62,.9,k2);});
+      J=(o,v,w,z,q)=>{const ud=o.userData,e=wr(wr(v)-o.rotation.x);if(!f.sw||a.t<=.15){ud.tvs=0;const nr=o.rotation.x+e*q;ud.v=(nr-o.rotation.x)/Math.max(dt,1e-4);o.rotation.x=wr(nr);}
+        else{const tv=ud.tp===undefined?0:Math.max(-16,Math.min(16,wr(wr(v)-ud.tp)/Math.max(dt,1e-4)));ud.tvs=sm(ud.tvs||0,tv,12,dt);const vr=((ud.v||0)-ud.tvs+w*w*e*dt)/(1+2*z*w*dt+w*w*dt*dt);ud.v=vr+ud.tvs;o.rotation.x=wr(o.rotation.x+ud.v*dt);/* llegada asegurada: al final del vuelo se cierra sobre el objetivo */const q2=sst(.75,1,f.k)**3;o.rotation.x=wr(o.rotation.x+wr(wr(v)-o.rotation.x)*q2);}ud.tp=wr(v);};
+    const w1=55+15*gal,w2=62;J(l.L,p1,w1,1,k2);l.L.rotation.z=ab;J(l.j2,p2-p1,w1,1,k2);J(l.j3,ca-p2,w2,.9,k2);J(l.j4,pa-ca,w2,.9,k2);});
   /* cuello y cabeza: el cuello cabecea con el paso; la cabeza se estabiliza (mira fija aunque el cuerpo rebote), abajo al pastar */
   a.alT=a.al>0?(a.alT||0)+dt:0;const feint=a.alT>.8&&a.alT<1.7?Math.sin(Math.PI*(a.alT-.8)/.9)**2:0,nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08,neckT=nT+(2.5-nT)*Math.max(a.gz,feint*.75)+nod+a.gz*(a.mzc=sm(a.mzc||0,a.mzd||0,5,dt));
   spr(a,'nk',neckT,a.al>0?9:a.gz>.5?4.5:6,.85,dt);u.neck.rotation.x=a.nk;
   const hT=-neckT*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin(a.t*8.5):0)+gal*mv*.15-(a.pitch-slope)-(-a.fl)-(a.nk-neckT);
   spr(a,'hpitch',hT,18,.8,dt);u.head.rotation.x=a.hpitch;
   a.look=sm(a.look,a.al>0?a.lookT:0,a.al>0?6:2.5,dt);a.ant=sm(a.ant||0,Math.max(-.5,Math.min(.5,(a.dyw||0)*.45)),6,dt);u.neck.rotation.y=a.look*.6+a.ant*.6;u.head.rotation.y=a.look*.45+a.ant*.4;u.neck.rotation.z=-a.bd*.8;
-  /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];DV2.set(0,-.05,4.9);u.head.localToWorld(DV2);a.mzd=Math.max(-.35,Math.min(.35,(DV2.y-(hgt(DV2.x,DV2.z)+.7*s))/(7*s)))+(a.mzc||0);a.mzd=Math.max(-.4,Math.min(.35,a.mzd));}
+  /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];DV2.set(0,-.05,4.9);u.head.localToWorld(DV2);a.mzd=Math.max(-.35,Math.min(.35,(DV2.y-(hgt(DV2.x,DV2.z)+.3*s))/(7*s)))+(a.mzc||0);a.mzd=Math.max(-.4,Math.min(.35,a.mzd));}
   /* orejas: giran cada una por su cuenta; al frente en alerta, pegadas atrás al huir */
   a.earC-=dt;if(a.earC<0){a.earC=AQ(.8,3.5);a.earI=(aq()*2)|0;a.earK=.3;a.earV=AQ(-.7,.5);}a.earK=Math.max(0,a.earK-dt);
   u.ears.forEach((e,i)=>{const tgt=a.flee?-.8:a.al>0?.5:(a.earK>0&&a.earI===i?a.earV:.05);a['ea'+i]=a['ea'+i]??e.rotation.x;e.rotation.x=spr(a,'ea'+i,tgt,a.earK>0?26:14,.38,dt);});
