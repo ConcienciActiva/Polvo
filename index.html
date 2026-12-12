@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v87</div>
+  <div id="verv">v88</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1030,7 +1030,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bump=Math.sin(Math.PI*kk)*5;
       el.lerp(E,kk).add(V(s*bump*.6,0,0));hd.lerp(H,kk).add(V(s*bump,0,0));d2=hd.clone().sub(el).normalize().lerp(V(-s*.55,1,.1).normalize(),kk*.22).normalize();}
     /* sentado: las manos descansan juntas sobre la barriga, los codos abiertos */
-    const gA=Math.min(1,1.3*((i===0?AC.scratch+AC.wave:AC.hand)+AC.stretch));
+    const gA=Math.min(1,1.3*((i===0?AC.scratch+AC.wave:AC.hand)+AC.stretch+AC.giggle));/* sentado también se tapa la boca al reírse */
     /* sentado: el brazo que no gesticula se queda en el regazo; el que gesticula sale de él poco a poco */
     if(SL>.001&&gA<.999&&!(P.tkArm>.05)){const kk=SL*SL*(3-2*SL)*(1-gA),br=Math.sin(t*1.6)*.35,T=V(s*4.6,37+br,12.6+br*.4),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s,-.35,-.25);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.5,-.3,.5).normalize(),kk*.3).normalize();}
