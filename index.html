@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v105</div>
+  <div id="verv">v106</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1648,14 +1648,23 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
   /* cola: baja y moviéndose a ratos; medio alta en alerta; en alto (bandera blanca) al huir */
   a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);spr(a,'tl',tT,a.flee?11:8,.4,dt);u.tail.rotation.x=a.tl;}
 const deerR=a=>a.s*3.3,dC=a=>{const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),k=a.s*4.3,c=[[a.x+fx*k,a.z+fz*k],[a.x,a.z],[a.x-fx*k,a.z-fz*k]];if(a.hp)c.push(a.hp);return c;};
-function herdSpawn(){if(!DNAV.b)dnavBuild();const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
-  const st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520)),gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));const path=dPath(st[0],st[1],gl[0],gl[1]);if(!path||path.length<2)return false;
-  const n=2+((aq()*4)|0),kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');
+function herdSpawn(o){if(!DNAV.b)dnavBuild();let path,st;if(o){path=o.path;st=path&&path[0];}else{const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
+  st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520));const gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));path=dPath(st[0],st[1],gl[0],gl[1]);}if(!path||path.length<2)return false;
+  const n=o?3+((aq()*3)|0):2+((aq()*4)|0),kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');
   const h={list:[],path,pi:1,st:'walk',prev:'walk',t:0,stT:0,trail:[],grazed:0,len:0};const d0=Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]);
   let back=0;kinds.forEach((k,i)=>{const{g,s}=deer(k);scene.add(g);const gap=i===0?0:k==='fawn'?48:64;back+=gap;let x=st[0]-Math.sin(d0)*back,z=st[1]-Math.cos(d0)*back;if(!dFreeW(x,z)){x=st[0];z=st[1];}
     const a={m:g,u:g.userData,kind:k,s,x,z,yaw:d0,sp:0,yr:0,ph:aq(),gw:[1,0,0],pitch:0,roll:0,nk:.5,hpitch:-.4,look:0,lookT:0,earC:AQ(0,2),earK:0,earI:0,earV:0,tf:AQ(0,4),tl:.15,gz:0,al:0,stomp:0,flee:0,t:0,h,gap,ax:x,az:z,wt:0};
     h.list.push(a);ANI.list.push(a);});
-  for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);ANI.herds.push(h);return true;}
+  for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);h.home=o?o.home:null;ANI.herds.push(h);return h;}
+/* territorios: cada manada vive en su zona — querencia (donde descansa, lejos de la senda) y comederos unidos por trochas fijas que rodean todo obstáculo; cruzan la senda para ir al comedero del otro lado */
+function homeBuild(){const out=[],free=(x,z)=>Math.hypot(x,z)<1080&&[[0,0],[34,0],[-34,0],[0,34],[0,-34]].every(([dx,dz])=>dFreeW(x+dx,z+dz))&&Math.abs(z-pathZ(x))>pathW(x)+50;
+  for(const[cx0,side]of[[-740,1],[-60,-1],[660,1]])for(let tr=0;tr<60;tr++){const cx=cx0+AQ(-130,130),pz=pathZ(cx);
+    /* cada sitio se busca por separado dentro de su franja */const pick=(x0,x1,z0,z1)=>{for(let k=0;k<40;k++){const x=cx+AQ(x0,x1),z=pz+AQ(z0,z1);if(free(x,z))return[x,z];}return null;},S=side;
+    const sp=[pick(-110,110,...(S>0?[480,660]:[-660,-480])),pick(-260,-100,...(S>0?[190,360]:[-360,-190])),pick(-180,180,...(S>0?[-320,-180]:[180,320])),pick(100,260,...(S>0?[200,380]:[-380,-200]))];
+    if(sp.some(p=>!p))continue;const legs=[];for(let i=0;i<sp.length;i++){const q=dPath(sp[i][0],sp[i][1],sp[(i+1)%sp.length][0],sp[(i+1)%sp.length][1]);if(!q||q.length<2)break;legs.push(q);}
+    if(legs.length<sp.length)continue;out.push({spots:sp.map((p,i)=>({x:p[0],z:p[1],bed:i===0})),legs,tgt:1});break;}
+  return out;}
+function grazeStart(h,dur){h.grazed=1;h.st='graze';h.stT=dur;h.list.forEach((a,i)=>{a.ax=a.x;a.az=a.z;a.wt=AQ(5,10);if(i){const sd=(i%2?1:-1)*AQ(10,18),nx=a.x+Math.cos(a.yaw)*sd,nz=a.z-Math.sin(a.yaw)*sd;if(dFreeW(nx,nz)){a.ax=nx;a.az=nz;}}});}
 /* ruta de huida: lejos del alien, probando varias direcciones hasta encontrar un camino libre que no pase cerca de él */
 function herdFlee(h){const c=h.list.reduce((s,a)=>[s[0]+a.x/h.list.length,s[1]+a.z/h.list.length],[0,0]);let ax=c[0]-P.x,az=c[1]-P.y;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;
   for(const da of[0,.45,-.45,.9,-.9,1.4,-1.4,2]){const ca=Math.cos(da),sa=Math.sin(da),dx=ax*ca-az*sa,dz=ax*sa+az*ca;let tx=c[0]+dx*560,tz=c[1]+dz*560;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}
@@ -1663,7 +1672,7 @@ function herdFlee(h){const c=h.list.reduce((s,a)=>[s[0]+a.x/h.list.length,s[1]+a
     const ad=h.list.filter(a=>a.kind!=='fawn'),lead=(ad.length?ad:h.list).reduce((b,a)=>((a.x-c[0])*dx+(a.z-c[1])*dz)>((b.x-c[0])*dx+(b.z-c[1])*dz)?a:b);const path=dPath(lead.x,lead.z,tx,tz);if(!path)continue;
     if(path.slice(0,3).some(p=>Math.hypot(p[0]-P.x,p[1]-P.y)<80))continue;
     const rest=h.list.filter(a=>a!==lead).sort((p,q)=>Math.hypot(p.x-lead.x,p.z-lead.z)-Math.hypot(q.x-lead.x,q.z-lead.z));h.list=[lead,...rest];
-    h.path=path;h.pi=1;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=i===0?0:a.kind==='fawn'?50:66;});return true;}return false;}
+    h.path=path;h.pi=1;h.toSpot=false;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=i===0?0:a.kind==='fawn'?50:66;});return true;}return false;}
 function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const a of h.list)dA=Math.min(dA,Math.hypot(a.x-P.x,a.z-P.y));
   /* alerta y huida */
   h.wary=(h.wary||0)-dt;
@@ -1673,13 +1682,16 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
   else if(h.t>3&&dA>520){h.st='calm';h.stT=4;h.list.forEach(a=>a.flee=0);}
   if(h.st==='calm'&&h.stT<=0)h.st='walk';
   /* pastar una vez por el camino, fuera de la senda */
-  if(h.st==='walk'&&!h.grazed&&h.len>180&&Math.abs(L.z-pathZ(L.x))>pathW(L.x)+40){h.grazed=1;h.st='graze';h.stT=AQ(10,18);h.list.forEach((a,i)=>{a.ax=a.x;a.az=a.z;a.wt=AQ(5,10);if(i){const sd=(i%2?1:-1)*AQ(10,18),nx=a.x+Math.cos(a.yaw)*sd,nz=a.z-Math.sin(a.yaw)*sd;if(dFreeW(nx,nz)){a.ax=nx;a.az=nz;}}});}
+  if(h.st==='walk'&&!h.grazed&&h.len>180&&Math.abs(L.z-pathZ(L.x))>pathW(L.x)+40)grazeStart(h,AQ(10,18));
   if(h.st==='graze'&&h.stT<=0)h.st='walk';
   /* la guía no deja a nadie atrás: si la fila se estira, afloja */
   let lag=0,acc=0;for(let i=1;i<h.list.length;i++){acc+=h.list[i].gap*(h.st==='flee'?1.25:1);lag=Math.max(lag,Math.hypot(h.list[i].x-L.x,h.list[i].z-L.z)-acc);}
   const wait=Math.max(h.st==='flee'?.72:.55,Math.min(1,1.2-lag/(h.st==='flee'?90:120)));
   const vMax=(h.st==='flee'?100:h.st==='calm'?40:16)*wait,still=h.st==='graze'||h.st==='alert';
   /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
+  if(h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
+    if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */const sp=H.spots[H.tgt];h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}
+    else{/* tras huir vuelve a su zona, al sitio más cercano */let j=0,bd=1e9;H.spots.forEach((p,k)=>{const d=Math.hypot(p.x-L.x,p.z-L.z);if(d<bd){bd=d;j=k;}});const q=dPath(L.x,L.z,H.spots[j].x,H.spots[j].z);if(q&&q.length>1){h.path=q;h.pi=1;H.tgt=j;h.toSpot=true;}else{h.path=[[L.x,L.z],[H.spots[j].x,H.spots[j].z]];h.pi=1;H.tgt=j;h.toSpot=true;}}}
   if(h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
   {const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<(h.st==='flee'?34:22))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
   const lp=h.trail[h.trail.length-1];const step=Math.hypot(L.x-lp[0],L.z-lp[1]);if(step>4){h.trail.push([L.x,L.z]);h.len+=step;if(h.trail.length>500)h.trail.shift();}
@@ -1695,14 +1707,15 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
     if(ahead&&e<a.gap*.9){const fy=Math.atan2(dx,dz);moveDeer(a,a.x+Math.sin(fy)*20,a.z+Math.cos(fy)*20,Math.min(a.vs,L.sp*.6),h,dt);}else moveDeer(a,tx,tz,still?0:a.vs,h,dt);}
   /* alerta: todas miran al alien; la guía golpea el suelo */
   for(const a of h.list){a.al=h.st==='alert'?1:0;if(a.al)a.lookT=Math.max(-1.3,Math.min(1.3,Math.atan2(Math.sin(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw),Math.cos(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))));
-    a.stomp=Math.max(0,a.stomp-((a.alT||0)>1.8?dt:0));const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
+    a.stomp=Math.max(0,a.stomp-((a.alT||0)>1.8?dt:0));const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)&&!(h.rest&&Math.sin(a.t*.3+a.ph*6.3)>-.3)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
   /* separación: nadie se mete dentro de otro */
   const pre=h.list.map(a=>[a.x,a.z]);
   for(let it=0;it<2;it++)for(let i=0;i<h.list.length;i++)for(let j=i+1;j<h.list.length;j++){const a=h.list[i],b=h.list[j];if(Math.hypot(b.x-a.x,b.z-a.z)>(a.s+b.s)*9)continue;const ra=a.s*3,rb=b.s*3,A=dC(a),Bc=dC(b);
     for(const p of A)for(const q2 of Bc){const dx=q2[0]-p[0],dz=q2[1]-p[1],d=Math.hypot(dx,dz),m=ra+rb+1;if(d<m&&d>.01){const f=(m-d)/2/d,wa=a===L?.25:b===L?.75:.5;a.x-=dx*f*wa*2;a.z-=dz*f*wa*2;b.x+=dx*f*(1-wa)*2;b.z+=dz*f*(1-wa)*2;}}}
   /* la separación también va poco a poco */h.list.forEach((a,i)=>{const dx=a.x-pre[i][0],dz=a.z-pre[i][1],d=Math.hypot(dx,dz),m=.6*a.s+a.sp*dt;if(d>m){a.x=pre[i][0]+dx*m/d;a.z=pre[i][1]+dz*m/d;}});
-  for(const a of h.list){a.t+=dt;deerPose(a,dt);}
-  const far=h.list.every(a=>Math.hypot(a.x-cam.x,a.z-cam.y)>760);return h.t>8&&far&&h.st!=='alert'||h.t>260;}
+  /* fuera de cámara siguen viviendo (se mueven), pero no se dibujan ni se anima el esqueleto */
+  for(const a of h.list){a.t+=dt;if(Math.hypot(a.x-cam.x,a.z-cam.y)>880){a.m.visible=false;a.hid=1;continue;}if(a.hid){a.hid=0;a.m.visible=true;a.ft=null;}deerPose(a,dt);}
+  if(h.home)return false;const far=h.list.every(a=>Math.hypot(a.x-cam.x,a.z-cam.y)>760);return h.t>8&&far&&h.st!=='alert'||h.t>260;}
 /* mover un ciervo hacia un punto: gira con límite, frena para girar cerrado, acelera fuerte al huir; nunca entra en obstáculos ni en el alien */
 function moveDeer(a,tx,tz,vT,h,dt){const ty=Math.atan2(tx-a.x,tz-a.z);let dy=Math.atan2(Math.sin(ty-a.yaw),Math.cos(ty-a.yaw));a.dyw=vT>1?dy:0;if(vT<1&&Math.hypot(tx-a.x,tz-a.z)<4)dy=0;
   const tr=a.sp>60?4.2:a.sp>25?3:2.2,y0=a.yaw;a.yaw+=Math.max(-tr*dt,Math.min(tr*dt,dy));a.yr=sm(a.yr,(a.yaw-y0)/Math.max(dt,1e-4),6,dt);
@@ -1711,7 +1724,8 @@ function moveDeer(a,tx,tz,vT,h,dt){const ty=Math.atan2(tx-a.x,tz-a.z);let dy=Mat
   {let px=0,pz=0;for(const o of OBJ){if(!(o.r>0))continue;if(Math.hypot(a.x-o.x,a.z-o.y)>o.r+a.s*8)continue;for(const c of dC(a).slice(0,3)){const ox=c[0]-o.x,oz=c[1]-o.y,od=Math.hypot(ox,oz),rr=o.r+a.s*3;if(od<rr&&od>.01){const f=(rr-od)/od;px+=ox*f;pz+=oz*f;}}}
     /* se aparta poco a poco (sin saltos de la malla) */const pl=Math.hypot(px,pz),pm=.5*a.s+a.sp*dt;if(pl>pm){px*=pm/pl;pz*=pm/pl;}a.x+=px;a.z+=pz;}
   {const ox=a.x-P.x,oz=a.z-P.y,od=Math.hypot(ox,oz),rr=R0+8;if(od<rr&&od>.01){a.x=P.x+ox/od*rr;a.z=P.y+oz/od*rr;}}}
-function animalStep(dt){ANI.cd-=dt;if(ANI.cd<=0&&ANI.herds.length===0){ANI.cd=AQ(35,70);if(!herdSpawn())ANI.cd=3;}
+function animalStep(dt){if(!ANI.home){ANI.home=homeBuild();for(const H of ANI.home){const h=herdSpawn({path:H.legs[0],home:H});if(h){/* ya estaban aquí: empiezan descansando en su querencia */grazeStart(h,AQ(4,45));h.rest=1;h.toSpot=true;}}}
+  ANI.cd-=dt;if(!ANI.home.length&&ANI.cd<=0&&ANI.herds.length===0){ANI.cd=AQ(35,70);if(!herdSpawn())ANI.cd=3;}
   for(let i=ANI.herds.length-1;i>=0;i--){const h=ANI.herds[i];if(herdStep(h,Math.min(dt,.05))){for(const a of h.list){scene.remove(a.m);a.m.traverse(m=>{if(m.isMesh)m.geometry.dispose();});ANI.list.splice(ANI.list.indexOf(a),1);}ANI.herds.splice(i,1);}}}
 const aniSpawn=herdSpawn;
 /* =================== VIDA: un cuervo en el coche y mariposas =================== */
