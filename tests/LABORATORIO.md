@@ -71,9 +71,17 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 | Troncos | 0,14 % | 0,5 | ✅ |
 | Estampida | 1,6 % | 2,9 | ✅ |
 
+## Tanda 4 (v117): ajustes en vivo
+- Pestaña Ajustar: 12 deslizadores que cambian los ciervos al momento.
+  - Conducta: distancia de alerta, de huida con el alien quieto y de huida con el alien corriendo.
+  - Velocidad: paso, al calmarse, huida y agilidad al girar.
+  - Patas: cadencia, altura en el aire, rapidez de hombro/cadera y de tobillo/pezuña, suavidad del aterrizaje.
+- Los valores cambiados se marcan en amarillo.
+- Botones: restablecer, copiar los valores cambiados y pasar las pruebas automáticas con esos valores.
+- Solo afectan al laboratorio. Para llevarlos al juego se copian y se pasan a `DTUNE` en index.html.
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
-4. Consola de órdenes y panel de variables vivas (`tune`): cambiar velocidades, muelles y umbrales sin tocar el código.
 5. Gráficas de rendimiento (fps y ms por sistema) y avisos automáticos si algo supera un límite.
 7. Tomar el control de una criatura y enfrentamientos.

@@ -160,6 +160,7 @@ const css = document.createElement('style'); css.textContent = `
 #lab .pane{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#lab .pane.on{display:block}#lab .grp{font-size:11px;opacity:.6;margin:6px 0 1px;text-transform:uppercase;letter-spacing:.05em}
 #lab .col{display:flex;flex-direction:column}#lab .col button{text-align:left}#lab .tbar{background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:4px}
 #labtests table{width:100%;font-size:11px;border-collapse:collapse;margin-top:4px}#labtests td{padding:2px 3px;border-top:1px solid rgba(255,255,255,.1)}
+#labtune label{display:block;font-size:12px;margin:5px 0 0}#labtune input{width:100%;accent-color:#e0913a}#labtune b{float:right;font-weight:600}#labtune .ch b{color:#ffd24a}
 #labhelp{display:none;margin-top:8px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}#lab.help #labhelp{display:block}
 #labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
 document.head.appendChild(css);
@@ -167,7 +168,7 @@ const el = document.createElement('div'); el.id = 'lab'; const hud = document.cr
 const B = (id, t) => `<button data-a="${id}">${t}</button>`;
 const TAB = (id, t) => `<button class="tab" data-a="tab:${id}">${t}</button>`;
 el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${B('exit', 'Salir')}</span></h3>
-<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('medir', 'Medir')}${TAB('escenas', 'Escenas')}</div>
+<div class="tabs">${TAB('crear', 'Crear')}${TAB('probar', 'Probar')}${TAB('ver', 'Ver')}${TAB('ajustar', 'Ajustar')}${TAB('medir', 'Medir')}${TAB('escenas', 'Escenas')}</div>
 <div class="row tbar">${B('pause', '⏸')}${B('step', '⏭')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}</div>
 <div class="pane" data-p="crear"><div class="k">Elige y toca el suelo dentro de la valla</div>
  <div class="grp">Criaturas</div><div class="row">${B('t:fawn', 'Cría')}${B('t:doe', 'Hembra')}${B('t:buck', 'Macho')}${B('t:herd', 'Manada')}</div>
@@ -183,6 +184,8 @@ el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${
  <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:r', 'Rampas')}${B('go:s', 'Escalones')}${B('go:b', 'Baches')}</div>
  <div class="k" style="font-size:11px">Con la cámara libre, arrastra el suelo para moverte</div>
  <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
+<div class="pane" data-p="ajustar"><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan los ciervos. Solo afecta al laboratorio; "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
+ <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}${B('tests', '▶ Pasar pruebas')}</div></div>
 <div class="pane" data-p="medir"><div class="grp">En vivo</div><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div>
  <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
 <div class="pane" data-p="escenas"><div class="k">Pruebas listas para repetir</div><div class="col">
@@ -197,7 +200,7 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); }
 el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a === 'tests') { runTests(); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  if (a === 'tests') { LAB.tests = null; runTests(); return; } if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); return; } if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
@@ -289,6 +292,16 @@ async function runTests() { const out = document.getElementById('labtests'); if 
   out.innerHTML = `<table><tr><td></td><td>tirón %</td><td>desliz.</td><td>error</td><td>choq.</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}</td><td>${f(r.tiron, LIM.tiron)}</td><td>${f(r.desliz, LIM.desliz)}</td><td>${f(r.error, LIM.error)}</td><td>${f(r.choque + r.fuera, 0, 0)}</td></tr>`).join('')}</table>
     <div class="k" style="font-size:11px">Aprueba si: tirón ≤ ${LIM.tiron} %, deslizamiento ≤ ${LIM.desliz}, error de apoyo ≤ ${LIM.error}, 0 choques y 0 fuera de la caja</div>`;
   LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; scene(keep); }
+/* ---------- ajustes en vivo ---------- */
+const TDEF = { ...g.DTUNE };
+const TUNE = [['Conducta'], ['alert', 'Distancia de alerta', 120, 400, 5], ['flee', 'Distancia de huida (alien quieto)', 40, 250, 5], ['fleeRun', 'Distancia de huida (alien corriendo)', 60, 350, 5],
+  ['Velocidad'], ['vWalk', 'Paso', 6, 30, 1], ['vCalm', 'Al calmarse', 15, 70, 1], ['vFlee', 'Huida', 50, 140, 1], ['turn', 'Agilidad al girar', .4, 2, .05],
+  ['Patas'], ['cad', 'Cadencia (pasos por segundo)', .6, 1.6, .02], ['lift', 'Altura de la pata en el aire', .4, 1.8, .05], ['legW', 'Rapidez de hombro y cadera', 25, 110, 1], ['ankW', 'Rapidez de tobillo y pezuña', 30, 120, 1], ['land', 'Suavidad del aterrizaje (menos = más suave)', 200, 3000, 25]];
+function buildTune() { const box = document.getElementById('labtune'); box.innerHTML = TUNE.map(t => t.length === 1 ? `<div class="grp">${t[0]}</div>` :
+  `<label class="${g.DTUNE[t[0]] !== TDEF[t[0]] ? 'ch' : ''}">${t[1]} <b>${g.DTUNE[t[0]]}</b><input type="range" data-t="${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}" value="${g.DTUNE[t[0]]}"></label>`).join(''); }
+document.getElementById('labtune').addEventListener('input', e => { const k = e.target.dataset.t; if (!k) return; g.DTUNE[k] = +e.target.value; const l = e.target.parentElement; l.querySelector('b').textContent = g.DTUNE[k]; l.classList.toggle('ch', g.DTUNE[k] !== TDEF[k]); });
+['pointerdown', 'keydown'].forEach(ev => document.getElementById('labtune').addEventListener(ev, e => e.stopPropagation()));
+buildTune();
 setTab('crear');
 scene('llano');
 syncButtons();
