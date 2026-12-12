@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v122 | 78a2249 | Alien: mira a los ciervos (más si se mueven), aplastar y estirar al aterrizar, frenar y encaramarse, respiración más visible y cambio de peso en reposo antes y más marcado |
+| v121 | 67da720 | Registro de versiones |
 | v121 | 88a10fd | Alien: sigilo (Q o botón 🤫): agachado, manos al pecho, pasos lentos y altos |
 | v120 | a820279 | Alien: escalar (escalón alto, encaramarse a bordes, trepar muros mano sobre mano, caída con gravedad y aterrizaje), pies fijos al suelo mientras apoyan |
 | v119 | 6b1012a | Registro de versiones (tests/VERSIONES.md) y etiquetas git por versión para poder volver atrás |
