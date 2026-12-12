@@ -124,6 +124,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #rot{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:#3f4826;z-index:9;padding:24px;font:600 20px "Barlow Condensed",sans-serif}
 #rot i{display:block;width:44px;height:72px;margin:0 auto 18px;border:3px solid #fff;border-radius:8px;animation:tilt 2s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
+body:has(#title) #rot{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
 @media(prefers-reduced-motion:reduce){.ch,#skip.on,#rot i{animation:none}}
 #panel,#hud,#sheet,#tag,#rotb span{display:none!important}
 </style>
@@ -153,10 +154,10 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 @keyframes tdust{to{transform:translate(-340px,-120px)}}
 .s-menu .hill{position:absolute;left:-10%;right:-10%;bottom:-8%;height:34%;background:#3b5a46;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -30px 0 #2c4636 inset}
 .ttl{position:relative;font-size:clamp(34px,7.5vw,76px);font-weight:700;text-align:center;line-height:1.05;text-shadow:0 4px 0 #0003}
-#title.menu .ttl{animation:tin 1.4s cubic-bezier(.2,.8,.2,1) both}#title.menu .sub{animation:tin 1.4s .25s both}#title.menu .menu{animation:tin 1s .5s both}
+#title.menu .ttl{animation:tin 1.4s cubic-bezier(.2,.8,.2,1) both}#title.menu .sub{animation:tin 1.4s .25s both}#title.menu .mbox{animation:tin 1s .5s both}
 .sub{position:relative;margin-top:10px;font-size:clamp(14px,2.4vw,19px);opacity:.85}
 @keyframes tin{from{opacity:0;transform:translateY(18px) scale(.97)}}
-.menu{position:relative;margin-top:28px;display:flex;flex-direction:column;gap:10px;width:min(280px,72vw)}
+.mbox{position:relative;margin-top:28px;display:flex;flex-direction:column;gap:10px;width:min(280px,72vw)}
 #title button{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:#fff3;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
 #title button:hover{transform:translateY(-2px);background:#fff4}#title button.pri{background:#ffe2a8;color:#3b2c4f}#title button.warn{background:#d9605a}
 .info{font-size:13px;opacity:.8;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -177,7 +178,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
  <div class="bar"><i id="bbar"></i><svg class="run" id="brun"><use href="#alrun"/></svg></div><div class="pct"><span id="bmsg">Despertando el polvo…</span><b id="bpct">0%</b></div></section>
 <section class="s-menu"><div class="dust"></div><div class="hill"></div>
  <div class="ttl">Polvo de<br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
- <div class="menu"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
+ <div class="mbox"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
  <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
  <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
 <section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div></section>
@@ -205,7 +206,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v110</div>
+  <div id="verv">v111</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2466,9 +2467,11 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=new URLSearchParams(l
   const d=saveInfo();
   if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;}
   else{$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
+  /* en móvil: pantalla completa y giro a horizontal automático (donde el navegador lo permite; si no, queda el aviso de girar) */
+  const land=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;Promise.resolve(f&&f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');};sl();
-  $('tcont').onclick=e=>{e.stopPropagation();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
-  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
+  $('tcont').onclick=e=>{e.stopPropagation();land();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
+  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){land();TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
     TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
   $('tlab').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
   $('tset').onclick=e=>{e.stopPropagation();T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();T.classList.remove('sets');};
