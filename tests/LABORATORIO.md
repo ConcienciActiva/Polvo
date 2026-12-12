@@ -98,7 +98,7 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - Los ciervos no suben muros: los rodean.
 
 ## Tanda 7 (v121): sigilo
-- Se activa con **Q** o con el botón 🤫 de la barra de tiempo.
+- Se activa con **Z o Ctrl** (antes Q, que también giraba la cámara), con el joystick empujado muy suave en el móvil o con el botón 🤫 de la barra de tiempo.
 - El alien se agacha, inclina el cuerpo, lleva las manos delante del pecho y da pasos lentos y altos (velocidad máxima 24).
 - Ruido (se ve en Medir: "ruido %"):
   - sube con la velocidad, al aterrizar y al escalar;
@@ -127,6 +127,24 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - Dentro de la hierba el alien hace menos ruido y se ve menos:
   - agachado con sigilo, casi no se le nota;
   - en Medir aparece "🌾 escondido".
+
+## Tanda 10 (v127): sigilo justo (informe-alien-3)
+- **Sospecha que crece poco a poco** según lo cerca que te perciben y si te ven: de espaldas o pastando con la cabeza baja ven menos.
+- **Si estás muy cerca, la manada huye** en línea recta (antes se quedaba en alerta para siempre).
+- La alerta ya no parpadea.
+- Distancias a la manada (alerta / huida):
+
+| Cómo te acercas | Alerta | Huida |
+|---|---|---|
+| Corriendo | 280 | 218 |
+| Andando | 179 | 110 |
+| Con sigilo | 99 | 63 |
+| Con sigilo en hierba alta | aún menos | aún menos |
+
+- La hierba alta del mundo real también esconde (antes solo la del laboratorio).
+- Pasos de sigilo largos y lentos: acecha en vez de corretear.
+- Ciervos que no se cuelan en escalones al empujarse.
+- Al caer no mueve las piernas.
 
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
