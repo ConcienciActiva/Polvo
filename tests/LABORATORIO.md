@@ -97,6 +97,17 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - El alien tiene pies fijos al suelo mientras apoyan, así no patinan al frenar ni al parar.
 - Los ciervos no suben muros: los rodean.
 
+## Tanda 7 (v121): sigilo
+- Se activa con **Q** o con el botón 🤫 de la barra de tiempo.
+- El alien se agacha, inclina el cuerpo, lleva las manos delante del pecho y da pasos lentos y altos (velocidad máxima 24).
+- Ruido (se ve en Medir: "ruido %"):
+  - sube con la velocidad, al aterrizar y al escalar;
+  - con sigilo baja a una cuarta parte.
+- Los ciervos te notan según tu ruido:
+  - andando normal, más o menos a la distancia de siempre;
+  - corriendo, desde más lejos;
+  - con sigilo, a menos de la mitad de distancia.
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.

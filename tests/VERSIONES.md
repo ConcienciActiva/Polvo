@@ -1,9 +1,11 @@
 # Registro de versiones
 
-Cada versión tiene su etiqueta git (vNNN). Para volver atrás a una versión, pídelo ("vuelve a la v117") o, a mano: `git checkout vNNN -- index.html lab.js sw.js` y subirlo como versión nueva.
+Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a la vNNN" o, a mano: `git checkout vNNN -- index.html lab.js sw.js` y súbelo como versión nueva.
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v120 | a820279 | Alien: escalar (escalón alto, encaramarse a bordes, trepar muros mano sobre mano, caída con gravedad y aterrizaje), pies fijos al suelo mientras apoyan |
+| v119 | 6b1012a | Registro de versiones (tests/VERSIONES.md) y etiquetas git por versión para poder volver atrás |
 | v119 | 2bab42f | Alien, tanda 1 (informe alien 1): freno con peso (deceleración gradual ~0,4 s y el cuerpo se echa atrás), altura del cuerpo suavizada en escalones y bordes (máx. 1,2 por fotograma), pie que se inclina hasta 0,55 rad y sube hasta 5 en pendientes fuertes, cadera limitada para que la rodilla no se invierta en bajadas |
 | v118 | 8154361 | Laboratorio, tanda 5: tomar el control de un ciervo (teclado WASD/flechas relativo a la cámara, Mayús para huir, joystick y botón Correr en pantalla) |
 | v117 | ba22db0 | Laboratorio, tanda 4: ajustes en vivo de los ciervos (distancias de alerta y huida, velocidades, giro, cadencia, altura de pata, rapidez de articulaciones y suavidad del aterrizaje) con restablecer, copiar valores y pasar pruebas |
@@ -84,3 +86,42 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás a una versión, p
 |  | d2c7387 | Culete redondeado: el cuerpo se cierra en cúpula bajo las caderas en vez de colgar como un faldón |
 |  | 0753f07 | Sonido generado en el juego: viento con las ráfagas, pájaros, pasos según el suelo, voz del alien, gestos, ronquidos, cuervo y música suave |
 |  | 3577267 | Saltito al subir corriendo a una piedra, equilibrio con los brazos encima, flores de trébol y cartel en alto para pasar agachado |
+|  | 04329f0 | Piedras planas a las que se sube, helechos junto a árboles y muros, tréboles en la orilla del camino |
+|  | d55df09 | Flores que se cierran cuando el alien pasa muy cerca |
+|  | b20464a | Esconderse en la hierba alta: se agacha, la hierba se cierra sobre él y asoma la antena |
+|  | 0da33bb | Espigas: 1100 tallos altos con semilla dorada, sobre todo en la hierba alta |
+|  | eb618cf | Agotado y con algo sólido cerca: va, se gira de espaldas y se apoya a recuperar el aliento |
+|  | 6447904 | Semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas |
+|  | 3017392 | A ratos, andando por la hierba, deja caer una mano abierta y roza las puntas |
+|  | 09021c5 | Hierba en 52 trozos con recorte por cámara (solo se dibuja lo visible) y calidad automática que la aclara si el móvil va lento |
+|  | 5f031f4 | Rodeo: de frente a propósito frena con las manos |
+|  | c75c4c4 | Objetos pequeños: los rodea sin frenar por el lado corto, apoyando la mano del lado del objeto y manteniendo el ritmo |
+|  | 1f47249 | Hierba: más densa (21000 matas) con zonas de hierba alta |
+|  | b880d7c | Se queda dormido tras cabecear: respiración honda, antena caída, Zzz |
+|  | 7740f8c | Hierba: flores que se mecen y se apartan al pasar |
+|  | b24c30c | Obstáculos: sensor delante |
+|  | 4801451 | Toques: si el dedo roza al alien pero hay un objeto detrás, gana el objeto |
+|  | 4601570 | Hierba: base del color del suelo, manchas secas y frescas, brillo en las olas de viento, puntas a contraluz, rastro aplastado que se recupera y briznas al correr |
+|  | 97066c0 | Escudo anticosquillas: al tercer toque la antena suelta un destello y una onda de luz lo cubre |
+|  | 51202c8 | Tocar al alien le hace cosquillas: se ríe, se retuerce y cierra los ojos |
+|  | 893906d | Se agacha a mirar y oler flores cercanas |
+|  | a143030 | Mira atrás al pararse tras correr, tropezón ocasional corriendo, hipo tras correr mucho |
+|  | 984aa83 | Gestos nuevos: estornudo, mirarse la mano abriendo y cerrando, despedir a la mariposa con la mano |
+|  | 2cbb586 | Reacciones: se sujeta la antena y entorna los ojos con las ráfagas, se sacude el polvo al levantarse, mira al cielo de vez en cuando |
+|  | 69785c4 | Manos que se cierran en puño al correr y se abren con el susto o al tocar |
+|  | e70adb1 | Ojos expresivos: pupilas que se dilatan con interés y se encogen con el susto, ojos que se abren de sorpresa, microsaltos al fijar la vista |
+|  | e0625ca | Respiración visible (más rápida y honda tras correr) y cambios de peso de un pie a otro al estar de pie |
+|  | 2525ed6 | Pulido: pies que se adaptan a las cuestas, cabeza y torso sin tirones, pasitos al girar en el sitio, no gira sentado |
+|  | 65cec11 | Mariposas: vuelo tranquilo con planeos |
+|  | 9cabbd2 | Polvo solo al pisar tierra, no en la hierba |
+|  | e627b88 | Sentarse con piernas cruzadas: agacharse, cruzar y levantarse por fases |
+|  | 2ef83b7 | Alien: rascarse, estirarse, sentarse al estar quieto |
+|  | 8a67775 | Vida: cuervo en el coche que huye y vuelve, mariposas que se posan en la antena, sobresalto y mirada que sigue |
+|  | 6b30c0d | Cada objeto tiene varias partes con sus propios pensamientos |
+|  | bc29e3e | Ojos vivos (párpado, pupilas, sin falsos parpadeos al correr), curiosidad al pasar e interacción en el sitio |
+|  | 0104140 | La antena apunta al lugar importante cercano |
+|  | d9186e1 | Deslizar en la derecha cambia de vista |
+|  | 50e1a9e | Pantalla dividida (izquierda mueve, derecha gira la vista), giros con inercia, brazos con muelle y balanceo |
+|  | 56288c2 | Joystick invisible al arrastrar, cautela junto a lugares importantes, sin zoom del navegador |
+|  | 5a37000 | Carrera nueva: pisadas apoyadas, zancadas largas con vuelo, caminar o correr según la distancia |
+|  | 2dd4761 | Polvo de otro cielo: primera versión de la app web |
