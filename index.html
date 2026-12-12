@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v86</div>
+  <div id="verv">v87</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -920,10 +920,10 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
      ribetes a los lados, puntera de goma discreta con raya, suela de dos capas, cuello acolchado y talón liso. Las geometrías se construyen una vez y las comparten los dos pies. */
   const SHOEP=[];{
     const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
-    const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,64,40),q=g.attributes.position;
+    const upper=(inf,u0)=>{const g=new THREE.SphereGeometry(1,48,30),q=g.attributes.position;
       for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),u=u0==null?z:u0+(z+1)/2*(1-u0),wd=3.55+.75*Math.max(0,1-((u-.3)/.95)**2),H=2.15+1.35*Math.max(0,(-u+.35)/1.35)**1.2,
         Y=y>0?y*H:Math.max(y*2.4,-1.95),spr=.9*Math.max(0,u-.55)**2/.2;q.setXYZ(k,x*wd*(y<0?1.02:1-.12*y*y)*inf,-3.3+(Y>0?Y*(u0==null?1:.9):Y)+spr*(u0==null?1:.75),3.6+u*9.3*(u>0?inf:1));}g.computeVertexNormals();return g;};
-    const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,64,20),q=g.attributes.position;
+    const sole=(inf,yb,yt)=>{const g=new THREE.SphereGeometry(1,48,16),q=g.attributes.position;
       for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),wd=3.95+.75*Math.max(0,1-((z-.3)/.95)**2),spr=1.1*Math.max(0,z-.6)**2/.16,yy=Math.max(-1,Math.min(1,y*1.25));
         q.setXYZ(k,x*wd*inf,yb+(yt-yb)*(yy+1)/2+spr,3.6+z*9.8*inf);}g.computeVertexNormals();return g;};
     const up=upper(1),cap=upper(1.012,.32),mU=new THREE.Mesh(up),mC=new THREE.Mesh(cap),rc=new THREE.Raycaster();
@@ -955,9 +955,9 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   /* las piezas del mismo color (y con o sin contorno) se funden en una sola malla: se ven igual y cuestan muchas menos llamadas de dibujo */
   {const grp=new Map();for(const[g,c,h]of SHOEP){const k=c+'|'+(h?1:0);if(!grp.has(k))grp.set(k,{c,h,gs:[]});grp.get(k).gs.push(g);}
    SHOEP.length=0;for(const{c,h,gs}of grp.values())SHOEP.push([mergeG(gs),c,h]);}
-  A.shoes=[];for(const s of[1,-1]){const sh=new THREE.Group();root.add(sh);for(const[g,c,h]of SHOEP)part(g,c,sh,h);A.shoes.push(sh);}
+  A.shoes=[];for(const s of[1,-1]){const sh=new THREE.Group();root.add(sh);for(const[g,c,h]of SHOEP){const m=part(g,c,sh,h);if(!h)m.castShadow=false;}A.shoes.push(sh);}
   /* sombra */
-  A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);
+  
   /* el alien no recibe sombras de sí mismo (mochila y cuerpo dejaban manchas oscuras); sigue proyectando la suya en el suelo */
   /* recibe las sombras del entorno (cables, árboles, carteles…) en tiempo real, pero no las suyas propias:
      si lo que tapa el sol está a menos de ~30 unidades (su propio cuerpo, la mochila), no cuenta como sombra */
@@ -987,8 +987,9 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       /* loto de mariposa: rodillas abiertas y algo levantadas, plantas de los pies juntas delante de la barriga */
       const kL=V(s*12.9,8.6+lift,7.4),aL=V(s*6.7,4.5+lift,15.2);
       knee.lerp(kL,SL);ank.lerp(aL,SL);{const arc=Math.sin(Math.PI*SL);knee.x+=s*arc*2;knee.y+=arc*2.5;ank.x+=s*arc*3.2;ank.y+=arc*1.2;}top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;L.al*=1-SL;}
+    let gF=0,gS=0;if(A.root.matrixWorld){const w=ank.clone().applyMatrix4(A.root.matrixWorld);/* la altura del pie ya la ajusta GD; aquí la suela se inclina con la pendiente */const gx=(hgt(w.x+2,w.z)-hgt(w.x-2,w.z))/4,gz=(hgt(w.x,w.z+2)-hgt(w.x,w.z-2))/4,yw=A.root.rotation.y;gF=Math.atan(gx*Math.sin(yw)+gz*Math.cos(yw));gS=Math.atan(gx*Math.cos(yw)-gz*Math.sin(yw));gF=Math.max(-.35,Math.min(.35,gF));gS=Math.max(-.35,Math.min(.35,gS));}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt,r=2.3+1.5*(1-u)*(1-u*.4),uh=6.5/Lt;const hs=u<uh?.88:u<uh+.14?.88+.12*((u-uh)/.14):1;return u<uh?r*hs*(.62+.38*(u/uh)):r*hs;});
-    const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)-.12*SL,s*.1*SL,-s*1.5*SL);});
+    const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)-.12*SL-gF*(1-SL),s*.1*SL,-s*1.5*SL+gS*(1-SL));});
   A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.4*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0)-(P.sleep?.1:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
@@ -1104,7 +1105,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
   tubeSet(A.ant,[base.clone().add(V(0,-2,0)),base,mid,tip],()=>.85);A.knob.position.copy(tip);
   /* sitio en el mundo */
   A.root.position.set(P.x,hgt(P.x,P.y)+(A.sh||0),P.y);A.root.rotation.y=-P.yaw+.12*(P.brushSide>0?1:-1)*(P.brush||0);
-  const sc=(1-lift/45)*.41;A.shadow.position.set(P.x,.08,P.y);A.shadow.scale.set(13*sc,13*sc,1);}
+  }
 
 /* =================== CÁMARA ISOMÉTRICA DE 4 ESQUINAS =================== */
 const cam={x:-70*WS,y:20*WS,z:.62,tz:.62,k:-1,az:-Math.PI/4,taz:-Math.PI/4,drag:null};
@@ -1120,7 +1121,11 @@ function camNear(){return Math.max(0,Math.min(1,(cam.z-1)/1.4));}
 function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(P.sitK||0));{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};
   /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
   camera.position.y+=hgt(tx,tz)+L;camera.lookAt(tx,hgt(tx,tz)+L,tz);frust(camera);
-  sun.target.position.set(tx,0,tz);sun.position.set(tx-380,700,tz+300);}
+  /* la sombra se mueve a saltos de un texel del mapa de sombras: así sus bordes no tiemblan cuando la cámara sigue al personaje */
+  {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(-380,700,300).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:1300/sun.shadow.mapSize.x};})());
+   const p=new THREE.Vector3(tx,0,tz),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
+   sun.target.position.copy(p);sun.position.set(p.x-380,p.y+700,p.z+300);}}
+let SUNB=null;
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
 const SIL=new THREE.MeshBasicMaterial({color:0x8fe08a,transparent:true,opacity:.55,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
   stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});
