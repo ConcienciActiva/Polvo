@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v96</div>
+  <div id="verv">v97</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -603,12 +603,18 @@ function buildScene(){
   buildRoad();buildCity();solidify();return vm;}
 /* repaso final: donde haya algo sólido a la altura del cuerpo (escombros, ramas bajas, huecos entre círculos) se pone colisión.
    No toca el cartel bajo el que se pasa agachado ni los sitios donde el alien se para a mirar cosas */
-function solidify(){scene.updateMatrixWorld(true);const rc=new THREE.Raycaster(),V=new THREE.Vector3(),D=new THREE.Vector3(0,-1,0),B3=new THREE.Box3(),STS=OBJ.filter(o=>o.st).map(o=>o.st),add=[];rc.far=40;
-  const blocked=(x,z)=>OBJ.some(o=>o.r>0&&Math.hypot(o.x-x,o.y-z)<o.r+6)||add.some(o=>Math.hypot(o.x-x,o.y-z)<o.r+4);
+function solidify(){scene.updateMatrixWorld(true);const rc=new THREE.Raycaster(),V=new THREE.Vector3(),D=new THREE.Vector3(0,-1,0),B3=new THREE.Box3(),STS=OBJ.filter(o=>o.st).map(o=>o.st),add=[];
+  /* una pieza del camino que caiga sobre el punto donde el alien se para a mirar algo se quita */
+  for(const ob of OBJ.filter(o=>o.road)){const mine=OBJ.filter(o=>o.road===ob||o===ob);if(!STS.some(st=>mine.some(o=>Math.hypot(o.x-st[0],o.y-st[1])<(o.r||ob.rad||10)+16)))continue;
+    ob.m.parent&&ob.m.parent.remove(ob.m);for(const o of mine)OBJ.splice(OBJ.indexOf(o),1);const i=ROADP.indexOf(ob.rp);if(i>=0)ROADP.splice(i,1);}
+  const blocked=(x,z)=>OBJ.some(o=>o.r>0&&Math.hypot(o.x-x,o.y-z)<o.r+6);
   for(const o of OBJ){if(!o.m||o.m.userData.slab||o.ship)continue;B3.setFromObject(o.m);const cx=Math.max(B3.min.x,Math.min(0,B3.max.x)),cz=Math.max(B3.min.z,Math.min(0,B3.max.z));if(Math.hypot(cx,cz)>WALK+10)continue;
-    const ms=[];o.m.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.layers.mask===1)ms.push(m);});if(!ms.length)continue;
+    const ms=[];o.m.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&m.layers.mask===1)ms.push(m);});if(!ms.length)continue;const sides=ms.map(m=>{const sd=m.material.side;m.material.side=THREE.DoubleSide;return sd;});
     for(let x=Math.ceil(B3.min.x/10)*10;x<=B3.max.x;x+=10)for(let z=Math.ceil(B3.min.z/10)*10;z<=B3.max.z;z+=10){if(Math.hypot(x,z)>WALK+10||blocked(x,z))continue;if(STS.some(st=>Math.hypot(st[0]-x,st[1]-z)<30))continue;
-      const gy=hgt(x,z);rc.set(V.set(x,gy+40,z),D);const h=rc.intersectObjects(ms,false)[0];if(h&&h.point.y-gy>10)add.push({x,y:z,r:7,solid:1});}}
+      const gy=hgt(x,z);rc.set(V.set(x,gy+900,z),D);rc.far=900;const hs=rc.intersectObjects(ms,false);
+      /* algo a la altura del cuerpo, o el punto queda dentro de una pieza (número impar de caras por encima) */
+      if(hs.some(h=>h.point.y-gy>10&&h.point.y-gy<46)||hs.filter(h=>h.point.y-gy>=46).length%2)add.push({x,y:z,r:7,solid:1});}
+    ms.forEach((m,i)=>m.material.side=sides[i]);}
   OBJ.push(...add);}
 /* ---------- 15.000 años después: de los humanos no queda nada a la vista ----------
    la senda es de animales; por el prado hay restos de otros animales: un costillar enorme medio enterrado,
@@ -678,8 +684,8 @@ function buildRoad(){let sd=90217;const q=()=>{sd=(sd*16807)%2147483647;return s
     {const m=ob.m,d=Math.max(6,(o.sp||30)*.6),gx=(hgt(x+d,z)-hgt(x-d,z))/(2*d),gz=(hgt(x,z+d)-hgt(x,z-d))/(2*d),n=new THREE.Vector3(-gx,1,-gz).normalize();
      m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-yaw));m.position.y=hgt(x,z)-(o.sink??1.2);}
     /* colisión: círculos que cubren toda la pieza */
-    if(o.cs)for(const[lx,ly,rr]of o.cs){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r:rr});}
-    if(g.userData.cs){const k=o.s||4.6;for(const[lx,ly,rr]of g.userData.cs){const[cx,cz]=local(ob,lx*k,ly*k);OBJ.push({x:cx,y:cz,r:rr*k});}}return ob;};
+    ob.road=1;ob.rp=ROADP[ROADP.length-1];if(o.cs)for(const[lx,ly,rr]of o.cs){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r:rr,road:ob});}
+    if(g.userData.cs){const k=o.s||4.6;for(const[lx,ly,rr]of g.userData.cs){const[cx,cz]=local(ob,lx*k,ly*k);OBJ.push({x:cx,y:cz,r:rr*k,road:ob});}}return ob;};
   const along=x=>-Math.atan2(pathZ(x+20)-pathZ(x),20);
   const carCs=[];
   put(carMound(0x4f6f7a),300,x=>pathW(x)+40,{yaw:.15,cs:carCs,sp:55,need:70});
@@ -1568,7 +1574,7 @@ const GAIT=[{off:[.25,.75,0,.5],duty:.64,str:8.5,reach:2.3,lift:1.5,bob:.3},{off
 const ikLeg=(L,lo,front,tz,ty)=>{const a=5.2,c=5.3;let d=Math.hypot(tz,ty);d=Math.max(2.5,Math.min(d,a+c-.03));const t0=Math.atan2(-tz,-ty),be=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-c*c)/(2*a*d)))),ga=Math.PI-Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-d*d)/(2*a*c))));
   if(front){L.rotation.x=t0-be;lo.rotation.x=ga;}else{L.rotation.x=t0+be;lo.rotation.x=-ga;}};
 const sm=(c,t,k,dt)=>c+(t-c)*Math.min(1,dt*k);
-function deerPose(a,dt){const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
+function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
   /* pesos de marcha según velocidad, suavizados en el tiempo para que los cambios no salten */
   const tw=[1-sst(6.5,10,vn),sst(6.5,10,vn)*(1-sst(17,24,vn)),sst(17,24,vn)];for(let i=0;i<3;i++)a.gw[i]=sm(a.gw[i],tw[i],2,dt);const W=a.gw,ws=W[0]+W[1]+W[2]||1;
   const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const duty=mix(g=>g.duty),str=mix(g=>g.str),reach=mix(g=>g.reach),lift=mix(g=>g.lift),bobA=mix(g=>g.bob);
@@ -1640,7 +1646,9 @@ function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const
     let rem=need,k=h.trail.length-1,tx=h.trail[0][0],tz=h.trail[0][1],dx=0,dz=1;
     for(;k>0;k--){const p=h.trail[k],q=h.trail[k-1],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(l>=rem){const f=rem/l;tx=p[0]+(q[0]-p[0])*f;tz=p[1]+(q[1]-p[1])*f;dx=(p[0]-q[0])/l;dz=(p[1]-q[1])/l;break;}rem-=l;}
     const side=(i%2?1:-1)*(h.st==='flee'?4:8),ox=tx+dz*side,oz=tz-dx*side;if(dFreeW(ox,oz)){tx=ox;tz=oz;}
-    const e=Math.hypot(tx-a.x,tz-a.z),ahead=((a.x-tx)*dx+(a.z-tz)*dz)>0;const v=still?0:Math.max(0,Math.min(Math.max(L.sp*1.4,30),L.sp+(ahead?-e*1:e*.7)));a.vs=sm(a.vs??v,e<3?L.sp*.85:v,2.5,dt);moveDeer(a,tx,tz,still?0:a.vs,h,dt);}
+    const e=Math.hypot(tx-a.x,tz-a.z),ahead=((a.x-tx)*dx+(a.z-tz)*dz)>0;const v=still?0:Math.max(0,Math.min(Math.max(L.sp*1.4,30),L.sp+(ahead?-e*1:e*.7)));a.vs=sm(a.vs??v,e<3?L.sp*.85:v,2.5,dt);
+    /* si se ha pasado de su sitio no da media vuelta (metería la cabeza en las demás): frena mirando adelante */
+    if(ahead&&e<a.gap*.9){const fy=Math.atan2(dx,dz);moveDeer(a,a.x+Math.sin(fy)*20,a.z+Math.cos(fy)*20,Math.min(a.vs,L.sp*.6),h,dt);}else moveDeer(a,tx,tz,still?0:a.vs,h,dt);}
   /* alerta: todas miran al alien; la guía golpea el suelo */
   for(const a of h.list){a.al=h.st==='alert'?1:0;if(a.al)a.lookT=Math.max(-1.3,Math.min(1.3,Math.atan2(Math.sin(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw),Math.cos(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))));
     a.stomp=Math.max(0,a.stomp-dt);const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
