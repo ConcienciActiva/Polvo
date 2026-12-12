@@ -129,13 +129,39 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 </style>
 </head>
 <body>
+<div id="title"><style>
+#title{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Fredoka,system-ui,sans-serif;color:#fff7ea;
+ background:radial-gradient(120% 90% at 50% 110%,#f2b36b 0%,#c9728a 28%,#5b4a8c 58%,#1f2447 100%);transition:opacity .9s;overflow:hidden}
+#title.out{opacity:0;pointer-events:none}
+#title .dust{position:absolute;inset:-20%;background-image:radial-gradient(2px 2px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 40% 70%,#ffe6b388 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 10% 85%,#fff9 50%,transparent 51%);background-size:340px 340px;animation:tdust 40s linear infinite;opacity:.8}
+@keyframes tdust{to{transform:translate(-340px,-120px)}}
+#title .hill{position:absolute;left:-10%;right:-10%;bottom:-8%;height:34%;background:#3b5a46;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -30px 0 #2c4636 inset}
+#title .ttl{position:relative;font-size:clamp(34px,7.5vw,76px);font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.05;text-shadow:0 4px 0 #0003;animation:tin 1.6s cubic-bezier(.2,.8,.2,1) both}
+#title .sub{position:relative;margin-top:10px;font-size:clamp(14px,2.4vw,19px);opacity:.85;animation:tin 1.6s .35s both}
+@keyframes tin{from{opacity:0;transform:translateY(18px) scale(.97)}}
+#title .load{position:relative;margin-top:34px;width:min(260px,60vw);height:8px;border-radius:5px;background:#fff3;overflow:hidden}#title .load i{display:block;height:100%;width:0;background:#ffe2a8;border-radius:5px;transition:width .5s}
+#title .menu{position:relative;margin-top:28px;display:none;flex-direction:column;gap:10px;align-items:stretch;width:min(280px,72vw);animation:tin .8s both}
+#title.ready .load{display:none}#title.ready .menu{display:flex}
+#title button{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:#fff3;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
+#title button:hover{transform:translateY(-2px);background:#fff4}#title button.pri{background:#ffe2a8;color:#3b2c4f}#title button.warn{background:#d9605a}
+#title .info{font-size:13px;opacity:.8;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#title .set{display:none;flex-direction:column;gap:8px}#title.sets .set{display:flex}#title.sets .mm{display:none}
+#title .ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
+</style><div class="dust"></div><div class="hill"></div>
+<div class="ttl">Polvo de<br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
+<div class="load"><i id="tload"></i></div>
+<div class="menu"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
+<button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
+<div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div>
+<div class="ver" id="tver"></div></div>
+<script>(function(){const b=document.getElementById('tload');let p=0;const iv=setInterval(()=>{p=Math.min(90,p+Math.random()*14);b.style.width=p+'%';},180);window.__tload=()=>{clearInterval(iv);b.style.width='100%';};if(new URLSearchParams(location.search).has('lab'))document.getElementById('title').querySelector('.sub').textContent='abriendo el laboratorio…';})();</script>
 <div id="wrap"><div id="game">
   <canvas id="c" aria-label="Diorama 3D: un claro con ruinas, postes de luz y una nave estrellada"></canvas>
   <div id="tag"></div><div id="thought"></div>
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v108</div>
+  <div id="verv">v109</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2390,9 +2416,19 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
-function startMenu(){if(new URLSearchParams(location.search).has('lab'))return;const d=saveInfo();if(!d){/* sin partida: menú corto (empezar o laboratorio) */$('stc').textContent='▶ Empezar';$('stc').dataset.fresh=1;$('stn').style.display='none';document.querySelector('#start .sts').textContent='Un mundo por descubrir';$('start').classList.add('on');return;}const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);
-  $('stinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}% explorado</span><span>🎒 ${n} ${n===1?'cosa':'cosas'}</span>${min?`<span>⏱ ${min} min jugados</span>`:''}`;
-  $('start').classList.add('on');}
+function startMenu(){const T=$('title'),lab=new URLSearchParams(location.search).has('lab');window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
+  const close=()=>{T.classList.add('out');startClose();setTimeout(()=>T.remove(),1000);};
+  if(lab){setTimeout(close,600);return;}
+  const d=saveInfo(),skip=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');if(skip){setTimeout(close,500);return;}
+  setTimeout(()=>T.classList.add('ready'),1300);
+  if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;}
+  else{$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
+  const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');};sl();
+  $('tcont').onclick=e=>{e.stopPropagation();loadGame();close();};
+  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){close();return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}sessionStorage.setItem('polvo-go','1');newGame();};
+  $('tlab').onclick=e=>{e.stopPropagation();location.href='?lab';};
+  $('tset').onclick=e=>{e.stopPropagation();T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();T.classList.remove('sets');};
+  $('tsnd').onclick=e=>{e.stopPropagation();sndToggle('snd');sl();};$('tmus').onclick=e=>{e.stopPropagation();sndToggle('mus');sl();};}
 function startClose(){$('start').classList.remove('on');SAVE.ready=true;}
 $('stc').addEventListener('click',e=>{e.stopPropagation();if(e.currentTarget.dataset.fresh){startClose();return;}loadGame();startClose();setTimeout(()=>{const el=$('savei');el.textContent='Partida cargada';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);},300);});
 $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3500);return;}
