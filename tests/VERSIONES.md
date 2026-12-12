@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v121 | 88a10fd | Alien: sigilo (Q o botón 🤫): agachado, manos al pecho, pasos lentos y altos |
 | v120 | a820279 | Alien: escalar (escalón alto, encaramarse a bordes, trepar muros mano sobre mano, caída con gravedad y aterrizaje), pies fijos al suelo mientras apoyan |
 | v119 | 6b1012a | Registro de versiones (tests/VERSIONES.md) y etiquetas git por versión para poder volver atrás |
 | v119 | 2bab42f | Alien, tanda 1 (informe alien 1): freno con peso (deceleración gradual ~0,4 s y el cuerpo se echa atrás), altura del cuerpo suavizada en escalones y bordes (máx. 1,2 por fotograma), pie que se inclina hasta 0,55 rad y sube hasta 5 en pendientes fuertes, cadera limitada para que la rodilla no se invierta en bajadas |
