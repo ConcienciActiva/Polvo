@@ -286,7 +286,19 @@ body.labspec #rl,body.labspec #rr,body.labspec #zo,body.labspec #zi{display:none
 #labjoy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffe2a8;box-shadow:0 2px 6px #0006}
 #labrun{position:fixed;left:166px;bottom:110px;z-index:66;display:none;font:600 15px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 14px;background:rgba(217,96,90,.9);color:#fff;touch-action:none}
 body.labctrl #labjoy,body.labctrl #labrun{display:block}
-#labhelp{display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:62;padding:10px 14px;font-size:12px;line-height:1.6;max-width:520px}body.lab-help #labhelp{display:block}
+#labhelp{display:none;position:fixed;inset:0;z-index:80;background:rgba(10,14,12,.55);align-items:center;justify-content:center;font:13px Fredoka,system-ui,sans-serif;color:#eef}body.lab-help #labhelp{display:flex}
+#labhelp .box{background:rgba(24,30,26,.97);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);width:min(1060px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden}
+#labhelp .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12)}#labhelp .hd b{font-size:16px;margin-right:auto}
+#labhelp button{background:#3d4a40;color:#eef;border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}#labhelp button.on{background:#e0913a;color:#1a1a1a}
+#labhelp .bd{overflow:auto;padding:10px 14px 14px;display:none;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px 18px}#labhelp .bd.on{display:grid}
+#labhelp section h4{margin:6px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#ffd24a}
+#labhelp .r{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px solid rgba(255,255,255,.06)}#labhelp .r .k{flex:0 0 150px;display:flex;flex-wrap:wrap;gap:3px;align-items:center}#labhelp .r .d{opacity:.9;line-height:1.3}
+#labhelp kbd{display:inline-block;min-width:20px;padding:2px 6px;border-radius:6px;background:#eef0ea;color:#1b211c;font:600 12px ui-monospace,monospace;text-align:center;box-shadow:0 2px 0 #9aa39a;border:1px solid #c9cfc6}
+#labhelp .m{display:inline-block;padding:2px 6px;border-radius:6px;background:#2c4a63;color:#dff0ff;font-size:11.5px;white-space:nowrap}
+#labhelp .t{display:inline-block;padding:2px 6px;border-radius:6px;background:#4b3d63;color:#eee4ff;font-size:11.5px;white-space:nowrap}
+#labhelp .pl{opacity:.6;font-size:11px}
+#labhelp .wasd{display:grid;grid-template-columns:repeat(3,26px);gap:3px}#labhelp .wasd kbd{min-width:0;padding:3px 0}
+#labhelp .ft{padding:7px 12px;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px;opacity:.75}
 #labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
 document.head.appendChild(css);
 const B = (id, t, tip) => `<button data-a="${id}"${tip ? ` title="${tip}"` : ''}>${t}</button>`;
@@ -326,12 +338,33 @@ ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:d
  <details><summary>Ajustes de los ciervos</summary><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan. "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
   <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}</div></details></div>`;
 const help = document.createElement('div'); help.id = 'labhelp'; help.className = 'lp';
-help.innerHTML = `<b>Cámara espectador</b> (se ve desde todos los ángulos)<br>
-Arrastrar con el dedo o el ratón: girar alrededor · Botón derecho + arrastrar: girar · Mayús o botón central + arrastrar: desplazar · Rueda o pellizco: acercar<br>
-Botón derecho + WASD: volar (Q baja, E sube, Mayús rápido) · F: encuadrar lo elegido · cubo de vistas abajo: arriba, frente, lado…<br>
-<b>Editar</b> · V elegir y mover · B borrar · Supr quitar lo elegido · Ctrl+D duplicar · Ctrl+Z deshacer · Ctrl+Y rehacer · Esc soltar<br>
-<b>Tiempo</b> · P pausa · N un fotograma · 1 2 3 4 velocidad · <b>Rayos X</b> X esqueleto · K choques · G fantasma<br>
-<b>Alien</b> · toca el suelo para que vaya · WASD o flechas · Z o Ctrl sigilo · C cambia de cámara (espectador / juego) · H muestra u oculta los datos`;
+const Kb = (...k) => k.map(x => x === '+' ? '<span class="pl">+</span>' : x === '/' ? '<span class="pl">o</span>' : `<kbd>${x}</kbd>`).join('');
+const Ms = t => `<span class="m">🖱 ${t}</span>`, Tc = t => `<span class="t">👆 ${t}</span>`;
+const WASD = '<span class="wasd"><i></i><kbd>W</kbd><i></i><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>';
+const ROW = (k, d) => `<div class="r"><div class="k">${k}</div><div class="d">${d}</div></div>`, SEC = (t, rows) => `<section><h4>${t}</h4>${rows.join('')}</section>`;
+help.innerHTML = `<div class="box"><div class="hd"><b>🎮 Controles del Laboratorio</b>${B('hp:pc', '💻 PC')}${B('hp:touch', '📱 Táctil')}${B('hp:btn', '🔘 Botones')}${B('help', '✕')}</div>
+<div class="bd" data-h="pc">
+${SEC('👽 Mover al alien', [ROW(WASD + Kb('/', '↑', '←', '↓', '→'), 'Andar (va hacia donde mira la cámara)'), ROW(Kb('Mayús'), 'Mantener mientras andas: correr'), ROW(Kb('Z', '/', 'Ctrl'), 'Sigilo: se agacha y no hace ruido (otra vez para quitarlo)'), ROW(Ms('Clic izq.') + ' en el suelo', 'Ir hasta ahí (rodea lo que estorba)')])}
+${SEC('🎥 Cámara espectador', [ROW(Ms('Clic izq.') + ' + arrastrar', 'Girar alrededor (desde cualquier ángulo)'), ROW(Kb('Mayús') + ' + ' + Ms('arrastrar'), 'Desplazar la vista (también con la rueda pulsada)'), ROW(Ms('Rueda'), 'Acercar y alejar'), ROW(Ms('Clic der.') + ' mantenido + ' + Kb('W', 'A', 'S', 'D'), 'Volar libre'), ROW(Ms('Clic der.') + ' + ' + Kb('Q', '/', 'E'), 'Bajar / subir volando (' + Kb('Mayús') + ' más rápido)'), ROW(Kb('F'), 'Encuadrar lo elegido'), ROW(Kb('C'), 'Cambiar a la cámara del juego')])}
+${SEC('👁 Cámara del juego', [ROW(Kb('Q', '/', 'E'), 'Girar 45° (mantener: girar seguido)'), ROW(Ms('Rueda'), 'Acercar y alejar'), ROW(Kb('C'), 'Volver al espectador')])}
+${SEC('🧱 Construir y editar', [ROW(Ms('Clic') + ' ficha y suelo', 'Elige en la biblioteca y haz clic dentro de la valla para ponerlo'), ROW(Kb('V'), 'Elegir y mover: clic en una pieza y arrástrala'), ROW(Kb('B'), 'Borrar: clic en lo que quieras quitar'), ROW(Kb('Supr'), 'Quitar lo elegido'), ROW(Kb('Ctrl', '+', 'Z'), 'Deshacer'), ROW(Kb('Ctrl', '+', 'Y'), 'Rehacer'), ROW(Kb('Ctrl', '+', 'D'), 'Duplicar lo elegido'), ROW(Kb('Esc'), 'Soltar la herramienta y cerrar ventanas')])}
+${SEC('🦌 Ciervos', [ROW(Ms('Clic') + ' en un ciervo', 'Elegirlo (sus datos salen a la derecha)'), ROW('Botón <b>🎮 Controlarlo</b>', 'Después ' + Kb('W', 'A', 'S', 'D') + ' lo mueven y ' + Kb('Mayús') + ' corre'), ROW('Botón <b>✕ Dejar</b>', 'Arriba en naranja: vuelves al alien')])}
+${SEC('⏱ Tiempo y vista', [ROW(Kb('P'), 'Pausa'), ROW(Kb('N'), 'Avanzar un fotograma'), ROW(Kb('1', '2', '3', '4'), 'Velocidad ¼× ½× 1× 2×'), ROW(Kb('X') + Kb('K') + Kb('G'), 'Rayos X: esqueleto, choques, fantasma'), ROW(Kb('H'), 'Mostrar u ocultar los datos (fps…)'), ROW(Kb('?') + Kb('/', 'F1'), 'Abrir o cerrar esta ayuda')])}
+</div>
+<div class="bd" data-h="touch">
+${SEC('👽 Mover al alien', [ROW(Tc('Tocar') + ' el suelo', 'Ir hasta ahí; si está lejos, corre'), ROW('Botón <b>🤫</b>', 'Sigilo')])}
+${SEC('🎥 Cámara espectador', [ROW(Tc('1 dedo') + ' arrastrar', 'Girar alrededor'), ROW(Tc('2 dedos') + ' pellizcar', 'Acercar y alejar'), ROW(Tc('2 dedos') + ' arrastrar', 'Desplazar la vista'), ROW('Botones abajo a la dcha.', 'Vistas: arriba, frente, lados, isométrica, a ras de suelo')])}
+${SEC('👁 Cámara del juego', [ROW('Botones <b>↺ ↻</b>', 'Girar la cámara'), ROW('Botones <b>− +</b>', 'Alejar y acercar')])}
+${SEC('🧱 Construir y editar', [ROW(Tc('Tocar') + ' ficha y suelo', 'Elige en 📚 y toca dentro de la valla'), ROW('<b>✋</b> + ' + Tc('arrastrar'), 'Mover una pieza; las barras la estiran'), ROW('<b>🗑</b> + ' + Tc('tocar'), 'Quitar'), ROW('<b>↶ ↷</b>', 'Deshacer y rehacer')])}
+${SEC('🦌 Ciervos', [ROW(Tc('Tocar') + ' un ciervo', 'Elegirlo'), ROW('<b>🎮 Controlarlo</b>', 'Aparecen un joystick y el botón Correr'), ROW('<b>✕ Dejar</b>', 'Volver al alien')])}
+</div>
+<div class="bd" data-h="btn">
+${SEC('Barra de arriba', [ROW('<b>📚 🔍</b>', 'Mostrar u ocultar la biblioteca y las propiedades'), ROW('<b>⏸ ⏭</b>', 'Pausa y un fotograma'), ROW('<b>¼× ½× 1× 2×</b>', 'Velocidad del tiempo'), ROW('<b>✋ 🗑</b>', 'Elegir y mover · borrar'), ROW('<b>↶ ↷</b>', 'Deshacer · rehacer'), ROW('<b>🎥 / 👁</b>', 'Cámara espectador o del juego'), ROW('<b>🤫</b>', 'Sigilo del alien'), ROW('<b>📊</b>', 'Datos: fps, ms, ciervos, piezas'), ROW('<b>⚙</b>', 'Opciones: datos, consejos, nombres, controles, sonido'), ROW('<b>?</b>', 'Esta ayuda'), ROW('<b>Salir</b>', 'Volver al juego (todo queda guardado)')])}
+${SEC('Biblioteca (izquierda)', [ROW('<b>⛰️ 🌿 🪨 🦌</b>', 'Terreno, plantas, objetos y criaturas'), ROW('<b>Buscar…</b>', 'Encuentra cualquier cosa por su nombre'), ROW('<b>💾 📂</b>', 'Guardar y cargar una copia del diseño'), ROW('<b>↺ Por defecto</b>', 'El diseño de pruebas de siempre'), ROW('<b>🧹 Vaciar</b>', 'Quitar todo (Ctrl+Z lo recupera)')])}
+${SEC('Propiedades (derecha)', [ROW('<b>🔍 Propiedades</b>', 'Lo elegido con sus barras, o la lista de todo lo que hay'), ROW('<b>🎯 ⧉ 🗑 ✕</b>', 'Encuadrar, duplicar, quitar, soltar'), ROW('<b>🧪 Depurar</b>', 'Rayos X, medir, pruebas automáticas, ajustes de ciervos')])}
+${SEC('Abajo a la derecha', [ROW('<b>⬆ Fr ◇ ◀ 👁 ▶</b>', 'Vistas del espectador'), ROW('<b>↺ ↻ − +</b>', 'Cámara del juego: girar y zoom')])}
+</div>
+<div class="ft">Todo se guarda solo: al volver a entrar sigue como lo dejaste. ${Kb('Esc')} o ✕ cierra esta ventana.</div></div>`;
 const cube = document.createElement('div'); cube.id = 'labcube'; cube.className = 'lp'; cube.style.background = 'transparent'; cube.style.boxShadow = 'none';
 cube.innerHTML = `${B('v:top', '⬆', 'Desde arriba')}${B('v:front', 'Fr', 'De frente al alien')}${B('v:iso', '◇', 'Isométrica')}${B('v:left', '◀', 'Lado izquierdo')}${B('v:low', '👁', 'A ras de suelo')}${B('v:right', '▶', 'Lado derecho')}`;
 const hud = document.createElement('div'); hud.id = 'labhud';
@@ -346,6 +379,10 @@ const ctlChip = document.createElement('div'); ctlChip.id = 'labctl'; ctlChip.cl
 const gcam = document.createElement('div'); gcam.id = 'labgcam'; gcam.className = 'lp';
 gcam.innerHTML = `${B('gc:rl', '↺', 'Girar a la izquierda')}${B('gc:rr', '↻', 'Girar a la derecha')}${B('gc:zo', '−', 'Alejar (rueda)')}${B('gc:zi', '+', 'Acercar (rueda)')}`;
 document.body.append(top, lib, ins, help, cube, hud, tip, setp, ctlChip, gcam);
+function helpTab(t) { LAB.htab = t; help.querySelectorAll('.bd').forEach(x => x.classList.toggle('on', x.dataset.h === t)); help.querySelectorAll('[data-a^="hp:"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'hp:' + t)); }
+helpTab(matchMedia('(pointer: coarse)').matches ? 'touch' : 'pc');
+help.addEventListener('click', e => { e.stopPropagation(); if (e.target === help) { act('help'); return; } const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a.startsWith('hp:')) helpTab(b.dataset.a.slice(3)); else act(b.dataset.a); });
+['pointerdown', 'wheel'].forEach(ev => help.addEventListener(ev, e => e.stopPropagation()));
 function applyOpt() { for (const k of ['hud', 'tip']) document.body.classList.toggle('lab-no' + k, !LAB.opt[k]); setp.querySelectorAll('input[data-o]').forEach(i => i.checked = !!LAB.opt[i.dataset.o]);
   for (const it of LAB.items) if (it.label) it.label.visible = !!LAB.opt.names; }
 setp.addEventListener('change', e => { const i = e.target.closest('input[data-o]'); if (!i) return; LAB.opt[i.dataset.o] = i.checked; applyOpt(); saveState(); });
@@ -567,7 +604,7 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
   if (rmb && 'wasdqe'.includes(k)) return;
   if (k === 'p') LAB.paused = !LAB.paused; else if (k === 'n') { LAB.paused = true; LAB.stepN++; } else if ('1234'.includes(k) && k.length === 1) { LAB.ts = [.25, .5, 1, 2][+k - 1]; LAB.paused = false; }
   else if (k === 'x') LAB.xr.bones = !LAB.xr.bones; else if (k === 'k') LAB.xr.col = !LAB.xr.col; else if (k === 'g') LAB.xr.ghost = !LAB.xr.ghost;
-  else if (k === 'f') act('ed:frame'); else if (k === 'v') LAB.tool = 'pick'; else if (k === 'b') LAB.tool = 'erase'; else if (k === 'c') setCam(LAB.cam === 'spec' ? 'game' : 'spec'); else if (k === 'h') act('hud'); else if (k === 'escape') { LAB.tool = null; document.body.classList.remove('lab-help', 'lab-set'); }
+  else if (k === 'f') act('ed:frame'); else if (k === 'v') LAB.tool = 'pick'; else if (k === 'b') LAB.tool = 'erase'; else if (k === 'c') setCam(LAB.cam === 'spec' ? 'game' : 'spec'); else if (k === 'h') act('hud'); else if (e.key === '?' || e.key === 'F1') act('help'); else if (k === 'escape') { LAB.tool = null; document.body.classList.remove('lab-help', 'lab-set'); }
   else if ((k === 'delete' || k === 'backspace') && (LAB.esel || LAB.sel)) { pushUndo(); if (LAB.esel) delItem(LAB.esel); else { delHerd(LAB.sel.h); refreshSel(); } } else hit = false;
   if (hit) { e.preventDefault(); e.stopImmediatePropagation(); syncButtons(); } }, true);
 /* Ctrl solo (sin otra tecla) sigue siendo el sigilo; Ctrl+Z, Ctrl+Y y Ctrl+D no lo tocan */

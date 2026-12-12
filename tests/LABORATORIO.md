@@ -212,3 +212,12 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
 - Los botones ya no se quedan con el foco del teclado (Espacio no los vuelve a pulsar).
 - **Pantallas pequeñas:** barra con solo iconos, un panel lateral cada vez, datos abajo a la izquierda.
 - Prueba automática de los 81 botones sin errores. Taps, giros, vuelo, rueda, deshacer y ciervo controlado comprobados en las dos cámaras.
+
+## v133: Hoja de controles (botón ?)
+
+- El botón **?** (o las teclas ? y F1) abre una ventana grande con tres pestañas:
+  - **💻 PC:** cada tecla dibujada como una tecla y el ratón en azul. Secciones: mover al alien, cámara espectador, cámara del juego, construir y editar, ciervos, y tiempo y vista.
+  - **📱 Táctil:** los mismos apartados con toques y gestos.
+  - **🔘 Botones:** qué hace cada icono de la barra, la biblioteca, las propiedades y los botones de abajo a la derecha.
+- Se abre en la pestaña PC en ordenador y en Táctil en móvil.
+- Se cierra con ✕, Esc o tocando fuera.
