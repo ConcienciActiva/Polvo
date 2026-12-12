@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v93</div>
+  <div id="verv">v94</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -299,7 +299,7 @@ const scene=new THREE.Scene();
 /* capas: 0 = escenario que tapa al alien, 1 = alien, 2 = suelo y sombras (no tapan) */
 const L_OCC=0,L_ALIEN=1,L_FLOOR=2;
 const GM=new THREE.DataTexture(new Uint8Array([105,105,105,255,185,185,185,255,255,255,255,255]),3,1);GM.minFilter=GM.magFilter=THREE.NearestFilter;GM.needsUpdate=true;
-const mats={};const tm=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshToonMaterial({color:c,gradientMap:GM,...o}));};
+const mats={};const tm=(c,o={})=>{const k=c+JSON.stringify(o);if(mats[k])return mats[k];const{flatShading,...r}=o;return mats[k]=new THREE.MeshToonMaterial({color:c,gradientMap:GM,...r});};
 const amb=new THREE.HemisphereLight(0xa9cbf2,0x6f8f62,1.05);const sun=new THREE.DirectionalLight(0xfff0cf,1.55);scene.fog=new THREE.Fog(0xc3dcf0,2600,5600);
 sun.position.set(-90,160,70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:10,far:3000});sun.shadow.bias=-.0015;sun.shadow.normalBias=.8;
@@ -345,25 +345,25 @@ function buildGround(){const SZ=2800,N=2048,k=N/SZ,c=mkc(N,N),g=c.getContext('2d
   band(10,'#a9b878');band(4,'#cdbd92');band(-6,'#e2d3a8');
   blobs(160,['#ead9ae','#c9b386','#d8c79c'],8,40,-120,260,.7);
   const line=(off,col,wd,dash)=>{g.strokeStyle=col;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();for(let x=-1400;x<=1400;x+=10){const z=pathZ(x)+off+Math.sin(x*.05)*3;x===-1400?g.moveTo(x,z):g.lineTo(x,z);}g.stroke();g.setLineDash([]);};
-  line(-24,'#bba57a',7);line(24,'#bba57a',7);line(-24,'#a48e66',2.5);line(24,'#a48e66',2.5);line(0,'#8fbd52',9,[30,18,12,40]);
+  line(-6,'#c2ad82',12);line(8,'#b8a278',3,[16,9,6,14]);line(-14,'#b8a278',2,[8,22]);
   /* restos de la carretera vieja: placas de asfalto roto que asoman bajo la tierra, con grietas llenas de hierba,
      la línea amarilla del centro y la blanca del borde gastadas, y baches. Con su propio azar para no mover el resto del mundo */
   {let sd=4471;const q=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},QQ=(a,b)=>a+q()*(b-a);
-   let x=-1380;while(x<1380){const L=QQ(50,190),gap=QQ(25,120);if(q()<.72){const x0=x,x1=Math.min(1380,x+L),w0=QQ(.55,.9);
+   let x=-1380;while(x<1380){const L=QQ(25,80),gap=QQ(60,220);if(q()<.42){const x0=x,x1=Math.min(1380,x+L),w0=QQ(.3,.55);
      /* contorno dentado de la placa */const top=[],bot=[];for(let xx=x0;xx<=x1;xx+=QQ(5,11)){const e=Math.min(1,(xx-x0)/14,(x1-xx)/14);const wl=pathW(xx)*w0*(.55+.45*Math.sqrt(Math.max(0,e)));top.push([xx,pathZ(xx)-wl*QQ(.82,1)]);bot.push([xx,pathZ(xx)+wl*QQ(.82,1)]);}
      if(top.length>2){g.save();g.beginPath();g.moveTo(...top[0]);for(const p of top)g.lineTo(...p);for(const p of bot.slice().reverse())g.lineTo(...p);g.closePath();
-       g.fillStyle=['#76776f','#6e7069','#7d7d74'][(q()*3)|0];g.fill();g.clip();
-       /* textura: manchas de desgaste y polvo */for(let k=0;k<(x1-x0)*.5;k++){g.globalAlpha=QQ(.12,.3);g.fillStyle=['#9a9886','#55585a','#b3a98a','#878878','#c2b38e'][k%5];g.beginPath();g.ellipse(QQ(x0,x1),pathZ(x0)+QQ(-60,60),QQ(2,12),QQ(1,6),QQ(0,3),0,7);g.fill();}g.globalAlpha=1;
+       g.globalAlpha=.7;g.fillStyle=['#8a8c7c','#838672','#939382'][(q()*3)|0];g.fill();g.globalAlpha=1;g.clip();
+       /* textura: manchas de desgaste y polvo */for(let k=0;k<(x1-x0)*.5;k++){g.globalAlpha=QQ(.25,.55);g.fillStyle=['#a99c74','#7fa04c','#c4b58e','#93b458','#b9a67c'][k%5];g.beginPath();g.ellipse(QQ(x0,x1),pathZ(x0)+QQ(-60,60),QQ(2,12),QQ(1,6),QQ(0,3),0,7);g.fill();}g.globalAlpha=1;
        /* línea amarilla discontinua y línea blanca del borde, gastadas */
-       g.globalAlpha=.62;g.strokeStyle='#d8b444';g.lineWidth=3.2;g.setLineDash([22,16]);g.lineDashOffset=QQ(0,38);g.beginPath();for(let xx=x0;xx<=x1;xx+=6){const z=pathZ(xx);xx===x0?g.moveTo(xx,z):g.lineTo(xx,z);}g.stroke();
-       g.globalAlpha=.42;g.strokeStyle='#e8e6da';g.lineWidth=2.4;g.setLineDash([60,8,30,14]);for(const sg of[-1,1]){g.beginPath();for(let xx=x0;xx<=x1;xx+=6){const z=pathZ(xx)+sg*pathW(xx)*w0*.78;xx===x0?g.moveTo(xx,z):g.lineTo(xx,z);}g.stroke();}g.setLineDash([]);g.globalAlpha=1;
+       g.globalAlpha=q()<.5?.16:0;g.strokeStyle='#c9b46a';g.lineWidth=2.6;g.setLineDash([10,30,6,50]);g.lineDashOffset=QQ(0,38);g.beginPath();for(let xx=x0;xx<=x1;xx+=6){const z=pathZ(xx);xx===x0?g.moveTo(xx,z):g.lineTo(xx,z);}g.stroke();
+       g.globalAlpha=0;g.strokeStyle='#e8e6da';g.lineWidth=2.4;g.setLineDash([60,8,30,14]);for(const sg of[-1,1]){g.beginPath();for(let xx=x0;xx<=x1;xx+=6){const z=pathZ(xx)+sg*pathW(xx)*w0*.78;xx===x0?g.moveTo(xx,z):g.lineTo(xx,z);}g.stroke();}g.setLineDash([]);g.globalAlpha=1;
        /* grietas: caminos quebrados, oscuros, con hierba que sale de ellas */
        for(let k=0;k<(x1-x0)/22;k++){let cx=QQ(x0,x1),cz=pathZ(cx)+QQ(-40,40),a=QQ(0,6.28);const pts=[[cx,cz]];for(let j=0;j<QQ(4,10);j++){a+=QQ(-.9,.9);cx+=Math.cos(a)*QQ(4,10);cz+=Math.sin(a)*QQ(4,10);pts.push([cx,cz]);}
          g.strokeStyle='#2f312f';g.lineWidth=QQ(.8,1.8);g.beginPath();g.moveTo(...pts[0]);for(const p of pts)g.lineTo(...p);g.stroke();
          g.strokeStyle=['#7fae48','#94c055','#6b9a3e'][k%3];g.lineWidth=QQ(1.5,3.2);g.globalAlpha=.85;g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(0,(pts.length*QQ(.3,.8))|0))g.lineTo(...p);g.stroke();g.globalAlpha=1;}
-       /* baches con agua sucia */for(let k=0;k<(x1-x0)/70;k++){const bx=QQ(x0+8,x1-8),bz=pathZ(bx)+QQ(-30,30),r=QQ(4,10);g.fillStyle='#3a3b37';g.beginPath();g.ellipse(bx,bz,r,r*.6,QQ(0,3),0,7);g.fill();g.fillStyle='#6f8590';g.globalAlpha=.55;g.beginPath();g.ellipse(bx,bz,r*.65,r*.36,0,0,7);g.fill();g.globalAlpha=1;}
+       /* baches con agua sucia */for(let k=0;k<(x1-x0)/70;k++){const bx=QQ(x0+8,x1-8),bz=pathZ(bx)+QQ(-30,30),r=QQ(4,10);g.fillStyle='#6c7a4e';g.beginPath();g.ellipse(bx,bz,r,r*.6,QQ(0,3),0,7);g.fill();g.fillStyle='#86a35a';g.globalAlpha=.7;g.beginPath();g.ellipse(bx,bz,r*.65,r*.36,0,0,7);g.fill();g.globalAlpha=1;}
        g.restore();
-       /* borde: el asfalto se desmorona en trocitos sobre la tierra */for(let k=0;k<(x1-x0)/5;k++){const xx=QQ(x0,x1),sg=q()<.5?-1:1,z=pathZ(xx)+sg*pathW(xx)*w0*QQ(.85,1.12);g.fillStyle=['#76776f','#85857b'][k%2];g.beginPath();g.ellipse(xx,z,QQ(1,3.5),QQ(.8,2.2),QQ(0,3),0,7);g.fill();}}}
+       /* borde: el asfalto se desmorona en trocitos sobre la tierra */for(let k=0;k<(x1-x0)/5;k++){const xx=QQ(x0,x1),sg=q()<.5?-1:1,z=pathZ(xx)+sg*pathW(xx)*w0*QQ(.85,1.12);g.fillStyle=['#8a8c7c','#8fae55'][k%2];g.beginPath();g.ellipse(xx,z,QQ(1,3.5),QQ(.8,2.2),QQ(0,3),0,7);g.fill();}}}
      x+=L+gap;}}
   for(let i=0;i<500;i++){const x=R(-1400,1400),z=pathZ(x)+R(-1,1)*pathW(x);g.fillStyle=['#a39478','#6f624e','#b8ab90'][i%3];g.beginPath();g.ellipse(x,z,R(1.5,4),R(1,3),R(0,3),0,7);g.fill();}
   for(let i=0;i<120;i++){const x=R(-1400,1400),sgn=rnd()<.5?-1:1,z=pathZ(x)+sgn*(pathW(x)+R(-6,10));g.fillStyle=GREENS_CSS[i%5];g.beginPath();g.ellipse(x,z,R(8,26),R(5,12),R(0,3),0,7);g.fill();}
@@ -591,7 +591,7 @@ function buildScene(){
   add(car(),-22,-8,{s:4.6,id:'coche',n:'Coche oxidado',st:[-16,10],r:0,yaw:.45,car:1,rad:60});
   OBJ.push({x:-28*WS,y:-11*WS,r:9*4.6},{x:-16*WS,y:-5*WS,r:9*4.6});
   add(ship(),112,62,{s:4.5,id:'nave',n:'Tu nave',st:[88,50],r:21,ship:1});
-  for(const[x,y]of[[-60,-30],[-54,-24],[-66,-22]])add(barrel(),x+R(-3,3),y+R(-3,3),{r:4,yaw:R(0,3),s:3});
+  for(const[x,y]of[[-60,-30],[-54,-24],[-66,-22]])add(barrel(),x+R(-3,3),y+R(-3,3),{r:4,yaw:R(0,3),s:3,barrel:1});
   for(let i=0;i<110;i++){const a=R(0,6.28),r=R(60,1300),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,40))continue;add(bush(GREENS[i%5]),x/WS,z/WS,{r:5,yaw:R(0,6),s:R(3,5)});}
   for(let i=0;i<140;i++){const x=R(-150,150),y=R(-150,140);if(Math.hypot(x+70,y-20)<8||Math.hypot(x,y)*WS>WALK)continue;add(rubble(),x,y,{r:0,yaw:R(0,6),s:R(2,4)});}
   const A=[-260,150],B=[260,-90],n=6,ux=B[0]-A[0],uy=B[1]-A[1],Lh=Math.hypot(ux,uy),yaw=Math.atan2(-uy/Lh,ux/Lh)+Math.PI/2;
@@ -601,59 +601,93 @@ function buildScene(){
     const ya=PL[i].m.position.y,yb=PL[i+1].m.position.y;const cur=new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0],h+ya,a[1]),new THREE.Vector3((a[0]+b[0])/2,h-16*ps+(ya+yb)/2,(a[1]+b[1])/2),new THREE.Vector3(b[0],h+yb,b[1]));
     const m=new THREE.Mesh(new THREE.TubeGeometry(cur,32,.9,5),cm);m.castShadow=true;scene.add(m);}}
   buildRoad();buildCity();return vm;}
-/* ---------- la carretera vieja: coches abandonados, quitamiedos doblados, señales caídas, conos y barreras ---------- */
+/* ---------- 15.000 años después: de los humanos no queda nada a la vista ----------
+   la senda es de animales; por el prado hay restos de otros animales: un costillar enorme medio enterrado,
+   cráneos con cuernas, huesos sueltos, todo blanqueado por el sol y comido por el musgo */
 const ROADP=[];
-function buildRoad(){let sd=90217;const q=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},QQ=(a,b)=>a+q()*(b-a);
-  const vine=(g,n,x0,x1,y0,y1,z0,z1)=>{for(let i=0;i<n;i++){const m=M(new THREE.IcosahedronGeometry(QQ(.6,1.4),0),[0x5f9a3c,0x74ac44,0x4f8a36][i%3],QQ(x0,x1),QQ(y0,y1),QQ(z0,z1),{flat:1,cast:false});m.scale.y=.6;m.rotation.set(QQ(0,3),QQ(0,3),0);g.add(m);}};
-  /* coche abandonado: chapa descolorida con óxido, cristales rotos, ruedas que faltan y plantas comiéndoselo */
-  const wreck=(col,side)=>{const g=new THREE.Group(),rust=0x8b4a2b,dark=0x1f1917;
-    g.add(M(box(24,4.6,10.4),col,0,4.3,0),M(box(12,4.6,8.8),col,-1.5,8.9,0),M(box(24.6,1.4,11),0x5a5550,0,2.4,0));
-    for(const[x,z,w,d]of[[5,5.25,7,.3],[-8,-5.25,5,.3],[9.5,0,.3,6],[-3,5.25,4,.3]])g.add(M(box(w,QQ(1.5,3),d),rust,x,QQ(3.5,6),z,{flat:1}));
-    for(const z of[4.45,-4.45])g.add(M(box(4.6,3,.3),dark,-4.5,9.1,z),M(box(4.2,3,.3),dark,1.6,9.1,z));for(const x of[-7.6,4.6])g.add(M(box(.3,3,7.4),dark,x,9.1,0));
-    for(const[x,z]of[[-8,5.3],[8,-5.3],[8,5.3]].slice(0,2+(q()<.5?1:0))){const w=M(cyl(2.3,2.3,1.5,12),0x1b1717,x,2.1,z);w.rotation.x=Math.PI/2;g.add(w);}
-    g.add(M(box(.5,1.2,2),0xd9d4b8,12.2,5.3,3.4),M(box(.5,1.2,2),0x3a3330,12.2,5.3,-3.4));
-    const hood=M(box(6,.5,9.6),col,9.4,7.2,0);hood.rotation.z=-.5;g.add(hood);
-    vine(g,10,-12,12,6.5,11.5,-5,5);vine(g,6,-12,12,.5,3,-6,6);
-    if(side){g.rotation.x=Math.PI/2*side;g.position.y=5.2;}const o=new THREE.Group();o.add(g);return o;};
-  /* quitamiedos: postes y una banda de chapa ondulada, doblada y con un tramo caído */
-  const rail=(n,bent)=>{const g=new THREE.Group(),c=0x9aa0a2,pc=0x6f7579;for(let i=0;i<=n;i++){const p=M(box(.6,4.2,.6),pc,i*6,2.1,0);if(i===bent){p.rotation.z=.7;p.position.y=1.6;}g.add(p);}
-    for(let i=0;i<n;i++){const fall=i===bent;const r=M(box(6.2,1.5,.35),c,i*6+3,fall?1.1:3.4,fall?.9:.45);r.rotation.set(fall?.9:0,QQ(-.05,.05),fall?-.35:QQ(-.04,.04));g.add(r);
-      const r2=M(box(6.2,.35,.5),0x81888a,i*6+3,fall?1.6:2.8,fall?1.1:.55);r2.rotation.copy(r.rotation);g.add(r2);}
-    vine(g,n*2,0,n*6,.3,4,-1,1.5);return g;};
-  /* señal de tráfico caída: triángulo de peligro descolorido y una de stop doblada */
-  const sign=kind=>{const g=new THREE.Group(),pl=M(cyl(.3,.3,14,6),0x7b8185,0,7,0);g.add(pl);
-    if(kind){const r=M(cyl(3.4,3.4,.3,3),0xb5473c,0,14.4,0);r.rotation.set(Math.PI/2,0,Math.PI/2);g.add(r);const w=M(cyl(2.5,2.5,.32,3),0xe8e1cf,0,14.4,.06);w.rotation.copy(r.rotation);g.add(w);const e=M(box(.45,1.6,.34),0x2a2826,0,14.6,.12);g.add(e);}
-    else{const r=M(cyl(3,3,.3,8),0xa8443a,0,14.4,0);r.rotation.x=Math.PI/2;g.add(r);g.add(M(box(3.6,.7,.34),0xe8e1cf,0,14.4,.1));}
-    const o=new THREE.Group();g.rotation.z=QQ(1.15,1.45);g.position.y=.6;o.add(g);vine(o,4,-2,8,0,1.5,-2,2);return o;};
-  const cone=()=>{const g=new THREE.Group();g.add(M(cyl(.25,1.5,4.2,10),0xd2763c,0,2.3,0),M(cyl(.95,1.15,.8,10),0xece6d8,0,2.6,0),M(box(3.4,.4,3.4),0x3a3634,0,.2,0));if(q()<.5){g.rotation.z=1.45;g.position.y=1.4;}const o=new THREE.Group();o.add(g);return o;};
-  const barrier=broken=>{const g=new THREE.Group(),sh=new THREE.Shape([new THREE.Vector2(-1.8,0),new THREE.Vector2(1.8,0),new THREE.Vector2(.7,1.4),new THREE.Vector2(.55,4.2),new THREE.Vector2(-.55,4.2),new THREE.Vector2(-.7,1.4)]);
-    const L=broken?6:11,m=M(new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false}),0xb7b2a4,0,0,-L/2,{flat:1});m.rotation.y=Math.PI/2;g.add(m);
-    if(broken)for(let i=0;i<5;i++)g.add(M(new THREE.DodecahedronGeometry(QQ(.5,1.1),0),0xa9a497,QQ(3,7),QQ(.3,1),QQ(-1.5,1.5),{flat:1}));
-    g.add(M(box(L*.6,.25,.1),0xd9b03c,0,3.3,1.15));vine(g,4,-L/2,L/2,0,1,-2,2);return g;};
-  const tire=()=>{const g=new THREE.Group(),t=M(new THREE.TorusGeometry(2,.9,8,16),0x262422,0,.9,0);t.rotation.x=Math.PI/2;g.add(t);return g;};
+/* montículo facetado: icosaedro con relieve irregular (mismo estilo plano que arbustos y rocas) */
+function moundGeo(r,h,k,rng){const g=new THREE.IcosahedronGeometry(1,1),q=g.attributes.position,H=new Map();
+  for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),key=(x*97|0)+','+(y*97|0)+','+(z*97|0);if(!H.has(key))H.set(key,.82+rng()*.36);const f=H.get(key),yy=y<0?y*.15:y;q.setXYZ(i,x*r*f,yy*h*f,z*r*k*f);}
+  g.computeVertexNormals();return g;}
+const RUSTD=[0x7a5a40,0x6e4c36,0x86654a],SOIL=[0xa08a62,0x94805a,0xae9a70],MOSS=[0x6f9a48,0x7aa64e,0x5f8c3e],BONE=[0xe8dfc8,0xdcd1b6,0xcfc3a4];
+function buildRoad(){let sd=90217;const q=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},QQ=(a,b)=>a+q()*(b-a),pick=a=>a[(q()*a.length)|0];
+  const lump=(B,x,y,z,r,h,k,cols)=>{B.addM(moundGeo(r,h,k,q),pick(cols),new THREE.Matrix4().makeRotationY(QQ(0,6.28)).setPosition(x,y,z));};
+  const tuft=(B,x,y,z,n=3)=>{for(let i=0;i<n;i++)B.add(box(.35,QQ(1.5,3),.35),pick(GREENS),x+QQ(-1,1),y+1,z+QQ(-1,1),QQ(-.4,.4),0,QQ(-.4,.4));};
+  /* hueso largo: caña con dos nudos en los extremos */
+  const bone=(B,a,b,r)=>{B.seg(cyl(r,r*.8,1,6),pick(BONE),a,b);for(const p of[a,b])B.add(new THREE.DodecahedronGeometry(r*1.7,0),pick(BONE),p.x,p.y,p.z,QQ(0,3),QQ(0,3),0);};
+  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+  /* costillar de un animal enorme: espinazo hundido en la tierra y costillas en arco que salen del suelo */
+  const ribcage=(n)=>{const g=new THREE.Group(),B=bake(),L=n*3.2;
+    for(let i=0;i<n;i++){const x=-L/2+i*3.2,h=7*Math.sin(Math.PI*(i+.6)/(n+.2))+2,w=6.5*Math.sin(Math.PI*(i+.8)/(n+.6))+2;
+      for(const sz of[1,-1]){if(q()<.15)continue;const pts=[];for(let k=0;k<=6;k++){const t=k/6;pts.push(V3(x+QQ(-.15,.15),h*Math.sin(t*Math.PI*.55)+.2,sz*w*(.15+Math.cos(t*Math.PI*.55)*.85)*(t>.9?1:1)));}
+        for(let k=0;k<6;k++)B.seg(cyl(.42,.42,1,5),pick(BONE),pts[k],pts[k+1]);}
+      B.add(new THREE.DodecahedronGeometry(.9,0),pick(BONE),x,.6,0,QQ(0,3),QQ(0,3),0);}
+    /* cráneo alargado al frente, medio enterrado */
+    B.add(new THREE.SphereGeometry(1,8,6).scale(4.4,2,2.4),pick(BONE),L/2+5,.6,0,0,0,-.15);B.add(new THREE.SphereGeometry(1,6,5).scale(.9,.7,.7),0x2b2822,L/2+4,1.6,1.4,0,0,0);
+    for(let i=0;i<7;i++)lump(B,QQ(-L/2-4,L/2+8),0,QQ(-8,8),QQ(2.5,5),QQ(.8,1.8),.8,q()<.5?MOSS:GREENS);
+    for(let i=0;i<8;i++)lump(B,QQ(-L/2,L/2),QQ(2,6),QQ(-5,5)*(q()<.5?1:-1),QQ(.4,.8),.3,1,MOSS);
+    for(let i=0;i<10;i++)tuft(B,QQ(-L/2,L/2),0,QQ(-7,7));B.build(g);return g;};
+  /* cráneo de ciervo con cuernas, caído entre la hierba */
+  const skull=()=>{const g=new THREE.Group(),B=bake();B.add(new THREE.SphereGeometry(1,8,6).scale(1.1,.85,2),pick(BONE),0,.6,0,.2,0,QQ(-.4,.4));B.add(new THREE.SphereGeometry(1,6,4).scale(.32,.3,.32),0x2b2822,.55,.9,.6,0,0,0);B.add(new THREE.SphereGeometry(1,6,4).scale(.32,.3,.32),0x2b2822,-.55,.9,.6,0,0,0);
+    for(const sx of[1,-1]){const a=V3(sx*.6,1.2,-.9),b=V3(sx*2.4,3.2,-1.6),c=V3(sx*3.4,4.4,-.6);B.seg(cyl(.2,.26,1,5),0xcdb894,a,b);B.seg(cyl(.14,.2,1,5),0xcdb894,b,c);B.seg(cyl(.12,.16,1,5),0xcdb894,b,V3(sx*2.2,4.6,-2.2));B.seg(cyl(.12,.16,1,5),0xcdb894,V3(sx*1.6,2.2,-1.3),V3(sx*1.2,3.4,-.2));}
+    lump(B,0,0,0,2.4,.6,1,MOSS);tuft(B,0,0,0,4);B.build(g);return g;};
+  /* huesos sueltos y una pelvis, con musgo */
+  const bones=()=>{const g=new THREE.Group(),B=bake();for(let i=0;i<QQ(2,5);i++){const x=QQ(-5,5),z=QQ(-4,4),a=QQ(0,6.28),l=QQ(2.5,5);bone(B,V3(x,.4,z),V3(x+Math.cos(a)*l,QQ(.3,.9),z+Math.sin(a)*l),QQ(.28,.42));}
+    if(q()<.6)B.add(new THREE.TorusGeometry(1.4,.5,5,8,Math.PI*1.3),pick(BONE),QQ(-3,3),.3,QQ(-3,3),-1.3,QQ(0,3),0);
+    for(let i=0;i<3;i++)lump(B,QQ(-5,5),0,QQ(-4,4),QQ(1,2),QQ(.3,.6),1,MOSS);tuft(B,0,0,0,5);B.build(g);return g;};
+  /* costillas gigantes sueltas que salen del suelo como arcos (de algo muy grande y muy antiguo) */
+  const arches=()=>{const g=new THREE.Group(),B=bake();for(let i=0;i<3;i++){const x=i*5+QQ(-1,1),h=QQ(9,13),w=QQ(5,7),pts=[];for(let k=0;k<=8;k++){const t=k/8;pts.push(V3(x+Math.sin(t*3)*.6,h*Math.sin(t*Math.PI)*(1-.25*t),w*Math.cos(t*Math.PI)));}
+      const n=q()<.35?5:8;for(let k=0;k<n;k++)B.seg(cyl(.75,.75,1,6),pick(BONE),pts[k],pts[k+1]);for(const p of[pts[0],pts[n]])lump(B,p.x,0,p.z,2.2,1.4,1,MOSS);}
+    for(let i=0;i<4;i++)lump(B,QQ(0,10),0,QQ(-7,7),QQ(2,4),QQ(.6,1.2),.8,GREENS);for(let i=0;i<6;i++)tuft(B,QQ(-2,12),0,QQ(-7,7));B.build(g);return g;};
+  /* coche sepultado: solo asoma el techo, torcido, con las ventanillas negras llenas de tierra y una mata creciendo dentro */
+  const carMound=(col,big)=>{const g=new THREE.Group(),B=bake(),L=big?2.1:1;
+    const tilt=QQ(-.12,.12);B.add(box(13*L,4.2,8.8),pick(RUSTD),-1,1.4,0,QQ(-.06,.06),0,tilt);B.add(box(13.4*L,.6,9.2),col,-1,3.6,0,0,0,tilt);
+    for(let i=0;i<(big?6:2);i++)for(const zz of[4.45,-4.45])B.add(box(big?3.6:4.4,2.2,.3),0x2c2a24,-6*L+3+i*(big?4.4:6),1.8,zz,0,0,tilt);
+    /* la tierra lo cubre por los lados y por delante y por detrás */
+    for(const[x,z,r,h]of[[-14*L,0,8,4.5],[12*L,0,8,4.2],[0,7.5,9*L,3.6],[0,-7.5,9*L,3.4],[-8*L,6,6,3.2],[8*L,-6,6,3.0]])lump(B,x,0,z,r,h,.8,q()<.6?GREENS:SOIL);
+    /* musgo y hierba encima del techo */for(let i=0;i<4+(big?6:0);i++)lump(B,QQ(-6*L,6*L),3.6,QQ(-3,3),QQ(1.6,3),QQ(.6,1.2),1,MOSS);
+    for(let i=0;i<6;i++)tuft(B,QQ(-12*L,12*L),2.8,QQ(-7,7));
+    B.build(g);g.add(bush(pick(GREENS)).translateX(QQ(-4,4)).translateY(3.4));return g;};
+  /* postes del quitamiedos: tres o cuatro hierros torcidos que apenas salen, con un trozo de banda medio enterrado */
+  const railStubs=()=>{const g=new THREE.Group(),B=bake();for(let i=0;i<4;i++){if(q()<.25)continue;const x=i*6+QQ(-1,1);B.add(box(.6,QQ(1.8,3.2),.6),pick(RUSTD),x,.6,0,QQ(-.5,.5),0,QQ(-.6,.6));lump(B,x,0,0,1.8,1,1,MOSS);}
+    B.add(box(6.2,1.3,.35),0x8a8478,9,.3,.6,1.1,QQ(-.2,.2),QQ(-.3,.3));lump(B,10,0,.8,3.6,1.2,.7,GREENS);tuft(B,4,0,0,4);B.build(g);return g;};
+  /* señal sepultada: solo la esquina de la chapa descolorida asoma de un montículo, con musgo encima */
+  const signMound=kind=>{const g=new THREE.Group(),B=bake();lump(B,0,0,0,5.5,3.4,.8,GREENS);lump(B,2.5,0,1,3.4,2.2,1,SOIL);
+    const plate=new THREE.Group();plate.position.set(QQ(-1,1),2.6,0);plate.rotation.set(QQ(-.8,-.4),QQ(0,6),QQ(.6,1.1));g.add(plate);
+    const Bp=bake();if(kind){Bp.add(cyl(3.2,3.2,.3,3),0x9a6a5a,0,0,0,Math.PI/2,0,Math.PI/2);Bp.add(cyl(2.3,2.3,.32,3),0xcfc6b0,0,0,.06,Math.PI/2,0,Math.PI/2);}
+    else{Bp.add(cyl(2.9,2.9,.3,8),0x8f6258,0,0,0,Math.PI/2,0,0);}
+    for(let i=0;i<3;i++)lump(Bp,QQ(-1.6,1.6),QQ(-1.6,1.6),.3,QQ(.6,1.2),.4,1,MOSS);Bp.build(plate);
+    B.add(cyl(.28,.28,6,6),pick(RUSTD),-2.2,1.6,0,0,0,QQ(.5,.9));tuft(B,0,2.6,0,5);B.build(g);return g;};
+  /* bloque de hormigón comido por el tiempo */
+  const block=()=>{const g=new THREE.Group(),B=bake();const L=QQ(5,9);B.add(box(L,2.6,2.8),0xb0ab9c,0,.6,0,QQ(-.15,.15),0,QQ(-.2,.2));
+    for(let i=0;i<5;i++)B.add(new THREE.DodecahedronGeometry(QQ(.5,1.1),0),0xa9a497,QQ(-L/2,L/2+3),QQ(.2,.8),QQ(-2,2),QQ(0,3),QQ(0,3),0);
+    for(let i=0;i<4;i++)lump(B,QQ(-L/2,L/2),1.9,QQ(-.8,.8),QQ(.9,1.6),QQ(.4,.8),1,MOSS);lump(B,QQ(-2,2),0,1.8,3.6,1.6,.8,GREENS);tuft(B,0,1.6,0,4);B.build(g);return g;};
+  const ring=()=>{const g=new THREE.Group(),B=bake();B.add(new THREE.TorusGeometry(2,.85,6,12,Math.PI),0x2f2c28,0,-.6,0,0,QQ(0,3),0);lump(B,0,0,0,2.6,.9,1,MOSS);B.build(g);return g;};
   const busy=(x,z,r)=>OBJ.some(o=>(o.r>0||o.id)&&Math.hypot(o.x-x,o.y-z)<o.r+r);ROADP.length=0;
-  const flat=(x,z,sp)=>{let lo=1e9,hi=-1e9;for(let a=0;a<6.28;a+=.785)for(const f of[.5,1]){const h=hgt(x+Math.cos(a)*sp*f,z+Math.sin(a)*sp*f);lo=Math.min(lo,h);hi=Math.max(hi,h);}return hi-lo;};
-  /* se colocan a lo largo del camino, en la cuneta o atravesados, sin pisar lo que ya hay */
-  const put=(g,x0,off,o)=>{let x=x0,z;for(let t=0;t<9;t++){x=x0+[0,30,-30,60,-60,90,-90,120,-120][t];z=typeof off==='function'?pathZ(x)+off(x):pathZ(x)+off;if(Math.hypot(x,z)<730&&!busy(x,z,(o.r||2)*(o.s||4.6)+6)&&flat(x,z,o.sp||30)<(o.fl||7)*2.6)break;z=null;}if(z==null)return null;
-    const yaw=typeof o.yaw==='function'?o.yaw(x):o.yaw??QQ(0,6.28);ROADP.push([x|0,z|0]);const ob=add(g,x/WS,z/WS,{yaw,s:o.s||4.6,r:o.r??0,rad:o.rad});
-    /* se apoya en el terreno: inclinada según la pendiente bajo ella; los quitamiedos apoyan cada poste en el suelo */
+  const put=(g,x0,off,o)=>{let x,z;for(let t=0;t<9;t++){x=x0+[0,30,-30,60,-60,90,-90,120,-120][t];z=pathZ(x)+off(x);if(Math.hypot(x,z)<(o.far||730)&&!busy(x,z,o.need||16))break;z=null;}if(z==null)return null;
+    const yaw=typeof o.yaw==='function'?o.yaw(x):o.yaw??QQ(0,6.28);ROADP.push([x|0,z|0]);const ob=add(g,x/WS,z/WS,{yaw,s:o.s||4.6,r:0,rad:o.rad||10});
     {const m=ob.m,d=Math.max(6,(o.sp||30)*.6),gx=(hgt(x+d,z)-hgt(x-d,z))/(2*d),gz=(hgt(x,z+d)-hgt(x,z-d))/(2*d),n=new THREE.Vector3(-gx,1,-gz).normalize();
-     if(o.drape){m.position.y=hgt(x,z)-1.2;m.updateMatrixWorld(true);const wp=new THREE.Vector3(),sc=m.scale.x;for(const c of m.children){c.getWorldPosition(wp);c.position.y+=(hgt(wp.x,wp.z)-1.2-m.position.y)/sc;}}
-     else{m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-yaw));m.position.y=hgt(x,z)-1.2;}}
-    /* colisión: varios círculos a lo largo de la pieza (coches, quitamiedos, barreras) */
-    if(o.cs)for(const[lx,rr]of o.cs){const[cx,cz]=local(ob,lx,0);OBJ.push({x:cx,y:cz,r:rr});}return ob;};
+     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-yaw));m.position.y=hgt(x,z)-(o.sink??1.2);}
+    /* colisión: círculos que cubren toda la pieza */
+    if(o.cs)for(const[lx,ly,rr]of o.cs){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r:rr});}return ob;};
   const along=x=>-Math.atan2(pathZ(x+20)-pathZ(x),20);
-  const carCs=[[-36,22],[0,24],[36,22]];
-  put(wreck(0x4f6f7a,0),300,x=>pathW(x)+30,{yaw:.15,cs:carCs,sp:55,fl:9,rad:55});
-  put(wreck(0x8c8a5a,1),-560,x=>-pathW(x)*.2,{yaw:1.25,cs:carCs,sp:55,fl:6,rad:55});
-  put(wreck(0x7a4a5a,0),-120,x=>pathW(x)+38,{yaw:-.4,cs:carCs,sp:55,fl:9,rad:55});
-  put(wreck(0x5f6a52,0),640,x=>-pathW(x)-34,{yaw:2.9,cs:carCs,sp:55,fl:9,rad:55});
-  const railCs=[0,1,2,3,4,5].map(i=>[i*27.6,7]);
-  for(const[x,sg,b]of[[-330,1,2],[130,-1,1],[520,1,3],[-160,-1,2]])put(rail(5,b),x,y=>sg*(pathW(y)+14),{yaw:along,cs:railCs,sp:70,fl:6,drape:1});
-  for(const[x,sg,k]of[[-240,-1,1],[420,1,0],[-500,1,1],[600,-1,0]])put(sign(k),x,y=>sg*(pathW(y)+8),{sp:40,fl:4});
-  for(const[x,off]of[[60,-18],[72,6],[-420,22],[-410,-9],[650,12]])put(cone(),x,off,{s:4.2,r:1.8,sp:8,fl:4});
-  for(const[x,off,b]of[[-470,x=>-pathW(x)+10,0],[-380,x=>-pathW(x)+16,1],[460,x=>8,1]])put(barrier(b),x,off,{yaw:along,cs:b?[[-9,10],[9,10]]:[[-17,10],[0,10],[17,10]],sp:30,fl:5});
-  for(const[x,off]of[[240,x=>-pathW(x)-10],[-600,x=>pathW(x)+6],[500,x=>-30]])put(tire(),x,off,{s:4.4,r:2.2,sp:12,fl:4});}
+  const carCs=[[-44,0,26],[0,0,30],[44,0,26]];
+  put(carMound(0x4f6f7a),300,x=>pathW(x)+40,{yaw:.15,cs:carCs,sp:55,need:70});
+  put(carMound(0x8c8a5a),-560,x=>-pathW(x)*.15,{yaw:1.25,cs:carCs,sp:55,need:70});
+  put(carMound(0x7a4a5a),-120,x=>pathW(x)+46,{yaw:-.4,cs:carCs,sp:55,need:70});
+  put(carMound(0x5f6a52),640,x=>-pathW(x)-40,{yaw:2.9,cs:carCs,sp:55,need:70});
+  /* el autobús: una loma larga con la fila de ventanas asomando */
+  put(carMound(0x9a8a4a,1),-700,x=>pathW(x)+60,{yaw:along,cs:[[-100,0,30],[-55,0,34],[0,0,36],[55,0,34],[100,0,30]],sp:90,need:120,s:4.8});
+  for(const[x,sg]of[[-330,1],[130,-1],[520,1],[-200,-1],[380,-1]])put(railStubs(),x,y=>sg*(pathW(y)+14),{yaw:along,cs:[0,1,2,3].map(i=>[i*27.6,0,5]).concat([[46,4,9]]),sp:40});
+  for(const[x,sg,k]of[[-240,-1,1],[420,1,0],[-500,1,1],[600,-1,0],[40,1,1]])put(signMound(k),x,y=>sg*(pathW(y)+10),{cs:[[0,0,24],[12,4,14]],sp:30});
+  for(const[x,off]of[[-470,x=>-pathW(x)+8],[-380,x=>-pathW(x)+14],[460,x=>6],[200,x=>pathW(x)-6],[-60,x=>-pathW(x)+4]])put(block(),x,off,{yaw:along,cs:[[-14,0,12],[0,0,13],[14,0,12]],sp:30});
+  for(const[x,off]of[[240,x=>-pathW(x)-10],[-600,x=>pathW(x)+6],[500,x=>-30],[80,x=>12]])put(ring(),x,off,{s:4.4,cs:[[0,0,11]],sp:12});
+  put(ribcage(9),-330,x=>-pathW(x)-80,{yaw:.3,cs:[[-50,0,30],[-15,0,34],[20,0,34],[55,0,30],[85,0,20]],sp:80,need:110});
+  put(ribcage(6),560,x=>pathW(x)+70,{yaw:2.2,cs:[[-30,0,28],[5,0,30],[40,0,24],[62,0,16]],sp:60,need:90});
+  put(arches(),180,x=>pathW(x)+50,{yaw:.9,cs:[[0,-24,10],[0,24,10],[23,-24,10],[23,24,10],[46,-24,10],[46,24,10]],sp:50,need:70});
+  put(arches(),-620,x=>-pathW(x)-50,{yaw:-.5,cs:[[0,-24,10],[0,24,10],[23,-24,10],[23,24,10],[46,-24,10],[46,24,10]],sp:50,need:70});
+  for(const[x,off]of[[-240,x=>-pathW(x)-6],[420,x=>pathW(x)+4],[40,x=>12],[-500,x=>pathW(x)+10],[640,x=>-pathW(x)-8]])put(skull(),x,off,{s:4.2,cs:[[0,0,10]],sp:12});
+  for(const[x,off]of[[-120,x=>pathW(x)+30],[300,x=>-pathW(x)-20],[-440,x=>-14],[500,x=>pathW(x)-10],[-60,x=>-pathW(x)+2],[260,x=>8]])put(bones(),x,off,{s:4.2,cs:[[0,0,14]],sp:20});}
 /* ---------- ciudad tomada por la vegetación ---------- */
 const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const FACADE=(()=>{const c=mkc(512,512),q=c.getContext('2d');for(let by=0;by<8;by++)for(let bx=0;bx<8;bx++){const x=bx*64,y=by*64;q.fillStyle=['#e2e5e8','#d6dbe0','#eceef0'][(bx+by*3)%3];q.fillRect(x,y,64,64);
@@ -842,14 +876,15 @@ function buildCity(){
   for(let k=0;k<11;k++){const a=k/11*Math.PI*2+R(-.15,.15),r=R(900,1180),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,200))continue;
     const g=fallen();const ob=addW(g,x,z,{r:0,yaw:a+Math.PI/2+R(-.6,.6),rad:120});fadeable(ob);}
   for(let k=0;k<12;k++){const a=R(0,6.28),r=R(260,740),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,40)||nearObj(x,z,90)){continue;}
-    const ob=addW(wallChunk(),x,z,{r:35,yaw:R(0,6.28)});}
+    const ob=addW(wallChunk(),x,z,{r:35,yaw:R(0,6.28),wall:1});}
   for(let k=0;k<16;k++){const a=k/16*Math.PI*2+R(-.12,.12),r=R(2500,3300),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,300))continue;
     const w=R(260,480),d=R(260,480),h=R(700,1500);const ob=addW(tower(w,d,h,.4),x,z,{r:0,yaw:R(-.4,.4),rad:Math.max(w,d)*.6});if(rnd()<.25)ob.m.rotation.z=R(.08,.18);fadeable(ob);}
   // árboles frondosos
   for(let i=0;i<60;i++){const a=R(0,6.28),r=R(180,1300),x=Math.cos(a)*r,z=Math.sin(a)*r;if(onPath(x,z,90)||nearObj(x,z,70))continue;const g=tree();const ob=addW(g,x,z,{r:14,yaw:R(0,6)});fadeable(ob);TREES.push(ob);}
   // farolas dobladas y señales caídas
-  for(let x=-700;x<=700;x+=350){const xx=x+R(-40,40),sg=(x/350)%2?-1:1,side=pathZ(xx)+sg*(pathW(xx)+28);const ob=addW(lamp(),xx,side,{r:6,yaw:sg<0?Math.PI/2:-Math.PI/2});ob.m.rotation.z=rnd()<.5?R(.15,.45):R(-.05,.05);}
-  for(const[x,z,y,up]of[[130,230,.4,1],[-560,-120,2.2],[400,-170,-.8]]){const ob=addW(fallenSign(up),x,z,{r:0,yaw:y});
+  for(let x=-700;x<=700;x+=350){const xx=x+R(-40,40),sg=(x/350)%2?-1:1,side=pathZ(xx)+sg*(pathW(xx)+28);const ob=addW(lamp(),xx,side,{r:6,yaw:sg<0?Math.PI/2:-Math.PI/2,lamp:1});ob.m.rotation.z=rnd()<.5?R(.15,.45):R(-.05,.05);}
+  for(const[x,z,y,up]of[[130,230,.4,1],[-560,-120,2.2],[400,-170,-.8]]){const ob=addW(fallenSign(up),x,z,{r:0,yaw:y,sgnDown:!up});
+    if(!up){/* cartel tumbado: medio enterrado y sólido (no se atraviesa) */ob.m.position.y-=46;for(const[lx,ly,r]of[[-70,0,22],[-35,0,24],[0,0,24],[35,0,24],[70,0,22]]){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r,grp:1});}}
     if(up){/* el tejadillo sigue la pendiente del suelo y queda a la misma altura por encima de él */
       const c=Math.cos(ob.yaw),sn=Math.sin(ob.yaw),H=(X,Z)=>{const[wx,wz]=local(ob,X,Z);return hgt(wx,wz);},hC=H(0,0),sX=(H(90,0)-H(-90,0))/180,sZ=(H(0,45)-H(0,-45))/90-Math.tan(SGN.tau),gy=ob.m.position.y;
       const e={x:ob.x,y:ob.y,c,s:sn,hC,sX,sZ};SGN.list.push(e);const sl=ob.m.userData.slab,ex=V(1,sX,0).normalize(),ez=V(0,sZ,1).normalize(),ey=ez.clone().cross(ex).normalize(),m4=new THREE.Matrix4().makeBasis(ex,ey,ez).multiply(new THREE.Matrix4().makeRotationX(-Math.PI/2));
@@ -859,7 +894,26 @@ function buildCity(){
     for(const[lx,ly,r]of[[-75,0,24],[-45,0,24],[-15,0,24],[15,0,24],[45,0,24],[75,0,24],[-130,40,8],[-100,40,8],[-70,40,8],[-40,40,8],[-10,40,8]]){const[cx,cz]=local(ob,lx,ly);OBJ.push({x:cx,y:cz,r,grp:1});}}
   // la casa, el coche y la pared también tienen vegetación
   const house=OBJ.find(o=>o.m&&o.m.userData.house);overgrow(house.m,38,20,30,.22,.9);fadeable(house);
-  overgrow(OBJ.find(o=>o.car).m,26,12,11,.15,.6);overgrow(OBJ.find(o=>o.id==='mural').m,46,18,4,.22,.8);}
+  overgrow(OBJ.find(o=>o.car).m,26,12,11,.15,.6);overgrow(OBJ.find(o=>o.id==='mural').m,46,18,4,.22,.8);buryAll();}
+/* 15.000 años de tierra: lo humano queda medio enterrado. Taludes de tierra y hierba contra las paredes, los barriles y las farolas hundidos y torcidos */
+function buryAll(){let sd=7717;const q=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},QQ=(a,b)=>a+q()*(b-a),pick=a=>a[(q()*a.length)|0];
+  const B=bake(),G=new THREE.Group();
+  const lump=(x,z,r,h,cols)=>{B.addM(moundGeo(r,h,QQ(.7,1),q),pick(cols),new THREE.Matrix4().makeRotationY(QQ(0,6.28)).setPosition(x,hgt(x,z)-1.5,z));};
+  /* talud a lo largo de un rectángulo (medidas del mundo, en el marco del objeto) */
+  const berm=(ob,hx,hz,h0,h1,skip)=>{for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){if(skip&&skip(sx,sz))continue;const len=sx?hz:hx,n=Math.max(2,Math.round(len/16));
+      for(let i=0;i<=n;i++){const u=-len+2*len*i/n,lx=sx?sx*(hx+QQ(2,8)):u,lz=sz?sz*(hz+QQ(2,8)):u;const[x,z]=local(ob,lx,lz);lump(x,z,QQ(18,30)*(h1>20?1.3:1),QQ(h0,h1),q()<.7?GREENS:SOIL);}}};
+  const find=f=>OBJ.filter(o=>o.m&&f(o));
+  for(const o of find(o=>o.m.userData.house))berm(o,84,66,26,44);
+  for(const o of find(o=>o.car))berm(o,56,22,9,16);
+  for(const o of find(o=>o.id==='mural'))berm(o,104,10,16,30);
+  for(const o of find(o=>o.id==='maquina'))berm(o,12,8,5,9,(sx,sz)=>sz>0);
+  for(const o of find(o=>o.id==='semaforo'))lump(o.x,o.y,10,7,GREENS);
+  for(const o of find(o=>o.pole))lump(o.x,o.y,12,6,GREENS);
+  for(const o of find(o=>o.wall))berm(o,40,10,18,32);
+  for(const o of find(o=>o.barrel)){o.m.position.y-=12;o.m.rotation.set(QQ(-.35,.35),o.m.rotation.y,QQ(-.35,.35));lump(o.x,o.y,11,5,SOIL);}
+  for(const o of find(o=>o.lamp)){o.m.position.y-=70;lump(o.x,o.y,22,12,GREENS);}
+  for(const o of find(o=>o.sgnDown)){berm(o,90,30,8,16);}
+  B.build(G);G.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;}});scene.add(G);}
 
 /* =================== EL ALIEN: UNA SOLA PIEZA, PÍXEL ART =================== */
 const C={skin:0x8cc588,line:'#1c201c',eye:0xf4b055,eyeHi:0xfad59a,pupil:0x1c1c1a,blue:0x379fe0,stripe:0x3d7fc0,red:0xe05a50,redD:0xc84a43,white:0xf6f6f1};
@@ -1259,6 +1313,8 @@ function hipY(ph,G){const{g,f,v,Ls}=G,s=(ph/Math.PI)%1,f2=Math.min(1,2*f);
   return yw+(yr-yw)*g+2;}
 const P={x:-70*WS,y:20*WS,tx:-70*WS,ty:20*WS,yaw:0,tyaw:0,speed:0,ph:0,w:0,then:null,face:null,blink:3,hop:0,stuck:0,mv:0};
 function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;}}
+  /* los ciervos son sólidos: tres círculos a lo largo del cuerpo */
+  for(const a of ANI.list){const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw);for(const k of[-1,0,1]){const cx=a.x+fx*k*4.3*a.s,cz=a.z+fz*k*4.3*a.s,rr=a.s*3.1+7,dx=x-cx,dy=y-cz,d=Math.hypot(dx,dy);if(d<rr&&d>1e-4){x=cx+dx/d*rr;y=cz+dy/d*rr;}}}
   const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}return[x,y];}
 /* sensor: ¿qué hay delante? devuelve la distancia al primer obstáculo (o al borde) y su normal */
 function probe(x,y,ux,uy,maxD){let best=null;
@@ -1453,46 +1509,138 @@ function smokeStep(dt,ship){const rk=typeof REP==='undefined'?0:REP.n/REP.need;p
     p.m.position.set(p.x,p.h+shipO.m.position.y,p.y);p.m.scale.setScalar(p.r*Math.min(1,p.life));}}
 
 
-/* =================== VIDA: ciervos que cruzan la carretera =================== */
-/* de vez en cuando una pequeña manada sale del prado, cruza el camino, se para a pastar y huye si el alien se acerca */
-const ANI={list:[],cd:14};let aniSd=55331;const aq=()=>{aniSd=(aniSd*16807)%2147483647;return aniSd/2147483647;},AQ=(a,b)=>a+aq()*(b-a);
-function deer(kid){const g=new THREE.Group(),b=new THREE.Group(),fur=kid?0xb07a4c:0x9a6a44,pale=0xe2d2b4,dk=0x3a2a20,sc=kid?.62:1;g.add(b);
-  const body=M(new THREE.SphereGeometry(1,16,10),fur,0,11,0);body.scale.set(3.4,3,7.2);b.add(body);
-  const belly=M(new THREE.SphereGeometry(1,12,8),pale,0,9.6,0);belly.scale.set(2.6,1.9,5.6);b.add(belly);
-  const tail=M(new THREE.SphereGeometry(1,8,6),0xf2ece0,0,12.6,-7);tail.scale.set(1.1,1.6,.9);b.add(tail);
-  if(kid)for(let i=0;i<9;i++){const sp=M(new THREE.SphereGeometry(.45,6,4),0xf4ead8,(i%2?1:-1)*AQ(1.2,2.9),AQ(12.2,13.6),AQ(-5,5),{cast:false});b.add(sp);}
-  const neck=new THREE.Group();neck.position.set(0,12.6,5.4);b.add(neck);const nm=M(cyl(1.3,1.9,7.4,10),fur,0,3.4,0);neck.add(nm);neck.rotation.x=.55;
-  const head=new THREE.Group();head.position.set(0,7,0);neck.add(head);const hm=M(new THREE.SphereGeometry(1,12,8),fur,0,.4,1.6);hm.scale.set(1.5,1.5,2.7);head.add(hm);head.add(M(new THREE.SphereGeometry(.55,8,6),dk,0,.1,4.1));
-  for(const sx of[1,-1]){head.add(M(new THREE.SphereGeometry(.32,6,4),0x141010,sx*1.15,.9,2.3,{cast:false}));const ear=M(new THREE.SphereGeometry(1,8,6),fur,sx*1.7,2.1,-.3);ear.scale.set(.5,1.5,.25);ear.userData.ear=1;ear.rotation.z=-sx*.7;head.add(ear);}
-  if(!kid&&aq()<.6)for(const sx of[1,-1]){const a=M(cyl(.16,.28,4,5),0xcdb894,sx*.9,3.6,.2);a.rotation.z=-sx*.35;head.add(a);const t2=M(cyl(.12,.18,1.8,5),0xcdb894,sx*1.6,4.6,.9);t2.rotation.set(.8,0,-sx*.2);head.add(t2);}
-  head.rotation.x=-.4;const legs=[];for(const[x,z]of[[1.7,4.6],[-1.7,4.6],[1.6,-4.6],[-1.6,-4.6]]){const L=new THREE.Group();L.position.set(x,10,z);b.add(L);L.add(M(cyl(.55,.75,5.6,7),fur,0,-2.6,0));const lo=new THREE.Group();lo.position.y=-5.2;L.add(lo);lo.add(M(cyl(.32,.45,4.6,6),fur,0,-2.3,0),M(cyl(.36,.36,.8,6),dk,0,-4.6,0));legs.push([L,lo]);}
-  g.scale.setScalar(sc*2.5);g.userData={b,neck,head,legs,tail,kid};g.traverse(m=>{if(m.isMesh)m.layers.set(0);});return g;}
-function aniSpawn(){const cx=cam.x+AQ(-260,260),side=aq()<.5?-1:1,z0=pathZ(cx)+side*AQ(230,300),z1=pathZ(cx)-side*AQ(230,320),n=aq()<.35?1:aq()<.6?2:3,dir=Math.atan2(0,z1-z0);
-  for(let i=0;i<n;i++){const kid=i>0&&aq()<.55,m=deer(kid);scene.add(m);const a={m,x:cx+AQ(-30,30),z:z0+side*i*AQ(20,34),tz:z1,tx:cx+AQ(-60,60),sp:0,yaw:0,ph:AQ(0,6),st:'walk',t:0,graze:AQ(2,6),kid,ear:0,flee:0};a.yaw=Math.atan2(a.tx-a.x,a.tz-a.z);ANI.list.push(a);}}
-function animalStep(dt){if(!ANI.ready){ANI.ready=1;}ANI.cd-=dt;if(ANI.cd<=0&&ANI.list.length===0){ANI.cd=AQ(35,80);aniSpawn();}
-  for(let i=ANI.list.length-1;i>=0;i--){const a=ANI.list[i],u=a.m.userData;a.t+=dt;
-    const dA=Math.hypot(P.x-a.x,P.y-a.z);if(dA<120&&a.st!=='flee'){a.st='flee';a.flee=0;const ux=(a.x-P.x)/(dA||1),uz=(a.z-P.y)/(dA||1);a.tx=a.x+ux*700;a.tz=a.z+uz*700;}
-    if(a.st==='graze'){a.graze-=dt;if(a.graze<=0){a.st='walk';a.graze=AQ(3,7);}}
-    else if(a.st==='walk'&&aq()<dt*.12&&Math.abs(a.z-pathZ(a.x))>pathW(a.x)){a.st='graze';a.graze=AQ(2.5,6);}
-    const run=a.st==='flee',tv=a.st==='graze'?0:run?110:16;a.sp+=(tv-a.sp)*Math.min(1,dt*(run?3:1.6));
-    /* esquiva casas, coches, barriles y postes: se desvía hacia un lado antes de chocar */
-    let vx=a.tx-a.x,vz=a.tz-a.z;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;for(const o of OBJ){if(!(o.r>0))continue;const ox=o.x-a.x,oz=o.y-a.z,od=Math.hypot(ox,oz),R0=o.r+26;if(od>R0+60)continue;
-      const fw=ox*Math.sin(a.yaw)+oz*Math.cos(a.yaw);if(fw<-10)continue;const k=Math.min(2.5,(R0+60-od)/60),ux=(a.tx-a.x)/vl,uz=(a.tz-a.z)/vl,sd=(a.sdO===o?a.sd:(a.sdO=o,a.sd=(ox*uz-oz*ux)>0?-1:1));vx+=-uz*sd*k*1.2-ox/od*k*.6;vz+=ux*sd*k*1.2-oz/od*k*.6;}
-    /* atasco: si en 2 s apenas avanza, busca otra salida (gira hacia un lado y cambia el destino) */
-    a.ck=(a.ck||0)+dt;if(a.ck>2){const mv=Math.hypot(a.x-(a.cx??a.x+99),a.z-(a.cz??a.z+99));a.ck=0;a.cx=a.x;a.cz=a.z;if(mv<12&&a.sp>4){a.stuck=(a.stuck||0)+1;const ang=a.yaw+(a.stuck%2?1.7:-1.7);a.tx=a.x+Math.sin(ang)*600;a.tz=a.z+Math.cos(ang)*600;a.sdO=null;}}
-    const ty=Math.atan2(vx,vz);let dy=ty-a.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.yaw+=dy*Math.min(1,dt*(run?5:1.5));
-    a.x+=Math.sin(a.yaw)*a.sp*dt;a.z+=Math.cos(a.yaw)*a.sp*dt;for(const o of OBJ){if(!(o.r>0))continue;const ox=a.x-o.x,oz=a.z-o.y,od=Math.hypot(ox,oz),R0=o.r+14;if(od<R0&&od>.01){a.x=o.x+ox/od*R0;a.z=o.y+oz/od*R0;}}
-    const cad=run?2.6:1.6;a.ph+=dt*a.sp/(run?9:5.5)*cad*.5;const w=Math.min(1,a.sp/14);
-    /* patas: paso de cuatro tiempos al andar, galope a saltos al huir; la rodilla de abajo se dobla hacia atrás */
-    u.legs.forEach(([L,lo],k)=>{const off=run?[0,.15,.5,.65][k]:[0,.5,.75,.25][k],sw=Math.sin((a.ph+off)*Math.PI*2);L.rotation.x=sw*(run?.75:.42)*w;lo.rotation.x=(k<2?1:-.8)*Math.max(0,-Math.cos((a.ph+off)*Math.PI*2))*(run?1.1:.6)*w;});
-    const bob=run?Math.abs(Math.sin(a.ph*Math.PI*2))*2.2:Math.abs(Math.sin(a.ph*Math.PI*4))*.35*w;u.b.position.y=bob;u.b.rotation.x=run?Math.sin(a.ph*Math.PI*2)*.12:0;
-    /* cabeza: pasta, levanta la cabeza y mira al alien si está cerca, las orejas se mueven */
-    const gz=a.st==='graze'?1:0;a.gz=(a.gz||0)+(gz-(a.gz||0))*Math.min(1,dt*2.5);const look=dA<220&&!run?1:0;
-    u.neck.rotation.x=.55+1.45*a.gz-.25*look+(run?-.25:0)+.04*Math.sin(a.t*2+a.ph);u.head.rotation.x=-.4+.5*a.gz*(1+.15*Math.sin(a.t*7));u.head.rotation.y=look*Math.max(-.9,Math.min(.9,Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))*.7;
-    a.ear-=dt;if(a.ear<0){a.ear=AQ(1.5,5);u.head.children.forEach(c=>{if(c.userData.ear)c.rotation.x=AQ(-.5,.5);});}
-    u.tail.rotation.x=run?-.9:.25*Math.sin(a.t*3);
-    a.m.position.set(a.x,hgt(a.x,a.z)-1,a.z);a.m.rotation.y=a.yaw;
-    const dc=Math.hypot(a.x-cam.x,a.z-cam.y),gone=Math.hypot(a.x-a.tx,a.z-a.tz)<20||dc>900||(a.t>70&&dc>480)||a.t>150;if(gone){scene.remove(a.m);a.m.traverse(m=>{if(m.isMesh)m.geometry.dispose();});ANI.list.splice(i,1);}}}
+/* =================== VIDA: una manada de ciervos ===================
+   Como en el campo: una cierva guía va delante y las demás la siguen en fila suelta pisando por donde ella ya pasó
+   (así ninguna se separa ni se traba con nada). Se paran a pastar con la guía vigilando; si algo se acerca se quedan
+   quietas mirando, la guía golpea el suelo con la pata, y huyen a saltos con la cola blanca en alto por una ruta libre. */
+const ANI={list:[],herds:[],cd:14};let aniSd=55331;const aq=()=>{aniSd=(aniSd*16807)%2147483647;return aniSd/2147483647;},AQ=(a,b)=>a+aq()*(b-a);
+/* mapa de paso para los ciervos: celdas de 16 libres de obstáculos, con margen para el cuerpo */
+const DNAV={C:16,H:1400,N:0,b:null},D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+function dnavBuild(){const C=DNAV.C,H=DNAV.H,N=DNAV.N=Math.ceil(2*H/C)+1,b=DNAV.b=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(Math.hypot(i*C-H,j*C-H)>1280)b[j*N+i]=1;
+  for(const o of OBJ){if(!(o.r>0))continue;const rr=o.r+11,i0=Math.max(0,Math.floor((o.x-rr+H)/C)),i1=Math.min(N-1,Math.ceil((o.x+rr+H)/C)),j0=Math.max(0,Math.floor((o.y-rr+H)/C)),j1=Math.min(N-1,Math.ceil((o.y+rr+H)/C));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(i*C-H-o.x,j*C-H-o.y)<rr)b[j*N+i]=1;}}
+const dIdx=(x,z)=>[Math.round((x+DNAV.H)/DNAV.C),Math.round((z+DNAV.H)/DNAV.C)];
+const dFree=(i,j)=>i>=0&&j>=0&&i<DNAV.N&&j<DNAV.N&&!DNAV.b[j*DNAV.N+i];
+const dFreeW=(x,z)=>{if(!DNAV.b)dnavBuild();const[i,j]=dIdx(x,z);return dFree(i,j);};
+function dNear(i,j){if(dFree(i,j))return[i,j];for(let R=1;R<14;R++)for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==R)continue;if(dFree(i+di,j+dj))return[i+di,j+dj];}return null;}
+function dLine(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/(DNAV.C*.4)));for(let k=0;k<=n;k++){const t=k/n,[i,j]=dIdx(ax+(bx-ax)*t,az+(bz-az)*t);if(!dFree(i,j))return false;}return true;}
+/* A* en la rejilla y luego se recorta por línea de vista: una ruta con pocos giros y siempre libre */
+function dPath(ax,az,bx,bz){if(!DNAV.b)dnavBuild();const N=DNAV.N,C=DNAV.C,H=DNAV.H,s=dNear(...dIdx(ax,az)),g=dNear(...dIdx(bx,bz));if(!s||!g)return null;
+  const S=s[1]*N+s[0],G=g[1]*N+g[0],gS=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),cl=new Uint8Array(N*N),hp=[];
+  const push=(k,f)=>{hp.push([f,k]);let i=hp.length-1;while(i>0){const p=(i-1)>>1;if(hp[p][0]<=hp[i][0])break;[hp[p],hp[i]]=[hp[i],hp[p]];i=p;}};
+  const pop=()=>{const t=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];i=m;}}return t;};
+  gS[S]=0;push(S,0);let it=0;while(hp.length&&it++<60000){const k=pop()[1];if(cl[k])continue;cl[k]=1;if(k===G)break;const i=k%N,j=(k/N)|0;
+    for(const[di,dj,c]of D8){const ni=i+di,nj=j+dj;if(!dFree(ni,nj)||(di&&dj&&(!dFree(i+di,j)||!dFree(i,j+dj))))continue;const nk=nj*N+ni,ng=gS[k]+c;if(ng<gS[nk]){gS[nk]=ng;from[nk]=k;push(nk,ng+Math.hypot(ni-g[0],nj-g[1]));}}}
+  if(G!==S&&from[G]<0)return null;const pts=[];for(let k=G;;k=from[k]){pts.push([(k%N)*C-H,((k/N)|0)*C-H]);if(k===S||k<0)break;}pts.reverse();
+  const out=[[ax,az]];let a=0;while(a<pts.length-1){let b=pts.length-1;while(b>a+1&&!dLine(pts[a][0],pts[a][1],pts[b][0],pts[b][1]))b--;out.push(pts[b]);a=b;}return out;}
+/* el ciervo: piezas fundidas por color en cada parte móvil (pocas llamadas de dibujo) */
+function deer(kind){const kid=kind==='fawn',buck=kind==='buck',g=new THREE.Group(),b=new THREE.Group(),fur=kid?0xb07a4c:buck?0x8a5d3e:0x9a6a44,pale=0xe2d2b4,wh=0xf2ece0,dk=0x2e231b,S=(x,y,z)=>new THREE.SphereGeometry(1,14,10).scale(x,y,z);g.add(b);
+  let B=bake();B.add(S(3.2,2.9,6.6),fur,0,11.2,-.4);B.add(S(2.9,3.1,3.1),fur,0,11.9,4.3);B.add(S(2.4,1.6,5),pale,0,9.8,.4);B.add(S(2.5,2.5,1.3),wh,0,11.6,-6.5);
+  if(kid)for(let i=0;i<14;i++)B.add(new THREE.SphereGeometry(.42,6,4),0xf4ead8,(i%2?1:-1)*AQ(1.6,2.9),AQ(11.6,13.8),AQ(-5.5,4.5));B.build(b);
+  const tail=new THREE.Group();tail.position.set(0,13.4,-6.9);b.add(tail);B=bake();B.add(S(.85,1.7,.55),fur,0,-1.5,-.15);B.add(S(.7,1.5,.35),wh,0,-1.5,.25);B.build(tail);
+  const neck=new THREE.Group();neck.position.set(0,13.2,5.6);b.add(neck);B=bake();B.add(cyl(1.2,2,7.8,10).translate(0,3.6,0),fur);B.add(S(.9,2.7,.6),pale,0,3.1,1.3);B.build(neck);
+  const head=new THREE.Group();head.position.set(0,7.3,0);neck.add(head);B=bake();B.add(S(1.35,1.4,2.7),fur,0,.3,1.5);B.add(S(.85,.8,1.4),fur,0,-.1,3.4);B.add(S(.5,.42,.4),dk,0,-.05,4.75);
+  for(const sx of[1,-1])B.add(new THREE.SphereGeometry(.3,6,4),0x141010,sx*1.15,.75,2.1);
+  if(buck)for(const sx of[1,-1]){const v=(x,y,z)=>new THREE.Vector3(x,y,z),c=0xcdb894;B.seg(cyl(.2,.28,1,5),c,v(sx*.7,1.4,.4),v(sx*1.9,3.6,-.4));B.seg(cyl(.15,.2,1,5),c,v(sx*1.9,3.6,-.4),v(sx*2.4,5.6,.9));B.seg(cyl(.12,.16,1,5),c,v(sx*2.1,4.4,-.1),v(sx*1.4,5.6,-.6));B.seg(cyl(.12,.16,1,5),c,v(sx*2.3,5,.4),v(sx*3.1,6.2,.2));}
+  B.build(head);const ears=[];for(const sx of[1,-1]){const e=new THREE.Group();e.position.set(sx*1.05,1.35,-.3);e.rotation.z=-sx*.75;head.add(e);B=bake();B.add(S(.55,1.6,.24),fur,0,1.3,0);B.add(S(.35,1.1,.12),pale,0,1.25,.13);B.build(e);ears.push(e);}
+  const legs=[];for(const[x,z,front]of[[1.55,4.6,1],[-1.55,4.6,1],[1.5,-4.7,0],[-1.5,-4.7,0]]){const L=new THREE.Group();L.position.set(x,10.4,z);b.add(L);B=bake();B.add(cyl(front?.55:.6,front?.85:1.25,5.2,7).translate(0,-2.4,front?0:-.2),fur);B.build(L);
+    const lo=new THREE.Group();lo.position.y=-5.2;L.add(lo);B=bake();B.add(cyl(.28,.4,4.7,6).translate(0,-2.35,0),fur);B.add(cyl(.34,.42,.75,6).translate(0,-4.85,.08),dk);B.build(lo);legs.push([L,lo,front]);}
+  const sc=kid?1.55:buck?2.65:2.5;g.scale.setScalar(sc);g.userData={b,neck,head,legs,tail,ears};return{g,s:sc};}
+/* marchas reales: paso (cuatro tiempos, laterales), trote (diagonales) y galope a saltos; orden de patas: DI, DD, TI, TD */
+const GAIT=[{off:[.25,.75,0,.5],duty:.64,str:8.5,reach:2.3,lift:1.5,bob:.3},{off:[0,.5,.5,0],duty:.45,str:13,reach:3.1,lift:2.3,bob:.6},{off:[.52,.42,.1,0],duty:.32,str:24,reach:4.5,lift:3.2,bob:1.7}];
+const ikLeg=(L,lo,front,tz,ty)=>{const a=5.2,c=5.3;let d=Math.hypot(tz,ty);d=Math.max(2.5,Math.min(d,a+c-.03));const t0=Math.atan2(-tz,-ty),be=Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-c*c)/(2*a*d)))),ga=Math.PI-Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-d*d)/(2*a*c))));
+  if(front){L.rotation.x=t0-be;lo.rotation.x=ga;}else{L.rotation.x=t0+be;lo.rotation.x=-ga;}};
+const sm=(c,t,k,dt)=>c+(t-c)*Math.min(1,dt*k);
+function deerPose(a,dt){const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw);
+  /* pesos de marcha según velocidad, suavizados en el tiempo para que los cambios no salten */
+  const tw=[1-sst(6.5,10,vn),sst(6.5,10,vn)*(1-sst(17,24,vn)),sst(17,24,vn)];for(let i=0;i<3;i++)a.gw[i]=sm(a.gw[i],tw[i],2,dt);const W=a.gw,ws=W[0]+W[1]+W[2]||1;
+  const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const duty=mix(g=>g.duty),str=mix(g=>g.str),reach=mix(g=>g.reach),lift=mix(g=>g.lift),bobA=mix(g=>g.bob);
+  const mv=sst(.2,2.2,vn);a.ph=(a.ph+dt*vn/str)%1;const ph=a.ph,P2=Math.PI*2;
+  /* cuerpo: se apoya en el suelo bajo las patas delanteras y traseras, se inclina con la cuesta, rebota y se balancea al galope y se ladea en las curvas */
+  const gF=hgt(a.x+fx*4.6*s,a.z+fz*4.6*s),gH=hgt(a.x-fx*4.7*s,a.z-fz*4.7*s),base=(gF+gH)/2-.8;
+  const gal=W[2]/ws,bob=mv*(W[0]/ws*-bobA*Math.abs(Math.sin(P2*ph*2))+W[1]/ws*bobA*Math.cos(P2*ph*2)+gal*bobA*Math.sin(P2*ph+.6));
+  a.pitch=sm(a.pitch,Math.atan2(gH-gF,9.3*s)+gal*mv*.13*Math.sin(P2*ph+2.1)+.07*a.gz,8,dt);a.roll=sm(a.roll,Math.max(-.18,Math.min(.18,-a.yr*vn*.012)),5,dt);
+  a.m.position.set(a.x,base,a.z);a.m.rotation.y=a.yaw;u.b.position.y=bob;u.b.rotation.set(a.pitch,0,a.roll);
+  const cp=Math.cos(a.pitch),sp=Math.sin(a.pitch);
+  u.legs.forEach(([L,lo,front],i)=>{const off=mix(g=>g.off[i]),p=((ph+off)%1+1)%1;let z,y;
+    if(p<duty){const k=p/duty;z=reach*(1-2*k);y=0;}else{const k=(p-duty)/(1-duty),e=k*k*(3-2*k);z=-reach+2*reach*e;y=lift*Math.sin(Math.PI*k)*(front?1:.85);}
+    z*=mv;y*=mv;
+    /* al pastar las delanteras se abren y doblan un poco; la guía, en alerta, golpea el suelo con una mano */
+    if(front){z+=.6*a.gz;if(i===0&&a.stomp>0)y+=2.6*Math.max(0,Math.sin(a.stomp*9));}
+    const hz=L.position.z,hy0=L.position.y,hipY=base+(bob+hy0*cp-hz*sp)*s,fwd=(hy0*sp+hz*cp+z)*s,lat=L.position.x*s,gy=hgt(a.x+fx*fwd+rx*lat,a.z+fz*fwd+rz*lat);
+    const wy=(gy+y*s-hipY)/s,wz=z,ty=wy*cp+wz*sp,tz=-wy*sp+wz*cp,u0=L.rotation.x,l0=lo.rotation.x;ikLeg(L,lo,front,tz,ty+.05);
+    if(a.t>.1){const mx=16*dt;L.rotation.x=u0+Math.max(-mx,Math.min(mx,L.rotation.x-u0));lo.rotation.x=l0+Math.max(-mx*1.3,Math.min(mx*1.3,lo.rotation.x-l0));}});
+  /* cuello y cabeza: cabeceo al paso, estirados al galope, abajo al pastar, erguidos y girados hacia el alien en alerta */
+  const nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08;const neckT=nT+(2.45-nT)*a.gz+nod;a.nk=sm(a.nk,neckT,a.al>0?7:3.2,dt);u.neck.rotation.x=a.nk;
+  a.hpitch=sm(a.hpitch,-a.nk*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin(a.t*8.5):0)+gal*mv*.15,5,dt);u.head.rotation.x=a.hpitch;
+  a.look=sm(a.look,a.al>0?a.lookT:0,a.al>0?6:2.5,dt);u.neck.rotation.y=a.look*.6;u.head.rotation.y=a.look*.45;u.neck.rotation.z=0;
+  /* orejas: giran cada una por su cuenta; al frente en alerta, pegadas atrás al huir */
+  a.earC-=dt;if(a.earC<0){a.earC=AQ(.8,3.5);a.earI=(aq()*2)|0;a.earK=.3;a.earV=AQ(-.7,.5);}a.earK=Math.max(0,a.earK-dt);
+  u.ears.forEach((e,i)=>{const tgt=a.flee?-.8:a.al>0?.5:(a.earK>0&&a.earI===i?a.earV:.05);e.rotation.x=sm(e.rotation.x,tgt,a.earK>0?18:6,dt);});
+  /* cola: baja y moviéndose a ratos; medio alta en alerta; en alto (bandera blanca) al huir */
+  a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);a.tl=sm(a.tl,tT,a.flee?9:7,dt);u.tail.rotation.x=a.tl;}
+const deerR=a=>a.s*3.3;
+function herdSpawn(){if(!DNAV.b)dnavBuild();const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
+  const st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520)),gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));const path=dPath(st[0],st[1],gl[0],gl[1]);if(!path||path.length<2)return false;
+  const n=2+((aq()*4)|0),kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');
+  const h={list:[],path,pi:1,st:'walk',prev:'walk',t:0,stT:0,trail:[],grazed:0,len:0};const d0=Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]);
+  let back=0;kinds.forEach((k,i)=>{const{g,s}=deer(k);scene.add(g);const gap=i===0?0:k==='fawn'?20:30;back+=gap;let x=st[0]-Math.sin(d0)*back,z=st[1]-Math.cos(d0)*back;if(!dFreeW(x,z)){x=st[0];z=st[1];}
+    const a={m:g,u:g.userData,kind:k,s,x,z,yaw:d0,sp:0,yr:0,ph:aq(),gw:[1,0,0],pitch:0,roll:0,nk:.5,hpitch:-.4,look:0,lookT:0,earC:AQ(0,2),earK:0,earI:0,earV:0,tf:AQ(0,4),tl:.15,gz:0,al:0,stomp:0,flee:0,t:0,h,gap,ax:x,az:z,wt:0};
+    h.list.push(a);ANI.list.push(a);});
+  for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);ANI.herds.push(h);return true;}
+/* ruta de huida: lejos del alien, probando varias direcciones hasta encontrar un camino libre que no pase cerca de él */
+function herdFlee(h){const c=h.list.reduce((s,a)=>[s[0]+a.x/h.list.length,s[1]+a.z/h.list.length],[0,0]);let ax=c[0]-P.x,az=c[1]-P.y;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;
+  for(const da of[0,.45,-.45,.9,-.9,1.4,-1.4,2]){const ca=Math.cos(da),sa=Math.sin(da),dx=ax*ca-az*sa,dz=ax*sa+az*ca;let tx=c[0]+dx*560,tz=c[1]+dz*560;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}
+    /* guía nueva: la que ya está más adelantada hacia la salida */
+    const ad=h.list.filter(a=>a.kind!=='fawn'),lead=(ad.length?ad:h.list).reduce((b,a)=>((a.x-c[0])*dx+(a.z-c[1])*dz)>((b.x-c[0])*dx+(b.z-c[1])*dz)?a:b);const path=dPath(lead.x,lead.z,tx,tz);if(!path)continue;
+    if(path.slice(0,3).some(p=>Math.hypot(p[0]-P.x,p[1]-P.y)<80))continue;
+    const rest=h.list.filter(a=>a!==lead).sort((p,q)=>Math.hypot(p.x-lead.x,p.z-lead.z)-Math.hypot(q.x-lead.x,q.z-lead.z));h.list=[lead,...rest];
+    h.path=path;h.pi=1;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=i===0?0:a.kind==='fawn'?26:38;});return true;}return false;}
+function herdStep(h,dt){h.t+=dt;h.stT-=dt;const L=h.list[0];let dA=1e9;for(const a of h.list)dA=Math.min(dA,Math.hypot(a.x-P.x,a.z-P.y));
+  /* alerta y huida */
+  h.wary=(h.wary||0)-dt;
+  if(h.st!=='flee'){if(dA<115||(dA<175&&P.speed>45)){if(!herdFlee(h)){h.st='alert';h.stT=.5;}}
+    else if(dA<245&&h.st!=='alert'&&!(h.wary>0)){h.prev=h.st==='graze'?'graze':'walk';h.st='alert';h.stT=AQ(1.4,2.6);L.stomp=AQ(.5,.9);}
+    else if(h.st==='alert'&&(dA>300||h.stT<=0)){if(dA<210&&h.stT<=0){herdFlee(h);}else if(dA<300&&herdFlee(h)){/* no huyen: se alejan al trote, recelosas */h.st='calm';h.stT=7;h.wary=10;h.list.forEach(a=>a.flee=0);}else h.st=h.prev;}}
+  else if(h.t>3&&dA>520){h.st='calm';h.stT=4;h.list.forEach(a=>a.flee=0);}
+  if(h.st==='calm'&&h.stT<=0)h.st='walk';
+  /* pastar una vez por el camino, fuera de la senda */
+  if(h.st==='walk'&&!h.grazed&&h.len>180&&Math.abs(L.z-pathZ(L.x))>pathW(L.x)+40){h.grazed=1;h.st='graze';h.stT=AQ(9,16);h.list.forEach(a=>{a.ax=a.x;a.az=a.z;a.wt=AQ(1,4);});}
+  if(h.st==='graze'&&h.stT<=0)h.st='walk';
+  /* la guía no deja a nadie atrás: si la fila se estira, afloja */
+  let lag=0,acc=0;for(let i=1;i<h.list.length;i++){acc+=h.list[i].gap*(h.st==='flee'?1.25:1);lag=Math.max(lag,Math.hypot(h.list[i].x-L.x,h.list[i].z-L.z)-acc);}
+  const wait=Math.max(.55,Math.min(1,1.2-lag/120));
+  const vMax=(h.st==='flee'?100:h.st==='calm'?40:16)*wait,still=h.st==='graze'||h.st==='alert';
+  /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
+  if(h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
+  {const w=h.path[Math.min(h.pi,h.path.length-1)];if(Math.hypot(w[0]-L.x,w[1]-L.z)<(h.st==='flee'?34:22))h.pi++;moveDeer(L,w[0],w[1],still?0:vMax,h,dt);}
+  const lp=h.trail[h.trail.length-1];const step=Math.hypot(L.x-lp[0],L.z-lp[1]);if(step>4){h.trail.push([L.x,L.z]);h.len+=step;if(h.trail.length>500)h.trail.shift();}
+  /* las demás: cada una apunta a un punto del rastro de la guía, a su distancia en la fila, un poco a un lado si hay sitio */
+  let need=0;for(let i=1;i<h.list.length;i++){const a=h.list[i];need+=a.gap*(h.st==='flee'?1.25:1);
+    if(h.st==='graze'){a.wt-=dt;if(a.wt<0){a.wt=AQ(2.5,6);const an=AQ(0,6.28),r=AQ(22,40)+i*14,nx=L.x+Math.cos(an)*r,nz=L.z+Math.sin(an)*r;if(dFreeW(nx,nz)){a.ax=nx;a.az=nz;}}
+      const e=Math.hypot(a.ax-a.x,a.az-a.z);moveDeer(a,a.ax,a.az,e>6?7:0,h,dt);continue;}
+    let rem=need,k=h.trail.length-1,tx=h.trail[0][0],tz=h.trail[0][1],dx=0,dz=1;
+    for(;k>0;k--){const p=h.trail[k],q=h.trail[k-1],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(l>=rem){const f=rem/l;tx=p[0]+(q[0]-p[0])*f;tz=p[1]+(q[1]-p[1])*f;dx=(p[0]-q[0])/l;dz=(p[1]-q[1])/l;break;}rem-=l;}
+    const side=(i%2?1:-1)*(h.st==='flee'?4:8),ox=tx+dz*side,oz=tz-dx*side;if(dFreeW(ox,oz)){tx=ox;tz=oz;}
+    const e=Math.hypot(tx-a.x,tz-a.z),ahead=((a.x-tx)*dx+(a.z-tz)*dz)>0;const v=still?0:Math.max(0,Math.min(Math.max(L.sp*1.4,30),L.sp+(ahead?-e*1:e*.7)));a.vs=sm(a.vs??v,e<3?L.sp*.85:v,2.5,dt);moveDeer(a,tx,tz,still?0:a.vs,h,dt);}
+  /* alerta: todas miran al alien; la guía golpea el suelo */
+  for(const a of h.list){a.al=h.st==='alert'?1:0;if(a.al)a.lookT=Math.max(-1.3,Math.min(1.3,Math.atan2(Math.sin(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw),Math.cos(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))));
+    a.stomp=Math.max(0,a.stomp-dt);const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
+  /* separación: nadie se mete dentro de otro */
+  for(let i=0;i<h.list.length;i++)for(let j=i+1;j<h.list.length;j++){const a=h.list[i],b=h.list[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),m=deerR(a)+deerR(b)+2;if(d<m&&d>.01){const f=(m-d)/2/d;a.x-=dx*f;a.z-=dz*f;b.x+=dx*f;b.z+=dz*f;}}
+  for(const a of h.list){a.t+=dt;deerPose(a,dt);}
+  const far=h.list.every(a=>Math.hypot(a.x-cam.x,a.z-cam.y)>760);return h.t>8&&far&&h.st!=='alert'||h.t>260;}
+/* mover un ciervo hacia un punto: gira con límite, frena para girar cerrado, acelera fuerte al huir; nunca entra en obstáculos ni en el alien */
+function moveDeer(a,tx,tz,vT,h,dt){const ty=Math.atan2(tx-a.x,tz-a.z);let dy=Math.atan2(Math.sin(ty-a.yaw),Math.cos(ty-a.yaw));if(vT<1&&Math.hypot(tx-a.x,tz-a.z)<4)dy=0;
+  const tr=a.sp>60?4.2:a.sp>25?3:2.2,y0=a.yaw;a.yaw+=Math.max(-tr*dt,Math.min(tr*dt,dy));a.yr=sm(a.yr,(a.yaw-y0)/Math.max(dt,1e-4),6,dt);
+  const turnK=Math.abs(dy)>1.2?.35:1-.4*Math.abs(dy)/1.2;const v=vT*turnK,acc=v>a.sp?(h.st==='flee'?170:30):70;a.sp=a.sp<v?Math.min(v,a.sp+acc*dt):Math.max(v,a.sp-acc*dt);
+  a.x+=Math.sin(a.yaw)*a.sp*dt;a.z+=Math.cos(a.yaw)*a.sp*dt;const R0=deerR(a);
+  for(const o of OBJ){if(!(o.r>0))continue;const ox=a.x-o.x,oz=a.z-o.y,od=Math.hypot(ox,oz),rr=o.r+R0;if(od<rr&&od>.01){a.x=o.x+ox/od*rr;a.z=o.y+oz/od*rr;}}
+  {const ox=a.x-P.x,oz=a.z-P.y,od=Math.hypot(ox,oz),rr=R0+8;if(od<rr&&od>.01){a.x=P.x+ox/od*rr;a.z=P.y+oz/od*rr;}}}
+function animalStep(dt){ANI.cd-=dt;if(ANI.cd<=0&&ANI.herds.length===0){ANI.cd=AQ(35,70);if(!herdSpawn())ANI.cd=3;}
+  for(let i=ANI.herds.length-1;i>=0;i--){const h=ANI.herds[i];if(herdStep(h,Math.min(dt,.05))){for(const a of h.list){scene.remove(a.m);a.m.traverse(m=>{if(m.isMesh)m.geometry.dispose();});ANI.list.splice(ANI.list.indexOf(a),1);}ANI.herds.splice(i,1);}}}
+const aniSpawn=herdSpawn;
 /* =================== VIDA: un cuervo en el coche y mariposas =================== */
 const LIFE={on:0,crow:null,bf:[],tcd:6};
 function crowModel(){const g=new THREE.Group(),k=0x1d1f24;
