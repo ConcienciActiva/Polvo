@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v132 | 448bf7c | v132: laboratorio revisado: mover al alien en las dos cámaras, cámara del juego que no se queda fija, datos ocultables, opciones, aviso al controlar ciervo, diseño para móvil |
+| v131 | 0153ba2 | Registro de versiones |
 | v131 | a2fb1cd | v131: laboratorio con interfaz de editor, cámara espectador, autoguardado y deshacer |
 | v130 | 53cce94 | Registro de versiones |
 | v130 | 057d12d | Laboratorio libre: terreno editable (rampas, muros, escalones, baches que se ponen, arrastran, estiran y giran), todas las plantas del juego y los objetos del mundo, guardar/cargar diseño |
