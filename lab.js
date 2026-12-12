@@ -286,6 +286,7 @@ body.labspec #rl,body.labspec #rr,body.labspec #zo,body.labspec #zi{display:none
 #labjoy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#ffe2a8;box-shadow:0 2px 6px #0006}
 #labrun{position:fixed;left:166px;bottom:110px;z-index:66;display:none;font:600 15px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;padding:12px 14px;background:rgba(217,96,90,.9);color:#fff;touch-action:none}
 body.labctrl #labjoy,body.labctrl #labrun{display:block}
+#labsheet{display:none;position:fixed;inset:0;z-index:81;background:rgba(10,14,12,.8);overflow:auto;font:13px Fredoka,system-ui,sans-serif;color:#eef}body.lab-sheet #labsheet{display:block}#labsheet .bar{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:rgba(24,30,26,.97)}#labsheet .bar b{flex:1}#labsheet .bar a,#labsheet .bar button{background:#3d4a42;color:#eef;border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;text-decoration:none}#labsheet img{display:block;max-width:none}
 #labhelp{display:none;position:fixed;inset:0;z-index:80;background:rgba(10,14,12,.55);align-items:center;justify-content:center;font:13px Fredoka,system-ui,sans-serif;color:#eef}body.lab-help #labhelp{display:flex}
 #labhelp .box{background:rgba(24,30,26,.97);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);width:min(1060px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column;overflow:hidden}
 #labhelp .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12)}#labhelp .hd b{font-size:16px;margin-right:auto}
@@ -334,7 +335,7 @@ ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:d
 <div class="pane" data-p="dbg">
  <details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
  <details open><summary>Medir en vivo</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>
- <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}</div><div id="labtests"></div></details>
+ <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}${B('sheet', '🔬 Revisión')}</div><div id="labtests"></div></details>
  <details><summary>Ajustes de los ciervos</summary><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan. "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
   <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}</div></details></div>`;
 const help = document.createElement('div'); help.id = 'labhelp'; help.className = 'lp';
@@ -418,7 +419,7 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); renderInspector(); }
 function act(a, b) {
-  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
+  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sheet') { reviewSheet(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
   if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); }
   else if (a === 'ctrl') setCtrl(!LAB.ctrl && LAB.sel);
   else if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); } else if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); }
@@ -461,7 +462,7 @@ function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(
 /* ---------- cámara espectador: órbita libre alrededor de un punto, desde cualquier ángulo, y vuelo ---------- */
 const SPC = new THREE.PerspectiveCamera(45, 1, 1, 8000); SPC.layers.mask = g.camera.layers.mask;
 const SP = { fx: 0, fy: 0, fz: 0, yaw: .6, pitch: .55, dist: 520, t: null, follow: false };
-const R0r = g.renderer.render.bind(g.renderer); g.renderer.render = (s, c) => { if (LAB.cam === 'spec' && c === g.camera) { SPC.layers.mask = c.layers.mask; c = SPC; } return R0r(s, c); };
+const R0r = g.renderer.render.bind(g.renderer); g.renderer.render = (s, c) => { if (LAB.cam === 'spec' && c === g.camera) { SPC.layers.mask = c.layers.mask; c = SPC; } const out = R0r(s, c); if (LAB.grab && c === SPC) { const f = LAB.grab; LAB.grab = null; f(); } return out; };
 LAB.SP = SP; LAB.SPC = SPC; const activeCam = () => LAB.cam === 'spec' ? SPC : g.camera;
 function setCam(m) { if (m === 'spec' && LAB.cam !== 'spec') LAB.gaz = [cam.az, cam.taz]; if (m === 'game' && LAB.cam === 'spec' && LAB.gaz) [cam.az, cam.taz] = LAB.gaz; SP.follow = m === 'spec' && SP.follow;
   LAB.cam = m; document.body.classList.toggle('labspec', m === 'spec'); LAB.free = m === 'spec';
@@ -480,7 +481,7 @@ function specTick(rdt) { if (LAB.cam !== 'spec') return; const dt = Math.min(.05
   if (SP.follow) { const a = LAB.sel && ANI.list.includes(LAB.sel) ? LAB.sel : null, tx = a ? a.x : P.x, tz = a ? a.z : P.y, ty = labH(tx, tz) + 12, k = Math.min(1, dt * 6); SP.fx += (tx - SP.fx) * k; SP.fz += (tz - SP.fz) * k; SP.fy += (ty - SP.fy) * k; }
   SP.fx = Math.max(-520, Math.min(520, SP.fx)); SP.fz = Math.max(-520, Math.min(520, SP.fz)); SP.dist = Math.max(12, Math.min(2200, SP.dist)); SP.pitch = Math.max(-.35, Math.min(1.55, SP.pitch));
   SPC.position.set(SP.fx - dir.x * SP.dist, SP.fy - dir.y * SP.dist, SP.fz - dir.z * SP.dist); const gy = labH(SPC.position.x, SPC.position.z) + 4; if (SPC.position.y < gy) SPC.position.y = gy;
-  SPC.lookAt(SP.fx, SP.fy, SP.fz); const r = cv.getBoundingClientRect(); SPC.aspect = r.width / Math.max(1, r.height); SPC.near = Math.max(.5, SP.dist / 400); SPC.updateProjectionMatrix(); SPC.updateMatrixWorld();
+  SPC.lookAt(SP.fx, SP.fy, SP.fz); const r = cv.getBoundingClientRect(); SPC.aspect = r.width / Math.max(1, r.height); SPC.near = SP.nearMin ? Math.max(SP.nearMin, SP.dist / 400) : Math.max(.5, SP.dist / 400); SPC.updateProjectionMatrix(); SPC.updateMatrixWorld();
   cam.x = SP.fx; cam.y = SP.fz; cam.az = cam.taz = SP.yaw; }
 /* ratón y dedos: arrastrar gira, botón derecho también (y vuela con WASD), Mayús o botón central desplaza, rueda o pellizco acerca.
    Un toque sin arrastrar hace lo de siempre: poner, borrar, elegir o mandar al alien */
@@ -623,6 +624,40 @@ async function runTests() { const out = document.getElementById('labtests'); if 
   out.innerHTML = `<table><tr><td></td><td>tirón %</td><td>desliz.</td><td>error</td><td>choq.</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}</td><td>${f(r.tiron, LIM.tiron)}</td><td>${f(r.desliz, LIM.desliz)}</td><td>${f(r.error, LIM.error)}</td><td>${f(r.choque + r.fuera, 0, 0)}</td></tr>`).join('')}</table>
     <div class="k" style="font-size:11px">Aprueba si: tirón ≤ ${LIM.tiron} %, deslizamiento ≤ ${LIM.desliz}, error de apoyo ≤ ${LIM.error}, 0 choques y 0 fuera de la caja</div>`;
   LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; setLayout(saved); }
+/* ---------- hoja de revisión: el alien en varias poses, cada una desde varios ángulos y con primeros planos (manos, zapatillas, hombros),
+   todo en una sola imagen para buscar fallos de forma y de contorno sin perder ninguno ---------- */
+async function reviewSheet() { if (LAB.testing) return; LAB.testing = true; const saved = getLayout(), wasCam = LAB.cam, wasPaused = LAB.paused, wasSP = { ...SP }; setLayout(DEFAULT(), true); scene('vacio'); LAB.paused = true; if (LAB.cam !== 'spec') setCam('spec');
+  const A = g.AL, v = new THREE.Vector3(), cvs = g.renderer.domElement;
+  const place = (x, z) => { P.clm = null; P.sneak = false; P.run = 0; P.x = P.tx = x; P.y = P.ty = z; P.path = null; P.speed = 0; A.ry = undefined; g.sim(1 / 60, 40); };
+  /* calle despejada (sin hierba alta que tape la cámara) */
+  const go = (x, tx, run, snk) => { place(x, -100); P.sneak = !!snk; P.run = run; P.tx = tx; P.ty = -100; };
+  const POSES = [['quieto', () => { place(0, -100); g.sim(1 / 60, 140); }], ['andar 1', () => { go(-200, 300, 0); g.sim(1 / 60, 60); }], ['andar 2', () => g.sim(1 / 60, 10)],
+    ['correr 1', () => { go(-200, 300, 1); g.sim(1 / 60, 70); }], ['correr 2', () => g.sim(1 / 60, 7)],
+    ['sigilo', () => { go(-200, 300, 0, 1); g.sim(1 / 60, 80); }], ['escalar', () => { place(170, 0); P.tx = 345; g.sim(1 / 60, 140); }]];
+  const hid = []; g.scene.traverse(o => { if (o.isSprite && o.visible) { hid.push(o); o.visible = false; } });
+  const ANG = [['frente', 0, .12], ['3/4 izq.', .8, .15], ['lado izq.', Math.PI / 2, .1], ['espalda', Math.PI, .15], ['lado der.', -Math.PI / 2, .1], ['3/4 der.', -.8, .15], ['juego', .5, .75]];
+  const meshOf = geo => { let m = null; A.root.traverse(o => { if (!m && o.isMesh && o.geometry === geo) m = o; }); return m; };
+  const handW = i => { const geo = A.arms[i], m = meshOf(geo), pa = geo.attributes.position, n = pa.count - 1; return m.localToWorld(v.set(pa.getX(n), pa.getY(n), pa.getZ(n)).clone()); };
+  const CLOSE = [['mano der.', () => handW(0), 14, .2, 1.25], ['mano izq.', () => handW(1), 14, .2, -1.25], ['pie der.', () => A.shoes[0].getWorldPosition(new THREE.Vector3()).add(v.set(0, 2, 0)), 16, .2, .6], ['pie izq.', () => A.shoes[1].getWorldPosition(new THREE.Vector3()).add(v.set(0, 2, 0)), 16, .2, -.6],
+    ['hombro der.', () => A.UB.localToWorld(new THREE.Vector3(8, 47, -4)), 18, .15, 1.25], ['hombro izq.', () => A.UB.localToWorld(new THREE.Vector3(-8, 47, -4)), 18, .15, -1.25]];
+  const cols = ANG.length + CLOSE.length, cw = 400, chh = 250, lw = 70, sh = document.createElement('canvas'); sh.width = lw + cols * cw; sh.height = 22 + POSES.length * chh; const x2 = sh.getContext('2d');
+  x2.fillStyle = '#1b211d'; x2.fillRect(0, 0, sh.width, sh.height); x2.font = '15px Fredoka,system-ui'; x2.fillStyle = '#cfe';
+  [...ANG, ...CLOSE].forEach((a, j) => x2.fillText(a[0], lw + j * cw + 6, 15));
+  /* cada foto usa la cámara de verdad del Laboratorio: se coloca, se deja pintar un fotograma y se copia justo al terminar de pintarlo */
+  const frame = () => new Promise(q => requestAnimationFrame(() => q()));
+  const shot = async (fx, fy, fz, yaw, pitch, dist, col, row) => { Object.assign(SP, { fx, fy, fz, yaw, pitch, dist, t: null, follow: false, nearMin: dist > 30 ? dist - 18 : 0 }); await frame();
+    await new Promise(q => { LAB.grab = () => { const sa = cvs.width / cvs.height, ta = cw / chh; let sw = cvs.width, shh = cvs.height; if (sa > ta) sw = shh * ta; else shh = sw / ta;
+      x2.drawImage(cvs, (cvs.width - sw) / 2, (cvs.height - shh) / 2, sw, shh, lw + col * cw + 1, 22 + row * chh + 1, cw - 2, chh - 2); q(); }; }); };
+  for (let r = 0; r < POSES.length; r++) { POSES[r][1](); A.root.updateMatrixWorld(true); const ay = A.root.rotation.y, y0 = A.root.position.y;
+    x2.fillStyle = '#cfe'; x2.fillText(POSES[r][0], 6, 22 + r * chh + chh / 2);
+    for (let j = 0; j < ANG.length; j++) { const a = ANG[j]; await shot(A.root.position.x, y0 + 22, A.root.position.z, ay + a[1], a[2], a[2] > .5 ? 70 : 58, j, r); }
+    for (let j = 0; j < CLOSE.length; j++) { const c = CLOSE[j], p = c[1](); await shot(p.x, p.y, p.z, ay + c[4], c[3], c[2], ANG.length + j, r); } }
+  hid.forEach(o => o.visible = true); P.sneak = false; P.run = 0;
+  if (!LAB.sheetEsc) { LAB.sheetEsc = 1; addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('lab-sheet')) document.body.classList.remove('lab-sheet'); }); }
+  const url = sh.toDataURL('image/png'); LAB.sheetURL = url; let box = document.getElementById('labsheet'); if (!box) { box = document.createElement('div'); box.id = 'labsheet'; document.body.appendChild(box); }
+  box.innerHTML = `<div class="bar"><b>🔬 Hoja de revisión · ${document.getElementById('verv')?.textContent || ''} · ${POSES.length} poses × ${cols} vistas</b><a download="revision.png" href="${url}">⬇ Guardar</a><button data-x>✕ Cerrar</button></div><img src="${url}" alt="hoja de revisión">`;
+  box.querySelector('[data-x]').onclick = () => document.body.classList.remove('lab-sheet'); document.body.classList.add('lab-sheet');
+  LAB.testing = false; setLayout(saved); LAB.paused = wasPaused; Object.assign(SP, wasSP, { nearMin: 0 }); if (wasCam !== LAB.cam) setCam(wasCam); }
 /* ---------- pruebas automáticas del alien ---------- */
 const ALIM = { pie: .6, pose: 2.5, salto: 1.6 };
 async function alienTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const saved = getLayout(); setLayout(DEFAULT(), true); const A = g.AL, v = new THREE.Vector3(), res = [];

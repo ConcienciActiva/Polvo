@@ -247,3 +247,12 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - la lona y la puntera se meten un poco al entrar en la suela, y por abajo la puntera ya no sale del contorno de la lona (antes tapaba la suela en las esquinas de la punta);
   - dentro de la suela no se dibuja el contorno de la lona (antes salía una raya fina a lo largo), y la puntera no lleva contorno propio (el de la lona ya rodea la punta).
 - Pruebas del alien: 7 de 8 como antes (escalar sigue un pelo por encima del límite de pose, 2.68 de 2.5). Sin errores en la consola, en el laboratorio ni en el juego.
+
+## v136: Hoja de revisión (🔬 Revisión)
+
+- **Botón nuevo 🔬 Revisión** (junto a las pruebas del alien): en un minuto saca una sola imagen con todo el alien para revisarlo como cirujano.
+  - Filas: quieto, andar (2 fotogramas), correr (2 fotogramas), sigilo y escalar.
+  - Columnas: frente, 3/4 izq., lado izq., espalda, lado der., 3/4 der. y la vista del juego, más primeros planos de cada mano, cada zapatilla y cada hombro (donde la correa entra en la mochila).
+  - 91 fotos de 400×250 hechas con la misma cámara y el mismo sombreado del juego; lo que tapa al alien (hierba alta, la pared al escalar) se recorta para que siempre se vea el modelo.
+  - Se ve en grande dentro del laboratorio, se puede bajar con ⬇ Guardar y se cierra con ✕ o Esc.
+- Primera pasada con la hoja: manos, correas y zapatillas limpias en todas las poses y ángulos; no salió ningún contorno roto nuevo.
