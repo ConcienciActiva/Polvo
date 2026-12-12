@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v131 | a2fb1cd | v131: laboratorio con interfaz de editor, cámara espectador, autoguardado y deshacer |
+| v130 | 53cce94 | Registro de versiones |
 | v130 | 057d12d | Laboratorio libre: terreno editable (rampas, muros, escalones, baches que se ponen, arrastran, estiran y giran), todas las plantas del juego y los objetos del mundo, guardar/cargar diseño |
 | v129 | 4e3e8dc | Registro de versiones |
 | v129 | 2e2edc1 | Alien: piel sin ondas (interpolación cúbica monótona del perfil), cuello más largo (+3,2), correas con orientación suavizada y más redondas, puntera más baja y corta que apoya dentro de una suela plana |
