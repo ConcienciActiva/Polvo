@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v80</div>
+  <div id="verv">v81</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -832,10 +832,10 @@ const _T=new THREE.Vector3(),_N=new THREE.Vector3(),_B=new THREE.Vector3(),_P=ne
 function catmull(pts,n){const out=[],m=pts.length-1;for(let k=0;k<=n;k++){const u=k/n*m,i=Math.min(m-1,Math.floor(u)),t=u-i;
   const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(m,i+2)],t2=t*t,t3=t2*t;
   out.push(new THREE.Vector3().addScaledVector(p0,-.5*t3+t2-.5*t).addScaledVector(p1,1.5*t3-2.5*t2+1).addScaledVector(p2,-1.5*t3+2*t2+.5*t).addScaledVector(p3,.5*t3-.5*t2));}return out;}
-function tubeSet(g,pts,rad,flat=0){const{nSeg,nRad}=g.userData,P=catmull(pts,nSeg),pos=g.attributes.position.array;let len=[0];for(let i=1;i<=nSeg;i++)len.push(len[i-1]+P[i].distanceTo(P[i-1]));const Lt=len[nSeg];
+function tubeSet(g,pts,rad,flat=0,nf=null){const{nSeg,nRad}=g.userData,P=catmull(pts,nSeg),pos=g.attributes.position.array;let len=[0];for(let i=1;i<=nSeg;i++)len.push(len[i-1]+P[i].distanceTo(P[i-1]));const Lt=len[nSeg];
   _T.subVectors(P[1],P[0]).normalize();_N.set(0,0,1);if(Math.abs(_T.z)>.9)_N.set(1,0,0);_N.addScaledVector(_T,-_N.dot(_T)).normalize();
   for(let i=0;i<=nSeg;i++){const tn=i<nSeg?_P.subVectors(P[i+1],P[i]):_P.subVectors(P[i],P[i-1]);if(i>0&&i<nSeg)tn.subVectors(P[i+1],P[i-1]);tn.normalize();
-    if(flat){/* cinta plana pegada al cuerpo: normal hacia fuera, sin voltearse donde la cinta va hacia fuera (antes se retorcía y el contorno hacía picos) */const px=_N.x,py=_N.y,pz=_N.z;_N.set(P[i].x,0,P[i].z);_N.addScaledVector(tn,-_N.dot(tn));if(_N.length()<.35*Math.hypot(P[i].x,P[i].z)&&i>0)_N.set(px,py,pz).addScaledVector(tn,-_N.dot(tn));_N.normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else _N.addScaledVector(tn,-_N.dot(tn)).normalize();_B.crossVectors(tn,_N);const r=rad(len[i],Lt);
+    if(flat&&nf){const px=_N.x,py=_N.y,pz=_N.z;nf(P[i],_N);_N.addScaledVector(tn,-_N.dot(tn)).normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else if(flat){/* cinta plana pegada al cuerpo: normal hacia fuera, sin voltearse donde la cinta va hacia fuera (antes se retorcía y el contorno hacía picos) */const px=_N.x,py=_N.y,pz=_N.z;_N.set(P[i].x,0,P[i].z);_N.addScaledVector(tn,-_N.dot(tn));if(_N.length()<.35*Math.hypot(P[i].x,P[i].z)&&i>0)_N.set(px,py,pz).addScaledVector(tn,-_N.dot(tn));_N.normalize();if(i>0&&_N.x*px+_N.y*py+_N.z*pz<0)_N.negate();}else _N.addScaledVector(tn,-_N.dot(tn)).normalize();_B.crossVectors(tn,_N);const r=rad(len[i],Lt);
     for(let j=0;j<nRad;j++){const a=j/nRad*Math.PI*2,c=Math.cos(a)*r*(flat||1),s=Math.sin(a)*r,o=(i*nRad+j)*3;pos[o]=P[i].x+_N.x*c+_B.x*s;pos[o+1]=P[i].y+_N.y*c+_B.y*s;pos[o+2]=P[i].z+_N.z*c+_B.z*s;}}
   g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
 const capEnd=(r0,r1,cap)=>(d,L)=>{const r=r0+(r1-r0)*d/L,e=L-d;return e<cap?r*Math.sqrt(Math.max(0,1-(1-e/cap)**2)):r;};
@@ -885,9 +885,23 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const ul=Tube(48,8);tubeSet(ul,pts,()=>.42);part(ul,0x1c201c,lid,false);
     const by=47.0,bzz=bz(0,by)-.5+21.7;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-55,bzz);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-55,bzz-.05),C.red,lid,false);}
    A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(10,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(10.6,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
-  /* correas: como en el dibujo, un arco vertical que sale de la mochila, pasa por encima del hombro y baja por el pecho hasta acabar en punta redonda */
-  for(const s of[1,-1]){const m=v=>(v.x*=s,v);const pts=[new THREE.Vector3(6,50.5,-11),new THREE.Vector3(5.7,53.7,-5.6),new THREE.Vector3(5.5,55.1,-1),new THREE.Vector3(5.8,54.3,3.3),surf(50.5,52,1.35),surf(46.5,47,1.35),surf(43,45,1.3),surf(39.6,44,1.25)].map(m);
-    const g=Tube(40,12);tubeSet(g,pts,(d,L)=>{const e=L-d;return e<2.2?2.15*Math.sqrt(Math.max(.02,1-(1-e/2.2)**2)):2.15;},.34);part(g,C.red,A.UB);}
+  /* correas, como en el dibujo: asa ancha y acolchada que sale de lo alto de la mochila, pasa por encima del hombro
+     (entre el cuello y el brazo) y baja por el pecho hasta media altura del torso, donde acaba redondeada.
+     La cinta se orienta con la normal real del cuerpo, así queda plana sobre el pecho y no de canto. */
+  {const q=2/SE,bf=(x,y,z)=>{const[F,Zf,Zb]=prof(y);return Math.abs(x/F)**q+Math.abs(z/(z>=0?Zf:Zb))**q-1;};
+   const bodyN=(p,o)=>{const e=.15,y=Math.min(p.y,56.5);o.set(bf(p.x+e,y,p.z)-bf(p.x-e,y,p.z),bf(p.x,y+e,p.z)-bf(p.x,y-e,p.z),bf(p.x,y,p.z+e)-bf(p.x,y,p.z-e));if(o.lengthSq()<1e-12)o.set(p.x,0,p.z);return o.normalize();};
+   /* punto sobre la piel a la altura y y anchura x, por delante (sz=1) o por detrás (sz=-1), separado off hacia fuera */
+   const onBody=(x,y,sz,off)=>{const[F,Zf,Zb]=prof(y),Z=sz>0?Zf:Zb,u=Math.min(.999,Math.abs(x)/F),z=sz*Z*Math.pow(Math.max(0,1-u**q),1/q),p=new THREE.Vector3(x,y,z);return p.addScaledVector(bodyN(p,new THREE.Vector3()),off);};
+   /* punto sobre el hombro: baja desde arriba hasta tocar la piel */
+   const onTop=(x,z,off)=>{let y=58;while(y>48&&bf(x,y,z)>0)y-=.05;const p=new THREE.Vector3(x,y,z);return p.addScaledVector(bodyN(p,new THREE.Vector3()),off);};
+   /* sobre el hombro la cinta va casi horizontal, para que su borde exterior pase por encima del brazo y no lo atraviese */
+   const strapN=(p,o)=>{bodyN(p,o);const w=Math.max(0,Math.min(1,(p.y-52.6)/1.4))*Math.max(0,1-Math.abs(p.z)/4.2);o.addScaledVector(new THREE.Vector3(0,1,0),2.2*w);/* por delante y por detrás, la cinta mira de frente (en el dibujo se ve plana y ancha) */
+     const f=Math.max(0,Math.min(1,(Math.abs(p.z)-2.5)/2.5));return o.addScaledVector(new THREE.Vector3(0,0,Math.sign(p.z)),2.4*f).normalize();};
+   A.strapN=strapN;A.strapPts=[];
+   for(const s of[1,-1]){const m=v=>(v.x*=s,v),T=1.0;
+     const pts=[new THREE.Vector3(5.2,50.8,-11.6),onBody(5.1,52.4,-1,T+.3),onTop(5.0,-4.6,T+.75),onTop(4.9,-2.4,T+.7),onTop(4.85,.4,T+.85),onTop(4.85,2.4,T+.7),onTop(4.75,4.4,T+.75),onBody(4.6,51.4,1,T+.5),onBody(4.4,48.8,1,T+.7),onBody(4.35,46.0,1,T+.75)].map(m);
+     A.strapPts.push(pts);
+     const g=Tube(48,14);tubeSet(g,pts,(d,L)=>{const e=L-d;return e<1.7?1.7*Math.sqrt(Math.max(.03,1-(1-e/1.7)**2)):1.7;},.4,strapN);part(g,C.red,A.UB);}}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
