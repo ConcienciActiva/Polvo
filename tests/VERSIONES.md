@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v125 | 9354bde | Laboratorio: zona de hierba alta con la hierba del mundo |
+| v124 | 51980cc | Registro de versiones |
 | v124 | 394899b | Alien (informe alien 2): el cuerpo no atraviesa muros, trepa de frente aunque llegue en diagonal, se para al borde de caídas altas andando, pose de caída, cámara a la altura real del cuerpo, transiciones de escalada más suaves |
 | v123 | ffd619e | Registro de versiones |
 | v123 | 0f758a1 | Alien: pruebas automáticas en el laboratorio (pie, pose y cuerpo en andar, correr, frenar, girar, sigilo, rampa, bajada en diagonal y escalar) |
