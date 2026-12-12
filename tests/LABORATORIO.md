@@ -108,6 +108,20 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
   - corriendo, desde más lejos;
   - con sigilo, a menos de la mitad de distancia.
 
+## Tanda 8 (v122–v124): pruebas del alien y escalada pulida
+- Medir → "👽 Pruebas del alien": 8 situaciones (andar, correr, frenar, girar 180°, sigilo, rampa 30°, bajar en diagonal, escalar). En cada una mide:
+  - pie apoyado que patina;
+  - salto de pose de codos, manos y pies;
+  - salto del cuerpo.
+- Arreglos guiados por el informe-alien-2:
+  - el bloqueo de pies se apagaba por un resto de "agacharse";
+  - el cuerpo ya no atraviesa los muros (choque con el terreno de radio 9);
+  - trepa de frente a la pared aunque llegue en diagonal;
+  - andando se para al borde de caídas altas y corriendo salta;
+  - cae con los brazos abiertos y las piernas recogidas;
+  - la cámara sigue la altura real del cuerpo;
+  - las transiciones de la escalada son suaves.
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
