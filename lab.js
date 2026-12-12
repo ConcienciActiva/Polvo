@@ -159,6 +159,7 @@ const css = document.createElement('style'); css.textContent = `
 #lab .tabs{display:flex;gap:3px;margin-bottom:4px}#lab .tab{flex:1;padding:6px 2px;margin:0;border-radius:8px 8px 4px 4px;font-size:12px}
 #lab .pane{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}#lab .pane.on{display:block}#lab .grp{font-size:11px;opacity:.6;margin:6px 0 1px;text-transform:uppercase;letter-spacing:.05em}
 #lab .col{display:flex;flex-direction:column}#lab .col button{text-align:left}#lab .tbar{background:rgba(0,0,0,.2);border-radius:10px;margin-bottom:4px}
+#labtests table{width:100%;font-size:11px;border-collapse:collapse;margin-top:4px}#labtests td{padding:2px 3px;border-top:1px solid rgba(255,255,255,.1)}
 #labhelp{display:none;margin-top:8px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}#lab.help #labhelp{display:block}
 #labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
 document.head.appendChild(css);
@@ -182,7 +183,8 @@ el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${
  <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:r', 'Rampas')}${B('go:s', 'Escalones')}${B('go:b', 'Baches')}</div>
  <div class="k" style="font-size:11px">Con la cámara libre, arrastra el suelo para moverte</div>
  <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
-<div class="pane" data-p="medir"><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></div>
+<div class="pane" data-p="medir"><div class="grp">En vivo</div><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div>
+ <div class="grp">Pruebas automáticas</div><div class="k" style="font-size:11px">Pasa cada escena 12 s a máxima velocidad y la puntúa</div><div class="row">${B('tests', '▶ Pasar todas las pruebas')}</div><div id="labtests"></div></div>
 <div class="pane" data-p="escenas"><div class="k">Pruebas listas para repetir</div><div class="col">
  ${B('sc:llano', '🌾 Manada en el llano')}${B('sc:rampas', '⛰ Galope por rampas')}${B('sc:bosque', '🌲 Bosque cerrado')}${B('sc:troncos', '🪵 Troncos en el camino')}${B('sc:estampida', '💨 Estampida')}${B('sc:vacio', '⬜ Caja vacía')}</div>
  <div class="row">${B('sc:again', '↺ Repetir escena')}</div></div>
@@ -195,7 +197,7 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); }
 el.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); const a = b.dataset.a;
-  if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
+  if (a === 'tests') { runTests(); return; } if (a.startsWith('tab:')) setTab(a.slice(4)); else if (a === 'help') el.classList.toggle('help'); else if (a.startsWith('sc:')) scene(a.slice(3)); else if (a === 'exit') location.href = location.pathname; else if (a === 'min') { el.style.display = 'none'; mini.style.display = 'block'; }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'clear') { while (ANI.herds.length) delHerd(ANI.herds[0]); while (LAB.objs.length) delObj(LAB.objs[0]); LAB.sel = null; refreshSel(); }
@@ -273,6 +275,20 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
   else if (k === 'l') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; } else if (k === 'f') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (k === 'v') LAB.side = !LAB.side; else if (k === 'escape') LAB.tool = null; else if (k === 'r') scene('again');
   else if ((k === 'delete' || k === 'backspace') && LAB.sel) { delHerd(LAB.sel.h); refreshSel(); } else hit = false;
   if (hit) { e.preventDefault(); e.stopPropagation(); syncButtons(); } }, true);
+/* ---------- pruebas automáticas: cada escena con límites de aprobado ---------- */
+const LIM = { tiron: 3, desliz: 3, error: 1, choque: 0, fuera: 0 };
+async function runTests() { const out = document.getElementById('labtests'); if (LAB.testing) return; LAB.testing = true; const keep = LAB.scene || 'llano', res = [];
+  for (const k of ['llano', 'rampas', 'bosque', 'troncos', 'estampida']) {
+    out.innerHTML = `<div class="k">Probando: ${k}…</div>`; scene(k); if (k === 'estampida') ANI.herds.forEach(h => force.flee(h)); resetMet(); let hit = 0, outB = 0;
+    for (let c = 0; c < 12; c++) { g.sim(1 / 60, 60, () => { clampBox(); metrics(1 / 60);
+        for (const a of ANI.list) { if (Math.abs(a.x) > BOX + 1 || Math.abs(a.z) > BOX + 1) outB++; for (const o of g.OBJ) if (Math.hypot(a.x - o.x, a.z - o.y) < o.r - 2) hit++; } });
+      await new Promise(r => setTimeout(r, 0)); }
+    const r = { k, tiron: 100 * MET.jerk / Math.max(1, MET.n), desliz: MET.slide, error: MET.err / Math.max(1, MET.ne), choque: hit, fuera: outB };
+    r.ok = r.tiron <= LIM.tiron && r.desliz <= LIM.desliz && r.error <= LIM.error && r.choque <= LIM.choque && r.fuera <= LIM.fuera; res.push(r); }
+  const f = (v, lim, d = 2) => `<span style="color:${v <= lim ? '#9be27a' : '#ff8a7a'}">${(+v).toFixed(d)}</span>`;
+  out.innerHTML = `<table><tr><td></td><td>tirón %</td><td>desliz.</td><td>error</td><td>choq.</td></tr>${res.map(r => `<tr><td>${r.ok ? '✅' : '❌'} ${r.k}</td><td>${f(r.tiron, LIM.tiron)}</td><td>${f(r.desliz, LIM.desliz)}</td><td>${f(r.error, LIM.error)}</td><td>${f(r.choque + r.fuera, 0, 0)}</td></tr>`).join('')}</table>
+    <div class="k" style="font-size:11px">Aprueba si: tirón ≤ ${LIM.tiron} %, deslizamiento ≤ ${LIM.desliz}, error de apoyo ≤ ${LIM.error}, 0 choques y 0 fuera de la caja</div>`;
+  LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; scene(keep); }
 setTab('crear');
 scene('llano');
 syncButtons();

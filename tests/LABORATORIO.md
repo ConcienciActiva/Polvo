@@ -49,10 +49,16 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
 - Ángulos: isométrica, baja (casi a ras de suelo, para ver patas) y cenital.
 - Ir a: centro, rampas, escalones o baches.
 
+## Tanda 3 (v115)
+- Pruebas automáticas (pestaña Medir → "Pasar todas las pruebas"):
+  - cada escena se simula 12 s a máxima velocidad y se puntúa con ✅ o ❌;
+  - aprueba con tirón ≤ 3 %, deslizamiento ≤ 3, error de apoyo ≤ 1, 0 choques con obstáculos y 0 salidas de la caja;
+  - "Copiar informe" da el resultado en JSON para el probador.
+- Primer resultado (v115): llano, bosque y troncos ✅; galope por rampas ❌ (tirón 3,9 %) y estampida ❌ (tirón 3,0 %).
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
 4. Consola de órdenes y panel de variables vivas (`tune`): cambiar velocidades, muelles y umbrales sin tocar el código.
 5. Gráficas de rendimiento (fps y ms por sistema) y avisos automáticos si algo supera un límite.
-6. Pruebas automáticas: cada escena con su "aprobado/suspenso" (tirón, deslizamiento, atravesar obstáculos) para el probador.
 7. Tomar el control de una criatura y enfrentamientos.
