@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v85</div>
+  <div id="verv">v86</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -821,6 +821,12 @@ const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:
 const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:false});bodyHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,OUTU);sh.vertexShader='uniform float uVH;uniform float uPX;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalMatrix*normal;vec2 d=vn.xy;float l=length(d);float px=2./(projectionMatrix[1][1]*uVH);mvPosition.xyz+=(l>1e-4?vec3(d/l,0.):vec3(0.))*max(.5*sc,uPX*px);mvPosition.z-=.4*sc;}gl_Position=projectionMatrix*mvPosition;');};
 const legHullU={uH0:{value:new THREE.Vector3(0,-99,0)},uH1:{value:new THREE.Vector3(0,-99,0)}};
 const legHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:false});legHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,legHullU,OUTU);sh.vertexShader='uniform vec3 uH0;uniform vec3 uH1;uniform float uVH;uniform float uPX;\n'+sh.vertexShader.replace('#include <begin_vertex>','float d0=distance(position,uH0),d1=distance(position,uH1),hd=min(d0,d1);float hy=d0<d1?uH0.y:uH1.y;/* el contorno solo se esconde donde la pierna entra en el cuerpo; por debajo de la cadera (entrepierna) se dibuja */float bl=1.-smoothstep(-5.,-1.5,position.y-hy);float kv=max(smoothstep(5.,10.,hd),bl);vec3 transformed=position+normal*mix(-.8,.5,kv);').replace('#include <project_vertex>',outPV('.5','kv'));};
+/* junta varias geometrías (posición y normal) en una */
+function mergeG(gs){if(gs.length===1)return gs[0];let nv=0,ni=0;for(const g of gs){if(!g.attributes.normal)g.computeVertexNormals();nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count;}
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=new (nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
+  for(const g of gs){const p=g.attributes.position,n=g.attributes.normal,c=p.count;for(let k=0;k<c;k++){P[(ov+k)*3]=p.getX(k);P[(ov+k)*3+1]=p.getY(k);P[(ov+k)*3+2]=p.getZ(k);N[(ov+k)*3]=n.getX(k);N[(ov+k)*3+1]=n.getY(k);N[(ov+k)*3+2]=n.getZ(k);}
+    if(g.index)for(let k=0;k<g.index.count;k++)I[oi++]=g.index.getX(k)+ov;else for(let k=0;k<c;k++)I[oi++]=k+ov;ov+=c;g.dispose();}
+  const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));m.setIndex(new THREE.BufferAttribute(I,1));m.computeBoundingSphere();return m;}
 function part(geo,col,parent,hull=true){const m=new THREE.Mesh(geo,amat(col));m.layers.set(L_ALIEN);m.castShadow=m.receiveShadow=true;parent.add(m);
   if(hull){const h=new THREE.Mesh(geo,hullMat);h.layers.set(L_ALIEN);m.add(h);m.userData.hull=h;}return m;}
 /* pieza ovalada con la forma ya horneada en la geometría (el contorno mantiene el mismo grosor) */
@@ -845,7 +851,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const ys=[];for(let y=BOT.y0;y<BOT.y1;y+=.4)ys.push(y);for(let y=BOT.y1;y<58;y+=1.2)ys.push(y);for(let y=58;y<=99.3;y+=.9)ys.push(y);ys.push(99.8,100.1,100.25);
   const N=48,rows=ys.length,pos=new Float32Array(rows*N*3);for(let i=0;i<rows;i++){const[F,Zf,Zb]=prof(ys[i]);for(let j=0;j<N;j++){const[x,z0]=ring(F,Zf,Zb,j/N*Math.PI*2),o=(i*N+j)*3;pos[o]=x;pos[o+1]=ys[i];pos[o+2]=z0;}}
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));const idx=[];for(let i=0;i<rows-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
-  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){if(pos[i+1]>28||n[i+1]>.08)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(.08-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;A.body.material=A.body.material.clone();A.body.material.side=THREE.DoubleSide;
+  bg.setIndex(idx);bg.computeVertexNormals();{const n=bg.attributes.normal.array;for(let i=0;i<n.length;i+=3){/* en el borde de abajo la normal mira un poco hacia abajo: así queda una línea fina en la base, entre las piernas */const tg=.08-.5*Math.max(0,1-(pos[i+1]-BOT.y0)/1.8);if(pos[i+1]>28||n[i+1]>tg)continue;const q=Math.min(1,(28-pos[i+1])/5),kk=q*q*(3-2*q);n[i+1]=n[i+1]+(tg-n[i+1])*kk;const l=Math.hypot(n[i],n[i+1],n[i+2]);n[i]/=l;n[i+1]/=l;n[i+2]/=l;}}A.base=pos.slice();A.baseN=bg.attributes.normal.array.slice();A.body=part(bg,C.skin,A.UB);A.body.userData.hull.material=bodyHullMat;A.body.material=A.body.material.clone();A.body.material.side=THREE.DoubleSide;
   /* cabeza: ojos, raya y antena giran con ella */
   A.head=new THREE.Group();A.UB.add(A.head);
   /* ojos: discos pegados a la superficie del cráneo, como dibujados en él */
@@ -871,7 +877,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     disc(closed,6.25,6.15,0,0,.3,C.skin);disc(closed,5.8,.8,0,-.6,.42,0x1c201c);
     A.eyes.push({open,closed,pu,T1,c,s,pc:c.clone().addScaledVector(T1,-s*.45),EU,puU,lidL,setLine});}
   const sp=[];for(let y=82;y<=94.01;y+=1.5)sp.push(new THREE.Vector3(0,y,prof(y)[1]-.2));
-  const sg=Tube(16,8);tubeSet(sg,sp,(d,L)=>{const e=Math.min(d,L-d);return e<1?Math.sqrt(Math.max(0,1-(1-e)**2)):1;});part(sg,C.blue,A.head);
+  const sg=Tube(16,8);tubeSet(sg,sp,(d,L)=>{const e=Math.min(d,L-d);return e<1?Math.sqrt(Math.max(0,1-(1-e)**2)):1;});part(sg,C.blue,A.head,false);/* la raya está pintada en la piel: sin contorno (antes salía solo por un lado y dejaba una marca suelta en la punta) */
   A.ant=Tube(10,8);part(A.ant,C.skin,A.head);A.knob=part(new THREE.SphereGeometry(2.35,16,12),C.skin,A.head);A.knob.material=A.knob.material.clone();
   /* mochila, solapa y botón */
   A.pack=new THREE.Group();A.UB.add(A.pack);
@@ -906,7 +912,7 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
        new THREE.Vector3(8.4,41.2,-9.0),new THREE.Vector3(8.7,39.0,-10.6)].map(m);
      A.strapPts.push(pts);
      /* acolchada por el hombro, se estrecha un poco al rodear la axila */
-     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{const k=d/L;return k<.45?1.75:k<.58?1.75-(k-.45)/.13*.45:1.3;},.4,strapN);part(g,C.red,A.UB);}}
+     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q);return 1.75-.45*e;},.4,strapN);part(g,C.red,A.UB);}}
   /* brazos y piernas: tubos continuos */
   A.arms=[Tube(22,10),Tube(22,10)];A.arms.forEach(g=>part(g,C.skin,A.UB));
   A.legs=[Tube(18,10),Tube(18,10)];A.legs.forEach(g=>{const m=part(g,C.skin,root);m.userData.hull.material=legHullMat;});
@@ -946,6 +952,9 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     /* cuello acolchado; el talón queda liso */
     add(new THREE.TorusGeometry(2.6,.62,16,48).rotateX(Math.PI/2).scale(1.22,1,1.12).translate(0,-.7,-1.5),C.blue,true);
   }
+  /* las piezas del mismo color (y con o sin contorno) se funden en una sola malla: se ven igual y cuestan muchas menos llamadas de dibujo */
+  {const grp=new Map();for(const[g,c,h]of SHOEP){const k=c+'|'+(h?1:0);if(!grp.has(k))grp.set(k,{c,h,gs:[]});grp.get(k).gs.push(g);}
+   SHOEP.length=0;for(const{c,h,gs}of grp.values())SHOEP.push([mergeG(gs),c,h]);}
   A.shoes=[];for(const s of[1,-1]){const sh=new THREE.Group();root.add(sh);for(const[g,c,h]of SHOEP)part(g,c,sh,h);A.shoes.push(sh);}
   /* sombra */
   A.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x26281a,transparent:true,opacity:.3,depthWrite:false}));A.shadow.rotation.x=-Math.PI/2;A.shadow.layers.set(L_FLOOR);A.shadow.visible=false;scene.add(A.shadow);
