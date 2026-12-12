@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v135 | 2295d2d | v135: manos sin bultitos, correas que acompañan a la mochila, zapatillas con contorno limpio |
+| v134 | dca5afe | Registro de versiones |
 | v134 | 0b608f8 | v134: correas con curva suave y suela unida a puntera y talón, contorno de la suela sin meterse en el suelo |
 | v133 | 8dfb2fc | Registro de versiones |
 | v133 | 774fe18 | v133: hoja de controles del laboratorio con pestañas PC, táctil y botones |
