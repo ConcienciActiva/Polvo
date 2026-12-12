@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v133 | 774fe18 | v133: hoja de controles del laboratorio con pestañas PC, táctil y botones |
+| v132 | fc60cf1 | Registro de versiones |
 | v132 | 448bf7c | v132: laboratorio revisado: mover al alien en las dos cámaras, cámara del juego que no se queda fija, datos ocultables, opciones, aviso al controlar ciervo, diseño para móvil |
 | v131 | 0153ba2 | Registro de versiones |
 | v131 | a2fb1cd | v131: laboratorio con interfaz de editor, cámara espectador, autoguardado y deshacer |
