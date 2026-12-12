@@ -163,6 +163,13 @@ body:has(#title) #rot{display:none!important} /* el menú se usa en vertical; al
 .info{font-size:13px;opacity:.8;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .set{display:none;flex-direction:column;gap:8px}#title.sets .set{display:flex}#title.sets .mm{display:none}
 .ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
+html:has(#title),body:has(#title){touch-action:pan-y}
+.s-menu{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+/* móvil en horizontal (poca altura): todo más compacto y, si aun así no cabe, se desplaza */
+@media (max-height:540px){.s-menu{justify-content:flex-start;padding:16px 0 28px}.ttl{font-size:clamp(26px,6vh,40px)}.ttl br{display:none}.sub{font-size:13px;margin-top:4px}
+ .mbox{margin-top:12px;gap:7px;width:min(300px,60vw)}#title button{padding:8px 14px;font-size:16px;border-radius:12px}.s-menu .hill{position:fixed;height:22%}}
+.rotq{display:none;margin-top:26px;flex-direction:column;align-items:center;gap:10px;font-size:15px}.rotq svg{width:58px;height:58px;animation:rphone 2.2s ease-in-out infinite}
+@keyframes rphone{0%,25%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}#title.wait .rotq{display:flex}#title.wait .tip{display:none}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="alrun" viewBox="0 0 40 40"><ellipse cx="20" cy="17" rx="12" ry="11" fill="#6fbf63"/><line x1="20" y1="7" x2="22" y2="2" stroke="#3f8a4b" stroke-width="2"/><circle cx="22" cy="2" r="2" fill="#7cc46c"/>
 <circle cx="16" cy="17" r="3.4" fill="#f0973a" stroke="#1d1d24" stroke-width="1.2"/><circle cx="25" cy="17" r="3.4" fill="#f0973a" stroke="#1d1d24" stroke-width="1.2"/>
@@ -177,11 +184,11 @@ body:has(#title) #rot{display:none!important} /* el menú se usa en vertical; al
 </svg>
  <div class="bar"><i id="bbar"></i><svg class="run" id="brun"><use href="#alrun"/></svg></div><div class="pct"><span id="bmsg">Despertando el polvo…</span><b id="bpct">0%</b></div></section>
 <section class="s-menu"><div class="dust"></div><div class="hill"></div>
- <div class="ttl">Polvo de<br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
+ <div class="ttl">Polvo de <br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
  <div class="mbox"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
  <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
  <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
-<section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div></section>
+<section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div><div class="rotq"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="none" stroke="#ffe2a8" stroke-width="3"/><circle cx="30" cy="48" r="2" fill="#ffe2a8"/></svg>Gira el teléfono para entrar</div></section>
 </div>
 <script>(function(){
 const T=document.getElementById('title'),$=i=>document.getElementById(i),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -194,7 +201,8 @@ function run(bar,runner,msg,pct,steps,dur,ready,done){const id=(T.runId=(T.runId
 const TT=window.__TT={ready:false,
  boot(done){run('bbar','brun','bmsg','bpct',['Despertando el polvo…','Levantando colinas','Sembrando la hierba','Despertando a los ciervos','Encendiendo el cielo','Listo'],2600,()=>TT.ready,done);},
  load(steps,done){$('ltip').textContent='Consejo: '+TIPS[Math.floor(Math.random()*TIPS.length)];T.className='load';run('lbar','lrun','lmsg','lpct',steps,1700,()=>TT.ready,done);},
- open(done){T.className='iris';setTimeout(()=>{done&&done();T.remove();},1200);}};
+ open(done){const mq=matchMedia('(orientation:portrait) and (pointer:coarse)'),go=()=>{T.className='iris';setTimeout(()=>{done&&done();T.remove();},1200);};
+  if(!mq.matches)return go();T.classList.add('wait');const chk=()=>{if(!mq.matches){mq.removeEventListener&&mq.removeEventListener('change',chk);T.classList.remove('wait');setTimeout(go,450);}};mq.addEventListener?mq.addEventListener('change',chk):setInterval(chk,300);}};
 window.__tload=()=>{TT.ready=true;};
 const q=new URLSearchParams(location.search);
 if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
@@ -206,7 +214,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v111</div>
+  <div id="verv">v112</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
