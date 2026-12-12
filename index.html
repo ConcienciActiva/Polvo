@@ -129,39 +129,83 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 </style>
 </head>
 <body>
-<div id="title"><style>
-#title{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Fredoka,system-ui,sans-serif;color:#fff7ea;
- background:radial-gradient(120% 90% at 50% 110%,#f2b36b 0%,#c9728a 28%,#5b4a8c 58%,#1f2447 100%);transition:opacity .9s;overflow:hidden}
-#title.out{opacity:0;pointer-events:none}
-#title .dust{position:absolute;inset:-20%;background-image:radial-gradient(2px 2px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 40% 70%,#ffe6b388 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 10% 85%,#fff9 50%,transparent 51%);background-size:340px 340px;animation:tdust 40s linear infinite;opacity:.8}
+<div id="title" class="boot"><style>
+@property --ir{syntax:'<length>';inherits:false;initial-value:0px}
+#title{position:fixed;inset:0;z-index:200;font-family:Fredoka,system-ui,sans-serif;color:#fff7ea;background:#141728;overflow:hidden}
+#title>section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s ease}
+#title.boot .s-boot,#title.menu .s-menu,#title.load .s-load{opacity:1;pointer-events:auto}
+#title.iris{--ir:0px;background:transparent;-webkit-mask:radial-gradient(circle at 50% 55%,transparent var(--ir),#000 calc(var(--ir) + 2px));mask:radial-gradient(circle at 50% 55%,transparent var(--ir),#000 calc(var(--ir) + 2px));animation:iris 1.15s cubic-bezier(.65,0,.35,1) forwards}
+#title.iris>section{opacity:0!important;transition:opacity .25s}
+#title.iris::before{content:'';position:absolute;inset:0;background:#141728}
+@keyframes iris{to{--ir:150vmax}}
+.ahead{width:150px;height:150px;filter:drop-shadow(0 10px 18px #0007)}
+.s-boot .ahead{animation:afloat 3s ease-in-out infinite,apop .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes afloat{50%{transform:translateY(-8px)}}@keyframes apop{from{transform:scale(.4);opacity:0}}
+.ahead .lid{transform-box:fill-box;transform-origin:center;animation:blink 3.6s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+.bar{position:relative;margin-top:44px;width:min(340px,72vw);height:10px;border-radius:6px;background:#ffffff1f}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:linear-gradient(90deg,#8fd07a,#ffe2a8)}
+.bar .run{position:absolute;bottom:8px;left:0;width:34px;height:34px;margin-left:-17px;animation:hop .32s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-5px) rotate(-4deg)}}
+.pct{margin-top:14px;font-size:15px;opacity:.9;display:flex;gap:10px;width:min(340px,72vw);justify-content:space-between}.pct b{font-weight:600}
+.tip{margin-top:30px;max-width:min(420px,80vw);text-align:center;font-size:14px;opacity:.65}
+.s-menu{background:radial-gradient(120% 90% at 50% 110%,#f2b36b 0%,#c9728a 28%,#5b4a8c 58%,#1f2447 100%)}
+.s-menu .dust{position:absolute;inset:-20%;background-image:radial-gradient(2px 2px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 40% 70%,#ffe6b388 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 60%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 10% 85%,#fff9 50%,transparent 51%);background-size:340px 340px;animation:tdust 40s linear infinite;opacity:.8}
 @keyframes tdust{to{transform:translate(-340px,-120px)}}
-#title .hill{position:absolute;left:-10%;right:-10%;bottom:-8%;height:34%;background:#3b5a46;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -30px 0 #2c4636 inset}
-#title .ttl{position:relative;font-size:clamp(34px,7.5vw,76px);font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.05;text-shadow:0 4px 0 #0003;animation:tin 1.6s cubic-bezier(.2,.8,.2,1) both}
-#title .sub{position:relative;margin-top:10px;font-size:clamp(14px,2.4vw,19px);opacity:.85;animation:tin 1.6s .35s both}
+.s-menu .hill{position:absolute;left:-10%;right:-10%;bottom:-8%;height:34%;background:#3b5a46;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -30px 0 #2c4636 inset}
+.ttl{position:relative;font-size:clamp(34px,7.5vw,76px);font-weight:700;text-align:center;line-height:1.05;text-shadow:0 4px 0 #0003}
+#title.menu .ttl{animation:tin 1.4s cubic-bezier(.2,.8,.2,1) both}#title.menu .sub{animation:tin 1.4s .25s both}#title.menu .menu{animation:tin 1s .5s both}
+.sub{position:relative;margin-top:10px;font-size:clamp(14px,2.4vw,19px);opacity:.85}
 @keyframes tin{from{opacity:0;transform:translateY(18px) scale(.97)}}
-#title .load{position:relative;margin-top:34px;width:min(260px,60vw);height:8px;border-radius:5px;background:#fff3;overflow:hidden}#title .load i{display:block;height:100%;width:0;background:#ffe2a8;border-radius:5px;transition:width .5s}
-#title .menu{position:relative;margin-top:28px;display:none;flex-direction:column;gap:10px;align-items:stretch;width:min(280px,72vw);animation:tin .8s both}
-#title.ready .load{display:none}#title.ready .menu{display:flex}
+.menu{position:relative;margin-top:28px;display:flex;flex-direction:column;gap:10px;width:min(280px,72vw)}
 #title button{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:#fff3;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
 #title button:hover{transform:translateY(-2px);background:#fff4}#title button.pri{background:#ffe2a8;color:#3b2c4f}#title button.warn{background:#d9605a}
-#title .info{font-size:13px;opacity:.8;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#title .set{display:none;flex-direction:column;gap:8px}#title.sets .set{display:flex}#title.sets .mm{display:none}
-#title .ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
-</style><div class="dust"></div><div class="hill"></div>
-<div class="ttl">Polvo de<br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
-<div class="load"><i id="tload"></i></div>
-<div class="menu"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
-<button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
-<div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div>
-<div class="ver" id="tver"></div></div>
-<script>(function(){const b=document.getElementById('tload');let p=0;const iv=setInterval(()=>{p=Math.min(90,p+Math.random()*14);b.style.width=p+'%';},180);window.__tload=()=>{clearInterval(iv);b.style.width='100%';};if(new URLSearchParams(location.search).has('lab'))document.getElementById('title').querySelector('.sub').textContent='abriendo el laboratorio…';})();</script>
+.info{font-size:13px;opacity:.8;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.set{display:none;flex-direction:column;gap:8px}#title.sets .set{display:flex}#title.sets .mm{display:none}
+.ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="alrun" viewBox="0 0 40 40"><ellipse cx="20" cy="17" rx="12" ry="11" fill="#6fbf63"/><line x1="20" y1="7" x2="22" y2="2" stroke="#3f8a4b" stroke-width="2"/><circle cx="22" cy="2" r="2" fill="#7cc46c"/>
+<circle cx="16" cy="17" r="3.4" fill="#f0973a" stroke="#1d1d24" stroke-width="1.2"/><circle cx="25" cy="17" r="3.4" fill="#f0973a" stroke="#1d1d24" stroke-width="1.2"/>
+<path d="M14 27 l-3 9 M26 27 l4 9" stroke="#5aa952" stroke-width="4" stroke-linecap="round"/></symbol></defs></svg>
+<section class="s-boot"><svg class="ahead" viewBox="0 0 120 120">
+<line x1="60" y1="30" x2="60" y2="10" stroke="#3f8a4b" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="9" r="6" fill="#7cc46c"/>
+<ellipse cx="60" cy="70" rx="48" ry="42" fill="#6fbf63"/><ellipse cx="60" cy="86" rx="46" ry="24" fill="#5aa952"/><ellipse cx="44" cy="52" rx="15" ry="8" fill="#ffffff2a"/>
+<rect x="57" y="30" width="6" height="16" rx="3" fill="#3d6ed8"/>
+<g><ellipse cx="40" cy="70" rx="14" ry="12" fill="#1d1d24"/><ellipse cx="40" cy="70" rx="11" ry="9.5" fill="#f0973a"/><ellipse cx="42" cy="71" rx="5" ry="4.5" fill="#1d1d24"/><circle cx="38" cy="67" r="2" fill="#fff"/>
+<ellipse cx="80" cy="70" rx="14" ry="12" fill="#1d1d24"/><ellipse cx="80" cy="70" rx="11" ry="9.5" fill="#f0973a"/><ellipse cx="82" cy="71" rx="5" ry="4.5" fill="#1d1d24"/><circle cx="78" cy="67" r="2" fill="#fff"/></g>
+<g class="lid"><ellipse cx="40" cy="70" rx="14.5" ry="12.5" fill="#6fbf63"/><ellipse cx="80" cy="70" rx="14.5" ry="12.5" fill="#6fbf63"/></g>
+</svg>
+ <div class="bar"><i id="bbar"></i><svg class="run" id="brun"><use href="#alrun"/></svg></div><div class="pct"><span id="bmsg">Despertando el polvo…</span><b id="bpct">0%</b></div></section>
+<section class="s-menu"><div class="dust"></div><div class="hill"></div>
+ <div class="ttl">Polvo de<br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
+ <div class="menu"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
+ <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
+ <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
+<section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div></section>
+</div>
+<script>(function(){
+const T=document.getElementById('title'),$=i=>document.getElementById(i),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const TIPS=['Los ciervos tienen su propia zona: si los asustas, volverán a ella cuando se calmen.','Acércate despacio: un ciervo en alerta golpea el suelo antes de huir.','El cuaderno de campo guarda todo lo que descubres.','La hierba alta esconde cosas que el viento deja al descubierto.'];
+/* carga simulada (pantomima): barra con %, mensaje por tramos y el alien corriendo encima */
+function run(bar,runner,msg,pct,steps,dur,ready,done){const id=(T.runId=(T.runId||0)+1);let el=0,last=performance.now();
+ (function f(now){if(T.runId!==id)return;el+=Math.min(.5,(now-last)/1000)*1000;last=now;let k=Math.min(1,el/dur);if(k>=.92&&!ready()){k=.92;el=dur*.92;}const v=ease(k)*100;
+  $(bar).style.width=v+'%';$(runner).style.left=v+'%';$(pct).textContent=Math.round(v)+'%';$(msg).textContent=steps[Math.min(steps.length-1,Math.floor(v/100*steps.length))];
+  if(k<1)requestAnimationFrame(f);else setTimeout(()=>{if(T.runId===id)done();},250);})(last);}
+const TT=window.__TT={ready:false,
+ boot(done){run('bbar','brun','bmsg','bpct',['Despertando el polvo…','Levantando colinas','Sembrando la hierba','Despertando a los ciervos','Encendiendo el cielo','Listo'],2600,()=>TT.ready,done);},
+ load(steps,done){$('ltip').textContent='Consejo: '+TIPS[Math.floor(Math.random()*TIPS.length)];T.className='load';run('lbar','lrun','lmsg','lpct',steps,1700,()=>TT.ready,done);},
+ open(done){T.className='iris';setTimeout(()=>{done&&done();T.remove();},1200);}};
+window.__tload=()=>{TT.ready=true;};
+const q=new URLSearchParams(location.search);
+if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
+else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
+})();</script>
 <div id="wrap"><div id="game">
   <canvas id="c" aria-label="Diorama 3D: un claro con ruinas, postes de luz y una nave estrellada"></canvas>
   <div id="tag"></div><div id="thought"></div>
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v109</div>
+  <div id="verv">v110</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2416,17 +2460,17 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
-function startMenu(){const T=$('title'),lab=new URLSearchParams(location.search).has('lab');window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
-  const close=()=>{T.classList.add('out');startClose();setTimeout(()=>T.remove(),1000);};
-  if(lab){setTimeout(close,600);return;}
-  const d=saveInfo(),skip=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');if(skip){setTimeout(close,500);return;}
-  setTimeout(()=>T.classList.add('ready'),1300);
+function startMenu(){const T=$('title'),TT=window.__TT,lab=new URLSearchParams(location.search).has('lab');window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
+  const enter=()=>TT.open(()=>startClose()),go=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');
+  if(lab||go){TT.afterLoad=enter;return;}
+  const d=saveInfo();
   if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;}
   else{$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');};sl();
-  $('tcont').onclick=e=>{e.stopPropagation();loadGame();close();};
-  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){close();return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}sessionStorage.setItem('polvo-go','1');newGame();};
-  $('tlab').onclick=e=>{e.stopPropagation();location.href='?lab';};
+  $('tcont').onclick=e=>{e.stopPropagation();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
+  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
+    TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
+  $('tlab').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
   $('tset').onclick=e=>{e.stopPropagation();T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();T.classList.remove('sets');};
   $('tsnd').onclick=e=>{e.stopPropagation();sndToggle('snd');sl();};$('tmus').onclick=e=>{e.stopPropagation();sndToggle('mus');sl();};}
 function startClose(){$('start').classList.remove('on');SAVE.ready=true;}
