@@ -56,7 +56,12 @@ P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam
   const label = (txt, x, z) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d');
     q.fillStyle = 'rgba(30,40,30,.55)'; q.beginPath(); q.roundRect(4, 8, 248, 48, 14); q.fill(); q.fillStyle = '#fff'; q.font = '600 30px Fredoka, sans-serif'; q.textAlign = 'center'; q.fillText(txt, 128, 43);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(64, 16, 1); sp.position.set(x, labH(x, z) + 40, z); g.scene.add(sp); KEEP.add(sp); };
-  RAMPS.forEach(r => label('Rampa ' + r.deg + '°', (r.x0 + r.x1) / 2, 150)); label('Escalones 5 u', -210, -150); label('Baches', 210, -150); label('Llano', 0, 40); label('Muros: escalar', 285, -82);
+  RAMPS.forEach(r => label('Rampa ' + r.deg + '°', (r.x0 + r.x1) / 2, 150)); label('Escalones 5 u', -210, -150); label('Baches', 210, -150); label('Llano', 0, 40); label('Muros: escalar', 285, -82); label('Hierba alta', -270, -100);
+  { /* hierba alta: el mismo material que el mundo (viento, rastro del alien, manos) para probar el sigilo */
+    const G = g.GRASS, src = G.chunks && G.chunks[0]; if (src) { const N = 2600, geo = src.geometry.clone(), m = new THREE.InstancedMesh(geo, src.material, N), d = new THREE.Object3D(), col = new THREE.Color(), gr = new Float32Array(N * 3); let sd = 77; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < N; i++) { const x = -360 + rr() * 175, z = -85 + rr() * 170, edge = Math.min(x + 360, -185 - x, z + 85, 85 - z) / 20, k = Math.min(1, edge); d.position.set(x, labH(x, z) - .6, z); d.rotation.set(0, rr() * 6.28, 0); const sx = 9 + rr() * 6, sy = (16 + rr() * 16) * (.5 + .5 * k); d.scale.set(sx, sy, sx); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, col.setHex([0x8fb85a, 0x9cc464, 0x86ad52][i % 3])); gr[i * 3] = .55; gr[i * 3 + 1] = .7; gr[i * 3 + 2] = .38; }
+      geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 40; m.receiveShadow = true; m.layers.mask = src.layers.mask; g.scene.add(m); KEEP.add(m); } }
+  window.__tallGrass = (x, z) => { const e = Math.min(x + 360, -185 - x, z + 85, 85 - z); return e <= 0 ? 0 : Math.min(1, e / 20); };
   { const m = new THREE.MeshLambertMaterial({ color: 0xa49a8a }), top = new THREE.MeshLambertMaterial({ color: 0x8fa070 });
     for (const [x0, hh] of [[205, 12], [255, 40], [310, 100]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(370 - x0, hh, 140), [m, m, top, m, m, m]); b.position.set((x0 + 370) / 2, hh / 2 - .3, 0); g.scene.add(b); KEEP.add(b); } }
 }
@@ -190,7 +195,7 @@ el.innerHTML = `<h3>🧪 Laboratorio <span>${B('help', '?')}${B('min', '—')}${
 <div class="pane" data-p="ver"><div class="grp">Rayos X</div><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div>
  <div class="grp">Cámara</div><div class="row">${B('free', '🕹 Libre')}${B('follow', '🎥 Seguir')}${B('side', '📐 Perfil')}</div>
  <div class="grp">Ángulo</div><div class="row">${B('el:iso', 'Isométrica')}${B('el:low', 'Baja')}${B('el:top', 'Cenital')}</div>
- <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:r', 'Rampas')}${B('go:s', 'Escalones')}${B('go:b', 'Baches')}${B('go:m', 'Muros')}</div>
+ <div class="grp">Ir a</div><div class="row">${B('go:c', 'Centro')}${B('go:r', 'Rampas')}${B('go:s', 'Escalones')}${B('go:b', 'Baches')}${B('go:m', 'Muros')}${B('go:h', 'Hierba')}</div>
  <div class="k" style="font-size:11px">Con la cámara libre, arrastra el suelo para moverte</div>
  <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Curva: rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
 <div class="pane" data-p="ajustar"><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan los ciervos. Solo afecta al laboratorio; "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
@@ -217,7 +222,7 @@ el.addEventListener('click', e => { const b = e.target.closest('button[data-a]')
   else if (a.startsWith('f:') && LAB.sel) force[a.slice(2)](LAB.sel.h);
   else if (a === 'free') { LAB.free = !LAB.free; if (LAB.free) LAB.follow = false; }
   else if (a.startsWith('el:')) { cam.el = { iso: undefined, low: .2, top: 1.45 }[a.slice(3)]; g.placeCam(); }
-  else if (a.startsWith('go:')) { const [x, z] = { c: [0, 0], r: [0, 245], s: [-210, -245], b: [210, -245], m: [230, 0] }[a.slice(3)]; LAB.free = true; LAB.follow = false; cam.x = x; cam.y = z; g.placeCam(); }
+  else if (a.startsWith('go:')) { const [x, z] = { c: [0, 0], r: [0, 245], s: [-210, -245], b: [210, -245], m: [230, 0], h: [-270, 0] }[a.slice(3)]; LAB.free = true; LAB.follow = false; cam.x = x; cam.y = z; g.placeCam(); }
   else if (a === 'follow') { LAB.follow = !LAB.follow; if (LAB.follow) LAB.free = false; } else if (a === 'side') LAB.side = !LAB.side;
   else if (a === 'al:here') { P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; } else if (a === 'al:far') { P.x = P.tx = 420; P.y = P.ty = 420; P.path = null; }
   else if (a === 'rec') { resetMet(); REC = { t: 10 }; } else if (a === 'mreset') resetMet();
@@ -255,7 +260,7 @@ function tick(dt, rdt) { clampBox(); ctrlInput();
   if (a) { CURVE.push([performance.now(), a.u.legs.map(l => l.j2.rotation.x)]); while (CURVE.length && performance.now() - CURVE[0][0] > 3000) CURVE.shift(); }
   metT -= rdt; if (metT > 0) return; metT = .12;
   hud.textContent = `fps ${LAB.fps.toFixed(0)}  ${LAB.ms.toFixed(1)} ms\nciervos ${ANI.list.length}  tiempo ${LAB.paused ? 'pausa' : LAB.ts + '×'}\n${LAB.tool ? 'herramienta: ' + LAB.tool : 'toca un ciervo para elegirlo'}`;
-  document.getElementById('labmet').innerHTML = `alien: ruido <b>${Math.round(100 * (P.noise || 0))} %</b>${P.sneak ? ' · 🤫' : ''} · tirón <b>${(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2)} %</b> · error apoyo <b>${(MET.err / Math.max(1, MET.ne)).toFixed(2)}</b> · desliz. máx <b>${MET.slide.toFixed(2)}</b>${REC ? `<br>midiendo… ${REC.t.toFixed(1)} s` : LAB.last ? '<br>informe listo para copiar' : ''}`;
+  document.getElementById('labmet').innerHTML = `alien: ruido <b>${Math.round(100 * (P.noise || 0))} %</b>${P.sneak ? ' · 🤫' : ''}${(P.hid || 0) > .3 ? ' · 🌾 escondido' : ''} · tirón <b>${(100 * MET.jerk / Math.max(1, MET.n)).toFixed(2)} %</b> · error apoyo <b>${(MET.err / Math.max(1, MET.ne)).toFixed(2)}</b> · desliz. máx <b>${MET.slide.toFixed(2)}</b>${REC ? `<br>midiendo… ${REC.t.toFixed(1)} s` : LAB.last ? '<br>informe listo para copiar' : ''}`;
   const s = document.getElementById('labsel');
   if (a) { const h = a.h, gw = a.gw || [1, 0, 0], vF = a.sp / Math.sqrt(2.5 * a.s);
     s.innerHTML = `<b>${NAMES[a.kind] || a.kind}</b> · manada: ${h.st}${h.fv != null ? ' (forzada)' : ''}<br>vel ${a.sp.toFixed(1)} · vel/tamaño ${(a.sp / a.s).toFixed(1)} · Froude ${vF.toFixed(1)}

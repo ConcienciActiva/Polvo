@@ -122,6 +122,12 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
   - la cámara sigue la altura real del cuerpo;
   - las transiciones de la escalada son suaves.
 
+## Tanda 9 (v125): hierba alta
+- Zona nueva **Hierba alta** (Ver → Ir a → Hierba). Usa la misma hierba del mundo, con viento y apartándose al paso del alien.
+- Dentro de la hierba el alien hace menos ruido y se ve menos:
+  - agachado con sigilo, casi no se le nota;
+  - en Medir aparece "🌾 escondido".
+
 ## Próximas tandas (cómo lo hacen los estudios)
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
