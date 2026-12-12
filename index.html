@@ -135,7 +135,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v88</div>
+  <div id="verv">v89</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -987,7 +987,9 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
       /* loto de mariposa: rodillas abiertas y algo levantadas, plantas de los pies juntas delante de la barriga */
       const kL=V(s*12.9,8.6+lift,7.4),aL=V(s*6.7,4.5+lift,15.2);
       knee.lerp(kL,SL);ank.lerp(aL,SL);{const arc=Math.sin(Math.PI*SL);knee.x+=s*arc*2;knee.y+=arc*2.5;ank.x+=s*arc*3.2;ank.y+=arc*1.2;}top.lerp(V(s*4,hip.y+6,0),SL);toe.lerp(ank.clone().addScaledVector(ank.clone().sub(knee).normalize(),2.4),SL);L.a*=1-SL;L.al*=1-SL;}
-    let gF=0,gS=0;if(A.root.matrixWorld){const w=ank.clone().applyMatrix4(A.root.matrixWorld);/* la altura del pie ya la ajusta GD; aquí la suela se inclina con la pendiente */const gx=(hgt(w.x+2,w.z)-hgt(w.x-2,w.z))/4,gz=(hgt(w.x,w.z+2)-hgt(w.x,w.z-2))/4,yw=A.root.rotation.y;gF=Math.atan(gx*Math.sin(yw)+gz*Math.cos(yw));gS=Math.atan(gx*Math.cos(yw)-gz*Math.sin(yw));gF=Math.max(-.35,Math.min(.35,gF));gS=Math.max(-.35,Math.min(.35,gS));}
+    let gF=0,gS=0;if(A.root.matrixWorld){const w=ank.clone().applyMatrix4(A.root.matrixWorld);/* de pie, la altura del pie la ajusta GD; sentado (GD no actúa) los pies, delante, siguen el suelo que tienen debajo */
+      if(SL>0){/* el pie sentado ocupa un buen trozo de suelo: se mira debajo del tobillo, de la punta y del talón y se apoya en el más alto (la media con el resto, para no flotar) */const fw=toe.clone().sub(ank).setY(0).normalize().multiplyScalar(9),ht=[0,1,-.6].map(k=>{const q=ank.clone().addScaledVector(fw,k).applyMatrix4(A.root.matrixWorld);return hgt(q.x,q.z);}),hm=.65*Math.max(...ht)+.35*(ht[0]+ht[1]+ht[2])/3;
+        const dh=Math.max(-6,Math.min(6,(hm-hgt(P.x,P.y))/.41))*SL;ank.y+=dh;toe.y+=dh;knee.y+=dh*.6;}const gx=(hgt(w.x+2,w.z)-hgt(w.x-2,w.z))/4,gz=(hgt(w.x,w.z+2)-hgt(w.x,w.z-2))/4,yw=A.root.rotation.y;gF=Math.atan(gx*Math.sin(yw)+gz*Math.cos(yw));gS=Math.atan(gx*Math.cos(yw)-gz*Math.sin(yw));gF=Math.max(-.35,Math.min(.35,gF));gS=Math.max(-.35,Math.min(.35,gS));}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt,r=2.3+1.5*(1-u)*(1-u*.4),uh=6.5/Lt;const hs=u<uh?.88:u<uh+.14?.88+.12*((u-uh)/.14):1;return u<uh?r*hs*(.62+.38*(u/uh)):r*hs;});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)-.12*SL-gF*(1-SL),s*.1*SL,-s*1.5*SL+gS*(1-SL));});
   A.U.position.y=22+drop;A.U.rotation.x=(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.4*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
@@ -1038,7 +1040,7 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     {const wv=i===0?AC.wave:0,st=AC.stretch,k0=Math.max(wv,st);if(k0>.001){const kk=k0*k0*(3-2*k0),T=wv>=st?V(s*(29.5+2.6*Math.sin(t*11)),64+1.4*Math.cos(t*22),6.5):hFwd(V(s*27.6,71.4+.6*Math.sin(t*3),-6.0)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=wv>=st?V(s,-1,.15):V(s,-.2,-.6);po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl),bmp=Math.sin(Math.PI*kk)*7;el.lerp(E,kk).add(V(s*bmp*.6,0,0));hd.lerp(H,kk).add(V(s*bmp,0,0));d2=hd.clone().sub(el).normalize().lerp(wv>=st?V(0,1,.15):V(-s*.4,1,-.2),kk*.35).normalize();}}
     /* mano en la cara: la palma se apoya bajo la mejilla y la cabeza descansa en ella; el codo baja */
-    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*17.5,58.6+.5*Math.sin(t*2.3),13.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*.85,-1,.25);po.addScaledVector(u,-po.dot(u)).normalize();
+    if(i===1&&AC.hand>.001){const k=AC.hand,kk=k*k*(3-2*k),T=hFwd(V(s*17.5,58.6+.5*Math.sin(t*2.3),13.5)),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.2),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*1.25,-1,.5)/* codo algo más fuera y adelante: el antebrazo pasa por delante de la correa */;po.addScaledVector(u,-po.dot(u)).normalize();
       const E=sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),H=sh.clone().addScaledVector(u,dl);el.lerp(E,kk);hd.lerp(H,kk);d2=hd.clone().sub(el).normalize().lerp(V(-s*.45,.7,.5).normalize(),kk*.7).normalize();}
     /* el brazo nunca entra en la cabeza: codo, mano y los tramos entre ellos se empujan fuera del cráneo */
     {const el0=el.clone(),hd0=hd.clone();for(let it=0;it<6;it++){const m1=headOut(el,2.4);if(m1)el.add(m1);const m2=headOut(hd,2.9);if(m2)hd.add(m2);
@@ -1058,7 +1060,12 @@ function poseAlien(){const A=AL,w=P.w,ph=P.ph,lift=playerLift();
     /* el brazo nunca se alarga: tras todas las poses se recoloca el codo para que brazo y antebrazo midan lo mismo */
     {const D=hd.clone().sub(sh);let dl=D.length();const R=ARM1+ARM2-.15;if(dl>R){hd.copy(sh).addScaledVector(D,R/dl);dl=R;}
      if(dl>1e-3){const u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=el.clone().sub(sh);po.addScaledVector(u,-po.dot(u));
-      if(po.lengthSq()<1e-6)po.set(0,-1,0).addScaledVector(u,-u.y);po.normalize();el.copy(sh).addScaledVector(u,ea).addScaledVector(po,eh);}}
+      if(po.lengthSq()<1e-6)po.set(0,-1,0).addScaledVector(u,-u.y);po.normalize();
+    /* el plano del codo gira como mucho ~7 rad/s: así el codo no da un vuelco de 30° por fotograma cuando el IK y la pose de reposo apuntan a lados distintos */
+    {const PS=A.poleS||(A.poleS=[]),PT=A.poleT||(A.poleT=[]),pd=PS[i],pdt=Math.min(.1,Math.max(0,t-(PT[i]??t)));PT[i]=t;
+     if(pd&&pdt>0){pd.addScaledVector(u,-pd.dot(u));if(pd.lengthSq()>1e-6){pd.normalize();const c=Math.max(-1,Math.min(1,pd.dot(po))),ang=Math.acos(c),mx=pdt*7;
+       if(ang>mx&&ang<3.1){const k=mx/ang,sa=Math.sin(ang);po.multiplyScalar(Math.sin(k*ang)/sa).addScaledVector(pd,Math.sin((1-k)*ang)/sa).normalize();}}}
+     PS[i]=po.clone();}el.copy(sh).addScaledVector(u,ea).addScaledVector(po,eh);}}
     (A.armJ||(A.armJ=[]))[i]={sh:sh.clone(),el:el.clone(),hd:hd.clone(),tip:hd.clone().addScaledVector(d2,2.4)};
     tubeSet(A.arms[i],[V(s*4.5,50.8,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
@@ -1220,8 +1227,8 @@ function go(x,y,then,face,user){
       if(user&&pts.length>2&&L>Math.hypot(tx-P.x,ty-P.y)*1.5&&LIFE.tcd<=0&&rnd()<.35){think('yo','rodeo');LIFE.tcd=10;}}}
   if(!P.path){P.tx=tx;P.ty=ty;}P.then=then||null;P.face=face??null;P.stuck=0;
   P.run=L>170||(P.run&&P.speed>40&&L>60);if(P.run&&P.speed<5)P.antic=.17;return true;}
-function puppetStep(dt){if(P.hyaw===undefined)Object.assign(P,{hyaw:P.yaw,lean:0,lv:0,pspeed:0});let ht=P.tyaw;if(P.look!=null){let r=P.look-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<1.6)ht=P.yaw+Math.max(-1.05,Math.min(1.05,r));}let dh=ht-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*(P.look!=null?5:16));
-  const acc=(P.speed-P.pspeed)/Math.max(dt,1e-3);P.pspeed=P.speed;const target=P.speed*.09+Math.max(-40,Math.min(40,acc))*.045;
+function puppetStep(dt){if(P.hyaw===undefined)P.hyaw=P.yaw;/* una partida guardada trae hyaw pero no lean: sin esto la inclinación al correr era NaN */P.lean??=0;P.lv??=0;P.pspeed??=0;if(!isFinite(P.lean))P.lean=P.lv=0;let ht=P.tyaw;if(P.look!=null){let r=P.look-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)<1.6)ht=P.yaw+Math.max(-1.05,Math.min(1.05,r));}let dh=ht-P.hyaw;dh=Math.atan2(Math.sin(dh),Math.cos(dh));P.hyaw+=dh*Math.min(1,dt*(P.look!=null?5:16));
+  const acc=(P.speed-P.pspeed)/Math.max(dt,1e-3);P.pspeed=P.speed;const target=P.speed*.04+Math.max(-40,Math.min(40,acc))*.045;
   P.lv+=((target-P.lean)*120-P.lv*10)*dt;P.lean+=P.lv*dt;P.lean=Math.max(-4,Math.min(5,P.lean));}
 const ANT={x:0,y:0,z:0,vx:0,vy:0,vz:0,pvx:0,pvy:0,pl:0,plv:0};
 function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math.sin(P.yaw+Math.PI/2)*P.speed;
