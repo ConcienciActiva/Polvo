@@ -124,7 +124,8 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #rot{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:#3f4826;z-index:9;padding:24px;font:600 20px "Barlow Condensed",sans-serif}
 #rot i{display:block;width:44px;height:72px;margin:0 auto 18px;border:3px solid #fff;border-radius:8px;animation:tilt 2s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
-body:has(#title) #rot{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
+body:has(#title) #rot{display:none!important}
+body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,body.lab #bagb,body.lab #cuab,body.lab #cua,body.lab #tut,body.lab #panel,body.lab #log,body.lab #skip,body.lab #choices,body.lab #start,body.lab #hud{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
 @media(prefers-reduced-motion:reduce){.ch,#skip.on,#rot i{animation:none}}
 #panel,#hud,#sheet,#tag,#rotb span{display:none!important}
 </style>
@@ -214,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v113</div>
+  <div id="verv">v114</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -270,7 +271,7 @@ function pump(){if(typing||gap>0)return;
   typing={body,chars:[...it.text],i:0,acc:0,cps:it.cps||50,text:it.text};$('skip').classList.add('on');scrollLog();}
 function scrollLog(){logEl.scrollTop=logEl.scrollHeight;}
 function finishLine(){typing.body.textContent=typing.text;typing=null;scrollLog();}
-function typeTick(dt){
+function typeTick(dt){if(window.__lab)return;
   if(typing){const t=typing;t.acc+=dt*t.cps;
     while(t.acc>=1&&t.i<t.chars.length){const ch=t.chars[t.i++];t.acc-=1;const s=document.createElement('span');s.className='ch';s.textContent=ch;t.body.appendChild(s);
       if('.!?…'.includes(ch))t.acc-=7;else if(',;:'.includes(ch))t.acc-=3;}
@@ -1378,7 +1379,7 @@ new ResizeObserver(resize).observe(game);
 function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=(.56-.06*camNear())*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
 /* 0 con la cámara lejos, 1 muy cerca */
 /* de cerca la cámara sigue al personaje casi sin retraso, para que no se salga del centro al moverse */
-function camFollow(dt){const kc=Math.min(1,dt*(3+24*camNear()));cam.x+=(P.x-cam.x)*kc;cam.y+=(P.y-cam.y)*kc;}
+function camFollow(dt){if(window.__lab&&window.__lab.free)return;const kc=Math.min(1,dt*(3+24*camNear()));cam.x+=(P.x-cam.x)*kc;cam.y+=(P.y-cam.y)*kc;}
 function camNear(){return Math.max(0,Math.min(1,(cam.z-1)/1.4));}
 function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(P.sitK||0));{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};
   /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
@@ -1828,7 +1829,7 @@ function lifeInit(){LIFE.on=1;
     const p=V(hx,hgt(hx,hz)+R(8,22),hz);LIFE.bf.push(Object.assign(m,{home:V(hx,0,hz),p,v:V(0,0,0),tg:p.clone(),tm:0,ph:R(0,6.28),st:'fly',x:p.x,y:p.z,h:p.y,lt:0}));}}
 function wings(W,a){W[0].rotation.z=a;W[1].rotation.z=-a;}
 const KNOB=V(0,0,0);
-function lifeStep(dt){if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;animalStep(dt);
+function lifeStep(dt){if(window.__lab){animalStep(dt);return;}/* laboratorio: solo los animales, nada de la historia */if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;animalStep(dt);
   /* --- cuervo --- */
   const C=LIFE.crow,g=C.g,dA=Math.hypot(P.x-C.px,P.y-C.pz),flee=()=>{const ax=C.pos.x-P.x,az=C.pos.z-P.y,n=Math.hypot(ax,az)||1;C.dir=[ax/n,az/n];C.st='fly';C.t=0;C.v.set(ax/n*50,80,az/n*50);
       if(Math.hypot(P.x-C.pos.x,P.y-C.pos.z)<230){P.stl=1;P.bv=(P.bv||0)+30;antennaKick();P.cur={tgt:C,t:2.6};if(LIFE.tcd<3){think('cuervo','huye');LIFE.tcd=14;}}};
@@ -2138,9 +2139,9 @@ Object.assign(THINK,{
             antena:['Se ha posado en mi antena… No me muevo. No respiro.','Una mariposa en mi antena. Creo que me ha confundido con una flor.','Qué cosquillas. Quieto, quieto…'],
             adios:['Se ha ido. Me ha dejado la antena oliendo a flores.','Adiós, pequeña. Vuelve cuando quieras.']}});
 const TH={el:null,t:0,idx:{}};
-function think(id,kind){const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
+function think(id,kind){if(window.__lab)return false;const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
   TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
-function thoughtStep(dt){if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
+function thoughtStep(dt){if(window.__lab)return;if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
   const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(camera),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
 /* el navegador no hace zoom con doble toque ni pellizco */
 for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -2196,7 +2197,7 @@ function bez(a,c,b,u,out){const v=1-u;return out.set(a.x*v*v+2*c.x*v*u+b.x*u*u,a
 function handW(){return A_UB_to(AL.hdL||new THREE.Vector3(8,40,10));}
 function A_UB_to(v){return AL.UB.localToWorld(_tw.copy(v));}
 function packW(out){return out.copy(AL.pack.localToWorld(_tv.set(0,54,-12.6)));}
-function itemsStep(dt){let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
+function itemsStep(dt){if(window.__lab)return;let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
     if(d<520){o.sp.visible=true;const tw=.5+.5*Math.sin(t*3+o.ph);o.sp.scale.setScalar(.55+.6*tw);o.sp.material.opacity=.35+.6*tw;o.sp.rotation.y+=dt*2;o.sp.position.y=(o.k==='semilla'?1.2:.7)+3+Math.sin(t*1.7+o.ph)*.6;}else o.sp.visible=false;
     if(d<bd){bd=d;best=o;}}
   {const o=ITEMS.pend;if(o){const fT=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];if(!o.on||P.joy||Math.hypot(fT[0]-o.x,fT[1]-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
@@ -2302,7 +2303,7 @@ function repStart(){const S=repShip();if(!S)return;repInit();const n=Math.min(IT
   P.tx=P.x;P.ty=P.y;P.then=null;P.path=null;P.tyaw=Math.atan2(-(S.x-P.x),S.y-P.y);P.sit=0;const d=.7+n*.42+.6;P.act={k:'rep',t:0,d};P.actCd=Math.max(P.actCd||0,4);antennaKick();
   const it=ITEMS.list.find(o=>o.k==='tornillo');REP.run={t:0,n,sent:0,fly:[],mesh:it.g.children[0]};if(SFX.tk)SFX.tk(0);}
 const _rv=new THREE.Vector3(),_rw=new THREE.Vector3();
-function repStep(dt){const R=REP.run,S=repShip();
+function repStep(dt){if(window.__lab)return;const R=REP.run,S=repShip();
   if(R){if(!(P.act&&P.act.k==='rep')){/* interrumpido: los que van por el aire vuelven a la mochila */for(const f of R.fly){scene.remove(f.m);}REP.run=null;P.tkArm=0;}
     else{R.t+=dt;P.tkArm=Math.min(1,R.t/.4)*(.75+.25*Math.sin(R.t*5));
       /* lanza un tornillo cada 0,42 s */

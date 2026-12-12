@@ -41,8 +41,15 @@ Se abre desde el menú principal (🧪 Laboratorio) o con `?lab` en la direcció
   - F seguir, V perfil;
   - Esc soltar herramienta, Supr borrar la manada elegida, R repetir escena.
 
+## Tanda 2 (v114)
+- Aislado de la historia: en el laboratorio no corren ni el cuervo y la vida del mapa, ni los pensamientos, objetos, reparación de la nave o diálogos. Solo los animales.
+- La interfaz de la historia (mochila, cuaderno, tutorial, pensamientos, diálogos) queda oculta.
+- No se guarda partida y el mundo real no se toca: el laboratorio vacía el mapa solo en esta página.
+- Cámara libre: se separa del alien y se mueve arrastrando el suelo (atajo L).
+- Ángulos: isométrica, baja (casi a ras de suelo, para ver patas) y cenital.
+- Ir a: centro, rampas, escalones o baches.
+
 ## Próximas tandas (cómo lo hacen los estudios)
-1. Cámara libre de depuración, separada del alien, con encuadres guardados (frente, perfil, arriba). Apagar los pensamientos y la historia dentro del laboratorio.
 2. Guardar y cargar escenas propias (lo que has colocado), y compartirlas como texto.
 3. Grabar y repetir: guardar los últimos 10 s y rebobinar fotograma a fotograma.
 4. Consola de órdenes y panel de variables vivas (`tune`): cambiar velocidades, muelles y umbrales sin tocar el código.
