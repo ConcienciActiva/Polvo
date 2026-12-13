@@ -215,7 +215,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v136</div>
+  <div id="verv">v137</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1077,7 +1077,8 @@ const AL={root:new THREE.Group()};
 /* contorno fino: una copia de la pieza, por dentro y un poco más gruesa, en color tinta */
 /* grosor mínimo del contorno en píxeles: de lejos la línea no desaparece (como en los dibujos, siempre se ve) */
 const OUTU={uVH:{value:600},uPX:{value:.7}};
-const outPV=(base,kexpr)=>'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalMatrix*normal;vec2 d=vn.xy;float l=length(d);float px=2./(projectionMatrix[1][1]*uVH);float ex=max(0.,uPX*px-'+base+'*sc)*('+kexpr+');mvPosition.xyz+=(l>1e-4?vec3(d/l,0.):vec3(0.))*ex;}gl_Position=projectionMatrix*mvPosition;';
+/* el grosor mínimo en pantalla solo se aplica en el borde de la silueta: una cara que mira casi de espaldas ya no se empuja de lado (asomaba como rayitas finas sobre la pieza vista de lejos) */
+const outPV=(base,kexpr)=>'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalize(normalMatrix*normal);vec2 d=vn.xy;float l=length(d);float px=2./(projectionMatrix[1][1]*uVH);float ex=max(0.,uPX*px-'+base+'*sc)*('+kexpr+')*smoothstep(.3,.7,l);mvPosition.xyz+=(l>1e-4?vec3(d/l,0.):vec3(0.))*ex;}gl_Position=projectionMatrix*mvPosition;';
 const hullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:false});hullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,OUTU);sh.vertexShader='uniform float uVH;uniform float uPX;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.5;').replace('#include <project_vertex>',outPV('.5','1.'));};
 /* contorno del cuerpo más fino abajo (sin media luna negra entre las piernas) y de las piernas que se desvanece al entrar en el cuerpo */
 const bodyHullMat=new THREE.MeshBasicMaterial({color:C.line,side:THREE.BackSide,fog:false});bodyHullMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,OUTU);sh.vertexShader='uniform float uVH;uniform float uPX;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);{float sc=length(modelViewMatrix[0].xyz);vec3 vn=normalMatrix*normal;vec2 d=vn.xy;float l=length(d);float px=2./(projectionMatrix[1][1]*uVH);mvPosition.xyz+=(l>1e-4?vec3(d/l,0.):vec3(0.))*max(.5*sc,uPX*px);mvPosition.z-=.4*sc;}gl_Position=projectionMatrix*mvPosition;');};
@@ -1157,12 +1158,20 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
   const rbox=(hw,hh,hd,ex=.42,exB)=>{const g=new THREE.SphereGeometry(1,24,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const f=(v,e=ex)=>Math.sign(v)*Math.abs(v)**e;const yy=p.getY(i),e2=exB!=null&&yy<0?exB:ex;p.setXYZ(i,f(p.getX(i),e2)*hw,f(yy)*hh,f(p.getZ(i))*hd);}g.computeVertexNormals();return g;};
   part(rbox(11.1,12,6.6,.5).translate(0,43.2,-14.9),C.red,A.pack);
   /* tapa con bisagra arriba: se abre hacia atrás para que entre lo que atraes y se cierra de golpe; debajo, la boca oscura */
-  {const lid=new THREE.Group();lid.position.set(0,55,-21.7);A.pack.add(lid);A.lid=lid;
-   part(rbox(8.6,7.2,.4,.35,.95).translate(0,-6.6,.05),C.red,lid);{/* la tapa en U con su contorno negro y el botón con aro, como en el dibujo de espaldas */
-    const bz=(x,y)=>-14.9-6.6*Math.pow(Math.max(0,1-(x/11.1)**4-((y-43.2)/12)**4),.25),pts=[];
-    for(let k=0;k<=24;k++){const a=Math.PI*k/24,x=-8.6*Math.cos(a),y=54.2-7.2*Math.sin(a);pts.push(new THREE.Vector3(x,y-55,bz(x,y)-.55+21.7));}
+  {/* la tapa sigue la curva de la espalda de la mochila (antes era una placa plana: arriba se despegaba casi 3,5 y hacía "orejas" en las esquinas).
+      Es una lámina fina pegada a la superficie, con la bisagra justo en el borde de arriba; el contorno lo pone la U negra */
+   const bz=(x,y)=>-14.9-6.6*Math.pow(Math.max(0,1-(x/11.1)**4-((y-43.2)/12)**4),.25),UW=7.8,UY=53.6,UH=6.8,YT=x=>Math.min(54.4,43.2+12*Math.pow(Math.max(0,.8-(x/11.1)**4),.25)),H=new THREE.Vector3(0,YT(0),bz(0,YT(0))-.4);
+   const lid=new THREE.Group();lid.position.copy(H);A.pack.add(lid);A.lid=lid;
+   {/* la tapa cabe dentro de la mochila también arriba, donde se estrecha (antes la U se salía por las esquinas) */const NX=40,NY=12,vs=[],ix=[],yb=x=>UY-UH*Math.sqrt(Math.max(0,1-(x/UW)**2));
+    for(const off of[.5,.06])for(let s=0;s<=NX;s++){const x=-UW*Math.cos(Math.PI*s/NX);for(let t=0;t<=NY;t++){const y=yb(x)+(YT(x)-yb(x))*t/NY,q=t/NY,o2=off>.2?.5-.38*q*q*(3-2*q):off;/* arriba, junto a la bisagra, la tapa queda a ras (sin escalón que se vea como raya) */vs.push(x-H.x,y-H.y,bz(x,y)-o2-H.z);}}
+    const V=(f,s,t)=>f*(NX+1)*(NY+1)+s*(NY+1)+t;
+    for(let s=0;s<NX;s++)for(let t=0;t<NY;t++){ix.push(V(0,s,t),V(0,s,t+1),V(0,s+1,t),V(0,s+1,t),V(0,s,t+1),V(0,s+1,t+1));ix.push(V(1,s,t),V(1,s+1,t),V(1,s,t+1),V(1,s+1,t),V(1,s+1,t+1),V(1,s,t+1));}
+    for(let s=0;s<NX;s++)ix.push(V(0,s,NY),V(1,s,NY),V(0,s+1,NY),V(0,s+1,NY),V(1,s,NY),V(1,s+1,NY));
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));lg.setIndex(ix);lg.computeVertexNormals();part(lg,C.red,lid,false);}
+   {/* la U negra del borde de la tapa y el botón con aro, como en el dibujo de espaldas */const pts=[];
+    for(let k=0;k<=24;k++){const a=Math.PI*k/24,x=-UW*Math.cos(a),y=UY-UH*Math.sin(a);pts.push(new THREE.Vector3(x-H.x,y-H.y,bz(x,y)-.55-H.z));}
     const ul=Tube(48,8);tubeSet(ul,pts,()=>.42);part(ul,0x1c201c,lid,false);
-    const by=47.0,bzz=bz(0,by)-.5+21.7;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-55,bzz);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-55,bzz-.05),C.red,lid,false);}
+    const by=UY-UH,bzz=bz(0,by)-.5;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-H.y,bzz-H.z);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-H.y,bzz-.05-H.z),C.red,lid,false);}
    A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(9,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(9.5,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
   /* correas, como en el dibujo: asa ancha y acolchada que sale de lo alto de la mochila, pasa por encima del hombro
      (entre el cuello y el brazo) y baja por el pecho hasta media altura del torso, donde acaba redondeada.
@@ -1174,34 +1183,48 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
    /* punto sobre el hombro: baja desde arriba hasta tocar la piel */
    const onTop=(x,z,off)=>{let y=58;while(y>48&&bf(x,y,z)>0)y-=.05;const p=new THREE.Vector3(x,y,z);return p.addScaledVector(bodyN(p,new THREE.Vector3()),off);};
    /* sobre el hombro la cinta va casi horizontal, para que su borde exterior pase por encima del brazo y no lo atraviese */
-   const strapN=(p,o)=>{bodyN(p,o);const w0=Math.max(0,Math.min(1,(p.y-52.2)/1.8)),wz=Math.max(0,1-Math.abs(p.z)/6.2),w=w0*w0*(3-2*w0)*wz*wz*(3-2*wz);o.addScaledVector(new THREE.Vector3(0,1,0),2.2*w);/* por delante y por detrás, la cinta mira de frente (en el dibujo se ve plana y ancha) */
-     const f0=Math.max(0,Math.min(1,(Math.abs(p.z)-2.2)/3.6)),f=f0*f0*(3-2*f0);return o.addScaledVector(new THREE.Vector3(0,0,Math.sign(p.z)),2.4*f).normalize();};
+   const strapN=(p,o)=>{bodyN(p,o);const sx=Math.abs(o.x),w0=Math.max(0,Math.min(1,(p.y-52.2)/1.8)),wz=Math.max(0,1-Math.abs(p.z)/6.2),w=w0*w0*(3-2*w0)*wz*wz*(3-2*wz);o.addScaledVector(new THREE.Vector3(0,1,0),2.2*w);/* por delante y por detrás, la cinta mira de frente (en el dibujo se ve plana y ancha) */
+     /* en el costado (donde la correa vuelve hacia la mochila) mira hacia fuera como la piel, sin girarse de canto */const sk=Math.max(0,Math.min(1,(sx-.45)/.35)),f0=Math.max(0,Math.min(1,(Math.abs(p.z)-2.2)/3.6))*(p.y<47.5?1-sk*sk*(3-2*sk):1),f=f0*f0*(3-2*f0);o.addScaledVector(new THREE.Vector3(0,0,Math.sign(p.z)),2.4*f).normalize();
+     /* pegada al costado de la mochila, la cinta queda plana sobre él */const X=p.x/11.1,Y=(p.y-43.2)/12,Z=(p.z+14.9)/6.6,r=Math.pow(X**4+Y**4+Z**4,.25),k0=Math.max(0,Math.min(1,(1.9-r)/.75)),kk=k0*k0*(3-2*k0);
+     if(kk>0&&p.y<50)o.lerp(new THREE.Vector3(X**3/11.1,Y**3/12,Z**3/6.6).normalize(),kk).normalize();return o;};
    A.strapN=strapN;A.strapPts=[];
    for(const s of[1,-1]){const m=v=>(v.x*=s,v),T=1.0;
      /* como al principio: lazo corto y ceñido. Sale de la mochila, pasa por encima del hombro, baja un poco por delante,
         rodea el brazo justo por la axila y vuelve a la mochila. Adaptado a los hombros actuales (más bajos) */
      const pts=[new THREE.Vector3(5.0,50.8,-11.6),onBody(4.8,52.4,-1,T+.55),onTop(4.6,-4.6,T+1.05),onTop(4.5,-2.4,T+1.05),onTop(4.45,.4,T+1.15),onTop(4.45,2.4,T+1.05),onTop(4.4,4.4,T+1.05),
-       onBody(4.45,51.2,1,T+.8),onBody(4.9,48.8,1,T+.7),onBody(5.25,47.4,1,T+.75),surf(45.5,34,1.3),surf(44.7,6,1.1),surf(44.4,-16,1.1),surf(43.8,-36,1.25),
-       /* entra en la mochila recta, siguiendo su propio camino (antes se doblaba hacia abajo y hacía un gancho) */new THREE.Vector3(8.5,43.4,-9.4),new THREE.Vector3(8.1,43.1,-11.6)].map(m);
+       onBody(4.45,51.2,1,T+.8),onBody(4.9,48.8,1,T+.7),onBody(5.25,47.4,1,T+.75),surf(45.5,34,1.3),surf(44.7,6,1.1),surf(44.4,-16,1.1),
+       /* entra en la mochila recta, siguiendo su propio camino (antes se doblaba hacia abajo y hacía un gancho) *//* abajo la correa rodea la esquina de la mochila y acaba en una lengüeta cosida en su costado, con la punta redondeada y su contorno entero
+          (antes entraba de refilón por la esquina redonda y se veía una cuña con dos rayas que se juntaban en un pico) */new THREE.Vector3(10.7,43.6,-8.0),new THREE.Vector3(12.7,43.4,-10.7),new THREE.Vector3(12.45,43.2,-13.8)].map(m);
      /* curva suave: se densifica el recorrido y se alterna suavizar (quita esquinas y piquitos) con volver a ponerla a distancia fija de la piel.
         Los extremos (donde entra en la mochila) no se tocan. Sobre el hombro va algo más separada para pasar por encima del brazo */
      {const D=catmull(pts,84),N=D.length,E0=5,E1=7,bR=(x,y,z)=>bf(x,neckYi(y),z),nn=new THREE.Vector3(),tmp=D.map(p=>p.clone());
       const dist=p=>{bodyN(nn.set(p.x,neckYi(p.y),p.z),nn);let d=0;if(bR(p.x,p.y,p.z)<0){while(d<4&&bR(p.x+nn.x*d,p.y+nn.y*d,p.z+nn.z*d)<0)d+=.03;return -d;}while(d<5&&bR(p.x-nn.x*d,p.y-nn.y*d,p.z-nn.z*d)>=0)d+=.03;return d;};
       const clr=p=>{const t=Math.max(0,Math.min(1,(p.y-50.6)/2.2));return 1.3+.55*t*t*(3-2*t);};
       for(let it=0;it<14;it++){/* suavizado de Taubin: un paso encoge y el siguiente expande, así la curva se alisa sin hacerse más pequeña */for(const lam of[.5,-.53,.5,-.53,.5,-.53]){for(let i=E0;i<N-E1;i++)tmp[i].copy(D[i]).addScaledVector(D[i-1],lam*.5).addScaledVector(D[i+1],lam*.5).addScaledVector(D[i],-lam);for(let i=E0;i<N-E1;i++)D[i].copy(tmp[i]);}
-        for(let i=E0;i<N-E1;i++){const w=Math.min(1,(i-E0+1)/5,(N-E1-i)/5),d=dist(D[i]);if(d<4.9)D[i].addScaledVector(nn,(clr(D[i])-d)*w);}}
-      pts.length=0;for(let i=0;i<N;i+=2)pts.push(D[i]);if((N-1)%2)pts.push(D[N-1]);}
+        for(let i=E0;i<N-E1;i++){const w=Math.min(1,(i-E0+1)/5,(N-E1-i)/5),d=dist(D[i]);if(d<4.9){/* si está demasiado cerca sale del todo; si está lejos solo se acerca un poco: así la correa hace puente sobre la esquina del hombro en vez de copiarla */const e=clr(D[i])-d;D[i].addScaledVector(nn,(e>0?e:e>-.8?.3*e:0)*w);/* los tramos que ya van por el aire (del costado a la mochila) no se pegan al cuerpo: van rectos, sin quiebro */}}}
+      pts.length=0;for(let i=0;i<N;i+=2)pts.push(D[i]);if((N-1)%2)pts.push(D[N-1]);
+      /* anillos repartidos por longitud (antes iban de .4 a 1.4 de separación y en la curva del hombro la cinta hacía esquinas donde asomaba el contorno) */
+      {const Dn=catmull(pts,pts.length*10),cl=[0];for(let i=1;i<Dn.length;i++)cl.push(cl[i-1]+Dn[i].distanceTo(Dn[i-1]));const Lt=cl[cl.length-1],NS=96,out=[];let k=0;
+       for(let i=0;i<=NS;i++){const d=Lt*i/NS;while(k<cl.length-2&&cl[k+1]<d)k++;const u=(d-cl[k])/Math.max(1e-9,cl[k+1]-cl[k]);out.push(Dn[k].clone().lerp(Dn[k+1],u));}pts.length=0;pts.push(...out);}}
      A.strapPts.push(pts);
      /* acolchada por el hombro, se estrecha un poco al rodear la axila */
-     const g=Tube(72,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q),
-       /* donde entra en la mochila se ensancha un poco, como cosida: el borde llega a la mochila en curva, sin escalón */fl=Math.max(0,1-(L-d)/4.2),fh=Math.max(0,1-d/3.2);return (1.6-.4*e)*(1+.22*fl*fl*(3-2*fl)+.18*fh*fh*(3-2*fh));},.55,strapN);
+     const g=Tube(96,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q),
+       /* donde entra en la mochila se ensancha un poco, como cosida: el borde llega a la mochila en curva, sin escalón */fh=Math.max(0,1-d/3.2),ce=Math.min(1,(L-d)/1.7);return (1.6-.4*e)*(1+.18*fh*fh*(3-2*fh))*Math.sqrt(Math.max(0,1-(1-ce)**2));},.55,strapN);
      /* la cinta nunca se mete en la piel: cada punto que quede a menos de .45 de la superficie (contando el cuello ya alargado) sale hacia fuera */
-     {const pa=g.attributes.position,p=new THREE.Vector3(),n=new THREE.Vector3(),bR=(x,y,z)=>bf(x,neckYi(y),z);
-      for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);if(p.y>60)continue;
-        for(let k=0;k<50;k++){bodyN(n.set(p.x,neckYi(p.y),p.z),n);if(bR(p.x-n.x*.45,p.y-n.y*.45,p.z-n.z*.45)>=0)break;p.addScaledVector(n,.04);}pa.setXYZ(i,p.x,p.y,p.z);}
-      pa.needsUpdate=true;g.computeBoundingSphere();
+     {const pa=g.attributes.position,p=new THREE.Vector3(),n=new THREE.Vector3(),bR=(x,y,z)=>bf(x,neckYi(y),z),P0=Float32Array.from(pa.array);
+      const push=()=>{for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);if(p.y>60)continue;
+        for(let k=0;k<50;k++){bodyN(n.set(p.x,neckYi(p.y),p.z),n);if(bR(p.x-n.x*.45,p.y-n.y*.45,p.z-n.z*.45)>=0)break;p.addScaledVector(n,.04);}pa.setXYZ(i,p.x,p.y,p.z);}};push();
+      /* el empujón se reparte suave por la correa (antes cada punto salía por su cuenta y la cinta se arrugaba: el contorno asomaba en los pliegues como rayitas) */
+      {const{nSeg:ns,nRad:nr}=g.userData,cnt=pa.count,D=new Float32Array(cnt*3);for(let i=0;i<cnt*3;i++)D[i]=pa.array[i]-P0[i];
+       const M=new Float32Array(cnt);for(let i=0;i<cnt;i++)M[i]=Math.hypot(D[i*3],D[i*3+1],D[i*3+2]);
+       const id=(a,b)=>Math.max(0,Math.min(ns,a))*nr+((b%nr)+nr)%nr;
+       {const Q=M.slice();for(let a=0;a<=ns;a++)for(let b=0;b<nr;b++){let m=0;for(let da=-2;da<=2;da++)for(let db=-2;db<=2;db++)m=Math.max(m,Q[id(a+da,b+db)]);M[a*nr+b]=m;}}
+       for(let it=0;it<6;it++){const Q=M.slice();for(let a=0;a<=ns;a++)for(let b=0;b<nr;b++)M[a*nr+b]=(2*Q[a*nr+b]+Q[id(a-1,b)]+Q[id(a+1,b)]+Q[id(a,b-1)]+Q[id(a,b+1)])/6;}
+       for(let i=0;i<cnt;i++){if(M[i]<1e-4){pa.setXYZ(i,P0[i*3],P0[i*3+1],P0[i*3+2]);continue;}p.set(P0[i*3],P0[i*3+1],P0[i*3+2]);bodyN(n.set(p.x,neckYi(p.y),p.z),n);p.addScaledVector(n,M[i]);pa.setXYZ(i,p.x,p.y,p.z);}
+       push();}
+      pa.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
       /* el contorno se apaga al entrar en la mochila (correa y mochila se ven de una pieza, sin rayitas negras ni escalón en la unión) */
-      const hk=new Float32Array(pa.count);for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);const r=Math.pow((p.x/11.1)**4+((p.y-43.2)/12)**4+((p.z+14.9)/6.6)**4,.25);hk[i]=Math.max(0,Math.min(1,(r-1.1)/.14));hk[i]=hk[i]*hk[i]*(3-2*hk[i]);}
+      const hk=new Float32Array(pa.count);for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);const r=Math.pow((p.x/11.1)**4+((p.y-43.2)/12)**4+((p.z+14.9)/6.6)**4,.25);hk[i]=Math.max(0,Math.min(1,(r-.9)/.08));/* corto: la raya de la correa llega hasta la de la mochila y se acaba ahí (antes se afinaba en un pico largo) */hk[i]=hk[i]*hk[i]*(3-2*hk[i]);}
       g.setAttribute('hk',new THREE.BufferAttribute(hk,1));
       /* al llegar a la mochila la correa toma la luz de la mochila (su misma superficie): no se ve un muñón de otro tono */
       const na=g.attributes.normal,gn=new THREE.Vector3(),vn=new THREE.Vector3();for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);const X=p.x/11.1,Y=(p.y-43.2)/12,Z=(p.z+14.9)/6.6,r=Math.pow(X**4+Y**4+Z**4,.25),w0=Math.max(0,Math.min(1,(1.4-r)/.4)),w=w0*w0*(3-2*w0);if(w<=0)continue;
@@ -1290,7 +1313,11 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
     const dY=Math.min(-.5,ANK+y+(FL[s>0?0:1].yb||0)+lift+A.gd[s>0?0:1]-(22.5+drop)),d=Math.min(L1+L2-.15,Math.max(6,Math.hypot(z,dY))),al=Math.max(-1.2,Math.min(1.2,Math.atan2(z,-dY))),cl=v=>Math.acos(Math.max(-1,Math.min(1,v)));
     const ca=cl((L1*L1+d*d-L2*L2)/(2*L1*d)),cb=cl((L2*L2+d*d-L1*L1)/(2*L2*d)),a=al+ca,kb=ca+cb;
     const zl=foot(u-.035,G)[0]*w;leg.push({s,a,al,kb,pt,zl,k:V(0,-L1*Math.cos(a),L1*Math.sin(a)),an:V(0,-L2*Math.cos(a-kb),L2*Math.sin(a-kb))});}
-  const dtp=Math.max(0,t-(A.lt??t));A.lt=t;if(dtp>0){const hv=(hipH-(A.lh??hipH))/dtp;A.pk=(A.pk||0)+(Math.max(-2.2,Math.min(2.2,-hv*.035))-(A.pk||0))*Math.min(1,dtp*12);}A.lh=hipH;const bb=A.pk||0;
+  const dtp=Math.max(0,t-(A.lt??t));A.lt=t;
+  /* peso de la mochila: un muelle amortiguado que empuja la aceleración vertical del cuerpo. En cada paso se queda un poco atrás, rebota y se asienta; al aterrizar cae más y rebota */
+  {const S=A.pks||(A.pks={y:0,v:0});if(dtp>0&&dtp<.1){const hv=(hipH-(A.lh??hipH))/dtp,ha=Math.max(-1500,Math.min(1500,(hv-(A.lhv??hv))/dtp));A.lhv=hv;
+    const n=Math.ceil(dtp/.006),h=dtp/n;for(let k=0;k<n;k++){S.v+=(-300*S.y-15*S.v-.6*ha)*h;S.y+=S.v*h;}if(Math.abs(S.y)>4){S.y=Math.sign(S.y)*4;S.v=0;}}else if(dtp>=.1){S.y=0;S.v=0;A.lhv=undefined;}}
+  A.lh=hipH;/* tope suave: al correr el bote crece pero sin golpe seco contra un límite */const bb=1.5*Math.tanh(A.pks.y/1.5);
   leg.forEach((L,i)=>{const s=L.s,hx=(A.ws||0)*2,hip=V(s*5.5+hx,22.5+drop-(A.ws||0)*s*.5,0);legHullU[i?'uH1':'uH0'].value.copy(hip);const ldx=(A.fl&&A.fl[i]&&A.fl[i].dx)||0,_h=hip,knee=hip.clone().add(L.k).add(V(-hx*.5+ldx*.5,0,0)),ank=knee.clone().add(L.an).add(V(ldx*.5,0,0));let top=V(s*4.6,22.5+drop+6.5,-1.6*Math.sin(L.al)),toe=ank.clone().add(V(0,-2.4*Math.cos(L.pt)-.8*Math.sin(L.pt),-2.4*Math.sin(L.pt)+.8*Math.cos(L.pt)));/* el final de la pierna gira con la zapatilla: así no asoma por el talón */
     if(SL>0){/* piernas cruzadas: rodillas abiertas a los lados, tobillos cruzados delante */
       /* loto de mariposa: rodillas abiertas y algo levantadas, plantas de los pies juntas delante de la barriga */
@@ -1317,7 +1344,7 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
     const dS=Math.max(0,Math.min(.05,t-(A.pkt??t)));A.pkt=t;if(dS>0){const acc=((P.speed||0)-(A.pkv??(P.speed||0)))/dS;A.pkv=P.speed||0;
       const vm=Math.max(P.speed||0,A.pkm||0),lim=.04+.14*Math.min(1,vm/100);A.pkm=Math.max(P.speed||0,(A.pkm||0)-dS*90);const kw=Math.min(1,(P.speed||0)/40),tx=Math.max(-lim*.3,Math.min(lim,acc*.0016))+.02*kw,tz=Math.max(-.2,Math.min(.2,-(P.yv||0)*.03*Math.min(1,(P.speed||0)/40)));
       A.pr=A.pr||{x:0,z:0,vx:0,vz:0};const R=A.pr;R.vx+=((tx-R.x)*95-R.vx*8.5)*dS;R.vz+=((tz-R.z)*80-R.vz*8)*dS;R.x+=R.vx*dS;R.z+=R.vz*dS;}
-      if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+.045*kw2*Math.sin(2*(P.ph||0)-1.1),0,A.pr.z+.025*kw2*Math.sin((P.ph||0)-.9));const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
+      if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+.045*kw2*Math.sin(2*(P.ph||0)-1.1)-.018*bb,0,A.pr.z+.025*kw2*Math.sin((P.ph||0)-.9));/* al botar, la parte de abajo se mece (cuelga de las correas) */const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
     A.pack.position.y+=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);
     if(A.strapG){A.pack.updateMatrix();const e=A.pack.matrix.elements,key=e[0]+e[5]*3+e[10]*7+e[12]*11+e[13]*13+e[14]*17+e[4]*19+e[8]*23;if(key!==A.strapK){A.strapK=key;
           for(const g of A.strapG){const b=g.userData.base,w=g.userData.wt,pa=g.attributes.position.array;for(let i=0,j=0;i<w.length;i++,j+=3){const x=b[j],y=b[j+1],z=b[j+2],k=w[i];if(k<=0){pa[j]=x;pa[j+1]=y;pa[j+2]=z;continue;}
@@ -2311,7 +2338,7 @@ function bez(a,c,b,u,out){const v=1-u;return out.set(a.x*v*v+2*c.x*v*u+b.x*u*u,a
 function handW(){return A_UB_to(AL.hdL||new THREE.Vector3(8,40,10));}
 function A_UB_to(v){return AL.UB.localToWorld(_tw.copy(v));}
 function packW(out){return out.copy(AL.pack.localToWorld(_tv.set(0,54,-12.6)));}
-function itemsStep(dt){if(window.__lab)return;let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
+function itemsStep(dt){if(window.__lab){/* en el laboratorio solo se mueve la tapa (botón 🎒 Abrir) */ITEMS.pb=(ITEMS.pb||0)*Math.exp(-dt*7);lidStep(Math.min(dt,.05),!!window.__lab.lidOpen);return;}let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
     if(d<520){o.sp.visible=true;const tw=.5+.5*Math.sin(t*3+o.ph);o.sp.scale.setScalar(.55+.6*tw);o.sp.material.opacity=.35+.6*tw;o.sp.rotation.y+=dt*2;o.sp.position.y=(o.k==='semilla'?1.2:.7)+3+Math.sin(t*1.7+o.ph)*.6;}else o.sp.visible=false;
     if(d<bd){bd=d;best=o;}}
   {const o=ITEMS.pend;if(o){const fT=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];if(!o.on||P.joy||Math.hypot(fT[0]-o.x,fT[1]-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
@@ -2330,9 +2357,9 @@ function tkStart(o){const first=!(ITEMS.inv[o.k]>0);P.sit=0;P.tyaw=Math.atan2(-(
   ITEMS.tk={o,first,p0:o.g.position.clone(),r0:o.g.rotation.clone(),pos:o.g.position.clone(),said:0,done:0,look:null};o.sp.visible=false;SFX.tk(first);}
 /* tiempos de cada fase (s) */
 const TKP={first:{lift:.55,go:1.35,hold:2.4,pack:2.95},again:{lift:.38,go:1.2}};
-function lidStep(dt,want){const L=ITEMS;L.lidH=Math.max(0,(L.lidH||0)-dt);const tg=want||L.lidH>0?1:0;L.lv=(L.lv||0)+(((tg-(L.lid||0))*(tg?160:260))-(L.lv||0)*(tg?13:11))*dt;const pv=L.lid||0;L.lid=pv+L.lv*dt;
+function lidStep(dt,want){const L=ITEMS;if(!(dt>0))return;L.lidH=Math.max(0,(L.lidH||0)-dt);const tg=want||L.lidH>0?1:0;L.lv=(L.lv||0)+(((tg-(L.lid||0))*(tg?160:260))-(L.lv||0)*(tg?13:11))*dt;const pv=L.lid||0;L.lid=pv+L.lv*dt;
   if(L.lid<0){if(L.lv<-2.5){ITEMS.pb=Math.max(ITEMS.pb||0,.55);SFX.lid&&SFX.lid(Math.min(1,-L.lv/9));}L.lid=0;L.lv=-L.lv*.28;}
-  if(AL.lid){AL.lid.rotation.x=Math.min(1.12,L.lid)*1.45;AL.mouth.visible=L.lid>.06;AL.mouth.scale.set(1,1,Math.min(1,L.lid*2));}}
+  if(AL.lid){/* abierta queda de pie y algo echada hacia atrás (antes solo llegaba a horizontal y de lado parecía un pico de jarra) */AL.lid.rotation.x=Math.min(1.12,L.lid)*1.95;AL.mouth.visible=L.lid>.06;AL.mouth.scale.set(1,1,Math.min(1,L.lid*2));}}
 function tkStep(dt){const K=ITEMS.tk,fx=TKFX;let beam=0,glowK=0;{let lw=0;if(K&&!K.done&&P.act&&P.act.k==='tk'){const T=P.act.t,F=K.first?TKP.first:TKP.again;lw=T>(K.first?F.hold-.15:F.lift+.1)?1:0;}if(typeof REP!=='undefined'&&REP.run)lw=1;lidStep(Math.min(dt,.05),lw);}
   if(K){const o=K.o,g=o.g;
     if(!(P.act&&P.act.k==='tk')&&!K.done){/* le han interrumpido: el objeto vuelve a caer */
@@ -2606,7 +2633,7 @@ $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarge
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){const rdt=(now-last)/1000;let dt=P.freeze?0:Math.min(.05,rdt);const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
+function frame(now){const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}

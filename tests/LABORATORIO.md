@@ -256,3 +256,20 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - 91 fotos de 400×250 hechas con la misma cámara y el mismo sombreado del juego; lo que tapa al alien (hierba alta, la pared al escalar) se recorta para que siempre se vea el modelo.
   - Se ve en grande dentro del laboratorio, se puede bajar con ⬇ Guardar y se cierra con ✕ o Esc.
 - Primera pasada con la hoja: manos, correas y zapatillas limpias en todas las poses y ángulos; no salió ningún contorno roto nuevo.
+
+## v137: Mochila revisada como cirujano (correas, tapa, peso)
+
+- **🎒 Mochila** (nuevo, junto a 🔬 Revisión): hoja solo de la mochila, 12 vistas de cerca (pecho, hombros, lados, espalda, arriba y abajo) × 7 poses.
+- **🎒 Abrir tapa**: abre y cierra la tapa en el laboratorio para revisar la animación fotograma a fotograma.
+- **Tapa que salía abierta:** el primer fotograma podía traer el reloj hacia atrás y el muelle de la tapa estallaba (valía 95 en vez de 0..1); en el laboratorio se quedaba abierta para siempre. Era la "oreja" de arriba y la raya garabateada de las fotos. Ahora el tiempo nunca es negativo y el muelle no avanza con tiempo 0.
+- **Tapa nueva, pegada a la mochila:**
+  - antes era una placa plana y arriba se despegaba ~3,5 de la espalda curva ("orejas" en las esquinas); ahora es una lámina que sigue la curva, con la bisagra en el borde de arriba y a ras ahí (sin escalón);
+  - la U cabe dentro también arriba, donde la mochila se estrecha (antes se salía por las esquinas);
+  - abierta queda de pie y algo echada hacia atrás (antes solo llegaba a horizontal y de lado parecía un pico de jarra); al cerrarse da un golpecito y la mochila bota.
+- **Correas:**
+  - rayitas finas sobre la correa en el hombro: los anillos iban de 0,4 a 1,4 de separación y en la curva hacían esquinas; ahora van repartidos por longitud (96 anillos) y la correa hace puente sobre la esquina del hombro en vez de copiarla;
+  - el empujón que la saca de la piel se reparte suave y se recalcula la luz y el contorno (antes la cinta se arrugaba);
+  - abajo ya no entra de refilón por la esquina redonda (se veía una cuña con dos rayas que acababan en pico): rodea la esquina y acaba en una lengüeta cosida en el costado, con punta redondeada y contorno entero; el tramo del costado va recto, sin quiebro ni estrechamiento.
+- **Contorno en general:** el grosor mínimo en pantalla solo empuja las caras del borde de la silueta (una cara de espaldas ya no asoma como rayita sobre la pieza vista de lejos). Afecta a brazos, piernas, zapatillas y correas.
+- **Peso de la mochila:** un muelle amortiguado que sigue la aceleración vertical del cuerpo: al andar bota ±0,3 y se asienta, al correr más (con tope suave), al frenar en seco rebota un par de veces; la parte de abajo se mece al botar.
+- Pruebas del alien: 7 de 8 como antes (escalar 2.64 de 2.5, ya estaba).

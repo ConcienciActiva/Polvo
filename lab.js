@@ -335,7 +335,7 @@ ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:d
 <div class="pane" data-p="dbg">
  <details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
  <details open><summary>Medir en vivo</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>
- <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}${B('sheet', '🔬 Revisión')}</div><div id="labtests"></div></details>
+ <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}${B('sheet', '🔬 Revisión')}${B('sheetpk', '🎒 Mochila')}${B('lidtg', '🎒 Abrir tapa')}</div><div id="labtests"></div></details>
  <details><summary>Ajustes de los ciervos</summary><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan. "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
   <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}</div></details></div>`;
 const help = document.createElement('div'); help.id = 'labhelp'; help.className = 'lp';
@@ -419,7 +419,7 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); renderInspector(); }
 function act(a, b) {
-  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sheet') { reviewSheet(); return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
+  if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sheet') { reviewSheet(); return; } if (a === 'sheetpk') { reviewSheet('pack'); return; } if (a === 'lidtg') { LAB.lidOpen = !LAB.lidOpen; return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
   if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); }
   else if (a === 'ctrl') setCtrl(!LAB.ctrl && LAB.sel);
   else if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); } else if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); }
@@ -626,7 +626,7 @@ async function runTests() { const out = document.getElementById('labtests'); if 
   LAB.tests = res; LAB.last = JSON.stringify({ version: document.getElementById('verv')?.textContent, pruebas: res }, null, 1); LAB.testing = false; setLayout(saved); }
 /* ---------- hoja de revisión: el alien en varias poses, cada una desde varios ángulos y con primeros planos (manos, zapatillas, hombros),
    todo en una sola imagen para buscar fallos de forma y de contorno sin perder ninguno ---------- */
-async function reviewSheet() { if (LAB.testing) return; LAB.testing = true; const saved = getLayout(), wasCam = LAB.cam, wasPaused = LAB.paused, wasSP = { ...SP }; setLayout(DEFAULT(), true); scene('vacio'); LAB.paused = true; if (LAB.cam !== 'spec') setCam('spec');
+async function reviewSheet(mode) { if (LAB.testing) return; LAB.testing = true; const saved = getLayout(), wasCam = LAB.cam, wasPaused = LAB.paused, wasSP = { ...SP }; setLayout(DEFAULT(), true); scene('vacio'); LAB.paused = true; if (LAB.cam !== 'spec') setCam('spec');
   const A = g.AL, v = new THREE.Vector3(), cvs = g.renderer.domElement;
   const place = (x, z) => { P.clm = null; P.sneak = false; P.run = 0; P.x = P.tx = x; P.y = P.ty = z; P.path = null; P.speed = 0; A.ry = undefined; g.sim(1 / 60, 40); };
   /* calle despejada (sin hierba alta que tape la cámara) */
@@ -635,17 +635,22 @@ async function reviewSheet() { if (LAB.testing) return; LAB.testing = true; cons
     ['correr 1', () => { go(-200, 300, 1); g.sim(1 / 60, 70); }], ['correr 2', () => g.sim(1 / 60, 7)],
     ['sigilo', () => { go(-200, 300, 0, 1); g.sim(1 / 60, 80); }], ['escalar', () => { place(170, 0); P.tx = 345; g.sim(1 / 60, 140); }]];
   const hid = []; g.scene.traverse(o => { if (o.isSprite && o.visible) { hid.push(o); o.visible = false; } });
-  const ANG = [['frente', 0, .12], ['3/4 izq.', .8, .15], ['lado izq.', Math.PI / 2, .1], ['espalda', Math.PI, .15], ['lado der.', -Math.PI / 2, .1], ['3/4 der.', -.8, .15], ['juego', .5, .75]];
+  let ANG = [['frente', 0, .12], ['3/4 izq.', .8, .15], ['lado izq.', Math.PI / 2, .1], ['espalda', Math.PI, .15], ['lado der.', -Math.PI / 2, .1], ['3/4 der.', -.8, .15], ['juego', .5, .75]];
   const meshOf = geo => { let m = null; A.root.traverse(o => { if (!m && o.isMesh && o.geometry === geo) m = o; }); return m; };
   const handW = i => { const geo = A.arms[i], m = meshOf(geo), pa = geo.attributes.position, n = pa.count - 1; return m.localToWorld(v.set(pa.getX(n), pa.getY(n), pa.getZ(n)).clone()); };
   const CLOSE = [['mano der.', () => handW(0), 14, .2, 1.25], ['mano izq.', () => handW(1), 14, .2, -1.25], ['pie der.', () => A.shoes[0].getWorldPosition(new THREE.Vector3()).add(v.set(0, 2, 0)), 16, .2, .6], ['pie izq.', () => A.shoes[1].getWorldPosition(new THREE.Vector3()).add(v.set(0, 2, 0)), 16, .2, -.6],
     ['hombro der.', () => A.UB.localToWorld(new THREE.Vector3(8, 47, -4)), 18, .15, 1.25], ['hombro izq.', () => A.UB.localToWorld(new THREE.Vector3(-8, 47, -4)), 18, .15, -1.25]];
+  /* modo mochila: solo primeros planos de la mochila y las correas, vuelta completa y desde arriba */
+  if (mode === 'pack') { ANG = []; CLOSE.length = 0; const pk = (x, y, z) => () => A.UB.localToWorld(new THREE.Vector3(x, y, z));
+    CLOSE.push(['pecho', pk(0, 46, 2), 20, .1, 0], ['pecho 3/4 der.', pk(3, 47, 0), 20, .2, .7], ['hombro der.', pk(6, 49, -3), 17, .25, 1.35], ['lado der.', pk(0, 46, -9), 24, .12, 1.75], ['espalda 3/4 der.', pk(0, 46, -12), 24, .2, 2.4],
+      ['espalda', pk(0, 46, -12), 24, .15, Math.PI], ['espalda 3/4 izq.', pk(0, 46, -12), 24, .2, -2.4], ['lado izq.', pk(0, 46, -9), 24, .12, -1.75], ['hombro izq.', pk(-6, 49, -3), 17, .25, -1.35], ['pecho 3/4 izq.', pk(-3, 47, 0), 20, .2, -.7],
+      ['arriba', pk(0, 50, -8), 24, 1.0, 2.6], ['abajo', pk(0, 38, -12), 20, -.35, 2.8]); }
   const cols = ANG.length + CLOSE.length, cw = 400, chh = 250, lw = 70, sh = document.createElement('canvas'); sh.width = lw + cols * cw; sh.height = 22 + POSES.length * chh; const x2 = sh.getContext('2d');
   x2.fillStyle = '#1b211d'; x2.fillRect(0, 0, sh.width, sh.height); x2.font = '15px Fredoka,system-ui'; x2.fillStyle = '#cfe';
   [...ANG, ...CLOSE].forEach((a, j) => x2.fillText(a[0], lw + j * cw + 6, 15));
   /* cada foto usa la cámara de verdad del Laboratorio: se coloca, se deja pintar un fotograma y se copia justo al terminar de pintarlo */
   const frame = () => new Promise(q => requestAnimationFrame(() => q()));
-  const shot = async (fx, fy, fz, yaw, pitch, dist, col, row) => { Object.assign(SP, { fx, fy, fz, yaw, pitch, dist, t: null, follow: false, nearMin: dist > 30 ? dist - 18 : 0 }); await frame();
+  const shot = async (fx, fy, fz, yaw, pitch, dist, col, row) => { Object.assign(SP, { fx, fy, fz, yaw, pitch, dist, t: null, follow: false, nearMin: dist > 45 ? dist - 18 : 0 }); await frame();
     await new Promise(q => { LAB.grab = () => { const sa = cvs.width / cvs.height, ta = cw / chh; let sw = cvs.width, shh = cvs.height; if (sa > ta) sw = shh * ta; else shh = sw / ta;
       x2.drawImage(cvs, (cvs.width - sw) / 2, (cvs.height - shh) / 2, sw, shh, lw + col * cw + 1, 22 + row * chh + 1, cw - 2, chh - 2); q(); }; }); };
   for (let r = 0; r < POSES.length; r++) { POSES[r][1](); A.root.updateMatrixWorld(true); const ay = A.root.rotation.y, y0 = A.root.position.y;
