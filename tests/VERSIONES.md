@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v137 | 3255731 | v137: Mochila revisada: tapa ajustada y sin estallar, correas lisas con lengüeta cosida, peso con muelle |
+| v136 | 9f42fa6 | Registro de versiones |
 | v136 | 63eb1cb | v136: Hoja de revisión en el laboratorio (poses × ángulos + primeros planos) |
 | v135 | 2946c86 | Registro de versiones |
 | v135 | 2295d2d | v135: manos sin bultitos, correas que acompañan a la mochila, zapatillas con contorno limpio |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | bc29e3e | Ojos vivos (párpado, pupilas, sin falsos parpadeos al correr), curiosidad al pasar e interacción en el sitio |
 |  | 0104140 | La antena apunta al lugar importante cercano |
 |  | d9186e1 | Deslizar en la derecha cambia de vista |
-|  | 50e1a9e | Pantalla dividida (izquierda mueve, derecha gira la vista), giros con inercia, brazos con muelle y balanceo |
-|  | 56288c2 | Joystick invisible al arrastrar, cautela junto a lugares importantes, sin zoom del navegador |
