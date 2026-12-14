@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v140 | 87a33ec | v140: correas de la mochila rehechas desde las cuatro marcas (arriba -> hombro -> esquina de abajo) |
+| v139 | c78aa6e | Registro de versiones |
 | v139 | a663b6b | v139: Taller: formas nuevas (crear, esculpir, borrar) y accesorios por separado (mochila suelta, alien sin accesorios) |
 | v138 | ba8febd | Registro de versiones |
 | v138 | 82a0b0e | v138: Taller de modelos: esculpir, pintar, color, contorno y piezas movidas, con menú Laboratorio de dos opciones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 65cec11 | Mariposas: vuelo tranquilo con planeos |
 |  | 9cabbd2 | Polvo solo al pisar tierra, no en la hierba |
 |  | e627b88 | Sentarse con piernas cruzadas: agacharse, cruzar y levantarse por fases |
-|  | 2ef83b7 | Alien: rascarse, estirarse, sentarse al estar quieto |
-|  | 8a67775 | Vida: cuervo en el coche que huye y vuelve, mariposas que se posan en la antena, sobresalto y mirada que sigue |
