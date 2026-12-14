@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v138 | 82a0b0e | v138: Taller de modelos: esculpir, pintar, color, contorno y piezas movidas, con menú Laboratorio de dos opciones |
+| v137 | 9ebe08e | Registro de versiones |
 | v137 | 3255731 | v137: Mochila revisada: tapa ajustada y sin estallar, correas lisas con lengüeta cosida, peso con muelle |
 | v136 | 9f42fa6 | Registro de versiones |
 | v136 | 63eb1cb | v136: Hoja de revisión en el laboratorio (poses × ángulos + primeros planos) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 8a67775 | Vida: cuervo en el coche que huye y vuelve, mariposas que se posan en la antena, sobresalto y mirada que sigue |
 |  | 6b30c0d | Cada objeto tiene varias partes con sus propios pensamientos |
 |  | bc29e3e | Ojos vivos (párpado, pupilas, sin falsos parpadeos al correr), curiosidad al pasar e interacción en el sitio |
-|  | 0104140 | La antena apunta al lugar importante cercano |
-|  | d9186e1 | Deslizar en la derecha cambia de vista |
