@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v139 | a663b6b | v139: Taller: formas nuevas (crear, esculpir, borrar) y accesorios por separado (mochila suelta, alien sin accesorios) |
+| v138 | ba8febd | Registro de versiones |
 | v138 | 82a0b0e | v138: Taller de modelos: esculpir, pintar, color, contorno y piezas movidas, con menú Laboratorio de dos opciones |
 | v137 | 9ebe08e | Registro de versiones |
 | v137 | 3255731 | v137: Mochila revisada: tapa ajustada y sin estallar, correas lisas con lengüeta cosida, peso con muelle |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | e627b88 | Sentarse con piernas cruzadas: agacharse, cruzar y levantarse por fases |
 |  | 2ef83b7 | Alien: rascarse, estirarse, sentarse al estar quieto |
 |  | 8a67775 | Vida: cuervo en el coche que huye y vuelve, mariposas que se posan en la antena, sobresalto y mirada que sigue |
-|  | 6b30c0d | Cada objeto tiene varias partes con sus propios pensamientos |
-|  | bc29e3e | Ojos vivos (párpado, pupilas, sin falsos parpadeos al correr), curiosidad al pasar e interacción en el sitio |
