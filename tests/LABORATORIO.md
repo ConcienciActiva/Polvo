@@ -273,3 +273,20 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
 - **Contorno en general:** el grosor mínimo en pantalla solo empuja las caras del borde de la silueta (una cara de espaldas ya no asoma como rayita sobre la pieza vista de lejos). Afecta a brazos, piernas, zapatillas y correas.
 - **Peso de la mochila:** un muelle amortiguado que sigue la aceleración vertical del cuerpo: al andar bota ±0,3 y se asienta, al correr más (con tope suave), al frenar en seco rebota un par de veces; la parte de abajo se mece al botar.
 - Pruebas del alien: 7 de 8 como antes (escalar 2.64 de 2.5, ya estaba).
+
+## v138: Taller de modelos (tu "Blender" dentro del juego)
+
+- **Menú → 🧪 Laboratorio** ahora da dos opciones: **🧪 Probar y armar escenarios** (el laboratorio de siempre) y **🛠 Taller de modelos** (`?taller`). En la ventana de partida guardada también hay botón al Taller.
+- **Estudio:** el modelo solo, a pantalla completa, sobre un suelo claro con anillos. Arrastrar gira la cámara, rueda o pellizco acerca, Mayús o botón central desplaza. Vistas: frente, lado, atrás, arriba, abajo y 🎯 encuadrar.
+- **Piezas:** lista con nombre de cada una (ojos, párpados, raya, antena, mochila, tapa, correas, brazos, piernas y cada capa de las zapatillas). Tocar el modelo con 👆 Elegir también la elige; ⬆ Grupo sube al conjunto (cabeza, mochila, zapatilla…). Las piezas con cambios llevan un punto verde.
+- **Pinceles:** inflar, hundir, suavizar, borrar relieve, pintar (con color) y borrar pintura, con tamaño, fuerza, simetría y "solo esta pieza". Un aro naranja enseña el tamaño del pincel.
+  - La pincelada se queda en la pieza donde empezó.
+  - Las piezas pegadas encima de otra (ojos, raya azul, tapa, U y botón, puntera, costuras, goma de la suela) siguen el relieve de su base, atadas al triángulo de debajo, y el pincel esculpe la base.
+  - La pintura va por vértices: en piezas con pocos puntos sale a manchas grandes.
+- **Pieza elegida:** color, contorno (sí o no, y grosor), mover, girar y tamaño (todo, ancho, alto, fondo), y ↺ restaurar.
+- **Animación:** quieto, andar, correr, sigilo (camina en círculo y la cámara lo sigue), 🎒 abrir tapa y pausa. Los cambios se ven también en movimiento: se aplican después de que el juego coloca el modelo y se quitan al empezar el fotograma siguiente, así no se acumulan.
+- **Deshacer y rehacer** (Ctrl+Z), guardado automático, **⬇ Exportar** y **⬆ Importar** en archivo, **🗑 De cero**, y **Usar en el juego** (activado: lo hecho se ve al jugar).
+- Teclas: 1–7 herramientas, [ ] tamaño del pincel, F encuadrar, Espacio pausa, Esc soltar la pieza.
+- El modelo del alien no cambia: el juego solo gana el menú nuevo y dos enganches por fotograma, que no hacen nada si no hay cambios del Taller.
+- Límite conocido: los discos de los ojos tienen poco detalle por dentro; si se infla mucho la piel justo debajo, el centro del ojo puede quedar tapado.
+- Si cambia el código del modelo, lo guardado en el Taller no se aplica y avisa (se puede exportar antes).

@@ -1,0 +1,338 @@
+// ============================================================
+//  TALLER DE MODELOS — un "Blender" personal dentro del juego
+//  Se abre con ?taller (menú → Laboratorio → Taller de modelos). No guarda partida.
+//   - Estudio limpio: el modelo solo, suelo claro, cámara que gira alrededor (arrastrar, rueda/pellizco, desplazar)
+//   - Piezas: lista con nombre, tocar una pieza en el modelo la elige; "Grupo" sube al conjunto (cabeza, mochila…)
+//   - Pinceles: inflar, hundir, suavizar, borrar relieve, pintar, borrar pintura; con simetría
+//   - Pieza: color, contorno (sí/no y grosor), mover, girar, tamaño y estirar
+//   - Animación: quieto, andar, correr, sigilo, abrir la tapa, pausa; vistas de frente, lado, atrás y arriba
+//   - Deshacer/rehacer, guardado automático, exportar/importar, "Usar en el juego"
+// ============================================================
+const CORE = await import('./taller-core.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
+const g = window.__game, THREE = g.THREE, P = g.P, A = g.AL, cam = g.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+/* ---------- el juego en modo taller: sin historia, sin ciervos, sin mundo ---------- */
+const LAB = window.__lab = { paused: false, ts: 1, free: false, lidOpen: false,
+  time(dt) { return this.paused ? 0 : dt * this.ts; }, tick(dt, rdt) { tick(dt, rdt); } };
+document.body.classList.add('lab', 'taller');
+for (const h of g.ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
+g.ANI.herds.length = 0; g.ANI.list.length = 0; g.ANI.home = []; g.ANI.cd = 1e9;
+const KEEP = new Set();
+for (const o of g.scene.children) { if (o === A.root || o.isLight || o.isCamera) continue; o.visible = false; }
+g.OBJ.splice(0); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; window.__labH = () => 0;
+document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
+const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none';
+P.x = P.tx = 0; P.y = P.ty = 0; P.path = null; P.act = null; P.freeze = 0; P.yaw = 0; cam.x = 0; cam.y = 0;
+g.scene.background = new THREE.Color(0xdfe6dc);
+/* suelo del estudio: disco claro con anillos suaves (para ver si el modelo pisa bien) */
+{ const cv = document.createElement('canvas'); cv.width = cv.height = 512; const q = cv.getContext('2d'); const gr = q.createRadialGradient(256, 256, 20, 256, 256, 256); gr.addColorStop(0, '#f3f1ea'); gr.addColorStop(.8, '#e4e6dc'); gr.addColorStop(1, '#dfe6dc'); q.fillStyle = gr; q.fillRect(0, 0, 512, 512);
+  q.strokeStyle = 'rgba(120,130,110,.18)'; q.lineWidth = 2; for (let r = 40; r < 256; r += 40) { q.beginPath(); q.arc(256, 256, r, 0, Math.PI * 2); q.stroke(); }
+  q.beginPath(); q.moveTo(256, 30); q.lineTo(256, 482); q.moveTo(30, 256); q.lineTo(482, 256); q.stroke();
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(260, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv), fog: false }));
+  fl.receiveShadow = true; fl.position.y = -.05; g.scene.add(fl); KEEP.add(fl); }
+
+/* ---------- cámara propia que gira alrededor del modelo ---------- */
+const TC = new THREE.PerspectiveCamera(35, 1, .5, 4000);
+const OR = { yaw: .5, pitch: .18, dist: 105, tx: 0, ty: 21, tz: 0, t: null, follow: true };
+const R0r = g.renderer.render.bind(g.renderer);
+g.renderer.render = (s, c) => { if (c === g.camera) { TC.layers.mask = c.layers.mask; c = TC; } return R0r(s, c); };
+function camTick(dt) {
+  if (OR.t) { const k = Math.min(1, dt * 8); for (const q of ['tx', 'ty', 'tz', 'dist', 'pitch']) if (OR.t[q] != null) OR[q] += (OR.t[q] - OR[q]) * k;
+    if (OR.t.yaw != null) { let d = OR.t.yaw - OR.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); OR.yaw += d * k; }
+    if (['tx', 'ty', 'tz', 'dist', 'pitch'].every(q => OR.t[q] == null || Math.abs(OR.t[q] - OR[q]) < .05) && (OR.t.yaw == null || Math.abs(Math.atan2(Math.sin(OR.t.yaw - OR.yaw), Math.cos(OR.t.yaw - OR.yaw))) < .002)) OR.t = null; }
+  if (OR.follow && ANIM.mode !== 'idle') { const k = Math.min(1, dt * 4), ay = (A.ry ?? 0); OR.tx += (P.x - OR.tx) * k; OR.tz += (P.y - OR.tz) * k; OR.ty += (ay + 18 - OR.ty) * k; }
+  OR.dist = Math.max(8, Math.min(600, OR.dist)); OR.pitch = Math.max(-1.2, Math.min(1.5, OR.pitch));
+  const cp = Math.cos(OR.pitch); TC.position.set(OR.tx + OR.dist * cp * Math.sin(OR.yaw), OR.ty + OR.dist * Math.sin(OR.pitch), OR.tz + OR.dist * cp * Math.cos(OR.yaw));
+  TC.lookAt(OR.tx, OR.ty, OR.tz); const r = cv.getBoundingClientRect(); TC.aspect = r.width / Math.max(1, r.height); TC.near = Math.max(.3, OR.dist / 300); TC.updateProjectionMatrix(); TC.updateMatrixWorld(); }
+const frontYaw = () => A.root.rotation.y;
+function view(k) { const y = frontYaw(), T = { front: [y, .12], left: [y + Math.PI / 2, .12], right: [y - Math.PI / 2, .12], back: [y + Math.PI, .15], top: [OR.yaw, 1.45], low: [OR.yaw, -.45] }[k]; OR.t = { yaw: T[0], pitch: T[1] }; }
+function frameSel() { const o = SEL.o || A.root; const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return; const c = b.getCenter(V()), s = b.getSize(V()).length();
+  OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(10, s * (o === A.root ? 1.6 : 2.4)) }; }
+
+/* ---------- piezas del modelo: lista estable y nombres ---------- */
+const MODEL = 'alien';
+let L = CORE.objList(A.root);
+const NAME = new Map();
+function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => { const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return 0; const c = b.getCenter(V()); A.root.updateMatrixWorld(true); A.root.worldToLocal(c); return c.x; },
+    LR = o => { const x = sideX(o); return x > .5 ? ' izq.' : x < -.5 ? ' der.' : ''; };
+  set(A.U, 'Parte de arriba'); set(A.UB, 'Cuerpo entero'); set(A.body, 'Cuerpo y cabeza (piel)'); set(A.headO, 'Cuello (giro)'); set(A.head, 'Cabeza');
+  set(A.knob, 'Bolita de la antena'); set(L.find(o => o.geometry === A.ant), 'Antena'); set(A.pack, 'Mochila'); set(A.lid, 'Tapa');
+  for (const E of A.eyes || []) { const s = E.s > 0 ? 'izq.' : 'der.'; set(E.open, `Ojo ${s}`); set(E.closed, `Ojo ${s} cerrado`);
+    ['aro negro', 'iris', 'pupila', 'línea del párpado (arriba)', 'línea del párpado (abajo)'].forEach((n, i) => set(E.open.children[i], `Ojo ${s} · ${n}`));
+    ['párpado', 'raya'].forEach((n, i) => set(E.closed.children[i], `Ojo ${s} cerrado · ${n}`)); }
+  for (const o of A.head.children) if (o.isMesh && !NAME.has(o) && o.material.color && o.material.color.getHex() === g.C.blue) set(o, 'Raya azul de la cabeza');
+  { const ch = A.pack.children; set(ch[0], 'Bolsa de la mochila'); const m = ch.find(o => o.isMesh && o !== ch[0]); if (m) { set(m, 'Boca de la mochila'); set(m.children.find(o => !CORE.isHull(o)), 'Fondo de la boca'); } }
+  { const ch = A.lid.children; ['Tapa (lámina)', 'U de la tapa', 'Aro del botón', 'Botón'].forEach((n, i) => set(ch[i], n)); }
+  for (const o of A.UB.children) if (o.isMesh && o.material.color && o.material.color.getHex() === g.C.red) set(o, 'Correa' + LR(o));
+  for (const o of L) { if (o.isMesh && A.arms.includes(o.geometry)) set(o, 'Brazo' + LR(o)); if (o.isMesh && A.legs.includes(o.geometry)) set(o, 'Pierna' + LR(o)); }
+  const SH = ['Lona', 'Puntera', 'Suela', 'Goma de la suela', 'Raya de la puntera', 'Costuras', 'Lengüeta', 'Ribete'];
+  for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
+  L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
+nameParts();
+const nm = o => NAME.get(o) || '—';
+/* pareja del otro lado (para la simetría con "solo esta pieza") */
+const twin = o => { const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
+const depth = o => { let d = 0; for (let p = o.parent; p && p !== A.root; p = p.parent) d++; return d; };
+const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+
+/* ---------- guardar ---------- */
+const store = () => { try { return JSON.parse(localStorage.getItem(CORE.KEY) || 'null') || { v: 1, on: true, m: {} }; } catch (e) { return { v: 1, on: true, m: {} }; } };
+let DATA = store(); DATA.m = DATA.m || {}; if (DATA.on == null) DATA.on = true;
+let saveT = 0;
+function save() { clearTimeout(saveT); stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } }, 350); }
+CORE.installHooks();
+A.root.updateMatrixWorld(true); const nFollow = CORE.autoFollow(L);
+const loaded = CORE.load(L, DATA.m[MODEL]);
+
+/* ---------- deshacer ---------- */
+const UNDO = [], REDO = [];
+const snap = () => JSON.stringify(CORE.serialize(L));
+function pushUndo() { UNDO.push(snap()); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; syncTop(); }
+function clearAll() { for (const o of L) if (o.userData.tlE) { CORE.applyE(o, {}); delete o.userData.tlE; }
+  for (const [G] of CORE.geoMeshes(L)) { const S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } const pc = G.attributes.pc; if (pc) { pc.array.fill(0); pc.needsUpdate = true; } } }
+function restore(str) { clearAll(); CORE.load(L, JSON.parse(str)); renderPart(); renderList(); save(); }
+function undo() { if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(snap()); restore(UNDO.pop()); toast('Deshecho'); syncTop(); }
+function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(snap()); restore(REDO.pop()); toast('Rehecho'); syncTop(); }
+
+/* ---------- selección (con un brillo naranja que respira) ---------- */
+const SEL = { o: null, ov: [] };
+const OVM = new THREE.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: false });
+function select(o) { for (const m of SEL.ov) m.parent && m.parent.remove(m); SEL.ov = []; SEL.o = o || null;
+  if (o) o.traverse(m => { if (!m.isMesh || CORE.isHull(m) || m.userData.tlOv) return; const ov = new THREE.Mesh(m.geometry, OVM); ov.userData.tlOv = 1; ov.layers.mask = m.layers.mask; ov.renderOrder = 20; ov.frustumCulled = false; ov.raycast = () => {}; m.add(ov); SEL.ov.push(ov); });
+  renderPart(); renderList(); }
+/* malla de alambre para ver los vértices (dónde se puede esculpir con detalle) */
+const WIRE = { on: false, ms: [] }, WM = new THREE.MeshBasicMaterial({ color: 0x24302a, wireframe: true, transparent: true, opacity: .35, depthWrite: false, fog: false });
+function wire(on) { WIRE.on = on; for (const m of WIRE.ms) m.parent && m.parent.remove(m); WIRE.ms = [];
+  if (on) for (const o of L) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
+let hullsOn = true;
+function hullsAll(on) { hullsOn = on; for (const o of L) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
+
+/* ---------- pinceles ---------- */
+const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
+const saveUI = () => { try { localStorage.setItem('polvo-taller-ui', JSON.stringify(BR)); } catch (e) {} };
+const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura']];
+const RC = new THREE.Raycaster(); RC.layers.enableAll();
+const cv = g.renderer.domElement, NDC = new THREE.Vector2();
+function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
+  const ms = only || L.filter(o => o.isMesh && visibleChain(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
+/* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
+const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
+const sculptTool = () => ['up', 'down', 'smooth', 'flat'].includes(BR.tool);
+const strokeTargets = o => { const b = sculptTool() ? baseOf(o) : o, t = twin(b); return [b, t && visibleChain(t) ? t : null].filter(Boolean); };
+const ADJ = new WeakMap();
+function adj(G) { let a = ADJ.get(G); if (a) return a; const n = G.attributes.position.count, S = Array.from({ length: n }, () => new Set()), ix = G.index ? G.index.array : null, m = ix ? ix.length : n;
+  for (let i = 0; i < m; i += 3) { const t = ix ? [ix[i], ix[i + 1], ix[i + 2]] : [i, i + 1, i + 2]; for (let k = 0; k < 3; k++) { S[t[k]].add(t[(k + 1) % 3]); S[t[k]].add(t[(k + 2) % 3]); } }
+  /* vértices repetidos en la costura (mismo sitio): se suavizan juntos y no se abre una grieta */
+  const P0 = G.attributes.position, key = i => `${P0.getX(i).toFixed(3)},${P0.getY(i).toFixed(3)},${P0.getZ(i).toFixed(3)}`, H = new Map();
+  for (let i = 0; i < n; i++) { const k = key(i); const j = H.get(k); if (j == null) H.set(k, i); else { for (const q of S[i]) S[j].add(q); S[i] = S[j]; } }
+  a = S.map(s => Int32Array.from(s)); ADJ.set(G, a); return a; }
+const _l = V(), _p = V();
+function brushApply(hit, dt) {
+  const R = BR.r, pts = [hit.point.clone()];
+  if (BR.sym) { const q = A.root.worldToLocal(hit.point.clone()); if (Math.abs(q.x) > R * .15 / .41) { q.x = -q.x; pts.push(A.root.localToWorld(q)); } }
+  let targets = BR.only ? (stroke && stroke.tg) || strokeTargets(hit.object) : L.filter(o => o.isMesh && visibleChain(o) && !(sculptTool() && baseOf(o) !== o));
+  const seen = new Set(), GM = CORE.geoMeshes(L), paint = BR.tool === 'paint' || BR.tool === 'unpaint', pcol = new THREE.Color(BR.col);
+  for (const m of targets) { const G = m.geometry; if (seen.has(G)) continue; seen.add(G);
+    m.updateMatrixWorld(true); const sc = m.matrixWorld.getMaxScaleOnAxis() || 1, Rl = R / sc, inv = m.matrixWorld.clone().invert(), lp = pts.map(p => p.clone().applyMatrix4(inv));
+    if (!G.boundingSphere) G.computeBoundingSphere(); if (!lp.some(p => p.distanceTo(G.boundingSphere.center) < G.boundingSphere.radius + Rl)) continue;
+    const pa = G.attributes.position, n = pa.count, W = new Float32Array(n); let any = false;
+    for (let i = 0; i < n; i++) { _l.fromBufferAttribute(pa, i); let w = 0; for (const p of lp) { const d = _l.distanceTo(p) / Rl; if (d < 1) { const f = (1 - d * d) ** 2; if (f > w) w = f; } } if (w > 0) { W[i] = w; any = true; } }
+    if (!any) continue;
+    if (paint) { const a = CORE.ensurePc(G, GM.get(G)?.meshes || [m]), c = a.array, k = Math.min(1, BR.str * dt * 9);
+      for (let i = 0; i < n; i++) { const w = W[i]; if (!w) continue; const o = i * 4, f = Math.min(1, w * 1.6) * k;
+        if (BR.tool === 'paint') { if (c[o + 3] < .01) { c[o] = pcol.r; c[o + 1] = pcol.g; c[o + 2] = pcol.b; } else { c[o] += (pcol.r - c[o]) * f; c[o + 1] += (pcol.g - c[o + 1]) * f; c[o + 2] += (pcol.b - c[o + 2]) * f; } c[o + 3] = Math.min(1, c[o + 3] + f); }
+        else c[o + 3] = Math.max(0, c[o + 3] - f); }
+      a.needsUpdate = true; continue; }
+    const sd = CORE.ensureSd(G), amt = BR.str * R * 1.1 * dt / sc;
+    if (BR.tool === 'up' || BR.tool === 'down') { const s = BR.tool === 'up' ? 1 : -1; for (let i = 0; i < n; i++) if (W[i]) sd[i] = Math.max(-Rl * 1.5, Math.min(Rl * 1.5, sd[i] + s * W[i] * amt)); }
+    else if (BR.tool === 'flat') { const k = Math.min(1, BR.str * dt * 6); for (let i = 0; i < n; i++) if (W[i]) sd[i] *= 1 - W[i] * k; }
+    else if (BR.tool === 'smooth') { const A2 = adj(G), cp = sd.slice(), k = Math.min(1, BR.str * dt * 10);
+      /* suaviza el relieve y además la forma: los vértices se acercan a la media de sus vecinos (quita bultitos y escalones) */
+      const N = G.attributes.normal, S = G.userData.tls;
+      for (let i = 0; i < n; i++) { if (!W[i]) continue; const nb = A2[i]; if (!nb.length) continue; let s = 0; _p.set(0, 0, 0); for (const j of nb) { s += cp[j]; _p.x += pa.getX(j); _p.y += pa.getY(j); _p.z += pa.getZ(j); } s /= nb.length; _p.multiplyScalar(1 / nb.length);
+        _l.fromBufferAttribute(pa, i); const toAvg = _p.sub(_l).dot(_l.set(N.getX(i), N.getY(i), N.getZ(i)));
+        sd[i] += ((s - sd[i]) + toAvg * .5) * W[i] * k; } }
+    CORE.markDirty(G); }
+}
+/* aro que muestra el tamaño del pincel donde apunta */
+const RING = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .9, depthTest: false, side: THREE.DoubleSide, fog: false }));
+RING.renderOrder = 50; RING.visible = false; g.scene.add(RING); KEEP.add(RING);
+
+/* ---------- animación del modelo ---------- */
+const ANIM = { mode: 'idle' };
+function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; if (k === 'idle') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
+function animTick() { if (ANIM.mode === 'idle') { P.tx = P.x; P.ty = P.y; P.path = null; return; }
+  const a = Math.atan2(P.y, P.x), R = 80, ah = ANIM.mode === 'run' ? 1.7 : .85; P.path = null; P.tx = Math.cos(a + ah) * R; P.ty = Math.sin(a + ah) * R; }
+
+/* ---------- interfaz ---------- */
+const css = document.createElement('style'); css.textContent = `
+body.taller #game{width:100vw!important;height:100vh!important;height:100dvh!important}
+body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.taller #joy,body.taller #tapm{display:none!important}
+#tl{position:fixed;inset:0;pointer-events:none;z-index:40;font:500 13px 'Fredoka',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#tl .pn{pointer-events:auto;background:rgba(32,40,34,.84);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#tl button{font:inherit;color:#fff;background:rgba(255,255,255,.09);border:0;border-radius:9px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+#tl button:hover{background:rgba(255,255,255,.18)}#tl button.on{background:#f0973a;color:#2a1a0e}#tl button:disabled{opacity:.35}
+#tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
+#tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
+#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}
+#tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
+#tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
+#tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
+#tl .chk{display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer}
+#tl .side{position:absolute;right:10px;top:62px;bottom:62px;width:250px;display:flex;flex-direction:column;padding:8px;gap:6px}
+#tl .list{flex:1 1 40%;overflow:auto;min-height:80px;background:rgba(0,0,0,.18);border-radius:10px;padding:4px}
+#tl .list div{padding:3px 6px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#tl .list div:hover{background:rgba(255,255,255,.1)}#tl .list div.on{background:#f0973a;color:#2a1a0e}#tl .list div.ed::after{content:' ●';color:#9fd37f}
+#tl .part{flex:1 1 60%;overflow:auto}#tl .part h4{margin:2px 0 4px;font-size:14px}
+#tl .row{display:flex;gap:5px;align-items:center;margin:2px 0}#tl .row span{width:58px;font-size:11px;opacity:.8;flex:none}#tl .row output{width:36px;text-align:right;font-size:11px;opacity:.8;flex:none}
+#tl .bot{position:absolute;left:150px;right:270px;bottom:8px;display:flex;gap:5px;padding:6px;flex-wrap:wrap;justify-content:center}
+#tl .sep{width:1px;background:rgba(255,255,255,.2);margin:0 3px}
+#tl .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(255,253,247,.96);color:#4a2f22;padding:6px 14px;border-radius:12px;opacity:0;transition:opacity .25s;font-weight:600}#tl .toast.on{opacity:1}
+#tl .warn{background:#b8452f!important}
+#tl .help{position:absolute;left:150px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
+#tl .hide{display:none!important}#tl i.tx,#tl i.sx{font-style:normal}#tl i.sx{display:none}
+#tl .fold{display:none}
+@media (max-width:820px),(max-height:520px){#tl{font-size:12px}#tl .tools{width:112px;top:56px}#tl .side{width:210px;top:56px;bottom:56px}#tl .bot{left:126px;right:226px}#tl .help{display:none}#tl .fold{display:inline-block}
+ #tl i.tx{display:none}#tl i.sx{display:inline}#tl .top{flex-wrap:nowrap;gap:4px;padding:4px 6px}#tl .top .st{display:none}#tl button{padding:5px 7px}#tl .bot{gap:3px;padding:4px}
+ #tl.pfold .side{display:none}#tl.pfold .bot{right:10px}#tl.tfold .tools{display:none}#tl.tfold .bot{left:10px}}
+`; document.head.appendChild(css);
+/* en el taller la vista ocupa toda la pantalla (el juego va en franja panorámica) */
+requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
+UI.innerHTML = `
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="alien">Alien</option><option disabled>Ciervo (pronto)</option></select>
+ <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
+ <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
+ <button data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
+ <button class="fold" data-a="tfold">🧰</button><button class="fold" data-a="pfold">📋</button>
+ <span class="st" id="tlst"></span><button data-a="exit">← Salir</button></div>
+<div class="pn tools" id="tlt"></div>
+<div class="pn help" id="tlh"></div>
+<div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
+<div class="pn bot" id="tlb"></div>
+<div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
+const $ = id => document.getElementById(id);
+let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
+function stat(s) { $('tlst').textContent = s; }
+$('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
+
+function renderTools() { const t = BR.tool, brush = t !== 'pick';
+  $('tlt').innerHTML = TOOLS.map(([k, i, n]) => `<button data-t="${k}" class="${t === k ? 'on' : ''}">${i} ${n}</button>`).join('') +
+  `<div class="${brush ? '' : 'hide'}"><div class="lbl">Tamaño del pincel</div><input type="range" id="tbr" min="0.4" max="14" step="0.1" value="${BR.r}">
+   <div class="lbl">Fuerza</div><input type="range" id="tbs" min="0.05" max="1" step="0.01" value="${BR.str}">
+   <div class="${t === 'paint' ? '' : 'hide'}"><div class="lbl">Color de pintura</div><input type="color" id="tbc" value="${BR.col}"></div>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="tby" ${BR.sym ? 'checked' : ''}> Simetría</label>
+   <label class="chk"><input type="checkbox" id="tbo" ${BR.only ? 'checked' : ''}> Solo esta pieza</label></div>`;
+  $('tlh').innerHTML = brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
+    `Toca una pieza para elegirla. Arrastra para girar · rueda o pellizco para acercar · Mayús o botón central para desplazar · F encuadra.`;
+  $('tlt').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { BR.tool = b.dataset.t; saveUI(); renderTools(); });
+  const on = (id, f) => { const e = $(id); if (e) e.oninput = e.onchange = () => { f(e); saveUI(); }; };
+  on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); }
+function renderList() { const box = $('tll'), st = box.scrollTop;
+  box.innerHTML = L.map((o, i) => `<div data-i="${i}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + depth(o) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`).join('');
+  box.scrollTop = st; box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => select(L[+d.dataset.i])); }
+const edited = o => { const E = o.userData.tlE; if (E && Object.keys(E).length) return true; const G = o.geometry; if (!G) return false; const S = G.userData.tls; if (S && S.sd && S.sd.some(v => v)) return true; const pc = G.attributes.pc; return !!(pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)); };
+const hex = n => '#' + n.toString(16).padStart(6, '0');
+function pivotOf(o) { if (o.isMesh) { o.geometry.computeBoundingBox(); return o.geometry.boundingBox.getCenter(V()).toArray().map(v => +v.toFixed(3)); }
+  const b = new THREE.Box3(); o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(); o.traverse(m => { if (m.isMesh && !CORE.isHull(m) && !m.userData.tlOv) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } });
+  return b.isEmpty() ? [0, 0, 0] : b.getCenter(V()).toArray().map(v => +v.toFixed(3)); }
+let editUndo = false;
+function editE(o, f) { if (!editUndo) { pushUndo(); editUndo = true; } const E = Object.assign({}, o.userData.tlE || {}); f(E);
+  if (E.su != null || E.sa) { const su = E.su ?? 1, sa = E.sa || [1, 1, 1]; E.s = sa.map(v => +(v * su).toFixed(4)); if (E.s.every(v => Math.abs(v - 1) < 1e-4)) { delete E.s; delete E.su; delete E.sa; } }
+  if (E.p && E.p.every(v => !v)) delete E.p; if (E.r && E.r.every(v => !v)) delete E.r; if ((E.p || E.r || E.s) && !E.piv) E.piv = pivotOf(o); if (!E.p && !E.r && !E.s) delete E.piv;
+  for (const k of Object.keys(E)) if (E[k] === undefined) delete E[k];
+  CORE.applyE(o, E); if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderListSoon(); }
+let rlT = 0; const renderListSoon = () => { clearTimeout(rlT); rlT = setTimeout(renderList, 300); };
+function renderPart() { const box = $('tlp'), o = SEL.o;
+  if (!o) { box.innerHTML = `<h4>Ninguna pieza elegida</h4><div style="opacity:.75;font-size:12px">Toca el modelo con 👆 Elegir, o una pieza de la lista. Los pinceles funcionan sin elegir nada.</div>`; return; }
+  const E = o.userData.tlE || {}, p = E.p || [0, 0, 0], r = (E.r || [0, 0, 0]).map(v => Math.round(v * 180 / Math.PI)), su = E.su ?? 1, sa = E.sa || [1, 1, 1];
+  const sl = (id, lab, min, max, st, v) => `<div class="row"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><output id="${id}o">${(+v).toFixed(st < 1 ? 2 : 0)}</output></div>`;
+  const mesh = o.isMesh, hasHull = mesh && CORE.hullsOf(o).length;
+  box.innerHTML = `<h4>${nm(o)}</h4><div class="row" style="flex-wrap:wrap">${o.parent && o.parent !== A.root ? '<button data-p="up">⬆ Grupo</button>' : ''}<button data-p="frame">🎯 Encuadrar</button><button data-p="reset">↺ Restaurar</button></div>
+   ${mesh ? `<div class="lbl">Color</div><div class="row"><input type="color" id="tpc" value="${hex(o.material.color ? o.material.color.getHex() : 0)}" style="flex:1"><button data-p="cr" title="Color original">↺</button></div>` : ''}
+   ${hasHull ? `<div class="lbl">Contorno</div><label class="chk"><input type="checkbox" id="tph" ${E.h === false ? '' : 'checked'}> Con contorno</label>${sl('tplw', 'Grosor', -.45, 1.5, .01, E.lw || 0)}` : ''}
+   <div class="lbl">Mover</div>${sl('tpx', '↔ X', -15, 15, .05, p[0])}${sl('tpy', '↕ Y', -15, 15, .05, p[1])}${sl('tpz', '⤢ Z', -15, 15, .05, p[2])}
+   <div class="lbl">Girar (grados)</div>${sl('trx', 'X', -180, 180, 1, r[0])}${sl('try', 'Y', -180, 180, 1, r[1])}${sl('trz', 'Z', -180, 180, 1, r[2])}
+   <div class="lbl">Tamaño</div>${sl('tsu', 'Todo', .2, 3, .01, su)}${sl('tsx', 'Ancho', .2, 3, .01, sa[0])}${sl('tsy', 'Alto', .2, 3, .01, sa[1])}${sl('tsz', 'Fondo', .2, 3, .01, sa[2])}`;
+  box.querySelectorAll('input[type=range]').forEach(e => { const out = $(e.id + 'o'); e.addEventListener('input', () => { if (out) out.textContent = (+e.value).toFixed(+e.step < 1 ? 2 : 0); }); e.addEventListener('change', () => { editUndo = false; }); });
+  const bind = (id, f) => { const e = $(id); if (e) e.addEventListener('input', () => editE(o, E2 => f(E2, +e.value, e))); };
+  ['tpx', 'tpy', 'tpz'].forEach((id, k) => bind(id, (E2, v) => { E2.p = (E2.p || [0, 0, 0]).slice(); E2.p[k] = v; }));
+  ['trx', 'try', 'trz'].forEach((id, k) => bind(id, (E2, v) => { E2.r = (E2.r || [0, 0, 0]).slice(); E2.r[k] = v * Math.PI / 180; }));
+  bind('tsu', (E2, v) => { E2.su = v; }); ['tsx', 'tsy', 'tsz'].forEach((id, k) => bind(id, (E2, v) => { E2.sa = (E2.sa || [1, 1, 1]).slice(); E2.sa[k] = v; }));
+  bind('tplw', (E2, v) => { E2.lw = v || undefined; });
+  const ph = $('tph'); if (ph) ph.onchange = () => { editE(o, E2 => { E2.h = ph.checked ? undefined : false; }); editUndo = false; };
+  const pc = $('tpc'); if (pc) { pc.addEventListener('input', () => editE(o, E2 => { E2.c = parseInt(pc.value.slice(1), 16); })); pc.addEventListener('change', () => { editUndo = false; }); }
+  box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const a = b.dataset.p;
+    if (a === 'up') select(o.parent); else if (a === 'frame') frameSel();
+    else if (a === 'cr') { editE(o, E2 => { delete E2.c; }); editUndo = false; renderPart(); }
+    else if (a === 'reset') { pushUndo(); CORE.applyE(o, {}); delete o.userData.tlE; if (o.isMesh) { const G = o.geometry, S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } if (G.attributes.pc) { G.attributes.pc.array.fill(0); G.attributes.pc.needsUpdate = true; } }
+      if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderPart(); renderList(); toast('Pieza restaurada'); } }); }
+function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<button data-b="${a}" class="${on ? 'on' : ''}">${t}</button>`;
+  B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
+   '<span class="sep"></span>' + b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯') +
+   '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
+  B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b;
+    if (a === 'pause') LAB.paused = !LAB.paused; else if (['idle', 'walk', 'run', 'sneak'].includes(a)) setAnim(a); else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
+    else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'follow') OR.follow = !OR.follow;
+    syncBottom(); }); }
+function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
+UI.querySelector('.top').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'undo') undo(); else if (a === 'redo') redo();
+  else if (a === 'exp') { DATA.m[MODEL] = CORE.serialize(L); const bl = new Blob([JSON.stringify(DATA)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = 'polvo-taller.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('Archivo descargado'); }
+  else if (a === 'imp') $('tlf').click();
+  else if (a === 'wipe') { if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('warn'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; }, 3000); return; }
+    pushUndo(); clearAll(); if (!hullsOn) hullsAll(false); save(); renderPart(); renderList(); delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; toast('Modelo como el original (se puede deshacer)'); }
+  else if (a === 'exit') { location.href = location.pathname; }
+  else if (a === 'tfold') UI.classList.toggle('tfold'); else if (a === 'pfold') UI.classList.toggle('pfold'); });
+$('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL]); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
+
+/* ---------- ratón y dedos ---------- */
+const PTR = new Map(); let gest = null, stroke = null, hover = null;
+const isBrush = () => BR.tool !== 'pick';
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); e.stopImmediatePropagation(); OR.dist *= Math.exp(e.deltaY * .0012); OR.t = null; }, { capture: true, passive: false });
+cv.addEventListener('pointerdown', ev => { ev.stopImmediatePropagation(); ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  if (ev.isPrimary) { PTR.clear(); gest = null; stroke = null; }
+  const q = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, b: ev.button, sh: ev.shiftKey, moved: false }; PTR.set(ev.pointerId, q);
+  if (PTR.size === 2) { stroke = null; const [a, b] = [...PTR.values()]; gest = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; return; }
+  const h0 = isBrush() && ev.button === 0 && !ev.shiftKey ? pick(ev.clientX, ev.clientY) : null;
+  /* la pincelada se queda en la pieza donde empezó (y su pareja con simetría), aunque luego pase por encima de otra */
+  if (h0) { pushUndo(); stroke = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), tg: BR.only ? strokeTargets(h0.object) : null }; q.brush = true; } }, { capture: true });
+const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.get(ev.pointerId); if (!q) return; const dx = ev.clientX - q.x, dy = ev.clientY - q.y; q.x = ev.clientX; q.y = ev.clientY;
+  if (Math.hypot(q.x - q.x0, q.y - q.y0) > 5) q.moved = true;
+  if (stroke && stroke.id === ev.pointerId) { stroke.x = ev.clientX; stroke.y = ev.clientY; return; }
+  if (!q.moved) return; OR.t = null;
+  if (PTR.size >= 2 && gest) { const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; OR.dist *= gest.d / Math.max(1, d); pan(cx - gest.cx, cy - gest.cy); gest.d = d; gest.cx = cx; gest.cy = cy; return; }
+  if (q.b === 1 || q.sh) pan(dx, dy); else { OR.yaw -= dx * .007; OR.pitch += dy * .006; } };
+cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove(ev); }, { capture: true });
+const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
+  if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
+  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); select(h ? h.object : null); } };
+cv.addEventListener('pointerup', ev => { ev.stopImmediatePropagation(); onUp(ev); }, { capture: true });
+cv.addEventListener('pointercancel', ev => { ev.stopImmediatePropagation(); PTR.delete(ev.pointerId); stroke = null; gest = null; }, { capture: true });
+cv.addEventListener('pointerleave', () => { hover = null; });
+function pan(dx, dy) { const k = OR.dist * .0016, c = Math.cos(OR.yaw), s = Math.sin(OR.yaw); OR.tx += (-dx * c) * k; OR.tz += (dx * s) * k; OR.ty += dy * k; OR.follow = false; syncBottom(); }
+addEventListener('keydown', e => { if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return; e.stopImmediatePropagation();
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (k === '[' || k === ']') { BR.r = Math.max(.4, Math.min(14, BR.r * (k === ']' ? 1.15 : 1 / 1.15))); saveUI(); renderTools(); return; }
+  if (k === 'f') frameSel(); else if (k === 'escape') select(null); else if (k === ' ') { e.preventDefault(); LAB.paused = !LAB.paused; syncBottom(); }
+  else if (/^[1-7]$/.test(k)) { BR.tool = TOOLS[+k - 1][0]; saveUI(); renderTools(); } }, true);
+addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) e.stopImmediatePropagation(); }, true);
+
+/* ---------- cada fotograma ---------- */
+let lastT = performance.now();
+function tick(dt, rdt) { animTick(); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
+/* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
+window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
+  const pt = stroke || (isBrush() && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
+  if (h && isBrush()) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(BR.r); RING.visible = true;
+    RING.material.color.set(BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
+  if (stroke && h) brushApply(h, dt); };
+
+/* ---------- arranque ---------- */
+renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
+/* los lados (izq./der.) se miden con el modelo ya colocado: se vuelven a nombrar al poco de empezar */
+setTimeout(() => { NAME.clear(); nameParts(); renderList(); renderPart(); }, 700); view('front'); OR.yaw = OR.t.yaw; OR.pitch = OR.t.pitch; OR.t = null;
+stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded ? 'Cambios cargados ✓' : 'Sin cambios todavía');
+window.__taller = { nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

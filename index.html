@@ -162,7 +162,7 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 #title button{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:#fff3;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
 #title button:hover{transform:translateY(-2px);background:#fff4}#title button.pri{background:#ffe2a8;color:#3b2c4f}#title button.warn{background:#d9605a}
 .info{font-size:13px;opacity:.8;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.set{display:none;flex-direction:column;gap:8px}#title.sets .set{display:flex}#title.sets .mm{display:none}
+.set,.labc{display:none;flex-direction:column;gap:8px}#title.sets .set,#title.labs .labc{display:flex}#title.sets .mm,#title.labs .mm{display:none!important}
 .ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
 html:has(#title),body:has(#title){touch-action:pan-y}
 .s-menu{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -188,6 +188,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
  <div class="ttl">Polvo de <br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
  <div class="mbox"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
  <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
+ <div class="labc"><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlabb">← Volver</button></div>
  <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
 <section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div><div class="rotq"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="none" stroke="#ffe2a8" stroke-width="3"/><circle cx="30" cy="48" r="2" fill="#ffe2a8"/></svg>Gira el teléfono para entrar</div></section>
 </div>
@@ -206,7 +207,8 @@ const TT=window.__TT={ready:false,
   if(!mq.matches)return go();T.classList.add('wait');const chk=()=>{if(!mq.matches){mq.removeEventListener&&mq.removeEventListener('change',chk);T.classList.remove('wait');setTimeout(go,450);}};mq.addEventListener?mq.addEventListener('change',chk):setInterval(chk,300);}};
 window.__tload=()=>{TT.ready=true;};
 const q=new URLSearchParams(location.search);
-if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
+if(q.has('taller'))TT.load(['Abriendo el taller','Encendiendo los focos','Poniendo al modelo en su sitio','Listo'],()=>TT.afterLoad&&TT.afterLoad());
+else if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
 })();</script>
 <div id="wrap"><div id="game">
@@ -215,13 +217,13 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v137</div>
+  <div id="verv">v138</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
   <div id="ctlt"></div>
   <div id="start" class="cp"><div class="cpc stc"><div class="stt">Polvo de otro cielo</div><div class="sts">Tienes una partida guardada</div><div id="stinfo"></div>
-    <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button><button class="cpb2 stb" id="stl" onclick="location.href='?lab'">🧪 Laboratorio</button></div></div>
+    <button class="cpb stb" id="stc">▶ Continuar</button><button class="cpb2 stb" id="stn">Nueva partida</button><button class="cpb2 stb" id="stl" onclick="location.href='?lab'">🧪 Laboratorio</button><button class="cpb2 stb" onclick="location.href='?taller'">🛠 Taller de modelos</button></div></div>
   <div id="cua" class="cp" role="dialog" aria-label="Cuaderno"><div class="cpc"><div class="cph"><b>📓 Cuaderno de campo</b><button class="cpx" aria-label="Cerrar">✕</button></div>
     <div class="cuap"><div class="cuabar"><i id="cuapb"></i></div><span id="cuapt"></span></div>
     <div class="cuat"><button data-t="l" class="on">Lugares</button><button data-t="h">Hallazgos</button></div><div id="cual"></div></div></div>
@@ -2464,8 +2466,12 @@ function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tc
 function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),get S(){return S;}};
-if(new URLSearchParams(location.search).has('lab'))import('./lab.js?v='+(document.getElementById('verv')||{}).textContent);
+window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
+{const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
+ if(q.has('taller'))import('./taller.js?v='+v);
+ else{if(q.has('lab'))import('./lab.js?v='+v);
+  /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
+  try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 /* ---------- sonido: todo generado aquí, sin archivos ---------- */
@@ -2611,7 +2617,7 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
-function startMenu(){const T=$('title'),TT=window.__TT,lab=new URLSearchParams(location.search).has('lab');window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
+function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
   const enter=()=>TT.open(()=>startClose()),go=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');
   if(lab||go){TT.afterLoad=enter;return;}
   const d=saveInfo();
@@ -2623,7 +2629,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=new URLSearchParams(l
   $('tcont').onclick=e=>{e.stopPropagation();land();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
   $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){land();TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
     TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
-  $('tlab').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
+  /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
+  $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
+  $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
+  $('tlab2').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el taller'],()=>{});setTimeout(()=>location.href='?taller',700);};
   $('tset').onclick=e=>{e.stopPropagation();T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();T.classList.remove('sets');};
   $('tsnd').onclick=e=>{e.stopPropagation();sndToggle('snd');sl();};$('tmus').onclick=e=>{e.stopPropagation();sndToggle('mus');sl();};}
 function startClose(){$('start').classList.remove('on');SAVE.ready=true;}
@@ -2633,7 +2642,7 @@ $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarge
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
+function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
@@ -2643,7 +2652,7 @@ function frame(now){const rdt=(now-last)/1000;/* el primer fotograma puede traer
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);if(LB)LB.tick(dt,rdt);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
-  fadeStep(dt);grassStep(t,dt);poseAlien();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
+  fadeStep(dt);grassStep(t,dt);poseAlien();if(window.__tpost)window.__tpost();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 </script>
 <script>
