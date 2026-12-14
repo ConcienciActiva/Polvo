@@ -217,7 +217,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v139</div>
+  <div id="verv">v140</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1193,10 +1193,9 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
    for(const s of[1,-1]){const m=v=>(v.x*=s,v),T=1.0;
      /* como al principio: lazo corto y ceñido. Sale de la mochila, pasa por encima del hombro, baja un poco por delante,
         rodea el brazo justo por la axila y vuelve a la mochila. Adaptado a los hombros actuales (más bajos) */
-     const pts=[new THREE.Vector3(5.0,50.8,-11.6),onBody(4.8,52.4,-1,T+.55),onTop(4.6,-4.6,T+1.05),onTop(4.5,-2.4,T+1.05),onTop(4.45,.4,T+1.15),onTop(4.45,2.4,T+1.05),onTop(4.4,4.4,T+1.05),
+     const pts=[/* sale del bulto de arriba de la cara que toca la espalda (marcado en el Taller) */new THREE.Vector3(5.4,52.4,-11.0),new THREE.Vector3(5.35,53.3,-8.9),onBody(4.8,52.4,-1,T+.55),onTop(4.6,-4.6,T+1.05),onTop(4.5,-2.4,T+1.05),onTop(4.45,.4,T+1.15),onTop(4.45,2.4,T+1.05),onTop(4.4,4.4,T+1.05),
        onBody(4.45,51.2,1,T+.8),onBody(4.9,48.8,1,T+.7),onBody(5.25,47.4,1,T+.75),surf(45.5,34,1.3),surf(44.7,6,1.1),surf(44.4,-16,1.1),
-       /* entra en la mochila recta, siguiendo su propio camino (antes se doblaba hacia abajo y hacía un gancho) *//* abajo la correa rodea la esquina de la mochila y acaba en una lengüeta cosida en su costado, con la punta redondeada y su contorno entero
-          (antes entraba de refilón por la esquina redonda y se veía una cuña con dos rayas que se juntaban en un pico) */new THREE.Vector3(10.7,43.6,-8.0),new THREE.Vector3(12.7,43.4,-10.7),new THREE.Vector3(12.45,43.2,-13.8)].map(m);
+       /* rodea la axila y baja por la espalda hasta el bulto de la esquina de abajo de la mochila, donde se cose */new THREE.Vector3(9.3,38.5,-6.6),new THREE.Vector3(8.7,34.6,-8.0),new THREE.Vector3(8.1,33.0,-10.0),new THREE.Vector3(7.7,32.6,-11.6)].map(m);
      /* curva suave: se densifica el recorrido y se alterna suavizar (quita esquinas y piquitos) con volver a ponerla a distancia fija de la piel.
         Los extremos (donde entra en la mochila) no se tocan. Sobre el hombro va algo más separada para pasar por encima del brazo */
      {const D=catmull(pts,84),N=D.length,E0=5,E1=7,bR=(x,y,z)=>bf(x,neckYi(y),z),nn=new THREE.Vector3(),tmp=D.map(p=>p.clone());

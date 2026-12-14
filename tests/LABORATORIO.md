@@ -305,3 +305,13 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - **🎒 Mochila (accesorio)**: la mochila sola, con tapa, boca y correas, para trabajarla aparte. Lo que hagas, incluidas las formas, que aquí se pegan a la mochila, queda enganchado: al volver a "Alien" y en el juego la lleva puesta.
 - La lista de piezas solo enseña lo de la vista elegida, y aparte "➕ Formas nuevas".
 - Teclas 1–9 para las herramientas.
+
+## v140: Correas nuevas desde las marcas del Taller
+
+- Las correas de antes, que volvían al costado de la mochila, ya no están.
+- Las nuevas siguen las cuatro marcas que hizo la usuaria en la cara de la mochila que toca la espalda:
+  - salen de los dos bultos de arriba;
+  - pasan por encima de los hombros;
+  - bajan por delante y rodean la axila;
+  - vuelven por la espalda hasta los dos bultos de las esquinas de abajo, donde quedan cosidas.
+- El modelo sigue teniendo las mismas piezas, así que lo guardado en el Taller se sigue aplicando.
