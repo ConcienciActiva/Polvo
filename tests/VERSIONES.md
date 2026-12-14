@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v142 | 0c2b9e3 | v142: cuentas con código de recuperación, niveles (jugador/equipo/admin), partida en la nube y espacios compartidos en vivo en el Taller |
+| v140 | 7b621de | Registro de versiones |
 | v140 | 87a33ec | v140: correas de la mochila rehechas desde las cuatro marcas (arriba -> hombro -> esquina de abajo) |
 | v139 | c78aa6e | Registro de versiones |
 | v139 | a663b6b | v139: Taller: formas nuevas (crear, esculpir, borrar) y accesorios por separado (mochila suelta, alien sin accesorios) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | e0625ca | Respiración visible (más rápida y honda tras correr) y cambios de peso de un pie a otro al estar de pie |
 |  | 2525ed6 | Pulido: pies que se adaptan a las cuestas, cabeza y torso sin tirones, pasitos al girar en el sitio, no gira sentado |
 |  | 65cec11 | Mariposas: vuelo tranquilo con planeos |
-|  | 9cabbd2 | Polvo solo al pisar tierra, no en la hierba |
-|  | e627b88 | Sentarse con piernas cruzadas: agacharse, cruzar y levantarse por fases |
