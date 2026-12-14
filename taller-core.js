@@ -16,7 +16,10 @@ export const KEY = 'polvo-taller';
 
 /* lista estable de piezas de un modelo (sin los contornos, que van con su pieza) */
 export const isHull = o => o.isMesh && o.material && !Array.isArray(o.material) && o.material.side === THREE.BackSide;
-export function objList(root) { const L = []; root.traverse(o => { if (o === root || isHull(o) || o.userData.tlOv) return; L.push(o); }); return L; }
+export function objList(root) { const L = []; root.traverse(o => { if (o === root || isHull(o) || o.userData.tlOv || isAdd(o) || (o.parent && isAdd(o.parent))) return; L.push(o); }); return L; }
+export const isAdd = o => !!(o && o.userData.tlAdd);
+/* formas nuevas hechas en el Taller (no son del modelo original: van aparte en lo guardado) */
+export function addList(root) { const L = []; root.traverse(o => { if (isAdd(o)) L.push(o); }); return L; }
 export const hullsOf = o => o.children.filter(isHull);
 
 /* ---------- materiales propios (una copia por pieza tocada, conservando sus trucos de sombreado) ---------- */
@@ -121,25 +124,57 @@ export function setHull(o, vis, lw) { for (const h of hullsOf(o)) { h.visible = 
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export function geoMeshes(list) { const M = new Map(); list.forEach((o, i) => { if (!o.isMesh || !o.geometry) return; const G = o.geometry; if (!M.has(G)) M.set(G, { i, meshes: [] }); M.get(G).meshes.push(o); }); return M; }
-export function serialize(list) { const out = { n: list.length, o: {}, g: {} };
+function geoEnc(G) { const S = G.userData.tls, e = {}, cnt = G.attributes.position.count;
+  if (S && S.sd && S.sd.some(v => v)) { const q = new Int16Array(cnt); for (let k = 0; k < cnt; k++) q[k] = Math.max(-32767, Math.min(32767, Math.round(S.sd[k] * 1000))); e.sd = b64(new Uint8Array(q.buffer)); }
+  const pc = G.attributes.pc; if (pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)) { const q = new Uint8Array(cnt * 4); for (let k = 0; k < q.length; k++) q[k] = Math.round(Math.max(0, Math.min(1, pc.array[k])) * 255); e.pc = b64(q); }
+  if (e.sd || e.pc) e.n = cnt; return e; }
+function geoDec(G, e, meshes) { if (!e || G.attributes.position.count !== e.n) return;
+  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; markDirty(G); }
+  if (e.pc) { const q = unb64(e.pc), a = ensurePc(G, meshes); for (let k = 0; k < a.array.length; k++) a.array[k] = q[k] / 255; a.needsUpdate = true; } }
+export function serialize(list, root) { const out = { n: list.length, o: {}, g: {} };
   list.forEach((o, i) => { const E = o.userData.tlE; if (E && Object.keys(E).length) out.o[i] = E; });
-  for (const [G, { i }] of geoMeshes(list)) { const S = G.userData.tls, e = {}; const cnt = G.attributes.position.count;
-    if (S && S.sd && S.sd.some(v => v)) { const q = new Int16Array(cnt); for (let k = 0; k < cnt; k++) q[k] = Math.max(-32767, Math.min(32767, Math.round(S.sd[k] * 1000))); e.sd = b64(new Uint8Array(q.buffer)); }
-    const pc = G.attributes.pc; if (pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)) { const q = new Uint8Array(cnt * 4); for (let k = 0; k < q.length; k++) q[k] = Math.round(Math.max(0, Math.min(1, pc.array[k])) * 255); e.pc = b64(q); }
-    if (e.sd || e.pc) { e.n = cnt; out.g[i] = e; } }
+  for (const [G, { i }] of geoMeshes(list)) { const e = geoEnc(G); if (e.n) out.g[i] = e; }
+  if (root) { const A = addList(root); if (A.length) out.a = A.map(m => { const sp = m.userData.tlAdd, E = m.userData.tlE, e = geoEnc(m.geometry);
+    return Object.assign({ id: sp.id, t: sp.t, r: sp.r, c: sp.c, p: sp.p, q: sp.q, par: m.parent === root ? -1 : list.indexOf(m.parent), pa: isAdd(m.parent) ? m.parent.userData.tlAdd.id : undefined }, E && Object.keys(E).length ? { e: E } : {}, e.n ? { g: e } : {}); }); }
   return out; }
 /* aplica una entrada de pieza (tlE) a su objeto */
 export function applyE(o, E) { o.userData.tlE = E || {}; E = o.userData.tlE;
   if (o.isMesh) { if (E.c != null) setColor(o, E.c); else if (o.userData.tlMat) setColor(o, null); setHull(o, E.h, E.lw ?? 0); }
   xfOff(o); setXf(o, E.p || E.r || E.s ? E : null); }
-export function load(list, D) { if (!D) return 0; if (D.n !== list.length) { console.warn('[taller] el modelo cambió desde que se guardó: no se aplican los cambios', D.n, list.length); return -1; }
+export function load(list, D, root) { if (!D) return 0; if (D.n !== list.length) { console.warn('[taller] el modelo cambió desde que se guardó: no se aplican los cambios', D.n, list.length); return -1; }
   for (const [i, E] of Object.entries(D.o || {})) { const o = list[+i]; if (o) applyE(o, E); }
   const GM = geoMeshes(list);
-  for (const [i, e] of Object.entries(D.g || {})) { const o = list[+i]; if (!o || !o.geometry) continue; const G = o.geometry; if (G.attributes.position.count !== e.n) continue; const meshes = GM.get(G)?.meshes || [o];
-    if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; markDirty(G); }
-    if (e.pc) { const q = unb64(e.pc), a = ensurePc(G, meshes); for (let k = 0; k < a.array.length; k++) a.array[k] = q[k] / 255; a.needsUpdate = true; } }
+  for (const [i, e] of Object.entries(D.g || {})) { const o = list[+i]; if (!o || !o.geometry) continue; geoDec(o.geometry, e, GM.get(o.geometry)?.meshes || [o]); }
+  if (root && D.a) { const byId = new Map();
+    for (const sp of D.a) { const par = sp.pa != null ? byId.get(sp.pa) : sp.par === -1 ? root : list[sp.par]; if (!par) continue; const m = makeShape(sp, par); byId.set(sp.id, m); if (sp.e) applyE(m, sp.e); if (sp.g) geoDec(m.geometry, sp.g, [m]); } }
   return 1; }
+
+/* ---------- formas nuevas: bola, caja, cilindro, cono, cápsula (redondeadas, con contorno y listas para esculpir) ---------- */
+export const SHAPES = { bola: 'Bola', caja: 'Caja', cilindro: 'Cilindro', cono: 'Cono', capsula: 'Cápsula' };
+/* junta los vértices repetidos (costuras): al esculpir no se abre la forma y la luz es suave */
+function mergeV(g) { const p = g.attributes.position, ix = g.index ? g.index.array : Array.from({ length: p.count }, (_, i) => i), H = new Map(), remap = new Int32Array(p.count), pos = [];
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; let j = H.get(k); if (j == null) { j = pos.length / 3; H.set(k, j); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } remap[i] = j; }
+  const idx = []; for (let t = 0; t < ix.length; t += 3) { const a = remap[ix[t]], b = remap[ix[t + 1]], c = remap[ix[t + 2]]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
+  const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setIndex(idx); m.computeVertexNormals(); m.computeBoundingSphere(); g.dispose(); return m; }
+export function shapeGeo(t, r) { const sgn = (v, e) => Math.sign(v) * Math.abs(v) ** e; let g;
+  if (t === 'capsula') g = new THREE.CapsuleGeometry(.55, 1, 12, 32);
+  else { g = new THREE.SphereGeometry(1, 40, 28); const q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = q.getY(i), z = q.getZ(i);
+      if (t === 'caja') { x = sgn(x, .32); y = sgn(y, .32); z = sgn(z, .32); }
+      else if (t === 'cilindro' || t === 'cono') { const rr = Math.hypot(x, z), e = .3, k = rr > 1e-6 ? rr ** e / rr : 0, Y = sgn(y, e); x *= k; z *= k; y = Y; if (t === 'cono') { const w = .08 + .92 * (1 - Y) / 2; x *= w; z *= w; } }
+      q.setXYZ(i, x, y, z); } }
+  g.scale(r, r, r); return mergeV(g); }
+let SHID = 0;
+/* crea la forma colgada de su pieza: se mueve con ella (cabeza, mochila, zapatilla…) */
+export function makeShape(sp, parent) { const A = g.AL, ref = A.knob, base = ref.userData.tlM0 || ref.material, H0 = hullsOf(ref)[0], hm = H0 ? (H0.userData.tlH0 || H0.material) : null;
+  const G = shapeGeo(sp.t, sp.r), mat = cloneMat(base); mat.color.setHex(sp.c); if (mat.emissive) mat.emissive.setHex(sp.c).multiplyScalar(g.AEM ?? .3);
+  const m = new THREE.Mesh(G, mat); m.layers.set(g.L_ALIEN); m.renderOrder = ref.renderOrder; m.castShadow = m.receiveShadow = true;
+  m.position.fromArray(sp.p); m.quaternion.fromArray(sp.q); m.userData.tlAdd = { id: sp.id, t: sp.t, r: sp.r, c: sp.c, p: sp.p, q: sp.q }; m.userData.tlMat = 1; m.userData.tlC0 = sp.c;
+  if (hm) { const h = new THREE.Mesh(G, hm); h.layers.set(g.L_ALIEN); h.renderOrder = H0.renderOrder; m.add(h); m.userData.hull = h; }
+  SHID = Math.max(SHID, sp.id); parent.add(m); return m; }
+export const nextShapeId = () => ++SHID;
+export function removeShape(m) { for (const c of [...m.children]) if (isAdd(c)) removeShape(c); xfOff(m); XF.delete(m); SG.delete(m.geometry); m.parent && m.parent.remove(m); m.geometry.dispose(); }
 
 /* modelos que se pueden editar: por ahora el alien (el ciervo y lo demás se suman aquí) */
 export const MODELS = { alien: { name: 'Alien', root: () => g.AL.root } };
-export function applyAll(D) { installHooks(); for (const [k, M] of Object.entries(MODELS)) { const d = D.m && D.m[k]; if (!d) continue; const L = objList(M.root()); if (Object.values(d.g || {}).some(e => e.sd)) autoFollow(L); load(L, d); } }
+export function applyAll(D) { installHooks(); for (const [k, M] of Object.entries(MODELS)) { const d = D.m && D.m[k]; if (!d) continue; const R = M.root(), L = objList(R); if (Object.values(d.g || {}).some(e => e.sd)) autoFollow(L); load(L, d, R); } }

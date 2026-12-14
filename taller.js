@@ -69,9 +69,12 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => NAME.get(o) || '—';
+const nm = o => CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : NAME.get(o) || '—';
+/* todas las piezas: las del modelo y las formas nuevas */
+const ALL = () => L.concat(CORE.addList(A.root));
+const shown = o => visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
 /* pareja del otro lado (para la simetría con "solo esta pieza") */
-const twin = o => { const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
+const twin = o => { if (CORE.isAdd(o)) return null; const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
 const depth = o => { let d = 0; for (let p = o.parent; p && p !== A.root; p = p.parent) d++; return d; };
 const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
@@ -79,18 +82,18 @@ const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) ret
 const store = () => { try { return JSON.parse(localStorage.getItem(CORE.KEY) || 'null') || { v: 1, on: true, m: {} }; } catch (e) { return { v: 1, on: true, m: {} }; } };
 let DATA = store(); DATA.m = DATA.m || {}; if (DATA.on == null) DATA.on = true;
 let saveT = 0;
-function save() { clearTimeout(saveT); stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } }, 350); }
+function save() { clearTimeout(saveT); stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } }, 350); }
 CORE.installHooks();
 A.root.updateMatrixWorld(true); const nFollow = CORE.autoFollow(L);
-const loaded = CORE.load(L, DATA.m[MODEL]);
+const loaded = CORE.load(L, DATA.m[MODEL], A.root);
 
 /* ---------- deshacer ---------- */
 const UNDO = [], REDO = [];
-const snap = () => JSON.stringify(CORE.serialize(L));
+const snap = () => JSON.stringify(CORE.serialize(L, A.root));
 function pushUndo() { UNDO.push(snap()); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; syncTop(); }
-function clearAll() { for (const o of L) if (o.userData.tlE) { CORE.applyE(o, {}); delete o.userData.tlE; }
+function clearAll() { for (const m of CORE.addList(A.root).reverse()) if (m.parent && !CORE.isAdd(m.parent)) CORE.removeShape(m); for (const o of L) if (o.userData.tlE) { CORE.applyE(o, {}); delete o.userData.tlE; }
   for (const [G] of CORE.geoMeshes(L)) { const S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } const pc = G.attributes.pc; if (pc) { pc.array.fill(0); pc.needsUpdate = true; } } }
-function restore(str) { clearAll(); CORE.load(L, JSON.parse(str)); renderPart(); renderList(); save(); }
+function restore(str) { clearAll(); CORE.load(L, JSON.parse(str), A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); renderPart(); renderList(); save(); }
 function undo() { if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(snap()); restore(UNDO.pop()); toast('Deshecho'); syncTop(); }
 function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(snap()); restore(REDO.pop()); toast('Rehecho'); syncTop(); }
 
@@ -103,22 +106,22 @@ function select(o) { for (const m of SEL.ov) m.parent && m.parent.remove(m); SEL
 /* malla de alambre para ver los vértices (dónde se puede esculpir con detalle) */
 const WIRE = { on: false, ms: [] }, WM = new THREE.MeshBasicMaterial({ color: 0x24302a, wireframe: true, transparent: true, opacity: .35, depthWrite: false, fog: false });
 function wire(on) { WIRE.on = on; for (const m of WIRE.ms) m.parent && m.parent.remove(m); WIRE.ms = [];
-  if (on) for (const o of L) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
+  if (on) for (const o of ALL()) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
 let hullsOn = true;
-function hullsAll(on) { hullsOn = on; for (const o of L) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
+function hullsAll(on) { hullsOn = on; for (const o of ALL()) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
 
 /* ---------- pinceles ---------- */
-const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
+const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0', st: 'bola', scol: '#e05a50' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
 const saveUI = () => { try { localStorage.setItem('polvo-taller-ui', JSON.stringify(BR)); } catch (e) {} };
-const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura']];
+const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura'], ['shape', '➕', 'Formas'], ['erase', '❌', 'Borrar formas']];
 const RC = new THREE.Raycaster(); RC.layers.enableAll();
 const cv = g.renderer.domElement, NDC = new THREE.Vector2();
 function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
-  const ms = only || L.filter(o => o.isMesh && visibleChain(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
+  const ms = only || ALL().filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
 /* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
 const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
 const sculptTool = () => ['up', 'down', 'smooth', 'flat'].includes(BR.tool);
-const strokeTargets = o => { const b = sculptTool() ? baseOf(o) : o, t = twin(b); return [b, t && visibleChain(t) ? t : null].filter(Boolean); };
+const strokeTargets = o => { const b = sculptTool() ? baseOf(o) : o, t = twin(b); return [b, t && shown(t) ? t : null].filter(Boolean); };
 const ADJ = new WeakMap();
 function adj(G) { let a = ADJ.get(G); if (a) return a; const n = G.attributes.position.count, S = Array.from({ length: n }, () => new Set()), ix = G.index ? G.index.array : null, m = ix ? ix.length : n;
   for (let i = 0; i < m; i += 3) { const t = ix ? [ix[i], ix[i + 1], ix[i + 2]] : [i, i + 1, i + 2]; for (let k = 0; k < 3; k++) { S[t[k]].add(t[(k + 1) % 3]); S[t[k]].add(t[(k + 2) % 3]); } }
@@ -130,7 +133,7 @@ const _l = V(), _p = V();
 function brushApply(hit, dt) {
   const R = BR.r, pts = [hit.point.clone()];
   if (BR.sym) { const q = A.root.worldToLocal(hit.point.clone()); if (Math.abs(q.x) > R * .15 / .41) { q.x = -q.x; pts.push(A.root.localToWorld(q)); } }
-  let targets = BR.only ? (stroke && stroke.tg) || strokeTargets(hit.object) : L.filter(o => o.isMesh && visibleChain(o) && !(sculptTool() && baseOf(o) !== o));
+  let targets = BR.only ? (stroke && stroke.tg) || strokeTargets(hit.object) : ALL().filter(o => o.isMesh && shown(o) && !(sculptTool() && baseOf(o) !== o));
   const seen = new Set(), GM = CORE.geoMeshes(L), paint = BR.tool === 'paint' || BR.tool === 'unpaint', pcol = new THREE.Color(BR.col);
   for (const m of targets) { const G = m.geometry; if (seen.has(G)) continue; seen.add(G);
     m.updateMatrixWorld(true); const sc = m.matrixWorld.getMaxScaleOnAxis() || 1, Rl = R / sc, inv = m.matrixWorld.clone().invert(), lp = pts.map(p => p.clone().applyMatrix4(inv));
@@ -200,7 +203,7 @@ body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="alien">Alien</option><option disabled>Ciervo (pronto)</option></select>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option disabled>Ciervo (pronto)</option></select>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -214,23 +217,31 @@ UI.innerHTML = `
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
-$('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
+$('tlm').onchange = e => setView(e.target.value); $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
 
-function renderTools() { const t = BR.tool, brush = t !== 'pick';
+function renderTools() { const t = BR.tool, brush = isBrush();
   $('tlt').innerHTML = TOOLS.map(([k, i, n]) => `<button data-t="${k}" class="${t === k ? 'on' : ''}">${i} ${n}</button>`).join('') +
   `<div class="${brush ? '' : 'hide'}"><div class="lbl">Tamaño del pincel</div><input type="range" id="tbr" min="0.4" max="14" step="0.1" value="${BR.r}">
    <div class="lbl">Fuerza</div><input type="range" id="tbs" min="0.05" max="1" step="0.01" value="${BR.str}">
    <div class="${t === 'paint' ? '' : 'hide'}"><div class="lbl">Color de pintura</div><input type="color" id="tbc" value="${BR.col}"></div>
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="tby" ${BR.sym ? 'checked' : ''}> Simetría</label>
-   <label class="chk"><input type="checkbox" id="tbo" ${BR.only ? 'checked' : ''}> Solo esta pieza</label></div>`;
-  $('tlh').innerHTML = brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
+   <label class="chk"><input type="checkbox" id="tbo" ${BR.only ? 'checked' : ''}> Solo esta pieza</label></div>
+  <div class="${t === 'shape' ? '' : 'hide'}"><div class="lbl">Forma</div><div style="display:flex;flex-wrap:wrap;gap:3px">${Object.entries(CORE.SHAPES).map(([k, n]) => `<button data-s="${k}" class="${BR.st === k ? 'on' : ''}" style="padding:4px 6px">${n}</button>`).join('')}</div>
+   <div class="lbl">Tamaño</div><input type="range" id="tsr" min="0.4" max="14" step="0.1" value="${BR.r}">
+   <div class="lbl">Color</div><input type="color" id="tsc" value="${BR.scol}">
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="tsy" ${BR.sym ? 'checked' : ''}> Simetría</label></div>`;
+  $('tlh').innerHTML = t === 'shape' ? `<b>Formas:</b> toca el modelo donde quieras poner la forma: se pega a esa pieza y se mueve con ella. Luego puedes esculpirla con los pinceles, pintarla, moverla o estirarla. En la vista 🎒 Mochila se pegan a la mochila.` :
+    t === 'erase' ? `<b>Borrar formas:</b> toca una forma que hayas añadido para quitarla (se puede deshacer). Las piezas originales del modelo no se borran.` : brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
     `Toca una pieza para elegirla. Arrastra para girar · rueda o pellizco para acercar · Mayús o botón central para desplazar · F encuadra.`;
   $('tlt').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { BR.tool = b.dataset.t; saveUI(); renderTools(); });
+  $('tlt').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { BR.st = b.dataset.s; saveUI(); renderTools(); });
   const on = (id, f) => { const e = $(id); if (e) e.oninput = e.onchange = () => { f(e); saveUI(); }; };
-  on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); }
+  on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); on('tsr', e => BR.r = +e.value); on('tsc', e => BR.scol = e.value); on('tsy', e => BR.sym = e.checked); }
 function renderList() { const box = $('tll'), st = box.scrollTop;
-  box.innerHTML = L.map((o, i) => `<div data-i="${i}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + depth(o) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`).join('');
-  box.scrollTop = st; box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => select(L[+d.dataset.i])); }
+  const all = ALL(), adds = CORE.addList(A.root), row = o => `<div data-i="${all.indexOf(o)}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + (CORE.isAdd(o) ? 1 : depth(o)) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`;
+  box.innerHTML = (VIEW.k === 'acc' ? `<div style="opacity:.7;cursor:default">🎒 Accesorio: ${VIEW.acc.name}</div>` : '') + L.filter(inView).map(row).join('') +
+    (adds.some(inView) ? `<div style="opacity:.7;cursor:default;margin-top:4px">➕ Formas nuevas</div>` + adds.filter(inView).map(row).join('') : '');
+  box.scrollTop = st; box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => select(all[+d.dataset.i])); }
 const edited = o => { const E = o.userData.tlE; if (E && Object.keys(E).length) return true; const G = o.geometry; if (!G) return false; const S = G.userData.tls; if (S && S.sd && S.sd.some(v => v)) return true; const pc = G.attributes.pc; return !!(pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)); };
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 function pivotOf(o) { if (o.isMesh) { o.geometry.computeBoundingBox(); return o.geometry.boundingBox.getCenter(V()).toArray().map(v => +v.toFixed(3)); }
@@ -248,7 +259,7 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
   const E = o.userData.tlE || {}, p = E.p || [0, 0, 0], r = (E.r || [0, 0, 0]).map(v => Math.round(v * 180 / Math.PI)), su = E.su ?? 1, sa = E.sa || [1, 1, 1];
   const sl = (id, lab, min, max, st, v) => `<div class="row"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><output id="${id}o">${(+v).toFixed(st < 1 ? 2 : 0)}</output></div>`;
   const mesh = o.isMesh, hasHull = mesh && CORE.hullsOf(o).length;
-  box.innerHTML = `<h4>${nm(o)}</h4><div class="row" style="flex-wrap:wrap">${o.parent && o.parent !== A.root ? '<button data-p="up">⬆ Grupo</button>' : ''}<button data-p="frame">🎯 Encuadrar</button><button data-p="reset">↺ Restaurar</button></div>
+  box.innerHTML = `<h4>${nm(o)}</h4><div class="row" style="flex-wrap:wrap">${o.parent && o.parent !== A.root ? '<button data-p="up">⬆ Grupo</button>' : ''}<button data-p="frame">🎯 Encuadrar</button><button data-p="reset">↺ Restaurar</button>${CORE.isAdd(o) ? '<button data-p="del" class="warn">🗑 Borrar forma</button>' : ''}</div>
    ${mesh ? `<div class="lbl">Color</div><div class="row"><input type="color" id="tpc" value="${hex(o.material.color ? o.material.color.getHex() : 0)}" style="flex:1"><button data-p="cr" title="Color original">↺</button></div>` : ''}
    ${hasHull ? `<div class="lbl">Contorno</div><label class="chk"><input type="checkbox" id="tph" ${E.h === false ? '' : 'checked'}> Con contorno</label>${sl('tplw', 'Grosor', -.45, 1.5, .01, E.lw || 0)}` : ''}
    <div class="lbl">Mover</div>${sl('tpx', '↔ X', -15, 15, .05, p[0])}${sl('tpy', '↕ Y', -15, 15, .05, p[1])}${sl('tpz', '⤢ Z', -15, 15, .05, p[2])}
@@ -263,7 +274,7 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
   const ph = $('tph'); if (ph) ph.onchange = () => { editE(o, E2 => { E2.h = ph.checked ? undefined : false; }); editUndo = false; };
   const pc = $('tpc'); if (pc) { pc.addEventListener('input', () => editE(o, E2 => { E2.c = parseInt(pc.value.slice(1), 16); })); pc.addEventListener('change', () => { editUndo = false; }); }
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const a = b.dataset.p;
-    if (a === 'up') select(o.parent); else if (a === 'frame') frameSel();
+    if (a === 'up') select(o.parent); else if (a === 'frame') frameSel(); else if (a === 'del') delShape(o);
     else if (a === 'cr') { editE(o, E2 => { delete E2.c; }); editUndo = false; renderPart(); }
     else if (a === 'reset') { pushUndo(); CORE.applyE(o, {}); delete o.userData.tlE; if (o.isMesh) { const G = o.geometry, S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } if (G.attributes.pc) { G.attributes.pc.array.fill(0); G.attributes.pc.needsUpdate = true; } }
       if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderPart(); renderList(); toast('Pieza restaurada'); } }); }
@@ -278,17 +289,44 @@ function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<b
 function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
 UI.querySelector('.top').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'undo') undo(); else if (a === 'redo') redo();
-  else if (a === 'exp') { DATA.m[MODEL] = CORE.serialize(L); const bl = new Blob([JSON.stringify(DATA)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = 'polvo-taller.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('Archivo descargado'); }
+  else if (a === 'exp') { DATA.m[MODEL] = CORE.serialize(L, A.root); const bl = new Blob([JSON.stringify(DATA)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = 'polvo-taller.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('Archivo descargado'); }
   else if (a === 'imp') $('tlf').click();
   else if (a === 'wipe') { if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('warn'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; }, 3000); return; }
     pushUndo(); clearAll(); if (!hullsOn) hullsAll(false); save(); renderPart(); renderList(); delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; toast('Modelo como el original (se puede deshacer)'); }
   else if (a === 'exit') { location.href = location.pathname; }
   else if (a === 'tfold') UI.classList.toggle('tfold'); else if (a === 'pfold') UI.classList.toggle('pfold'); });
-$('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL]); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
+$('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL], A.root); applyView(); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
+
+/* ---------- formas nuevas ---------- */
+/* de qué pieza se cuelga: el grupo que se mueve con esa pieza (cabeza, mochila, tapa, zapatilla, cuerpo…) */
+function holderOf(o) { if (VIEW.k === 'acc') return VIEW.acc.holder(); if (CORE.isAdd(o)) return o.parent; let p = o.isMesh ? o.parent : o; return p || A.root; }
+function placeShape(par, wp, wn, r) { par.updateMatrixWorld(true); const inv = par.matrixWorld.clone().invert(), sc = par.matrixWorld.getMaxScaleOnAxis() || 1, rl = r / sc,
+    lp = wp.clone().applyMatrix4(inv), ln = wn.clone().transformDirection(inv).normalize(); lp.addScaledVector(ln, -rl * .35);
+  const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ln), sp = { id: CORE.nextShapeId(), t: BR.st, r: +rl.toFixed(3), c: parseInt(BR.scol.slice(1), 16), p: lp.toArray().map(v => +v.toFixed(3)), q: q.toArray().map(v => +v.toFixed(4)) };
+  return CORE.makeShape(sp, par); }
+function addShapeAt(h) { pushUndo(); const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0), par = holderOf(h.object), m = placeShape(par, h.point, n, BR.r);
+  if (BR.sym) { const q = A.root.worldToLocal(h.point.clone()); if (Math.abs(q.x) > .5) { q.x = -q.x; const wp = A.root.localToWorld(q), ln = n.clone().transformDirection(A.root.matrixWorld.clone().invert()); ln.x = -ln.x; const wn = ln.transformDirection(A.root.matrixWorld);
+    const tp = VIEW.k === 'acc' ? par : (twin(par) || par); placeShape(tp, wp, wn, BR.r); } }
+  applyView(); if (WIRE.on) wire(true); if (!hullsOn) hullsAll(false); select(m); save(); toast('Forma añadida: esculpe, pinta o muévela'); }
+function delShape(m) { pushUndo(); if (SEL.o === m || (SEL.o && CORE.isAdd(SEL.o) && !SEL.o.parent)) select(null); CORE.removeShape(m); if (SEL.o && !visibleChain(SEL.o)) select(null); if (WIRE.on) wire(true); renderList(); renderPart(); save(); toast('Forma borrada (se puede deshacer)'); }
+
+/* ---------- accesorios: lo que el personaje lleva puesto se puede trabajar suelto ----------
+   la mochila (bolsa, tapa, boca y correas) se ve sola para esculpirla, pintarla o añadirle formas; lo que se hace se guarda con el alien
+   y se ve puesto, enganchado en su sitio. "Alien sin accesorios" enseña el cuerpo sin la mochila */
+const ACC = [{ id: 'mochila', name: 'Mochila', roots: () => [A.pack, ...A.UB.children.filter(o => o.isMesh && o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === g.C.red)], holder: () => A.pack }];
+const VIEW = { k: 'full', acc: null };
+const inAcc = (o, acc) => { const R = acc.roots(); for (let p = o; p && p !== A.root; p = p.parent) if (R.includes(p)) return true; return false; };
+const inView = o => VIEW.k === 'full' ? true : VIEW.k === 'bare' ? !ACC.some(a => inAcc(o, a)) : inAcc(o, VIEW.acc);
+const HIDEL = 7;
+function applyView() { for (const o of ALL()) { if (!o.isMesh) continue; const on = inView(o); o.traverse(c => { if (c === o || CORE.isHull(c) || c.userData.tlOv) { c.layers.set(on ? g.L_ALIEN : HIDEL); /* lo escondido tampoco hace sombra */ if (c.userData.tlCS == null) c.userData.tlCS = c.castShadow; c.castShadow = on ? c.userData.tlCS : false; } }); } }
+function setView(v) { VIEW.k = v === 'full' || v === 'bare' ? v : 'acc'; VIEW.acc = VIEW.k === 'acc' ? ACC.find(a => a.id === v.slice(4)) : null; applyView();
+  if (SEL.o && !inView(SEL.o)) select(null); if (VIEW.k === 'acc') { setAnim('idle'); select(null); const R = VIEW.acc.roots(), b = new THREE.Box3(); for (const o of R) b.union(new THREE.Box3().setFromObject(o, true)); const c = b.getCenter(V()); OR.follow = false; OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: b.getSize(V()).length() * 1.7, yaw: frontYaw() + Math.PI * .8, pitch: .25 }; }
+  else { OR.follow = true; OR.t = { tx: P.x, ty: (A.ry ?? 0) + 18, tz: P.y, dist: 105 }; }
+  renderList(); renderPart(); syncBottom(); toast(VIEW.k === 'acc' ? `🎒 ${VIEW.acc.name} sola: lo que hagas se queda puesto en el alien` : VIEW.k === 'bare' ? 'Alien sin accesorios' : 'Alien completo'); }
 
 /* ---------- ratón y dedos ---------- */
 const PTR = new Map(); let gest = null, stroke = null, hover = null;
-const isBrush = () => BR.tool !== 'pick';
+const isBrush = () => !['pick', 'shape', 'erase'].includes(BR.tool);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); e.stopImmediatePropagation(); OR.dist *= Math.exp(e.deltaY * .0012); OR.t = null; }, { capture: true, passive: false });
 cv.addEventListener('pointerdown', ev => { ev.stopImmediatePropagation(); ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -307,7 +345,9 @@ const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.g
 cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove(ev); }, { capture: true });
 const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
   if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
-  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); select(h ? h.object : null); } };
+  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); select(h ? h.object : null); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'erase') { const h = pick(ev.clientX, ev.clientY); if (h && CORE.isAdd(h.object)) delShape(h.object); else if (h) toast('Esa pieza es del modelo: solo se borran las formas añadidas'); } };
 cv.addEventListener('pointerup', ev => { ev.stopImmediatePropagation(); onUp(ev); }, { capture: true });
 cv.addEventListener('pointercancel', ev => { ev.stopImmediatePropagation(); PTR.delete(ev.pointerId); stroke = null; gest = null; }, { capture: true });
 cv.addEventListener('pointerleave', () => { hover = null; });
@@ -317,7 +357,7 @@ addEventListener('keydown', e => { if (e.target && /INPUT|SELECT|TEXTAREA/.test(
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (mod && k === 'y') { e.preventDefault(); redo(); return; }
   if (k === '[' || k === ']') { BR.r = Math.max(.4, Math.min(14, BR.r * (k === ']' ? 1.15 : 1 / 1.15))); saveUI(); renderTools(); return; }
   if (k === 'f') frameSel(); else if (k === 'escape') select(null); else if (k === ' ') { e.preventDefault(); LAB.paused = !LAB.paused; syncBottom(); }
-  else if (/^[1-7]$/.test(k)) { BR.tool = TOOLS[+k - 1][0]; saveUI(); renderTools(); } }, true);
+  else if (/^[1-9]$/.test(k)) { BR.tool = TOOLS[+k - 1][0]; saveUI(); renderTools(); } }, true);
 addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) e.stopImmediatePropagation(); }, true);
 
 /* ---------- cada fotograma ---------- */
@@ -325,9 +365,9 @@ let lastT = performance.now();
 function tick(dt, rdt) { animTick(); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
 /* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
 window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
-  const pt = stroke || (isBrush() && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
-  if (h && isBrush()) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(BR.r); RING.visible = true;
-    RING.material.color.set(BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
+  const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
+  if (h && (isBrush() || BR.tool === 'shape')) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(BR.r); RING.visible = true;
+    RING.material.color.set(BR.tool === 'shape' ? BR.scol : BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
   if (stroke && h) brushApply(h, dt); };
 
 /* ---------- arranque ---------- */
@@ -335,4 +375,4 @@ renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
 /* los lados (izq./der.) se miden con el modelo ya colocado: se vuelven a nombrar al poco de empezar */
 setTimeout(() => { NAME.clear(); nameParts(); renderList(); renderPart(); }, 700); view('front'); OR.yaw = OR.t.yaw; OR.pitch = OR.t.pitch; OR.t = null;
 stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded ? 'Cambios cargados ✓' : 'Sin cambios todavía');
-window.__taller = { nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+window.__taller = { setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

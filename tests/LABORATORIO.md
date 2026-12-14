@@ -290,3 +290,18 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
 - El modelo del alien no cambia: el juego solo gana el menú nuevo y dos enganches por fotograma, que no hacen nada si no hay cambios del Taller.
 - Límite conocido: los discos de los ojos tienen poco detalle por dentro; si se infla mucho la piel justo debajo, el centro del ojo puede quedar tapado.
 - Si cambia el código del modelo, lo guardado en el Taller no se aplica y avisa (se puede exportar antes).
+
+## v139: Taller: formas nuevas y accesorios por separado
+
+- **➕ Formas:** elige bola, caja, cilindro, cono o cápsula, el tamaño y el color, y toca el modelo. La forma se pega a la pieza que tocas y se mueve con ella: cabeza, mochila, tapa, zapatilla o cuerpo.
+  - Tiene contorno y vértices de sobra para esculpirla con inflar, hundir y suavizar, pintarla, cambiarle el color, moverla, girarla y estirarla.
+  - Con simetría sale otra igual en el otro lado.
+  - Se guarda, se deshace y se exporta como lo demás.
+  - En brazos y piernas no sigue la flexión: queda colgada del cuerpo.
+- **❌ Borrar formas:** tocar una forma añadida la quita; también hay un botón 🗑 en su panel. Se puede deshacer. Las piezas originales del modelo no se borran.
+- **Accesorios** (selector de arriba):
+  - **Alien**: completo.
+  - **Alien sin accesorios**: sin mochila ni correas, y sin su sombra.
+  - **🎒 Mochila (accesorio)**: la mochila sola, con tapa, boca y correas, para trabajarla aparte. Lo que hagas, incluidas las formas, que aquí se pegan a la mochila, queda enganchado: al volver a "Alien" y en el juego la lleva puesta.
+- La lista de piezas solo enseña lo de la vista elegida, y aparte "➕ Formas nuevas".
+- Teclas 1–9 para las herramientas.
