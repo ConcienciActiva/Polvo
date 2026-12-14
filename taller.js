@@ -9,6 +9,7 @@
 //   - Deshacer/rehacer, guardado automático, exportar/importar, "Usar en el juego"
 // ============================================================
 const CORE = await import('./taller-core.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
+const NUBE = await import('./nube.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
 const g = window.__game, THREE = g.THREE, P = g.P, A = g.AL, cam = g.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* ---------- el juego en modo taller: sin historia, sin ciervos, sin mundo ---------- */
@@ -81,8 +82,9 @@ const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) ret
 /* ---------- guardar ---------- */
 const store = () => { try { return JSON.parse(localStorage.getItem(CORE.KEY) || 'null') || { v: 1, on: true, m: {} }; } catch (e) { return { v: 1, on: true, m: {} }; } };
 let DATA = store(); DATA.m = DATA.m || {}; if (DATA.on == null) DATA.on = true;
-let saveT = 0;
-function save() { clearTimeout(saveT); stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } }, 350); }
+let saveT = 0, ESP = null; /* ESP: espacio compartido abierto (lo hecho va al espacio, en vivo, y no a tu taller) */
+function save() { clearTimeout(saveT); if (ESP) { stat('👥 Enviando…'); saveT = setTimeout(() => { saveT = 0; espEnviar(); }, 500); return; }
+  stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } subirMio(); }, 350); }
 CORE.installHooks();
 A.root.updateMatrixWorld(true); const nFollow = CORE.autoFollow(L);
 const loaded = CORE.load(L, DATA.m[MODEL], A.root);
@@ -195,6 +197,12 @@ body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.
 #tl .help{position:absolute;left:150px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
 #tl .hide{display:none!important}#tl i.tx,#tl i.sx{font-style:normal}#tl i.sx{display:none}
 #tl .fold{display:none}
+#tl .cloud{position:absolute;left:50%;transform:translateX(-50%);top:62px;width:360px;max-width:calc(100% - 20px);max-height:calc(100% - 140px);overflow:auto;padding:12px;z-index:3}
+#tl .cloud h3{margin:0 0 6px;font-size:16px}#tl .cloud p{margin:4px 0;font-size:12px;opacity:.85}
+#tl .cloud input[type=text],#tl .cloud input[type=password]{width:100%;box-sizing:border-box;font:inherit;border:0;border-radius:9px;padding:7px 9px;margin:3px 0;background:rgba(255,255,255,.92);color:#222}
+#tl .cloud .pf{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0}#tl .cloud .pf b{font-size:14px}#tl .cloud .pf .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+#tl .cloud .hv{font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
+#tl .viewing{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(40,70,120,.92);z-index:2}
 @media (max-width:820px),(max-height:520px){#tl{font-size:12px}#tl .tools{width:112px;top:56px}#tl .side{width:210px;top:56px;bottom:56px}#tl .bot{left:126px;right:226px}#tl .help{display:none}#tl .fold{display:inline-block}
  #tl i.tx{display:none}#tl i.sx{display:inline}#tl .top{flex-wrap:nowrap;gap:4px;padding:4px 6px}#tl .top .st{display:none}#tl button{padding:5px 7px}#tl .bot{gap:3px;padding:4px}
  #tl.pfold .side{display:none}#tl.pfold .bot{right:10px}#tl.tfold .tools{display:none}#tl.tfold .bot{left:10px}}
@@ -207,12 +215,14 @@ UI.innerHTML = `
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
+ <button data-a="cloud" title="Equipo: subir tu trabajo y ver el de los demás">☁<i class="tx"> Equipo</i></button>
  <button class="fold" data-a="tfold">🧰</button><button class="fold" data-a="pfold">📋</button>
  <span class="st" id="tlst"></span><button data-a="exit">← Salir</button></div>
 <div class="pn tools" id="tlt"></div>
 <div class="pn help" id="tlh"></div>
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
+<div class="pn cloud hide" id="tlc"></div><div class="pn viewing hide" id="tlv"></div>
 <div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
@@ -293,9 +303,85 @@ UI.querySelector('.top').addEventListener('click', e => { const b = e.target.clo
   else if (a === 'imp') $('tlf').click();
   else if (a === 'wipe') { if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('warn'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; }, 3000); return; }
     pushUndo(); clearAll(); if (!hullsOn) hullsAll(false); save(); renderPart(); renderList(); delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; toast('Modelo como el original (se puede deshacer)'); }
+  else if (a === 'cloud') { const c = $('tlc'); c.classList.toggle('hide'); if (!c.classList.contains('hide')) { c.innerHTML = '<p>Cargando…</p>'; renderCloud(); } }
   else if (a === 'exit') { location.href = location.pathname; }
   else if (a === 'tfold') UI.classList.toggle('tfold'); else if (a === 'pfold') UI.classList.toggle('pfold'); });
 $('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL], A.root); applyView(); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
+
+/* ---------- equipo: tu taller va con tu cuenta; los espacios compartidos se editan en vivo entre los que están dentro ----------
+   - Mi taller: lo de siempre (se ve en tu juego si "Usar en el juego"); además se guarda en tu cuenta y se recupera en otro aparato.
+   - Espacio: lo que cualquiera cambia llega a los demás al momento (pieza a pieza: si tú tocas la mochila y él la cabeza, se juntan).
+     No toca tu taller ni tu juego hasta que pulsas "Llevar a mi taller". */
+function applyData(D) { clearAll(); const r = CORE.load(L, D && D.m && D.m[MODEL], A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); if (!hullsOn) hullsAll(false); renderPart(); renderList(); return r; }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let mioT = 0; function subirMio() { const c = NUBE.cuenta(); if (!c || ESP) return; clearTimeout(mioT); mioT = setTimeout(() => NUBE.guardarMio('taller', DATA).catch(() => {}), 4000); }
+/* al abrir: si este aparato no tiene nada del Taller pero tu cuenta sí, se trae */
+if (NUBE.cuenta() && !localStorage.getItem(CORE.KEY)) NUBE.mio('taller').then(r => { if (r && r.data && r.data.m && !ESP && !localStorage.getItem(CORE.KEY)) { DATA = r.data; if (DATA.on == null) DATA.on = true; localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); applyData(DATA); $('tlon').checked = !!DATA.on; toast('Tu taller, traído de tu cuenta'); } }).catch(() => {});
+
+/* en vivo por parches: solo se manda lo que cambió, pieza a pieza ({o,g}: piezas, {a}: formas por id). El servidor los junta.
+   ESP.base = cómo está el espacio en el servidor (lo último sabido). Lo tuyo sin mandar manda sobre lo que llega hasta que se envía. */
+const ser = () => CORE.serialize(L, A.root), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), cl = x => JSON.parse(JSON.stringify(x == null ? null : x));
+function diff(B, C) { B = B || {}; C = C || {}; const P = {}; let any = false;
+  for (const f of ['o', 'g']) { const b = B[f] || {}, c = C[f] || {}; for (const k of new Set([...Object.keys(b), ...Object.keys(c)])) if (!eq(b[k], c[k])) { (P[f] = P[f] || {})[k] = c[k] === undefined ? null : c[k]; any = true; } }
+  const by = x => Object.fromEntries((x || []).map(s => [s.id, s])), ba = by(B.a), ca = by(C.a);
+  for (const k of new Set([...Object.keys(ba), ...Object.keys(ca)])) if (!eq(ba[k], ca[k])) { (P.a = P.a || {})[k] = ca[k] === undefined ? null : ca[k]; any = true; }
+  if (C.n != null && C.n !== B.n) { P.n = C.n; any = true; } return any ? P : null; }
+function aplicar(M, P) { M = cl(M) || {}; for (const f of ['o', 'g']) { M[f] = M[f] || {}; for (const [k, v] of Object.entries(P[f] || {})) { if (v === null) delete M[f][k]; else M[f][k] = v; } }
+  if (P.a) { const by = Object.fromEntries((M.a || []).map(x => [x.id, x])); for (const [k, v] of Object.entries(P.a)) { if (v === null) delete by[k]; else by[k] = v; } M.a = Object.values(by); }
+  if (P.n != null) M.n = P.n; return M; }
+function espEnviar() { if (!ESP || !ESP.base) return; const P = diff(ESP.base, ser()); if (P) { ESP.canal.enviar(P); ESP.base = aplicar(ESP.base, P); } stat('👥 En vivo ✓'); }
+function espLlega(P, autor) { if (!ESP || !ESP.base || !P) return; if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
+  const cur = ser(), mine = diff(ESP.base, cur) || {}; ESP.base = aplicar(ESP.base, P);
+  const Q = cl(P); for (const f of ['o', 'g', 'a']) if (Q[f] && mine[f]) for (const k of Object.keys(mine[f])) delete Q[f][k];
+  const next = aplicar(cur, Q); if (!eq(next, cur)) applyData({ m: { [MODEL]: next } });
+  if (diff(ESP.base, ser()) && !saveT) save();
+  if (autor) toast(`✏️ ${autor} ha cambiado algo`); }
+setInterval(() => { if (ESP && ESP.cola.length && !stroke) { const q = ESP.cola.splice(0); for (const [p, a] of q) espLlega(p, a); } }, 250);
+function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); clearTimeout(saveT); saveT = 0;
+  if (!enEsp) { DATA.m[MODEL] = ser(); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); } catch (err) {} }
+  UNDO.length = 0; REDO.length = 0; syncTop();
+  ESP = { id: e.id, nombre: e.nombre, invit: e.invit, base: null, gente: [], estado: 'conectando', cola: [] };
+  /* al (re)conectar llega el espacio entero: si tenías algo sin mandar, se manda encima */
+  ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = d && d.m && d.m[MODEL] || { n: L.length, o: {}, g: {}, a: [] }, mine = ESP.base ? diff(ESP.base, ser()) : null;
+      ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
+    patch: espLlega,
+    gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
+  marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: lo que hagáis se ve en vivo`); }
+function cerrarEspacio(sinCargar) { if (!ESP) return; clearTimeout(saveT); saveT = 0; espEnviar(); ESP.canal.cerrar(); ESP = null; UNDO.length = 0; REDO.length = 0; syncTop();
+  if (!sinCargar) { DATA = store(); DATA.m = DATA.m || {}; applyData(DATA); stat('🏠 Tu taller'); } marca(); renderCloud(); }
+function marca() { const b = UI.querySelector('[data-a=cloud]'); if (b) b.innerHTML = ESP ? `👥<i class="tx"> ${esc(ESP.nombre)}</i>` : `☁<i class="tx"> Equipo</i>`;
+  const v = $('tlv'); if (ESP) { v.classList.remove('hide'); v.innerHTML = `<span>👥 <b>${esc(ESP.nombre)}</b> · ${ESP.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(ESP.estado)} · ${ESP.gente.length ? 'Dentro: ' + ESP.gente.map(esc).join(', ') : ''}</span><button data-e="mio">🏠 Volver a mi taller</button>`; v.querySelector('[data-e=mio]').onclick = () => { cerrarEspacio(); toast('De vuelta en tu taller'); }; }
+  else v.classList.add('hide'); }
+let HIST = null;
+async function renderCloud(msg) { const box = $('tlc'); if (box.classList.contains('hide')) return; const c = NUBE.cuenta();
+  if (!c) { box.innerHTML = `<h3>☁ Equipo</h3><p>Para trabajar con otros entra con tu cuenta desde el menú principal (👤).</p><div class="r"><button id="tcx">Cerrar</button></div>`; $('tcx').onclick = () => box.classList.add('hide'); return; }
+  let E = []; try { E = (await NUBE.yo()).espacios || []; } catch (e) { box.innerHTML = `<h3>☁ Equipo</h3><p>⚠ ${esc(e.message)}</p><div class="r"><button id="tcx">Cerrar</button></div>`; $('tcx').onclick = () => box.classList.add('hide'); return; }
+  const H = ESP && HIST === ESP.id ? await NUBE.historial(ESP.id).catch(() => []) : null;
+  box.innerHTML = `<h3>☁ Equipo</h3><p>Eres <b>${esc(c.nick)}</b>. Ahora trabajas en: <b>${ESP ? '👥 ' + esc(ESP.nombre) : '🏠 tu taller'}</b></p>
+   ${ESP ? `<div class="pf"><b>👥 ${esc(ESP.nombre)}</b><p>Invita a alguien del equipo dándole este código:</p><div style="font:700 18px ui-monospace,Menlo,monospace;letter-spacing:2px;user-select:all;-webkit-user-select:all">${esc(ESP.invit || '')}</div>
+     <div class="r"><button id="tcm" class="on">✔ Llevar a mi taller</button><button id="tch">🕘 Historial</button><button id="tcv">📌 Guardar versión</button><button id="tcq">🏠 Volver a mi taller</button></div>
+     ${H ? (H.length ? H.map(h => `<div class="hv"><span>${NUBE.hace(h.ts)} · ${esc(h.autor)}${h.nota ? ' · ' + esc(h.nota) : ''}</span><button data-n="${h.n}">↺ Usar</button></div>`).join('') : '<p>Sin versiones todavía</p>') : ''}</div>` : ''}
+   <div class="pf"><b>Espacios compartidos</b><p>Lo que hagáis dentro se ve en vivo solo entre vosotros. A tu juego no llega hasta que pulses "Llevar a mi taller".</p>
+     ${E.map(e => `<div class="hv"><span>${ESP && ESP.id === e.id ? '🟢 ' : ''}${esc(e.nombre)} · ${e.n} ${e.n === 1 ? 'persona' : 'personas'}</span>${ESP && ESP.id === e.id ? '' : `<button data-esp="${e.id}">Entrar</button>`}</div>`).join('') || '<p>Todavía no estás en ningún espacio.</p>'}
+     <input type="text" id="tcj" placeholder="Código de invitación (XXXX-XXXX)" maxlength="12"><div class="r"><button id="tcjb">🔑 Unirme</button></div>
+     ${NUBE.esEquipo(c) ? `<input type="text" id="tcn" placeholder="Nombre del espacio nuevo" maxlength="40"><div class="r"><button id="tcnb">➕ Crear espacio</button></div>` : ''}</div>
+   <p id="tcmsg">${esc(msg || '')}</p><div class="r"><button id="tcx">Cerrar</button></div>`;
+  const q = id => box.querySelector('#' + id), say = t => { q('tcmsg').textContent = t; };
+  q('tcx').onclick = () => box.classList.add('hide');
+  box.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
+  box.querySelectorAll('[data-esp]').forEach(b => b.onclick = () => { const e = E.find(x => x.id === b.dataset.esp); if (e) abrirEspacio(e); });
+  q('tcjb').onclick = async () => { try { const e = await NUBE.unirse(q('tcj').value); abrirEspacio(Object.assign({}, e, { invit: q('tcj').value.toUpperCase() })); } catch (e) { say('⚠ ' + e.message); } };
+  if (q('tcnb')) q('tcnb').onclick = async () => { const n = q('tcn').value.trim(); if (!n) return say('Ponle un nombre'); try { const e = await NUBE.crearEspacio(n); abrirEspacio(e); } catch (e) { say('⚠ ' + e.message); } };
+  if (ESP) {
+    q('tcq').onclick = () => { cerrarEspacio(); toast('De vuelta en tu taller'); };
+    q('tch').onclick = () => { HIST = HIST === ESP.id ? null : ESP.id; renderCloud(); };
+    q('tcv').onclick = async () => { espEnviar(); try { await NUBE.guardarVersion(ESP.id, ''); toast('📌 Versión guardada'); if (HIST) renderCloud(); } catch (e) { say('⚠ ' + e.message); } };
+    q('tcm').onclick = () => { const b = q('tcm'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Seguro? Cambia tu taller'; b.classList.add('warn'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✔ Llevar a mi taller'; b.classList.remove('warn'); } }, 3000); return; }
+      const mine = store(); mine.m = mine.m || {}; localStorage.setItem('polvo-taller-antes', JSON.stringify(mine)); mine.m[MODEL] = ser(); if (mine.on == null) mine.on = true; mine.v = 1; localStorage.setItem(CORE.KEY, JSON.stringify(mine)); DATA = mine;
+      NUBE.guardarMio('taller', mine).catch(() => {}); toast('✔ Copiado a tu taller (lo anterior quedó guardado aparte)'); renderCloud(); };
+    box.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { try { const v = await NUBE.version(ESP.id, +b.dataset.n); pushUndo(); applyData(v.data); save(); toast('↺ Versión recuperada (se puede deshacer)'); } catch (e) { say('⚠ ' + e.message); } });
+  }
+}
 
 /* ---------- formas nuevas ---------- */
 /* de qué pieza se cuelga: el grupo que se mueve con esa pieza (cabeza, mochila, tapa, zapatilla, cuerpo…) */
@@ -375,4 +461,4 @@ renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
 /* los lados (izq./der.) se miden con el modelo ya colocado: se vuelven a nombrar al poco de empezar */
 setTimeout(() => { NAME.clear(); nameParts(); renderList(); renderPart(); }, 700); view('front'); OR.yaw = OR.t.yaw; OR.pitch = OR.t.pitch; OR.t = null;
 stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded ? 'Cambios cargados ✓' : 'Sin cambios todavía');
-window.__taller = { setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+window.__taller = { NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

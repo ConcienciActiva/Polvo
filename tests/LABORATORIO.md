@@ -315,3 +315,37 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - bajan por delante y rodean la axila;
   - vuelven por la espalda hasta los dos bultos de las esquinas de abajo, donde quedan cosidas.
 - El modelo sigue teniendo las mismas piezas, así que lo guardado en el Taller se sigue aplicando.
+
+## v142: Cuentas, niveles y espacios compartidos en vivo
+
+- **Cuentas sin correo:** al abrir el juego aparece:
+  - **Crear cuenta:** pide un apodo y da un **código de recuperación** (XXXX-XXXX-XXXX).
+  - **Ya tengo un código:** sirve para entrar en otro aparato.
+  - **Jugar sin cuenta:** todo se queda solo en ese aparato.
+- **👤 Mi cuenta** (en el menú):
+  - apodo y nivel, y ver o copiar el código;
+  - cerrar sesión, con aviso;
+  - el **admin** ve "Cuentas y niveles" y cambia el nivel de cada uno.
+- **Niveles:**
+  - **Jugador:** solo juega.
+  - **Equipo:** además Laboratorio y Taller.
+  - **Admin:** además gestiona los niveles.
+  - Abrir ?lab o ?taller sin ser del equipo te devuelve al inicio.
+- **Partida en la nube:** se sube sola cada 20 s y al salir. En otro aparato, al entrar con el código, se recupera la más nueva. "Nueva partida" no se deshace por culpa de la copia vieja de la nube.
+- **Taller:**
+  - Tu taller se guarda también en tu cuenta.
+  - **☁ Equipo → Espacios compartidos:** crear un espacio da un código de invitación, y con ese código se entra.
+  - Dentro, lo que cada uno cambia llega a los demás **en vivo**, pieza a pieza: si dos tocan piezas distintas a la vez, se juntan las dos cosas.
+  - Arriba se ve quién está dentro.
+  - **📌 Guardar versión** y **🕘 Historial:** se guarda una versión cada 5 minutos o a mano, y cualquiera se puede recuperar.
+  - **✔ Llevar a mi taller** copia el modelo del espacio a lo tuyo; lo anterior queda guardado aparte.
+  - **🏠 Volver a mi taller.**
+  - Nada del espacio llega al juego ni a otros hasta que lo llevas a tu taller.
+- **Servidor:** Cloudflare Worker "polvo-nube" con Durable Object y SQLite, del plan gratis. El código está en la carpeta polvo-nube, con su propio git local.
+- **Probado con dos cuentas a la vez:**
+  - crear, entrar con código y recuperar la partida;
+  - niveles y panel de admin;
+  - espacio en vivo, cambios cruzados y cambios simultáneos sin perder ninguno;
+  - llevar a mi taller y volver;
+  - bloqueo del Taller a jugadores.
+  - Al terminar se borraron todas las cuentas y espacios de prueba.

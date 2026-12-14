@@ -162,7 +162,10 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 #title button{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:16px;padding:12px 16px;cursor:pointer;background:#fff3;color:#fff;backdrop-filter:blur(4px);transition:transform .15s,background .15s}
 #title button:hover{transform:translateY(-2px);background:#fff4}#title button.pri{background:#ffe2a8;color:#3b2c4f}#title button.warn{background:#d9605a}
 .info{font-size:13px;opacity:.8;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.set,.labc{display:none;flex-direction:column;gap:8px}#title.sets .set,#title.labs .labc{display:flex}#title.sets .mm,#title.labs .mm{display:none!important}
+.set,.labc,.acc,.cta{display:none;flex-direction:column;gap:8px}#title.sets .set,#title.labs .labc,#title.accs .acc,#title.ctas .cta{display:flex}#title.sets .mm,#title.labs .mm,#title.accs .mm,#title.ctas .mm{display:none!important}
+#title .acc p,#title .cta p{margin:0;font-size:13px;line-height:1.35;opacity:.88;text-align:center}#title input.tin{font:500 17px Fredoka,system-ui,sans-serif;border:0;border-radius:14px;padding:11px 14px;background:#fffe;color:#3b2c4f;text-align:center;outline:0}
+#title .code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#0005;border-radius:12px;padding:10px;text-align:center;user-select:all;-webkit-user-select:all}#title .err{color:#ffd0c8;font-size:13px;text-align:center;min-height:1em}
+#title .adm{max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:5px;background:#0003;border-radius:12px;padding:6px}#title .adm div{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:14px}#title .adm select{font:500 14px Fredoka,system-ui;border-radius:9px;border:0;padding:4px}
 .ver{position:absolute;bottom:10px;right:14px;font-size:12px;opacity:.6}
 html:has(#title),body:has(#title){touch-action:pan-y}
 .s-menu{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -187,7 +190,8 @@ html:has(#title),body:has(#title){touch-action:pan-y}
 <section class="s-menu"><div class="dust"></div><div class="hill"></div>
  <div class="ttl">Polvo de <br>otro cielo</div><div class="sub">un pequeño viajero en un mundo que siguió sin nosotros</div>
  <div class="mbox"><div class="mm" style="display:contents"><div class="info" id="tinfo"></div>
- <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab">🧪 Laboratorio</button><button id="tset">⚙ Ajustes</button></div>
+ <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab" style="display:none">🧪 Laboratorio</button><button id="tcta">👤 Entrar</button><button id="tset">⚙ Ajustes</button></div>
+ <div class="acc" id="tacc"></div><div class="cta" id="tctab"></div>
  <div class="labc"><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlabb">← Volver</button></div>
  <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
 <section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div><div class="rotq"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="none" stroke="#ffe2a8" stroke-width="3"/><circle cx="30" cy="48" r="2" fill="#ffe2a8"/></svg>Gira el teléfono para entrar</div></section>
@@ -209,7 +213,7 @@ window.__tload=()=>{TT.ready=true;};
 const q=new URLSearchParams(location.search);
 if(q.has('taller'))TT.load(['Abriendo el taller','Encendiendo los focos','Poniendo al modelo en su sitio','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
-else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
+else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.classList.add('menu');}});
 })();</script>
 <div id="wrap"><div id="game">
   <canvas id="c" aria-label="Diorama 3D: un claro con ruinas, postes de luz y una nave estrellada"></canvas>
@@ -217,7 +221,7 @@ else TT.boot(()=>{if(T.className==='boot')T.className='menu';});
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v140</div>
+  <div id="verv">v142</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2467,6 +2471,8 @@ function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop()
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
 window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
+ /* laboratorio y taller solo para cuentas del equipo */
+ if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
  if(q.has('taller'))import('./taller.js?v='+v);
  else{if(q.has('lab'))import('./lab.js?v='+v);
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
@@ -2615,13 +2621,16 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 /* al abrir: si hay partida guardada, elegir Continuar o Nueva partida */
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
-function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);}catch(e){}location.reload();}
+function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);localStorage.setItem('polvo-save-reset',String(Date.now()));}catch(e){}location.reload();}
 function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
   const enter=()=>TT.open(()=>startClose()),go=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');
+  /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
+  let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
   if(lab||go){TT.afterLoad=enter;return;}
-  const d=saveInfo();
-  if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;}
-  else{$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
+  let d=saveInfo();
+  /* resumen de la partida guardada (se repite si llega una más nueva de la nube) */
+  const info=()=>{d=saveInfo();if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;$('tcont').style.display='';$('tnew').textContent='Nueva partida';$('tnew').classList.remove('pri');}
+    else{$('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}};info();infoF=info;
   /* en móvil: pantalla completa y giro a horizontal automático (donde el navegador lo permite; si no, queda el aviso de girar) */
   const land=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;Promise.resolve(f&&f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');};sl();
