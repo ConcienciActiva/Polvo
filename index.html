@@ -170,7 +170,7 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 .tip{margin-top:26px;max-width:min(420px,84vw);text-align:center;font-size:14px;line-height:1.4;color:var(--cream);background:rgba(255,247,234,.08);border:1.5px solid rgba(255,247,234,.16);border-radius:16px;padding:10px 16px}
 
 /* ---- Menú principal (.s-menu): sobre el mundo 3D real (.live3d) o con diorama SVG de respaldo (.svgfb) ---- */
-.s-menu{background:linear-gradient(180deg,#161b36 0%,#2c2f5b 26%,#6c4c76 54%,#c97d6d 78%,#f0bc7a 100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.s-menu{background:linear-gradient(180deg,#161b3a 0%,#3a3060 24%,#7b4d78 48%,#de7476 72%,#ff9c57 92%,#ffbe76 100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
 #title.menu.live3d{background:transparent}
 #title.live3d .s-menu{background:transparent}
 #title.live3d .scenery{display:none}
@@ -359,18 +359,23 @@ html:has(#title),body:has(#title){touch-action:pan-y}
  <div class="scenery" aria-hidden="true">
   <svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMax slice">
    <defs>
-    <radialGradient id="mglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffecc4" stop-opacity=".42"/><stop offset="100%" stop-color="#ffecc4" stop-opacity="0"/></radialGradient>
-    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e6f56"/><stop offset="100%" stop-color="#354f3f"/></linearGradient>
-    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#76a259"/><stop offset="100%" stop-color="#52763e"/></linearGradient>
-    <linearGradient id="hill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87b564"/><stop offset="100%" stop-color="#5d8344"/></linearGradient>
+    <radialGradient id="mglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff4cc" stop-opacity=".95"/><stop offset="32%" stop-color="#ffd082" stop-opacity=".65"/><stop offset="68%" stop-color="#ff9a5a" stop-opacity=".24"/><stop offset="100%" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b6352"/><stop offset="100%" stop-color="#3e443d"/></linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#879652"/><stop offset="100%" stop-color="#51643c"/></linearGradient>
+    <linearGradient id="hill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96aa5a"/><stop offset="100%" stop-color="#5a703e"/></linearGradient>
    </defs>
-   <!-- Luna creciente y estrellas -->
-   <g class="sc-moon-g"><circle cx="960" cy="118" r="78" fill="url(#mglow)"/>
-   <path d="M972 86 A32 32 0 1 0 990 144 A25 25 0 1 1 972 86 Z" fill="#fff2cc" stroke="#1e1e26" stroke-width="2.5" stroke-linejoin="round"/></g>
+   <!-- Sol bajo de atardecer y estrellas -->
+   <g class="sc-moon-g"><circle cx="340" cy="405" r="190" fill="url(#mglow)"/>
+   <circle cx="340" cy="405" r="56" fill="#fff4d2" opacity=".95"/></g>
    <g fill="#fff7ea">
     <circle class="sc-star" cx="120" cy="82" r="2.2"/><circle class="sc-star s2" cx="245" cy="54" r="1.7"/><circle class="sc-star s3" cx="370" cy="108" r="2.4"/>
     <circle class="sc-star s2" cx="540" cy="48" r="1.8"/><circle class="sc-star" cx="725" cy="78" r="2.3"/><circle class="sc-star s3" cx="842" cy="52" r="1.6"/>
     <circle class="sc-star" cx="1090" cy="96" r="2.1"/><circle class="sc-star s2" cx="1140" cy="168" r="1.5"/><circle class="sc-star s3" cx="85" cy="182" r="1.8"/>
+   </g>
+   <!-- Siluetas cálidas de árboles al fondo -->
+   <g fill="#465542" stroke="#1e1e26" stroke-width="2.5">
+    <circle cx="145" cy="430" r="46"/><circle cx="188" cy="442" r="36"/><circle cx="520" cy="436" r="42"/><circle cx="562" cy="448" r="32"/>
+    <circle cx="780" cy="432" r="48"/><circle cx="826" cy="446" r="34"/><circle cx="1105" cy="422" r="50"/>
    </g>
    <!-- Nubes suaves cel-shaded -->
    <g class="sc-cloud1" opacity=".48">
@@ -3032,15 +3037,19 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
   let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
   if(lab||go){TT.afterLoad=enter;return;}
-  /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con cúpula de cielo, sol rasante, alien 3/4 con contorno y transición continua ---- */
+  /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con abaratamiento escalonado, ?menu3d=1/0 e indicador 3D/2D ---- */
   const MENU3D=(()=>{
-    const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz,outPX:OUTU.uPX.value,pYaw:P.yaw,pTYaw:P.tyaw,pHYaw:P.hyaw};
+    const qm=new URLSearchParams(location.search).get('menu3d');
+    const force3d=qm==='1',force2d=qm==='0';
+    const baseVer=($('verv')||{}).textContent||'';
+    const setVerTag=tag=>{const v=$('tver');if(v)v.textContent=baseVer+(tag?' · '+tag:'');};
+    const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,sunShadow:sun.castShadow,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz,outPX:OUTU.uPX.value,pYaw:P.yaw,pTYaw:P.tyaw,pHYaw:P.hyaw,grassQ:GRASS.q??1};
     const dusk={ambSky:new THREE.Color(0x6e5b96),ambGnd:new THREE.Color(0x4a5238),ambInt:.72,sunCol:new THREE.Color(0xffaa55),sunInt:2.35,fogCol:new THREE.Color(0xe89470),fogNear:950,fogFar:3600,clearCol:new THREE.Color(0x282348)};
     const rimLight=new THREE.PointLight(0xffc26b,2.4,260,1.2);rimLight.layers.enableAll();
     const tmpC=new THREE.Color();
     const MTHINKS=['¿Cuánto tiempo llevó este polvo en caer?','Los ciervos no parecen tener prisa.','La antena capta algo suave en el aire…','El horizonte brilla distinto al atardecer.','El viento huele a hierba tibia.'];
     /* cámara perspectiva cinematográfica solo para el menú + cúpula degradada de atardecer con sol bajo */
-    const mCam=new THREE.PerspectiveCamera(42,Math.max(.5,(innerWidth||1)/(innerHeight||1)),8,9500);
+    const mCam=new THREE.PerspectiveCamera(42,Math.max(.5,(innerWidth||1)/(innerHeight||1)),8,5200);
     const skyUni={uSunDir:{value:new THREE.Vector3(.55,.11,-.82).normalize()},uFade:{value:1}};
     const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,transparent:true,uniforms:skyUni,
       vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -3059,10 +3068,37 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
         col+=vec3(1.0,0.95,0.78)*smoothstep(0.9965,0.9992,sd)*0.95;
         gl_FragColor=vec4(col,uFade);
       }`});
-    const skyDome=new THREE.Mesh(new THREE.SphereGeometry(5200,24,16),skyMat);
+    const skyDome=new THREE.Mesh(new THREE.SphereGeometry(3200,24,16),skyMat);
     skyDome.layers.set(L_FLOOR);skyDome.renderOrder=-10;
-    let on=false,fb=false,swoop=null,mt=0,warm=0,fpsAcc=0,fpsN=0,lastNow=performance.now(),hiddenObjs=[];
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let on=false,fb=false,tier=0,swoop=null,mt=0,warm=0,fpsAcc=0,fpsN=0,lastNow=performance.now(),hiddenObjs=[];
     let ptrT=0,ptrX=0,ptrY=0,thinkCd=4.5,thinkHide=0,thinkI=Math.floor(Math.random()*MTHINKS.length),unlockedAudio=false;
+    const setGrassQ=q=>{GRASS.q=q;for(const c of GRASS.chunks)c.count=Math.floor(c.userData.full*q);};
+    const applyTier=lv=>{
+      tier=lv;
+      if(lv===1){
+        renderer.setPixelRatio(Math.min(1,devicePixelRatio||1));
+        setGrassQ(Math.min(GRASS.q??1,.45));
+        mCam.far=4200;mCam.updateProjectionMatrix();
+        setVerTag('3D');
+      }else if(lv===2){
+        renderer.setPixelRatio(.75);
+        setGrassQ(Math.min(GRASS.q??1,.25));
+        sun.castShadow=false;
+        mCam.far=3700;mCam.updateProjectionMatrix();
+        setVerTag('3D');
+      }
+      fpsAcc=0;fpsN=0;warm=1.5;
+    };
+    const restorePerf=()=>{
+      if(tier>0){
+        sun.castShadow=orig.sunShadow;
+        setGrassQ(orig.grassQ);
+        mCam.far=5200;
+        resize();
+        tier=0;
+      }
+    };
     const hideBlockers=(cx,cz,fwdX,fwdZ)=>{
       restoreBlockers();
       const seen=new Set();
@@ -3113,7 +3149,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const updateMenuCam=(kSwoop=0)=>{
       const port=innerHeight>innerWidth;
       const baseYaw=getHorizonYaw();
-      const yaw=baseYaw+Math.sin(mt*.11)*.11;
+      const yaw=baseYaw+(reduced?0:Math.sin(mt*.11)*.11);
       /* en Three.js (+Y arriba), derecha de cámara = fwd × up = (-cos, 0, sin) */
       const fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw),rtX=-Math.cos(yaw),rtZ=Math.sin(yaw);
       const gy=hgt(P.x,P.y);
@@ -3168,10 +3204,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       el.textContent=MTHINKS[thinkI++%MTHINKS.length];el.classList.add('on');thinkHide=4.2;};
     const hideThink=()=>{const el=$('mthink');if(el)el.classList.remove('on');};
     const restorePose=()=>{P.yaw=orig.pYaw;P.tyaw=orig.pTYaw;P.hyaw=orig.pHYaw;P.act=null;P.look=null;P.lookUp=0;};
-    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restoreBlockers();if(skyDome.parent)scene.remove(skyDome);if(rimLight.parent)scene.remove(rimLight);};
-    const fallback=()=>{if(fb)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;};
-    const stop=()=>{on=false;swoop=null;hideThink();detach3d();restorePose();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;};
-    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);if(!rimLight.parent)scene.add(rimLight);T.classList.add('live3d');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
+    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restorePerf();restoreBlockers();if(skyDome.parent)scene.remove(skyDome);if(rimLight.parent)scene.remove(rimLight);};
+    const fallback=()=>{if(fb||force3d)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;setVerTag('2D');};
+    const stop=()=>{on=false;swoop=null;hideThink();detach3d();restorePose();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;setVerTag('');};
+    const start=()=>{if(fb)return;if(force2d){fallback();return;}on=true;tier=0;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);if(!rimLight.parent)scene.add(rimLight);T.classList.add('live3d');setVerTag('3D');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
     const enterGame=(onDone,targetAz,targetZ,preserveLoadedPose)=>{
       const mq=matchMedia('(orientation:portrait) and (pointer:coarse)');
       if(!on||fb||!TT.ready||mq.matches){stop();return false;}
@@ -3192,7 +3228,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       if(!T||!T.isConnected){if(on||window.__menuPause3d)stop();return;}
       if(!on&&!fb&&T.classList.contains('menu'))start();
       if(!on)return;
-      const now=performance.now(),rdt=Math.min(.1,Math.max(0,(now-lastNow)/1000));lastNow=now;
+      const now=performance.now(),rawDt=(now-lastNow)/1000,rdt=Math.min(.1,Math.max(0,rawDt));lastNow=now;
       if(swoop){
         swoop.t+=rdt;const k=Math.min(1,swoop.t/swoop.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
         applyEnv(1-e);
@@ -3201,8 +3237,24 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
         return;
       }
       mt+=rdt;
-      /* calentamiento ~2.2 s y medición sostenida 3 s: si baja de 28 fps, cae al SVG y no vuelve al 3D */
-      if(!document.hidden){warm+=rdt;if(warm>2.2){fpsAcc+=rdt;fpsN++;if(fpsAcc>=3){if(fpsN/fpsAcc<28){fallback();return;}fpsAcc=0;fpsN=0;}}}
+      /* medición robusta: calentamiento 4 s, ignora tirones >250 ms, media de 4 s; antes de caer al 2D abarata el 3D en 2 niveles */
+      if(!document.hidden&&!force3d){
+        if(rawDt>0&&rawDt<=.25){
+          warm+=rawDt;
+          if(warm>=4){
+            fpsAcc+=rawDt;fpsN++;
+            if(fpsAcc>=4){
+              const fps=fpsN/fpsAcc;
+              fpsAcc=0;fpsN=0;
+              if(fps<20){
+                if(tier===0)applyTier(1);
+                else if(tier===1)applyTier(2);
+                else{fallback();return;}
+              }
+            }
+          }
+        }
+      }
       const st=updateMenuCam(0);setMenuSun(st.sYaw,st.gy);
       if(ptrT>0){ptrT-=rdt;P.look=P.yaw-ptrX*.75;P.lookUp=Math.max(0,Math.min(1,.28-ptrY*.6));}
       else{P.look=P.yaw+(innerHeight>innerWidth?-.18:.22);P.lookUp=.12;}
