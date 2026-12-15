@@ -125,6 +125,8 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #rot i{display:block;width:44px;height:72px;margin:0 auto 18px;border:3px solid #fff;border-radius:8px;animation:tilt 2s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 body:has(#title) #rot{display:none!important}
+body:has(#title.live3d) #game{width:100vw!important;height:100vh!important}
+body:has(#title) #rotb,body:has(#title) #verv,body:has(#title) #savei,body:has(#title) #actb,body:has(#title) #thought,body:has(#title) #tut,body:has(#title) #start,body:has(#title) #ctlp,body:has(#title) #cua,body:has(#title) #bag{opacity:0!important;pointer-events:none!important}
 body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,body.lab #bagb,body.lab #cuab,body.lab #cua,body.lab #tut,body.lab #panel,body.lab #log,body.lab #skip,body.lab #choices,body.lab #start,body.lab #hud{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
 @media(prefers-reduced-motion:reduce){.ch,#skip.on,#rot i{animation:none}}
 #panel,#hud,#sheet,#tag,#rotb span{display:none!important}
@@ -158,8 +160,8 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 @keyframes blink{0%,91%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
 .ahead .ant{transform-box:fill-box;transform-origin:50% 100%;animation:antw 2.6s ease-in-out infinite}
 @keyframes antw{50%{transform:rotate(7deg)}}
-.boot-ttl{margin-top:8px;font-size:clamp(22px,5vw,28px);font-weight:700;letter-spacing:.01em;color:var(--cream);text-shadow:0 3px 0 var(--ink);opacity:.95}
-.bar{position:relative;margin-top:34px;width:min(340px,80vw);height:14px;border-radius:999px;background:rgba(12,15,28,.75);border:2px solid var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 4px rgba(0,0,0,.35)}
+.boot-ttl{margin-top:8px;margin-bottom:8px;font-size:clamp(22px,5vw,28px);font-weight:700;letter-spacing:.01em;color:var(--cream);text-shadow:0 3px 0 var(--ink);opacity:.95}
+.bar{position:relative;margin-top:48px;width:min(340px,80vw);height:14px;border-radius:999px;background:rgba(12,15,28,.75);border:2px solid var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 4px rgba(0,0,0,.35)}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#7cc96b 0%,#b8df87 55%,#ffe2a8 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 .bar .run{position:absolute;bottom:10px;left:0;width:40px;height:40px;margin-left:-20px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:hop .3s ease-in-out infinite alternate;will-change:transform}
 @keyframes hop{to{transform:translateY(-6px) rotate(-5deg)}}
@@ -167,8 +169,11 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 .pct b{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 .tip{margin-top:26px;max-width:min(420px,84vw);text-align:center;font-size:14px;line-height:1.4;color:var(--cream);background:rgba(255,247,234,.08);border:1.5px solid rgba(255,247,234,.16);border-radius:16px;padding:10px 16px}
 
-/* ---- Menú principal (.s-menu) con diorama cel-shaded animado ---- */
+/* ---- Menú principal (.s-menu): sobre el mundo 3D real (.live3d) o con diorama SVG de respaldo (.svgfb) ---- */
 .s-menu{background:linear-gradient(180deg,#161b36 0%,#2c2f5b 26%,#6c4c76 54%,#c97d6d 78%,#f0bc7a 100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+#title.menu.live3d{background:transparent}
+#title.live3d .s-menu{background:linear-gradient(180deg,rgba(20,18,38,.56) 0%,rgba(46,28,52,.2) 32%,rgba(16,18,28,.06) 62%,rgba(14,16,24,.46) 100%)}
+#title.live3d .scenery{display:none}
 .scenery{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .scenery svg{width:100%;height:100%;display:block}
 .sc-cloud1{animation:cloudA 46s linear infinite;will-change:transform}
@@ -211,7 +216,7 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 #title.menu .ttl{animation:tin 1s cubic-bezier(.2,.85,.25,1) both}
 #title.menu .sub{animation:tin 1s .16s both}
 #title.menu .mbox{animation:tin .85s .3s both}
-.sub{position:relative;margin-top:12px;padding:5px 14px;border-radius:999px;background:rgba(20,23,40,.42);border:1.5px solid rgba(255,247,234,.18);font-size:clamp(13px,2.2vw,17px);font-weight:500;color:var(--cream);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.sub{position:relative;margin-top:12px;padding:5px 15px;border-radius:999px;background:rgba(20,23,40,.52);border:1.5px solid rgba(255,247,234,.22);font-size:clamp(12.5px,2vw,16px);font-weight:500;color:var(--cream);text-shadow:0 1px 2px rgba(0,0,0,.5);text-wrap:balance;max-width:min(480px,90vw)}
 @keyframes tin{from{opacity:0;transform:translateY(16px) scale(.97)}}
 
 .mbox{position:relative;margin-top:24px;display:flex;flex-direction:column;gap:10px;width:min(300px,82vw)}
@@ -247,9 +252,10 @@ html:has(#title),body:has(#title){touch-action:pan-y}
 @media (max-width:600px) and (orientation:portrait){
  .mwrap{justify-content:flex-start;padding-top:max(5vh,28px);padding-bottom:22vh}
  .ttl{font-size:clamp(38px,11.5vw,56px)}
- .sub{max-width:86vw}
+ .sub{max-width:90vw;font-size:13px}
  .mbox{margin-top:20px;width:min(300px,86vw)}
- .sc-moon-g{transform:translate(-270px,10px) scale(.82);transform-box:fill-box;transform-origin:center}
+ .sc-moon-g{transform:translate(-230px,-28px) scale(.72);transform-box:fill-box;transform-origin:center}
+ .sc-cloud1,.sc-pole{display:none}
  .sc-alien-g{transform:translate(270px,42px) scale(.86);transform-box:fill-box;transform-origin:bottom center}
  .sc-deer-g{transform:translate(-235px,44px) scale(.78);transform-box:fill-box;transform-origin:bottom center}
 }
@@ -345,7 +351,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
    <!-- Colina lejana con poste torcido, farola y nave humeando -->
    <path d="M-40 495 Q220 405 510 455 T1240 435 L1240 700 L-40 700 Z" fill="url(#hill1)" stroke="#1e1e26" stroke-width="3"/>
    <!-- Poste eléctrico torcido con cable -->
-   <g stroke="#1e1e26" stroke-linecap="round">
+   <g class="sc-pole" stroke="#1e1e26" stroke-linecap="round">
     <line x1="258" y1="444" x2="274" y2="356" stroke-width="6"/><line x1="258" y1="444" x2="274" y2="356" stroke="#4f4338" stroke-width="3"/>
     <line x1="254" y1="368" x2="294" y2="375" stroke-width="4.5"/>
     <path d="M292 375 Q375 415 470 398" fill="none" stroke-width="1.6" opacity=".65"/>
@@ -2921,6 +2927,44 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
   let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
   if(lab||go){TT.afterLoad=enter;return;}
+  /* ---- Hito 1: escena 3D viva de atardecer en el menú + cámara orbital + fallback automático al SVG ---- */
+  const MENU3D=(()=>{
+    const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,fogCol:scene.fog.color.clone(),clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz};
+    const dusk={ambSky:new THREE.Color(0x7c6ca8),ambGnd:new THREE.Color(0x5d6a49),ambInt:.94,sunCol:new THREE.Color(0xffaa66),sunInt:1.78,fogCol:new THREE.Color(0xd89a82),clearCol:new THREE.Color(0x3a345a)};
+    const tmpC=new THREE.Color();
+    let on=false,fb=false,blend=0,mt=0,warm=0,fpsAcc=0,fpsN=0,lastNow=performance.now();
+    const applyEnv=k=>{
+      amb.color.copy(orig.ambSky).lerp(dusk.ambSky,k);
+      amb.groundColor.copy(orig.ambGnd).lerp(dusk.ambGnd,k);
+      amb.intensity=orig.ambInt+(dusk.ambInt-orig.ambInt)*k;
+      sun.color.copy(orig.sunCol).lerp(dusk.sunCol,k);
+      sun.intensity=orig.sunInt+(dusk.sunInt-orig.sunInt)*k;
+      scene.fog.color.copy(orig.fogCol).lerp(dusk.fogCol,k);
+      tmpC.copy(orig.clearCol).lerp(dusk.clearCol,k);
+      renderer.setClearColor(tmpC,1);
+    };
+    const fallback=()=>{if(fb)return;fb=true;on=false;T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;};
+    const stop=()=>{on=false;window.__menuPause3d=false;T.classList.remove('live3d','svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;P.act=null;P.look=null;P.lookUp=0;};
+    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;blend=1;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;T.classList.add('live3d');applyEnv(1);};
+    const prevPre=window.__tpre;
+    window.__tpre=()=>{
+      if(prevPre)prevPre();
+      if(!T||!T.isConnected){if(on||window.__menuPause3d)stop();return;}
+      if(!on&&!fb&&T.classList.contains('menu'))start();
+      if(!on)return;
+      const now=performance.now(),rdt=Math.min(.1,Math.max(0,(now-lastNow)/1000));lastNow=now;
+      mt+=rdt;
+      /* calentamiento ~2.2 s y medición sostenida 3 s: si baja de 28 fps, cae al SVG y no vuelve al 3D */
+      if(!document.hidden){warm+=rdt;if(warm>2.2){fpsAcc+=rdt;fpsN++;if(fpsAcc>=3){if(fpsN/fpsAcc<28){fallback();return;}fpsAcc=0;fpsN=0;}}}
+      const port=innerHeight>innerWidth;
+      cam.el=.44;
+      cam.tz=cam.z=port?.92:1.12;
+      const az=orig.camAz+Math.sin(mt*.14)*.42+mt*.045;
+      cam.taz=cam.az=az;
+    };
+    return{stop,fallback,orig,applyEnv};
+  })();
+  window.__MENU3D=MENU3D;
   let d=saveInfo();
   /* resumen de la partida guardada (se repite si llega una más nueva de la nube) */
   const info=()=>{d=saveInfo();if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;$('tcont').style.display='';$('tnew').textContent='Nueva partida';$('tnew').classList.remove('pri');}
@@ -2928,9 +2972,9 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* en móvil: pantalla completa y giro a horizontal automático (donde el navegador lo permite; si no, queda el aviso de girar) */
   const land=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;Promise.resolve(f&&f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');const q=$('tsndq');if(q){q.textContent=SND.on?'🔊':'🔇';q.setAttribute('aria-pressed',SND.on?'true':'false');}};sl();
-  $('tcont').onclick=e=>{e.stopPropagation();land();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
-  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){land();TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
-    TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
+  $('tcont').onclick=e=>{e.stopPropagation();MENU3D.stop();land();loadGame();TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);};
+  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(!d){MENU3D.stop();land();TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
+    MENU3D.stop();TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
   /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
   $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
   $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
@@ -2954,7 +2998,7 @@ function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);if(LB)LB.tick(dt,rdt);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
-  fadeStep(dt);grassStep(t,dt);poseAlien();if(window.__tpost)window.__tpost();render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
+  fadeStep(dt);grassStep(t,dt);poseAlien();if(window.__tpost)window.__tpost();if(!window.__menuPause3d)render();thoughtStep(dt);sndStep(rdt>.2?0:rdt);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 </script>
 <script>
