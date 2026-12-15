@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v144 | 98a8f83 | v144: invitar desde dentro, sin cartel en medio |
+| v143 | 804996d | Registro de versiones |
 | v143 | cb04e1c | v143: Laboratorio solo o compartido, elegido antes de entrar |
 | v142 | d2a35b7 | Registro de versiones |
 | v142 | 0c2b9e3 | v142: cuentas con código de recuperación, niveles (jugador/equipo/admin), partida en la nube y espacios compartidos en vivo en el Taller |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 984aa83 | Gestos nuevos: estornudo, mirarse la mano abriendo y cerrando, despedir a la mariposa con la mano |
 |  | 2cbb586 | Reacciones: se sujeta la antena y entorna los ojos con las ráfagas, se sacude el polvo al levantarse, mira al cielo de vez en cuando |
 |  | 69785c4 | Manos que se cierran en puño al correr y se abren con el susto o al tocar |
-|  | e70adb1 | Ojos expresivos: pupilas que se dilatan con interés y se encogen con el susto, ojos que se abren de sorpresa, microsaltos al fijar la vista |
-|  | e0625ca | Respiración visible (más rápida y honda tras correr) y cambios de peso de un pie a otro al estar de pie |
