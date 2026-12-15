@@ -330,7 +330,7 @@ function aplicar(M, P) { M = cl(M) || {}; for (const f of ['o', 'g']) { M[f] = M
   if (P.a) { const by = Object.fromEntries((M.a || []).map(x => [x.id, x])); for (const [k, v] of Object.entries(P.a)) { if (v === null) delete by[k]; else by[k] = v; } M.a = Object.values(by); }
   if (P.n != null) M.n = P.n; return M; }
 function espEnviar() { if (!ESP || !ESP.base) return; const P = diff(ESP.base, ser()); if (P) { ESP.canal.enviar(P); ESP.base = aplicar(ESP.base, P); } stat('👥 En vivo ✓'); }
-function espLlega(P, autor) { if (!ESP || !ESP.base || !P) return; if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
+function espLlega(P, autor) { if (!ESP || !ESP.base || !P || !['o', 'g', 'a', 'n'].some(k => P[k] != null)) return; /* lo del laboratorio de escenarios no toca el taller */ if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
   const cur = ser(), mine = diff(ESP.base, cur) || {}; ESP.base = aplicar(ESP.base, P);
   const Q = cl(P); for (const f of ['o', 'g', 'a']) if (Q[f] && mine[f]) for (const k of Object.keys(mine[f])) delete Q[f][k];
   const next = aplicar(cur, Q); if (!eq(next, cur)) applyData({ m: { [MODEL]: next } });
@@ -342,13 +342,15 @@ function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); cl
   UNDO.length = 0; REDO.length = 0; syncTop();
   ESP = { id: e.id, nombre: e.nombre, invit: e.invit, base: null, gente: [], estado: 'conectando', cola: [] };
   /* al (re)conectar llega el espacio entero: si tenías algo sin mandar, se manda encima */
-  ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = d && d.m && d.m[MODEL] || { n: L.length, o: {}, g: {}, a: [] }, mine = ESP.base ? diff(ESP.base, ser()) : null;
+  ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = Object.assign({ n: L.length, o: {}, g: {}, a: [] }, d && d.m && d.m[MODEL]), mine = ESP.base ? diff(ESP.base, ser()) : null;
       ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
     patch: espLlega,
     gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
-  marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: lo que hagáis se ve en vivo`); }
+  urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: lo que hagáis se ve en vivo`); }
+/* la dirección recuerda en qué taller estás: al recargar vuelves al mismo */
+function urlEsp(id) { try { const u = new URL(location.href); if (id) u.searchParams.set('esp', id); else u.searchParams.delete('esp'); history.replaceState(null, '', u); } catch (e) {} }
 function cerrarEspacio(sinCargar) { if (!ESP) return; clearTimeout(saveT); saveT = 0; espEnviar(); ESP.canal.cerrar(); ESP = null; UNDO.length = 0; REDO.length = 0; syncTop();
-  if (!sinCargar) { DATA = store(); DATA.m = DATA.m || {}; applyData(DATA); stat('🏠 Tu taller'); } marca(); renderCloud(); }
+  if (!sinCargar) { DATA = store(); DATA.m = DATA.m || {}; applyData(DATA); stat('🏠 Tu taller'); urlEsp(''); } marca(); renderCloud(); }
 function marca() { const b = UI.querySelector('[data-a=cloud]'); if (b) b.innerHTML = ESP ? `👥<i class="tx"> ${esc(ESP.nombre)}</i>` : `☁<i class="tx"> Equipo</i>`;
   const v = $('tlv'); if (ESP) { v.classList.remove('hide'); v.innerHTML = `<span>👥 <b>${esc(ESP.nombre)}</b> · ${ESP.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(ESP.estado)} · ${ESP.gente.length ? 'Dentro: ' + ESP.gente.map(esc).join(', ') : ''}</span><button data-e="mio">🏠 Volver a mi taller</button>`; v.querySelector('[data-e=mio]').onclick = () => { cerrarEspacio(); toast('De vuelta en tu taller'); }; }
   else v.classList.add('hide'); }
@@ -461,4 +463,9 @@ renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
 /* los lados (izq./der.) se miden con el modelo ya colocado: se vuelven a nombrar al poco de empezar */
 setTimeout(() => { NAME.clear(); nameParts(); renderList(); renderPart(); }, 700); view('front'); OR.yaw = OR.t.yaw; OR.pitch = OR.t.pitch; OR.t = null;
 stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded ? 'Cambios cargados ✓' : 'Sin cambios todavía');
+/* si se eligió un espacio compartido antes de entrar (menú → Taller), se abre directamente */
+{ const id = new URLSearchParams(location.search).get('esp'); if (id) { const c = NUBE.cuenta(), E0 = (c && c.espacios || []).find(x => x.id === id);
+    if (E0) abrirEspacio(E0); /* con lo recordado se entra al momento; luego se comprueba que sigues dentro */
+    (c ? NUBE.yo() : Promise.reject(new Error('sin cuenta'))).then(y => { const e = (y.espacios || []).find(x => x.id === id); if (!e) { if (ESP) cerrarEspacio(); else urlEsp(''); toast('Ese espacio ya no está: estás en tu taller'); } else if (!ESP) abrirEspacio(e); })
+      .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
 window.__taller = { NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

@@ -349,3 +349,27 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - llevar a mi taller y volver;
   - bloqueo del Taller a jugadores.
   - Al terminar se borraron todas las cuentas y espacios de prueba.
+
+## v143: Laboratorio solo o compartido, elegido antes de entrar
+
+- **🧪 Laboratorio** pregunta primero **¿Cómo entras al Laboratorio?**:
+  - **🏠 Solo:** tu laboratorio, que nadie más ve.
+  - **👥 un espacio tuyo:** compartido y en vivo.
+  - **Unirte con un código** o **crear un espacio compartido**.
+- Después se elige **Probar y armar escenarios** o **Taller de modelos**. Arriba se recuerda en qué modo estás.
+- **Escenarios compartidos:**
+  - El terreno, las plantas, los objetos y las manadas del espacio son de todos los que están dentro.
+  - Lo que cambia uno le aparece al otro en menos de un segundo, con el aviso «✏️ X ha cambiado el escenario».
+  - Arriba a la derecha se ve el nombre del espacio, si está en vivo y cuántos hay dentro.
+  - **🏠 Mi laboratorio** vuelve a tu diseño de siempre, que no se toca mientras estás en el compartido.
+- **Taller compartido:** se abre directamente en el espacio elegido. Al recargar sigues en el mismo espacio. **🏠 Volver a mi taller** te devuelve al tuyo.
+- Si el espacio ya no existe o no hay conexión, entras en lo tuyo y te sale un aviso.
+- **Servidor:** cada espacio guarda en el mismo documento el modelo del taller y el escenario (`lab`). El escenario se manda entero porque es pequeño, y gana el último cambio.
+- **Probado con dos cuentas en dos orígenes:**
+  - entrar al escenario compartido y ver a las dos personas dentro;
+  - mover una rampa en uno y una planta en el otro, y que aparezca en los dos;
+  - recargar y que el escenario siga;
+  - el laboratorio personal sigue intacto;
+  - el taller del mismo espacio sigue en vivo y conserva el escenario;
+  - un espacio inexistente lleva a lo tuyo;
+  - el menú cabe en vertical y, desplazándolo, en horizontal.

@@ -151,12 +151,12 @@ const DEFAULT = () => { const H = deg => +(80 * Math.tan(deg / D2R)).toFixed(2);
   plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
 function getLayout() { const L = { terr: [], plant: [], obj: [], herds: [] }; for (const it of LAB.items) { if (it.tmp) continue; (it.type === 'terr' ? L.terr : it.type === 'plant' ? L.plant : L.obj).push({ ...it.d }); }
   for (const h of ANI.herds) if (h.list[0]) L.herds.push({ kinds: h.list.map(a => a.kind), x: +h.list[0].x.toFixed(1), z: +h.list[0].z.toFixed(1) }); return L; }
-function setLayout(L, noHerds) { setEsel(null); while (LAB.items.length) { const it = LAB.items.pop(); for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); } for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); } }
-  TERR.length = 0; while (ANI.herds.length) delHerd(ANI.herds[0]); LAB.sel = null;
+function setLayout(L, noHerds, keepHerds) { setEsel(null); while (LAB.items.length) { const it = LAB.items.pop(); for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); } for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); } }
+  TERR.length = 0; if (!keepHerds) { while (ANI.herds.length) delHerd(ANI.herds[0]); LAB.sel = null; }
   for (const d of L.terr || []) { TERR.push({ ...d }); LAB.items.push({ type: 'terr', d: TERR[TERR.length - 1] }); }
   for (const d of L.plant || []) LAB.items.push({ type: 'plant', d: { ...d } });
   for (const d of L.obj || []) if (OBJK[d.k]) { const it = { type: 'obj', d: { ...d } }; LAB.items.push(it); buildObj(it); }
-  rebuildGround(); if (!noHerds) for (const h of L.herds || []) spawn(h.kinds, h.x, h.z); }
+  rebuildGround(); if (!noHerds && !keepHerds) for (const h of L.herds || []) spawn(h.kinds, h.x, h.z); }
 
 /* ---------- límites de la caja: valla visible, esquinas marcadas, nadie sale ---------- */
 const BOX = 430;
@@ -300,7 +300,10 @@ body.labctrl #labjoy,body.labctrl #labrun{display:block}
 #labhelp .pl{opacity:.6;font-size:11px}
 #labhelp .wasd{display:grid;grid-template-columns:repeat(3,26px);gap:3px}#labhelp .wasd kbd{min-width:0;padding:3px 0}
 #labhelp .ft{padding:7px 12px;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px;opacity:.75}
-#labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}`;
+#labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}
+#labesp{position:fixed;right:10px;top:52px;display:flex;gap:10px;align-items:center;background:rgba(33,37,58,.92);color:#fff;font:500 13px Fredoka,system-ui,sans-serif;padding:6px 8px 6px 12px;border-radius:12px;z-index:60;max-width:94vw}
+#labesp button{font:600 13px Fredoka,system-ui,sans-serif;background:#ffe2a8;color:#2a2440;border:0;border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+#labesp{max-width:min(520px,60vw)}@media (max-width:900px){#labesp .gn{display:none}#labesp{font-size:12px;max-width:44vw}}`;
 document.head.appendChild(css);
 const B = (id, t, tip) => `<button data-a="${id}"${tip ? ` title="${tip}"` : ''}>${t}</button>`;
 const ICON = { ramp: '⛰️', wall: '🧱', steps: '🪜', bumps: '〰️', alta: '🌾', corta: '🌱', fina: '🍃', espiga: '🌾', helecho: '🌿', llanten: '🥬', trebol: '☘️', flores: '🌼',
@@ -521,7 +524,9 @@ addEventListener('blur', () => { KF.clear(); rmb = false; });
 
 /* ---------- autoguardado: al volver a entrar, todo sigue como lo dejaste ---------- */
 let lastSave = '';
-function saveState() { if (LAB.testing) return; const st = { v: 1, layout: getLayout(), al: { x: +P.x.toFixed(1), z: +P.y.toFixed(1), yaw: +(P.yaw || 0).toFixed(3), sneak: !!P.sneak },
+/* espacio compartido (?lab&esp=…): el diseño es de todos y va en vivo; tu laboratorio de siempre (mio) no se toca */
+const LESP = { id: new URLSearchParams(location.search).get('esp'), mio: null };
+function saveState() { if (LAB.testing) return; const st = { v: 1, layout: LESP.mio || getLayout(), al: { x: +P.x.toFixed(1), z: +P.y.toFixed(1), yaw: +(P.yaw || 0).toFixed(3), sneak: !!P.sneak },
   cam: LAB.cam, sp: { fx: SP.fx, fy: SP.fy, fz: SP.fz, yaw: SP.yaw, pitch: SP.pitch, dist: SP.dist }, ts: LAB.ts, paused: LAB.paused, xr: LAB.xr, tune: g.DTUNE, cat: LAB.cat, pane: LAB.pane,
   opt: LAB.opt, lib: !document.body.classList.contains('lab-nolib'), ins: !document.body.classList.contains('lab-noins') };
   const s = JSON.stringify(st); if (s === lastSave) return; lastSave = s; try { localStorage.setItem('labState', s); } catch (e) {} }
@@ -733,5 +738,29 @@ function ctrlInput() { const a = LAB.ctrl; if (!a) return; if (!ANI.list.include
     if (st.opt) Object.assign(LAB.opt, st.opt); if (st.cat) LAB.cat = st.cat; document.body.classList.toggle('lab-nolib', st.lib === false); document.body.classList.toggle('lab-noins', st.ins === false || (compact() && st.lib !== false)); }
   setCam(st && st.cam === 'game' ? 'game' : 'spec'); if (st && st.sp) Object.assign(SP, st.sp); else SP.t = { fx: 0, fy: 0, fz: 0, dist: 820, pitch: .7, yaw: .6 };
   setPane(st && st.pane || 'props'); renderLib(); applyOpt(); if (ANI.list[0] && !st) select(ANI.list[0]); }
+if (LESP.id) { LESP.mio = getLayout(); /* se guarda lo tuyo antes de que llegue lo compartido */
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const firma = L => JSON.stringify([L.terr, L.plant, L.obj, (L.herds || []).map(h => h.kinds)]), manadas = L => JSON.stringify((L.herds || []).map(h => h.kinds));
+  const S = { nombre: '', gente: [], estado: 'conectando', last: null, cola: null, canal: null };
+  const ban = document.createElement('div'); ban.id = 'labesp'; document.body.appendChild(ban);
+  const pinta = () => { ban.title = S.gente.length ? 'Dentro: ' + S.gente.join(', ') : ''; ban.innerHTML = `<span>👥 <b>${esc(S.nombre)}</b> · ${S.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(S.estado)}${S.gente.length ? ` · 👤 ${S.gente.length}<i class="gn" style="font-style:normal">: ${S.gente.map(esc).join(', ')}</i>` : ''}</span><button>🏠 Mi laboratorio</button>`;
+    ban.querySelector('button').onclick = () => { S.canal && S.canal.cerrar(); location.href = location.pathname + '?lab'; }; };
+  const fuera = m => { toast(m + ': estás en tu laboratorio'); LESP.mio = null; ban.remove(); try { const u = new URL(location.href); u.searchParams.delete('esp'); history.replaceState(null, '', u); } catch (e) {} };
+  /* poner lo que llega: las manadas siguen vivas si no cambió cuáles hay */
+  const pon = L => { if (LAB.testing) { S.cola = L; return; } setLayout(L, false, manadas(L) === manadas(getLayout())); S.last = firma(getLayout()); };
+  (async () => { const N = await import('./nube.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
+    const c = N.cuenta(); let e = c && (c.espacios || []).find(x => x.id === LESP.id);
+    try { const y = await N.yo(); e = (y.espacios || []).find(x => x.id === LESP.id); } catch (x) { if (!e) return fuera('Sin conexión'); }
+    if (!e) return fuera('Ese espacio ya no está'); S.nombre = e.nombre; pinta();
+    S.canal = N.canal(e.id, {
+      doc: d => { if (d && d.lab) { if (S.last === null || firma(getLayout()) === S.last) pon(d.lab); else S.canal.enviar({ lab: getLayout() }); } /* lo tuyo sin mandar manda */
+        else { S.last = ''; } /* espacio sin escenario todavía: se sube lo que tienes abierto */ },
+      patch: (P, autor) => { if (!P || P.lab === undefined) return; if (S.last !== null && firma(getLayout()) !== S.last) return; pon(P.lab); if (autor) toast(`✏️ ${autor} ha cambiado el escenario`); },
+      gente: g => { S.gente = g; pinta(); }, estado: t => { S.estado = t; pinta(); if (t === 'fuera') { S.canal.cerrar(); fuera('Ya no estás en ese espacio'); } } });
+    /* cada medio segundo: si el diseño cambió aquí, se manda entero (es pequeño) */
+    setInterval(() => { if (!S.canal || LAB.testing || S.last === null) return; if (S.cola) { const L = S.cola; S.cola = null; pon(L); return; }
+      const L = getLayout(), f = firma(L); if (f !== S.last) { S.canal.enviar({ lab: L }); S.last = f; } }, 500);
+    toast(`👥 Entraste en «${e.nombre}»: el escenario se ve en vivo`); })();
+  LAB.esp = S; }
 syncButtons();
 console.log('[Laboratorio] listo');

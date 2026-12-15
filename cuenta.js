@@ -65,6 +65,33 @@ export function montar({ T, $, info, SAVE, go }) {
   }
   $('tcta').onclick = stop(() => panel());
 
+  /* ---- Laboratorio: primero se elige cómo se entra (solo o en un espacio compartido); luego escenarios o taller, los dos en ese modo ---- */
+  let MODO = null; /* null = solo tú · {id,nombre} = espacio compartido */
+  const ir = (q, msg) => { const TT = window.__TT; TT.ready = false; TT.load([msg], () => {}); setTimeout(() => location.href = '?' + q + (MODO ? '&esp=' + encodeURIComponent(MODO.id) : ''), 700); };
+  const elegido = m => { MODO = m; T.classList.remove('ctas', 'accs'); T.classList.add('labs');
+    $('tlabm').innerHTML = m ? `👥 Compartido: <b>${esc(m.nombre)}</b><br><small>lo que hagáis se ve en vivo, solo entre los del espacio</small>` : `🏠 <b>Tu laboratorio</b><br><small>solo tuyo, nadie más lo ve</small>`; };
+  async function labo(msg = '') { T.classList.add('ctas'); T.classList.remove('accs', 'labs'); const c = N.cuenta();
+    if (!c) { puerta('inicio'); return; }
+    const pon = E => { cta.innerHTML = `<p><b style="font-size:18px">¿Cómo entras al Laboratorio?</b></p>
+      <button class="pri" id="tt0">🏠 Solo<br><small>tu laboratorio, nadie más lo ve</small></button>
+      ${E === null ? '<p>Buscando tus espacios…</p>' : E.map(e => `<button data-esp="${esc(e.id)}">👥 ${esc(e.nombre)}<br><small>compartido · ${e.n} ${e.n === 1 ? 'persona' : 'personas'} · en vivo</small></button>`).join('')}
+      <p style="margin-top:6px">Unirte a un espacio con su código</p><input class="tin" id="ttj" maxlength="14" placeholder="Código de invitación" autocomplete="off" autocapitalize="characters"><button id="ttjb">Unirme</button>
+      <input class="tin" id="ttn" maxlength="40" placeholder="Nombre de un espacio nuevo" autocomplete="off"><button id="ttnb">➕ Crear espacio compartido</button>
+      <div class="err" id="tte">${esc(msg)}</div><button id="ttb">← Volver</button>`;
+      const b = id => cta.querySelector('#' + id), err = t => b('tte').textContent = t;
+      b('tt0').onclick = stop(() => elegido(null));
+      cta.querySelectorAll('[data-esp]').forEach(x => x.onclick = stop(() => elegido(E.find(e => e.id === x.dataset.esp))));
+      for (const id of ['ttj', 'ttn']) { const i = b(id); i.onclick = i.onpointerdown = i.onpointerup = e => e.stopPropagation(); i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') b(id + 'b').click(); }; }
+      b('ttjb').onclick = stop(async () => { if (!b('ttj').value.trim()) return err('Escribe el código'); err('…'); try { const e = await N.unirse(b('ttj').value); elegido(e); } catch (x) { err('⚠ ' + x.message); } });
+      b('ttnb').onclick = stop(async () => { const n = b('ttn').value.trim(); if (!n) return err('Ponle un nombre'); err('…'); try { const e = await N.crearEspacio(n); elegido(e); } catch (x) { err('⚠ ' + x.message); } });
+      b('ttb').onclick = stop(() => cierra()); };
+    pon(c.espacios || null);
+    try { const y = await N.yo(); if (T.classList.contains('ctas') && cta.querySelector('#tt0')) pon(y.espacios || []); } catch (e) { if (cta.querySelector('#tt0')) pon(c.espacios || []); } }
+  $('tlab').onclick = stop(() => labo());
+  $('tlab1').onclick = stop(() => ir('lab', MODO ? 'Entrando en el escenario compartido' : 'Abriendo el laboratorio'));
+  $('tlab2').onclick = stop(() => ir('taller', MODO ? 'Entrando en el taller compartido' : 'Abriendo tu taller'));
+  $('tlabb').onclick = stop(() => labo());
+
   /* ---- partida en la nube ---- */
   let subida = localStorage.getItem('polvo-save-nube') || '';
   async function subir(forzar, keepalive) { if (!N.cuenta()) return; const s = localStorage.getItem(SAVE.k); if (!s || (!forzar && s === subida)) return;
@@ -83,5 +110,5 @@ export function montar({ T, $, info, SAVE, go }) {
   if (go) { if (c) N.yo().then(pinta).catch(() => {}); }
   else if (!c && !localStorage.getItem('polvo-sincuenta')) puerta('inicio');
   else if (c) N.yo().then(() => { pinta(); return bajar(); }).catch(e => { if (e.status === 401) { pinta(); puerta('inicio'); } });
-  window.__cuenta = { N, puerta, panel, subir, bajar };
+  window.__cuenta = { N, puerta, panel, labo, subir, bajar };
 }
