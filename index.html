@@ -274,13 +274,13 @@ html:has(#title),body:has(#title){touch-action:pan-y}
 /* ---- Móvil vertical (retrato): dar aire al diorama abajo y acercar alien, ciervos y luna al encuadre ---- */
 @media (max-width:600px) and (orientation:portrait){
  .mwrap{justify-content:flex-start;padding-top:max(5vh,28px);padding-bottom:22vh}
- #title.live3d .mwrap{flex-direction:column;justify-content:space-between;align-items:center;padding:max(22px,env(safe-area-inset-top)) 16px max(34px,env(safe-area-inset-bottom));height:100%}
+ #title.live3d .mwrap{flex-direction:column;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));height:100%}
  #title.live3d .mhead{align-items:center;text-align:center;align-self:center;margin-top:0}
  #title.live3d .logo-wrap{align-items:center}
- #title.live3d .mbox{align-self:center;width:min(300px,86vw);margin-bottom:2vh}
- #title.live3d #mthink{bottom:auto;top:41%}
- .logo-svg{width:min(340px,90vw)}
- .sub{max-width:90vw;font-size:13px}
+ #title.live3d .mbox{align-self:center;width:min(300px,86vw);margin-bottom:0;gap:8px;padding:8px 10px}
+ #title.live3d #mthink{bottom:auto;top:33%}
+ .logo-svg{width:min(320px,86vw)}
+ .sub{max-width:90vw;font-size:12.5px;margin-top:6px}
  .mbox{margin-top:18px;width:min(300px,86vw)}
  .sc-moon-g{transform:translate(-230px,-28px) scale(.72);transform-box:fill-box;transform-origin:center}
  .sc-cloud1,.sc-pole{display:none}
@@ -3032,10 +3032,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
   let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
   if(lab||go){TT.afterLoad=enter;return;}
-  /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con cúpula de cielo, sol rasante, reacciones y transición continua ---- */
+  /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con cúpula de cielo, sol rasante, alien 3/4 con contorno y transición continua ---- */
   const MENU3D=(()=>{
-    const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz};
-    const dusk={ambSky:new THREE.Color(0x886ea8),ambGnd:new THREE.Color(0x6b6a46),ambInt:.96,sunCol:new THREE.Color(0xff9b4a),sunInt:2.15,fogCol:new THREE.Color(0xea9875),fogNear:780,fogFar:3400,clearCol:new THREE.Color(0x2d2850)};
+    const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz,outPX:OUTU.uPX.value,pYaw:P.yaw,pTYaw:P.tyaw,pHYaw:P.hyaw};
+    const dusk={ambSky:new THREE.Color(0x9a86bf),ambGnd:new THREE.Color(0x747850),ambInt:1.05,sunCol:new THREE.Color(0xffb163),sunInt:2.1,fogCol:new THREE.Color(0xeb9b78),fogNear:950,fogFar:3600,clearCol:new THREE.Color(0x2d2850)};
     const tmpC=new THREE.Color();
     const MTHINKS=['¿Cuánto tiempo llevó este polvo en caer?','Los ciervos no parecen tener prisa.','La antena capta algo suave en el aire…','El horizonte brilla distinto al atardecer.','El viento huele a hierba tibia.'];
     /* cámara perspectiva cinematográfica solo para el menú + cúpula degradada de atardecer con sol bajo */
@@ -3062,13 +3062,32 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     skyDome.layers.set(L_FLOOR);skyDome.renderOrder=-10;
     let on=false,fb=false,swoop=null,mt=0,warm=0,fpsAcc=0,fpsN=0,lastNow=performance.now(),hiddenObjs=[];
     let ptrT=0,ptrX=0,ptrY=0,thinkCd=4.5,thinkHide=0,thinkI=Math.floor(Math.random()*MTHINKS.length),unlockedAudio=false;
-    const hideBlockers=(cx,cz)=>{
+    const hideBlockers=(cx,cz,fwdX,fwdZ)=>{
       restoreBlockers();
+      const seen=new Set();
+      const hide=m=>{if(!m||!m.visible||seen.has(m))return;seen.add(m);m.visible=false;hiddenObjs.push(m);};
+      /* 1) Ocultar edificios caja blancos lejanos (tower rad>130), postes/farolas/semáforos/muros en el cono frontal y obstáculos pegados a la cámara */
       for(const o of OBJ){
         if(!o||!o.m||o.ship||!o.m.visible)continue;
-        const dCam=Math.hypot(o.x-cx,o.y-cz);
-        const dMid=Math.hypot(o.x-(cx+P.x)*.5,o.y-(cz+P.y)*.5);
-        if(dCam<225||dMid<135){o.m.visible=false;hiddenObjs.push(o.m);}
+        if((o.rad||0)>130){hide(o.m);continue;}
+        const dx=o.x-cx,dz=o.y-cz,dCam=Math.hypot(dx,dz);
+        const along=dx*fwdX+dz*fwdZ,perp=Math.abs(dx*(-fwdZ)+dz*fwdX);
+        const isPole=!!(o.pole||o.lamp||o.wall||o.id==='semaforo'||o.id==='mural'||o.sgnDown);
+        if(dCam<240||(along>-30&&along<520&&perp<(isPole?260:115))||(isPole&&dCam<480))hide(o.m);
+      }
+      /* 2) Ocultar también postes/cables/estructuras sueltas de scene.children muy cerca del frente de la cámara */
+      const keep=new Set([AL.root,skyDome,amb,sun,sun.target]);
+      for(const a of ANI.list)if(a.m)keep.add(a.m);
+      if(shipO&&shipO.m)keep.add(shipO.m);
+      const bb=new THREE.Box3(),ctr=new THREE.Vector3(),sz=new THREE.Vector3();
+      for(const ch of scene.children){
+        if(!ch||!ch.visible||keep.has(ch)||seen.has(ch)||ch.isLight||ch.isCamera)continue;
+        if(GRASS&&((GRASS.chunks&&GRASS.chunks.includes(ch))||ch===GRASS.stalks||ch===GRASS.ferns||ch===GRASS.flw))continue;
+        bb.setFromObject(ch);if(bb.isEmpty())continue;
+        bb.getSize(sz);if(sz.x>1600||sz.z>1600)continue; /* suelo / terreno */
+        bb.getCenter(ctr);
+        const dx=ctr.x-cx,dz=ctr.z-cz,dCam=Math.hypot(dx,dz),along=dx*fwdX+dz*fwdZ,perp=Math.abs(dx*(-fwdZ)+dz*fwdX);
+        if(sz.y>65&&((dCam<380)||(along>-20&&along<520&&perp<220)))hide(ch);
       }
     };
     const restoreBlockers=()=>{for(const m of hiddenObjs)m.visible=true;hiddenObjs.length=0;};
@@ -3092,34 +3111,44 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const updateMenuCam=(kSwoop=0)=>{
       const port=innerHeight>innerWidth;
       const baseYaw=getHorizonYaw();
-      const yaw=baseYaw+Math.sin(mt*.11)*.14;
+      const yaw=baseYaw+Math.sin(mt*.11)*.11;
       /* en Three.js (+Y arriba), derecha de cámara = fwd × up = (-cos, 0, sin) */
       const fwdX=Math.sin(yaw),fwdZ=Math.cos(yaw),rtX=-Math.cos(yaw),rtZ=Math.sin(yaw);
       const gy=hgt(P.x,P.y);
-      /* cámara baja a ras del campo: en escritorio deja al alien libre en el tercio inferior izquierdo; en móvil vertical lo encuadra en la banda central entre el logo arriba y los botones abajo */
-      const dist=port?210:152;
-      const sideOff=port?-8:32;
-      const hCam=gy+(port?42:30)+kSwoop*240;
+      /* escritorio: alien en tercio inferior izquierdo, despejado; móvil vertical: alien entero con aire entre logo arriba y píldoras abajo */
+      const dist=port?242:156;
+      const sideOff=port?-10:34;
+      const hCam=gy+(port?48:32)+kSwoop*240;
       const cx=P.x-fwdX*dist+rtX*sideOff;
       const cz=P.y-fwdZ*dist+rtZ*sideOff;
       mCam.aspect=Math.max(.35,(innerWidth||1)/(innerHeight||1));
-      mCam.fov=port?48:42;
+      mCam.fov=port?46:42;
       mCam.updateProjectionMatrix();
       mCam.position.set(cx,hCam,cz);
-      const lookX=P.x+fwdX*160+rtX*(port?4:68);
-      const lookZ=P.y+fwdZ*160+rtZ*(port?4:68);
-      const lookY=gy+(port?14:48)-kSwoop*38;
+      const lookX=P.x+fwdX*160+rtX*(port?2:68);
+      const lookZ=P.y+fwdZ*160+rtZ*(port?2:68);
+      const lookY=gy+(port?2:46)-kSwoop*38;
       mCam.lookAt(lookX,lookY,lookZ);
       skyDome.position.set(cx,gy,cz);
-      /* sol bajo en el horizonte en zona abierta (centro-izquierda) */
+      /* compensar OUTU.uPX para PerspectiveCamera (el shader usa projectionMatrix[1][1] pensado para ortográfica) */
+      const dAlien=Math.hypot(cx-P.x,cz-P.y);
+      OUTU.uPX.value=orig.outPX+(Math.max(95,dAlien*.88)-orig.outPX)*(1-kSwoop);
+      /* orientar al alien 3/4 de frente hacia la cámara (en el juego -yaw es rotación Y, frente local es +Z → yaw = atan2(-(cx-Px), cz-Pz)) */
+      if(kSwoop<.01){
+        const toCamYaw=Math.atan2(-(cx-P.x),cz-P.y);
+        P.yaw=P.tyaw=toCamYaw+(port?.36:-.42);
+      }
+      /* sol bajo en el horizonte visual + luz rasante lateral-frontal para cel-shading nítido del alien */
       const sYaw=baseYaw+.14;
       skyUni.uSunDir.value.set(Math.sin(sYaw),.105,Math.cos(sYaw)).normalize();
-      return{cx,cz,sYaw,gy};
+      return{cx,cz,fwdX,fwdZ,sYaw,gy};
     };
     const setMenuSun=(sYaw,gy)=>{
+      /* luz rasante cálida a 3/4 lateral-frontal respecto al alien para que su rostro y mochila reciban cel-shading nítido y proyecten sombras largas */
+      const lYaw=sYaw+2.15;
       window.__menuSun=()=>{
         sun.target.position.set(P.x,gy,P.y);
-        sun.position.set(P.x+Math.sin(sYaw)*680,gy+155,P.y+Math.cos(sYaw)*680);
+        sun.position.set(P.x+Math.sin(lYaw)*580,gy+230,P.y+Math.cos(lYaw)*580);
       };
     };
     const chime=(freq=580,dur=.09)=>{
@@ -3135,14 +3164,15 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const showThink=()=>{const el=$('mthink');if(!el||!on||swoop||T.classList.contains('accs')||T.classList.contains('ctas')||T.classList.contains('sets')||T.classList.contains('labs'))return;
       el.textContent=MTHINKS[thinkI++%MTHINKS.length];el.classList.add('on');thinkHide=4.2;};
     const hideThink=()=>{const el=$('mthink');if(el)el.classList.remove('on');};
-    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;restoreBlockers();if(skyDome.parent)scene.remove(skyDome);};
-    const fallback=()=>{if(fb)return;fb=true;on=false;swoop=null;hideThink();detach3d();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;};
-    const stop=()=>{on=false;swoop=null;hideThink();detach3d();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;P.act=null;P.look=null;P.lookUp=0;};
-    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);T.classList.add('live3d');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
-    const enterGame=(onDone,targetAz,targetZ)=>{
+    const restorePose=()=>{P.yaw=orig.pYaw;P.tyaw=orig.pTYaw;P.hyaw=orig.pHYaw;P.act=null;P.look=null;P.lookUp=0;};
+    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restoreBlockers();if(skyDome.parent)scene.remove(skyDome);};
+    const fallback=()=>{if(fb)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;};
+    const stop=()=>{on=false;swoop=null;hideThink();detach3d();restorePose();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;};
+    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);T.classList.add('live3d');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
+    const enterGame=(onDone,targetAz,targetZ,preserveLoadedPose)=>{
       const mq=matchMedia('(orientation:portrait) and (pointer:coarse)');
       if(!on||fb||!TT.ready||mq.matches){stop();return false;}
-      hideThink();P.act=null;P.look=null;P.lookUp=0;
+      hideThink();if(!preserveLoadedPose)restorePose();else{P.act=null;P.look=null;P.lookUp=0;}
       window.__DUST&&window.__DUST.set('burst');
       T.classList.add('swoop');
       swoop={t:0,d:1.15,tAz:targetAz??orig.camAz,tZ:targetZ??orig.camZ,done:onDone};
@@ -3171,8 +3201,8 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       /* calentamiento ~2.2 s y medición sostenida 3 s: si baja de 28 fps, cae al SVG y no vuelve al 3D */
       if(!document.hidden){warm+=rdt;if(warm>2.2){fpsAcc+=rdt;fpsN++;if(fpsAcc>=3){if(fpsN/fpsAcc<28){fallback();return;}fpsAcc=0;fpsN=0;}}}
       const st=updateMenuCam(0);setMenuSun(st.sYaw,st.gy);
-      if(ptrT>0){ptrT-=rdt;P.look=(getHorizonYaw()+Math.PI)-ptrX*1.05;P.lookUp=Math.max(0,Math.min(1,.32-ptrY*.65));}
-      else{P.look=null;P.lookUp=0;}
+      if(ptrT>0){ptrT-=rdt;P.look=P.yaw-ptrX*.75;P.lookUp=Math.max(0,Math.min(1,.28-ptrY*.6));}
+      else{P.look=P.yaw+(innerHeight>innerWidth?-.18:.22);P.lookUp=.12;}
       if(thinkHide>0){thinkHide-=rdt;if(thinkHide<=0)hideThink();}
       else{thinkCd-=rdt;if(thinkCd<=0){showThink();thinkCd=8.5+Math.random()*4;}}
     };
@@ -3188,7 +3218,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');const q=$('tsndq');if(q){q.textContent=SND.on?'🔊':'🔇';q.setAttribute('aria-pressed',SND.on?'true':'false');}};sl();
   $('tcont').onpointerenter=$('tcont').onfocus=()=>MENU3D.act('wave',2.1);
   $('tnew').onpointerenter=$('tnew').onfocus=()=>MENU3D.act('wave',2.1);
-  $('tcont').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();const sAz=cam.az,sZ=cam.z;loadGame();const tAz=cam.taz,tZ=cam.tz;cam.az=sAz;cam.z=sZ;if(!MENU3D.enterGame(()=>startClose(),tAz,tZ)){cam.az=tAz;cam.z=tZ;TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);}};
+  $('tcont').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();const sAz=cam.az,sZ=cam.z;loadGame();const tAz=cam.taz,tZ=cam.tz;cam.az=sAz;cam.z=sZ;if(!MENU3D.enterGame(()=>startClose(),tAz,tZ,true)){cam.az=tAz;cam.z=tZ;TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);}};
   $('tnew').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();const b=e.currentTarget;if(!d){MENU3D.chime(740,.14);land();if(!MENU3D.enterGame(()=>startClose()))TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');MENU3D.chime(420,.1);setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
     MENU3D.stop();TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
   /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
