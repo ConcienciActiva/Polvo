@@ -1,0 +1,18 @@
+{
+ "Caminar": {
+  "v": 40.0,
+  "frames": 15
+ },
+ "Correr": {
+  "v": 105.0,
+  "frames": 11
+ },
+ "Sigilo": {
+  "v": 24.0,
+  "frames": 22
+ },
+ "Agachado": {
+  "v": 36.9,
+  "frames": 12
+ }
+}
