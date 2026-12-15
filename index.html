@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Un pequeño alien verde perdido en una Tierra en ruinas tomada por la naturaleza.">
+<link rel="preload" href="img/menu-fondo.jpg" as="image" media="(orientation:landscape)">
+<link rel="preload" href="img/menu-fondo-movil.jpg" as="image" media="(orientation:portrait)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -202,6 +204,19 @@ body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,bo
 @keyframes smk{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}25%{opacity:.55}100%{transform:translate3d(14px,-38px,0) scale(1.45);opacity:0}}
 .sc-beacon{animation:bcn 2.2s ease-in-out infinite alternate}
 @keyframes bcn{from{opacity:.35}to{opacity:1}}
+/* ---- Fondo 2D ilustrado (por defecto): ilustración «El valle de los mogotes» ---- */
+.scenery{overflow:hidden;background:#2a1f6e}
+.sc-par{position:absolute;inset:-3%;transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-8px),0);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.sc-img{position:absolute;inset:0;background:url(img/menu-fondo.jpg) 50% 50%/cover no-repeat;animation:kb 38s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (orientation:portrait){.sc-img{background-image:url(img/menu-fondo-movil.jpg);background-position:50% 100%}}
+@media (orientation:landscape) and (max-height:520px){.sc-img{background-position:50% 0}}
+.sc-fx{position:absolute;inset:0;pointer-events:none}
+.sc-fx i{position:absolute;border-radius:50%;background:#fff6a8;box-shadow:0 0 8px 3px rgba(255,236,140,.75);opacity:0;animation:ffly 7s ease-in-out infinite alternate}
+@keyframes ffly{0%{transform:translate(0,0);opacity:0}30%{opacity:.95}70%{opacity:.6}100%{transform:translate(22px,-38px);opacity:0}}
+#title.svgfb .s-menu::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(70% 55% at 50% 52%,rgba(18,12,48,.38),rgba(18,12,48,0) 70%)}
+@media (prefers-reduced-motion:reduce){.sc-img,.sc-fx i{animation:none!important}.sc-fx i{opacity:.7}}
+
 .s-menu .dust{position:fixed;inset:-18%;pointer-events:none;z-index:1;
  background-image:radial-gradient(2.2px 2.2px at 18% 28%,#fff7ea99 50%,transparent 55%),radial-gradient(1.8px 1.8px at 72% 22%,#ffe2a8aa 50%,transparent 55%),radial-gradient(2.4px 2.4px at 42% 68%,#ffe6b388 50%,transparent 55%),radial-gradient(1.6px 1.6px at 86% 58%,#fff7ea88 50%,transparent 55%),radial-gradient(1.4px 1.4px at 12% 82%,#ffe2a899 50%,transparent 55%);
  background-size:320px 320px;animation:tdust 38s linear infinite;opacity:.85;will-change:transform}
@@ -357,129 +372,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
 
 <section class="s-menu">
  <div class="scenery" aria-hidden="true">
-  <svg viewBox="0 0 1200 680" preserveAspectRatio="xMidYMax slice">
-   <defs>
-    <radialGradient id="mglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff4cc" stop-opacity=".95"/><stop offset="32%" stop-color="#ffd082" stop-opacity=".65"/><stop offset="68%" stop-color="#ff9a5a" stop-opacity=".24"/><stop offset="100%" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b6352"/><stop offset="100%" stop-color="#3e443d"/></linearGradient>
-    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#879652"/><stop offset="100%" stop-color="#51643c"/></linearGradient>
-    <linearGradient id="hill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96aa5a"/><stop offset="100%" stop-color="#5a703e"/></linearGradient>
-   </defs>
-   <!-- Sol bajo de atardecer y estrellas -->
-   <g class="sc-moon-g"><circle cx="340" cy="405" r="190" fill="url(#mglow)"/>
-   <circle cx="340" cy="405" r="56" fill="#fff4d2" opacity=".95"/></g>
-   <g fill="#fff7ea">
-    <circle class="sc-star" cx="120" cy="82" r="2.2"/><circle class="sc-star s2" cx="245" cy="54" r="1.7"/><circle class="sc-star s3" cx="370" cy="108" r="2.4"/>
-    <circle class="sc-star s2" cx="540" cy="48" r="1.8"/><circle class="sc-star" cx="725" cy="78" r="2.3"/><circle class="sc-star s3" cx="842" cy="52" r="1.6"/>
-    <circle class="sc-star" cx="1090" cy="96" r="2.1"/><circle class="sc-star s2" cx="1140" cy="168" r="1.5"/><circle class="sc-star s3" cx="85" cy="182" r="1.8"/>
-   </g>
-   <!-- Siluetas cálidas de árboles al fondo -->
-   <g fill="#465542" stroke="#1e1e26" stroke-width="2.5">
-    <circle cx="145" cy="430" r="46"/><circle cx="188" cy="442" r="36"/><circle cx="520" cy="436" r="42"/><circle cx="562" cy="448" r="32"/>
-    <circle cx="780" cy="432" r="48"/><circle cx="826" cy="446" r="34"/><circle cx="1105" cy="422" r="50"/>
-   </g>
-   <!-- Nubes suaves cel-shaded -->
-   <g class="sc-cloud1" opacity=".48">
-    <path d="M0 165 Q18 142 46 146 Q62 126 94 134 Q122 130 134 152 Q156 154 156 170 L0 170 Z" fill="#f7c8a6" stroke="#1e1e26" stroke-width="2.2" stroke-linejoin="round"/>
-   </g>
-   <g class="sc-cloud2" opacity=".36">
-    <path d="M0 225 Q24 206 54 210 Q74 192 108 202 Q132 204 140 225 Z" fill="#e8b4a8" stroke="#1e1e26" stroke-width="2" stroke-linejoin="round"/>
-   </g>
-   <!-- Colina lejana con poste torcido, farola y nave humeando -->
-   <path d="M-40 495 Q220 405 510 455 T1240 435 L1240 700 L-40 700 Z" fill="url(#hill1)" stroke="#1e1e26" stroke-width="3"/>
-   <!-- Poste eléctrico torcido con cable -->
-   <g class="sc-pole" stroke="#1e1e26" stroke-linecap="round">
-    <line x1="258" y1="444" x2="274" y2="356" stroke-width="6"/><line x1="258" y1="444" x2="274" y2="356" stroke="#4f4338" stroke-width="3"/>
-    <line x1="254" y1="368" x2="294" y2="375" stroke-width="4.5"/>
-    <path d="M292 375 Q375 415 470 398" fill="none" stroke-width="1.6" opacity=".65"/>
-   </g>
-   <!-- Nave estrellada lejana (derecha) -->
-   <g transform="translate(1005 436) rotate(-14)">
-    <g class="sc-smoke"><circle cx="8" cy="-18" r="9" fill="#e9e4d8"/></g>
-    <g class="sc-smoke k2"><circle cx="14" cy="-22" r="7" fill="#fff2dc"/></g>
-    <ellipse cx="0" cy="4" rx="44" ry="13" fill="#6b778a" stroke="#1e1e26" stroke-width="2.6"/>
-    <path d="M-22 1 Q0 -26 22 1 Z" fill="#9eb8c7" stroke="#1e1e26" stroke-width="2.6"/>
-    <circle class="sc-beacon" cx="0" cy="-9" r="3.8" fill="#ffe2a8"/>
-   </g>
-   <!-- Colina media con camino de tierra y ciervos -->
-   <path d="M-40 535 Q310 462 660 518 T1240 492 L1240 700 L-40 700 Z" fill="url(#hill2)" stroke="#1e1e26" stroke-width="3"/>
-   <path d="M620 516 Q790 526 945 552 Q1035 568 1120 582 L1060 618 Q920 582 775 560 Q670 546 585 538 Z" fill="#ccb584" opacity=".65"/>
-   <!-- Ciervo adulto y cervatillo -->
-   <g class="sc-deer-g"><g transform="translate(868 504)">
-    <ellipse cx="22" cy="54" rx="26" ry="6" fill="#1e1e26" opacity=".25"/>
-    <path d="M10 34 L6 54 M17 34 L16 54 M34 34 L33 54 M40 34 L44 54" stroke="#1e1e26" stroke-width="4.4" stroke-linecap="round"/>
-    <path d="M10 34 L6 54 M17 34 L16 54 M34 34 L33 54 M40 34 L44 54" stroke="#8c5938" stroke-width="2.2" stroke-linecap="round"/>
-    <ellipse cx="25" cy="28" rx="20" ry="11" fill="#a46b45" stroke="#1e1e26" stroke-width="2.5"/>
-    <path d="M14 35 Q25 39 36 35" fill="none" stroke="#e4cfa8" stroke-width="3" stroke-linecap="round"/>
-    <path d="M44 24 Q50 20 49 28" fill="#e4cfa8" stroke="#1e1e26" stroke-width="2" stroke-linejoin="round"/>
-    <g class="sc-deer-hd">
-     <path d="M9 24 L2 7 L11 4 L17 20 Z" fill="#a46b45" stroke="#1e1e26" stroke-width="2.4" stroke-linejoin="round"/>
-     <ellipse cx="2" cy="5" rx="9" ry="6" fill="#a46b45" stroke="#1e1e26" stroke-width="2.4"/>
-     <circle cx="-2" cy="4.5" r="1.5" fill="#1e1e26"/>
-     <path d="M4 -1 L2 -10 M6 -1 L11 -11 M3 -6 L-2 -9 M9 -7 L13 -9" stroke="#1e1e26" stroke-width="2" stroke-linecap="round"/>
-    </g>
-   </g>
-   <!-- Cervatillo -->
-   <g transform="translate(948 525) scale(.72)">
-    <ellipse cx="22" cy="52" rx="22" ry="5" fill="#1e1e26" opacity=".25"/>
-    <path d="M12 34 L10 52 M18 34 L18 52 M32 34 L32 52 M38 34 L41 52" stroke="#1e1e26" stroke-width="4.4" stroke-linecap="round"/>
-    <path d="M12 34 L10 52 M18 34 L18 52 M32 34 L32 52 M38 34 L41 52" stroke="#9b6340" stroke-width="2.2" stroke-linecap="round"/>
-    <ellipse cx="25" cy="28" rx="18" ry="10" fill="#b4784f" stroke="#1e1e26" stroke-width="2.6"/>
-    <circle cx="22" cy="24" r="1.8" fill="#f3dfc0"/><circle cx="29" cy="26" r="1.6" fill="#f3dfc0"/><circle cx="33" cy="22" r="1.5" fill="#f3dfc0"/>
-    <path d="M10 24 L4 10 L12 8 L17 21 Z" fill="#b4784f" stroke="#1e1e26" stroke-width="2.5"/>
-    <ellipse cx="5" cy="8" rx="8" ry="5.5" fill="#b4784f" stroke="#1e1e26" stroke-width="2.5"/>
-    <circle cx="1.5" cy="7.5" r="1.6" fill="#1e1e26"/>
-   </g></g>
-   <!-- Colina en primer plano con flores, matas y el alien con mochila roja -->
-   <path d="M-40 578 Q210 518 470 594 T1240 574 L1240 700 L-40 700 Z" fill="url(#hill3)" stroke="#1e1e26" stroke-width="3.2"/>
-   <!-- Matas de hierba que se mecen -->
-   <g class="sc-grass" transform="translate(112 562)">
-    <path d="M0 0 Q-8 -18 -14 -26 M0 0 Q-2 -22 2 -32 M0 0 Q8 -16 14 -24" fill="none" stroke="#1e1e26" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M0 0 Q-8 -18 -14 -26 M0 0 Q-2 -22 2 -32 M0 0 Q8 -16 14 -24" fill="none" stroke="#6aa04d" stroke-width="2.2" stroke-linecap="round"/>
-   </g>
-   <g class="sc-grass g2" transform="translate(274 574)">
-    <path d="M0 0 Q-7 -15 -12 -22 M0 0 Q1 -20 4 -28 M0 0 Q8 -14 12 -20" fill="none" stroke="#1e1e26" stroke-width="4" stroke-linecap="round"/>
-    <path d="M0 0 Q-7 -15 -12 -22 M0 0 Q1 -20 4 -28 M0 0 Q8 -14 12 -20" fill="none" stroke="#7cb45a" stroke-width="2" stroke-linecap="round"/>
-   </g>
-   <g class="sc-grass" transform="translate(1060 584)">
-    <path d="M0 0 Q-8 -16 -12 -24 M0 0 Q0 -20 3 -29 M0 0 Q8 -15 13 -22" fill="none" stroke="#1e1e26" stroke-width="4" stroke-linecap="round"/>
-    <path d="M0 0 Q-8 -16 -12 -24 M0 0 Q0 -20 3 -29 M0 0 Q8 -15 13 -22" fill="none" stroke="#6aa04d" stroke-width="2" stroke-linecap="round"/>
-   </g>
-   <!-- Flores silvestres -->
-   <g stroke="#1e1e26" stroke-width="1.4">
-    <circle cx="152" cy="596" r="4" fill="#fff7ea"/><circle cx="295" cy="592" r="3.6" fill="#ffe27a"/><circle cx="386" cy="614" r="3.8" fill="#e9ddff"/>
-    <circle cx="760" cy="618" r="3.6" fill="#fff7ea"/><circle cx="998" cy="606" r="4" fill="#ffe27a"/><circle cx="842" cy="600" r="3.2" fill="#e9ddff"/>
-   </g>
-   <!-- Protagonista alien con mochila roja (izquierda) -->
-   <g class="sc-alien-g"><g transform="translate(188 492)">
-    <ellipse cx="26" cy="86" rx="24" ry="7" fill="#1e1e26" opacity=".28"/>
-    <g class="sc-alien">
-     <!-- Mochila roja detrás -->
-     <rect x="0" y="34" width="22" height="32" rx="8" fill="#dc574b" stroke="#1e1e26" stroke-width="2.8"/>
-     <rect x="4" y="48" width="14" height="12" rx="4" fill="#c24237" stroke="#1e1e26" stroke-width="2"/>
-     <!-- Piernas -->
-     <path d="M22 66 L19 82 M33 66 L37 82" stroke="#1e1e26" stroke-width="8" stroke-linecap="round"/>
-     <path d="M22 66 L19 82 M33 66 L37 82" stroke="#5aa952" stroke-width="4" stroke-linecap="round"/>
-     <!-- Cuerpo -->
-     <ellipse cx="28" cy="52" rx="16" ry="18" fill="#68b85e" stroke="#1e1e26" stroke-width="2.8"/>
-     <!-- Correa de mochila -->
-     <path d="M18 39 Q23 50 18 62" fill="none" stroke="#1e1e26" stroke-width="5.2" stroke-linecap="round"/>
-     <path d="M18 39 Q23 50 18 62" fill="none" stroke="#dc574b" stroke-width="2.8" stroke-linecap="round"/>
-     <!-- Antena -->
-     <g class="aant">
-      <path d="M28 12 Q30 2 34 -3" fill="none" stroke="#1e1e26" stroke-width="5" stroke-linecap="round"/>
-      <path d="M28 12 Q30 2 34 -3" fill="none" stroke="#4f994a" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="34.5" cy="-4" r="4.2" fill="#a9e887" stroke="#1e1e26" stroke-width="2"/>
-     </g>
-     <!-- Cabeza -->
-     <ellipse cx="29" cy="24" rx="22" ry="19" fill="#73c267" stroke="#1e1e26" stroke-width="2.8"/>
-     <rect x="27" y="6" width="4" height="8" rx="2" fill="#3d6ed8" stroke="#1e1e26" stroke-width="1.4"/>
-     <!-- Ojos mirando hacia el campo -->
-     <ellipse cx="23" cy="24" rx="6.2" ry="5.6" fill="#1e1e26"/><ellipse cx="23.5" cy="24" rx="4.6" ry="4.2" fill="#f0973a"/><circle cx="25" cy="24" r="2" fill="#1e1e26"/><circle cx="22.5" cy="22.5" r="1.2" fill="#fff"/>
-     <ellipse cx="38" cy="24" rx="6.2" ry="5.6" fill="#1e1e26"/><ellipse cx="38.5" cy="24" rx="4.6" ry="4.2" fill="#f0973a"/><circle cx="40" cy="24" r="2" fill="#1e1e26"/><circle cx="37.5" cy="22.5" r="1.2" fill="#fff"/>
-     <g class="alid"><ellipse cx="23" cy="24" rx="6.5" ry="5.8" fill="#73c267"/><ellipse cx="38" cy="24" rx="6.5" ry="5.8" fill="#73c267"/></g>
-    </g>
-   </g></g>
-  </svg>
+  <div class="sc-par"><div class="sc-img"></div></div><div class="sc-fx"><i style="left:61.8%;top:81.0%;width:4px;height:4px;animation-duration:9.0s;animation-delay:-9.4s"></i><i style="left:82.7%;top:83.0%;width:5px;height:5px;animation-duration:6.2s;animation-delay:-0.5s"></i><i style="left:12.9%;top:65.2%;width:5px;height:5px;animation-duration:6.2s;animation-delay:-5.4s"></i><i style="left:3.3%;top:50.6%;width:7px;height:7px;animation-duration:6.4s;animation-delay:-9.2s"></i><i style="left:17.3%;top:84.2%;width:5px;height:5px;animation-duration:5.7s;animation-delay:-6.2s"></i><i style="left:14.7%;top:94.4%;width:5px;height:5px;animation-duration:5.0s;animation-delay:-7.7s"></i><i style="left:85.8%;top:54.8%;width:5px;height:5px;animation-duration:9.8s;animation-delay:-5.4s"></i><i style="left:19.4%;top:94.2%;width:7px;height:7px;animation-duration:6.0s;animation-delay:-9.7s"></i><i style="left:30.7%;top:58.9%;width:4px;height:4px;animation-duration:5.8s;animation-delay:-1.5s"></i><i style="left:33.9%;top:85.4%;width:6px;height:6px;animation-duration:7.9s;animation-delay:-6.0s"></i><i style="left:8.3%;top:58.6%;width:5px;height:5px;animation-duration:6.5s;animation-delay:-7.0s"></i><i style="left:48.2%;top:78.9%;width:4px;height:4px;animation-duration:5.3s;animation-delay:-9.8s"></i><i style="left:93.1%;top:58.7%;width:7px;height:7px;animation-duration:7.0s;animation-delay:-5.5s"></i><i style="left:37.2%;top:71.6%;width:5px;height:5px;animation-duration:5.0s;animation-delay:-0.5s"></i><i style="left:61.9%;top:93.4%;width:7px;height:7px;animation-duration:5.6s;animation-delay:-2.5s"></i><i style="left:35.1%;top:58.6%;width:4px;height:4px;animation-duration:7.6s;animation-delay:-7.8s"></i><i style="left:58.6%;top:83.3%;width:7px;height:7px;animation-duration:6.8s;animation-delay:-3.0s"></i><i style="left:92.8%;top:43.3%;width:5px;height:5px;animation-duration:6.7s;animation-delay:-6.1s"></i><i style="left:34.6%;top:91.6%;width:6px;height:6px;animation-duration:7.7s;animation-delay:-3.1s"></i><i style="left:31.4%;top:84.3%;width:6px;height:6px;animation-duration:8.1s;animation-delay:-7.2s"></i><i style="left:97.7%;top:47.4%;width:7px;height:7px;animation-duration:5.2s;animation-delay:-9.9s"></i><i style="left:5.1%;top:81.0%;width:7px;height:7px;animation-duration:6.7s;animation-delay:-2.5s"></i><i style="left:16.0%;top:94.8%;width:6px;height:6px;animation-duration:8.2s;animation-delay:-8.0s"></i><i style="left:82.5%;top:45.6%;width:7px;height:7px;animation-duration:8.7s;animation-delay:-9.5s"></i><i style="left:12.2%;top:63.2%;width:6px;height:6px;animation-duration:5.7s;animation-delay:-8.4s"></i><i style="left:15.6%;top:91.5%;width:7px;height:7px;animation-duration:8.1s;animation-delay:-1.7s"></i></div>
  </div>
  <div class="dust"></div>
  <div class="mtop"><button class="iconb" id="tsndq" aria-label="Sonido" title="Sonido">🔊</button></div>
@@ -629,7 +522,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v150</div>
+  <div id="verv">v151</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -3040,7 +2933,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con abaratamiento escalonado, ?menu3d=1/0 e indicador 3D/2D ---- */
   const MENU3D=(()=>{
     const qm=new URLSearchParams(location.search).get('menu3d');
-    const force3d=qm==='1',force2d=qm==='0';
+    const force3d=qm==='1',force2d=qm!=='1';
     const baseVer=($('verv')||{}).textContent||'';
     const setVerTag=tag=>{const v=$('tver');if(v)v.textContent=baseVer+(tag?' · '+tag:'');};
     const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,sunShadow:sun.castShadow,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz,outPX:OUTU.uPX.value,pYaw:P.yaw,pTYaw:P.tyaw,pHYaw:P.hyaw,grassQ:GRASS.q??1};
@@ -3206,7 +3099,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const hideThink=()=>{const el=$('mthink');if(el)el.classList.remove('on');};
     const restorePose=()=>{P.yaw=orig.pYaw;P.tyaw=orig.pTYaw;P.hyaw=orig.pHYaw;P.act=null;P.look=null;P.lookUp=0;};
     const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restorePerf();restoreBlockers();if(skyDome.parent)scene.remove(skyDome);if(rimLight.parent)scene.remove(rimLight);};
-    const fallback=()=>{if(fb||force3d)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;setVerTag('2D');};
+    const fallback=()=>{if(fb||force3d)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;setVerTag(qm==='0'?'2D':'');};
     const stop=()=>{on=false;swoop=null;hideThink();detach3d();restorePose();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;setVerTag('');};
     const start=()=>{if(fb)return;if(force2d){fallback();return;}on=true;tier=0;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);if(!rimLight.parent)scene.add(rimLight);T.classList.add('live3d');setVerTag('3D');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
     const enterGame=(onDone,targetAz,targetZ,preserveLoadedPose)=>{
@@ -3221,6 +3114,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const onPtr=e=>{if(!on||swoop)return;ptrX=(e.clientX/(innerWidth||1))*2-1;ptrY=(e.clientY/(innerHeight||1))*2-1;ptrT=3.2;};
     const onFirstGesture=()=>{unlockedAudio=true;if(SND.on&&!SND.ctx)try{sndInit();}catch(e){}};
     T.addEventListener('pointermove',onPtr,{passive:true});
+    {const SC=T.querySelector('.scenery');let pr=0;T.addEventListener('pointermove',e=>{if(!SC||pr)return;pr=requestAnimationFrame(()=>{pr=0;SC.style.setProperty('--px',((e.clientX/(innerWidth||1))*2-1).toFixed(3));SC.style.setProperty('--py',((e.clientY/(innerHeight||1))*2-1).toFixed(3));});},{passive:true});}
     T.addEventListener('pointerdown',e=>{onFirstGesture();onPtr(e);},{passive:true});
     T.addEventListener('pointerover',e=>{if(!on||swoop)return;const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&b!==T._lastHover){T._lastHover=b;chime(b.classList.contains('pri')?660:540,.08);}},{passive:true});
     const prevPre=window.__tpre;
