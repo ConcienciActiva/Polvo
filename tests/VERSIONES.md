@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v143 | cb04e1c | v143: Laboratorio solo o compartido, elegido antes de entrar |
+| v142 | d2a35b7 | Registro de versiones |
 | v142 | 0c2b9e3 | v142: cuentas con código de recuperación, niveles (jugador/equipo/admin), partida en la nube y espacios compartidos en vivo en el Taller |
 | v140 | 7b621de | Registro de versiones |
 | v140 | 87a33ec | v140: correas de la mochila rehechas desde las cuatro marcas (arriba -> hombro -> esquina de abajo) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 69785c4 | Manos que se cierran en puño al correr y se abren con el susto o al tocar |
 |  | e70adb1 | Ojos expresivos: pupilas que se dilatan con interés y se encogen con el susto, ojos que se abren de sorpresa, microsaltos al fijar la vista |
 |  | e0625ca | Respiración visible (más rápida y honda tras correr) y cambios de peso de un pie a otro al estar de pie |
-|  | 2525ed6 | Pulido: pies que se adaptan a las cuestas, cabeza y torso sin tirones, pasitos al girar en el sitio, no gira sentado |
-|  | 65cec11 | Mariposas: vuelo tranquilo con planeos |
