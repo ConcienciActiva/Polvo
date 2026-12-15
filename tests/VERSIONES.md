@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
+| v149 | 187ca29 | Registro de versiones |
 | v149 | c6c807e | v149: el menú 3D ya no cae al 2D en móviles por los tirones de carga (se aligera antes de rendirse), respeta «reducir movimiento» sin perder el 3D, 2D de atardecer, ?menu3d=1/0 y etiqueta 3D/2D — hecho por Antigravity |
 | v148 | 008860b | Respetar prefers-reduced-motion también en la entrada al juego (sin barrido de cámara) |
 | v148 | 09e2ff1 | Arreglo fallback 3D/2D del menú: abaratamiento escalonado, medición FPS robusta, ?menu3d=1/0, etiqueta 3D/2D y 2D de atardecer |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | d2c7387 | Culete redondeado: el cuerpo se cierra en cúpula bajo las caderas en vez de colgar como un faldón |
 |  | 0753f07 | Sonido generado en el juego: viento con las ráfagas, pájaros, pasos según el suelo, voz del alien, gestos, ronquidos, cuervo y música suave |
 |  | 3577267 | Saltito al subir corriendo a una piedra, equilibrio con los brazos encima, flores de trébol y cartel en alto para pasar agachado |
-|  | 04329f0 | Piedras planas a las que se sube, helechos junto a árboles y muros, tréboles en la orilla del camino |
-|  | d55df09 | Flores que se cierran cuando el alien pasa muy cerca |
