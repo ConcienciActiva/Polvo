@@ -1,0 +1,203 @@
+// ============================================================
+//  TALLER+ — imágenes de referencia y notas para Claude
+//   - Referencias: un dibujo o foto detrás del modelo (frente, lado, detrás) para copiar su forma.
+//     Se ven al mirar desde su lado, con la misma escala que el modelo aunque acerques la cámara.
+//     "Encajar con el modelo" mide el dibujo (lo que no es fondo) y lo pone a la altura del modelo.
+//     Se guardan con tu cuenta; dentro de un espacio compartido son del espacio y van en vivo.
+//   - Notas para Claude: se toca el modelo donde hay algo que arreglar, se escribe qué y se manda con una foto
+//     de esa vista. Las ve todo el equipo (chinchetas numeradas en el modelo) y Claude las lee, las arregla y responde.
+// ============================================================
+export function montar(X) {
+  const { THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP } = X;
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const css = document.createElement('style'); css.textContent = `
+#tl .top .nb{background:#e05a50;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}#tl .top .nb:empty{display:none}
+#tl .rf{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0}#tl .rf .h{display:flex;justify-content:space-between;align-items:center;gap:6px}#tl .rf .h b{font-size:14px}
+#tl .rf .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center}#tl .rf img{max-width:64px;max-height:64px;border-radius:6px;background:#fff}
+#tl .rf .row span{width:62px}#tl .rf .chk{margin-right:8px}
+#tl .nt{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0;font-size:12px}#tl .nt.hecha{opacity:.7}
+#tl .nt .m{opacity:.75;font-size:11px}#tl .nt .tx{white-space:pre-wrap;margin:4px 0;font-size:13px}#tl .nt .rs{background:rgba(120,190,110,.25);border-radius:8px;padding:5px 7px;margin:4px 0;white-space:pre-wrap}
+#tl .nt img{max-width:100%;border-radius:8px;margin-top:4px}#tl .nt .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+#tl .nt .num{display:inline-block;min-width:18px;text-align:center;background:#e05a50;border-radius:9px;padding:0 5px;margin-right:4px;font-weight:700}
+#tl textarea{width:100%;box-sizing:border-box;font:inherit;border:0;border-radius:9px;padding:7px 9px;margin:3px 0;background:rgba(255,255,255,.92);color:#222;min-height:80px;resize:vertical}
+#tl .tabs{display:flex;gap:4px;margin:6px 0}
+#tl #tlr,#tl #tln{left:auto;right:10px;transform:none;width:300px;max-height:calc(100% - 80px);z-index:4}
+@media (max-width:820px),(max-height:520px){#tl #tlr,#tl #tln{width:240px;top:52px;max-height:calc(100% - 64px)}}`; document.head.appendChild(css);
+  const stopK = el => el.querySelectorAll('input,textarea').forEach(i => { i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('keyup', e => e.stopPropagation()); });
+
+  /* ======================= REFERENCIAS ======================= */
+  const SLOTS = [
+    { k: 'front', n: 'Frente', ax: V(0, 0, 1), rt: V(1, 0, 0), ry: 0 },
+    { k: 'left', n: 'Lado', ax: V(1, 0, 0), rt: V(0, 0, -1), ry: Math.PI / 2 },
+    { k: 'back', n: 'Detrás', ax: V(0, 0, -1), rt: V(-1, 0, 0), ry: Math.PI }];
+  const RK = 'polvo-taller-refs';
+  const leerMio = () => { try { return JSON.parse(localStorage.getItem(RK) || 'null') || { siempre: false, s: {} }; } catch (e) { return { siempre: false, s: {} }; } };
+  let MIO = leerMio(), REF = MIO, enEsp = false; /* REF: lo que se ve ahora (tuyo o del espacio) */
+  const G = new THREE.Group(); G.name = 'referencias'; const RS = new THREE.Scene(); RS.add(G); /* escena aparte: se dibuja después, y solo el modelo la tapa (el suelo no) */
+  const SOLOZ = new THREE.MeshBasicMaterial({ colorWrite: false });
+  const PL = {}; /* malla por vista */
+  const geo = new THREE.PlaneGeometry(1, 1);
+  function malla(s) { let m = PL[s.k]; const d = REF.s[s.k];
+    if (!d || !d.src) { if (m) { G.remove(m); m.material.map && m.material.map.dispose(); m.material.dispose(); delete PL[s.k]; } return null; }
+    if (m && m.userData.src === d.src) return m;
+    if (m) { G.remove(m); m.material.map && m.material.map.dispose(); m.material.dispose(); }
+    const tex = new THREE.TextureLoader().load(d.src, t => { m.userData.asp = t.image.width / Math.max(1, t.image.height); }); tex.colorSpace = THREE.SRGBColorSpace;
+    m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
+    m.userData = { src: d.src, asp: d.asp || 1 }; m.renderOrder = -5; m.frustumCulled = false; G.add(m); PL[s.k] = m; return m; }
+  const _c = V(), _p = V(), _q = new THREE.Quaternion();
+  /* cada fotograma: el plano va detrás del modelo, pero escalado para que se vea como si estuviera en su centro */
+  function cadaFoto() { A.root.updateMatrixWorld(); A.root.getWorldPosition(G.position); G.rotation.set(0, A.root.rotation.y, 0); G.updateMatrixWorld(true);
+    _c.copy(TC.position); G.worldToLocal(_c);
+    for (const s of SLOTS) { const d = REF.s[s.k], m = malla(s); if (!m) continue;
+      const dc = _c.dot(s.ax), D = 60; let f = REF.siempre ? sst(-.2, .2, dc / Math.max(1, _c.length())) : sst(.62, .9, dc / Math.max(1, _c.length()));
+      if (d.on === false || dc < 3) f = 0; m.visible = f > .01; if (!m.visible) continue;
+      const k = (dc + D) / dc, Pc = V().addScaledVector(s.rt, d.x || 0).add(V(0, d.y || 0, 0));
+      _p.copy(_c).addScaledVector(Pc.sub(_c), k); m.position.copy(_p); m.rotation.set(0, s.ry, 0);
+      const h = (d.h || 60) * k; m.scale.set(h * (m.userData.asp || 1) * (d.flip ? -1 : 1), h, 1);
+      m.material.opacity = (d.op ?? .6) * f; m.material.depthTest = !d.top; m.renderOrder = d.top ? 90 : -5; } }
+
+  /* medidas del modelo en su propio espacio (lo visible ahora) */
+  function cajaModelo() { cadaFoto(); const inv = G.matrixWorld.clone().invert(), b = new THREE.Box3(), v = V();
+    for (const o of ALL()) { if (!o.isMesh || !shown(o) || !o.geometry) continue; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox;
+      for (let i = 0; i < 8; i++) { v.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.expandByPoint(v); } }
+    return b; }
+  /* lo que no es fondo: se compara cada punto con el color de las esquinas (o con la transparencia) */
+  function medirDibujo(img) { const W = 200, H = Math.max(1, Math.round(W * img.height / img.width)), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+    const D = x.getImageData(0, 0, W, H).data, px = (i, j) => (j * W + i) * 4, cs = [px(0, 0), px(W - 1, 0), px(0, H - 1), px(W - 1, H - 1)], bg = [0, 1, 2, 3].map(q => cs.reduce((a, p) => a + D[p + q], 0) / 4);
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const p = px(i, j), a = D[p + 3]; const fondo = bg[3] < 40 ? a < 40 : (a < 40 || Math.abs(D[p] - bg[0]) + Math.abs(D[p + 1] - bg[1]) + Math.abs(D[p + 2] - bg[2]) < 60);
+      if (!fondo) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } }
+    return x1 < 0 ? { x0: 0, y0: 0, x1: 1, y1: 1 } : { x0: x0 / W, y0: y0 / H, x1: (x1 + 1) / W, y1: (y1 + 1) / H }; }
+  function encajar(s) { const d = REF.s[s.k]; if (!d) return; const b = cajaModelo(); if (b.isEmpty()) return toast('No se ve el modelo');
+    const cb = d.cb || { x0: 0, y0: 0, x1: 1, y1: 1 }, fh = Math.max(.05, cb.y1 - cb.y0), asp = d.asp || 1, c = b.getCenter(V());
+    const h = (b.max.y - b.min.y) / fh, cy = (b.min.y + b.max.y) / 2, u = (cb.x0 + cb.x1) / 2, v = (cb.y0 + cb.y1) / 2, mc = c.dot(s.rt);
+    cambia(s.k, { h: +h.toFixed(2), y: +(cy + (v - .5) * h).toFixed(2), x: +(mc - (u - .5) * h * asp * (d.flip ? -1 : 1)).toFixed(2) }); toast('📐 Encajado con la altura del modelo'); }
+  function cargarImagen(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const img = new Image(); img.onerror = () => no(new Error('no es una imagen'));
+    img.onload = () => { const cb = medirDibujo(img), c = document.createElement('canvas'), x = c.getContext('2d');
+      let alfa = false; { const t = document.createElement('canvas'); t.width = 64; t.height = 64; const tx = t.getContext('2d'); tx.drawImage(img, 0, 0, 64, 64); const D = tx.getImageData(0, 0, 64, 64).data; for (let i = 3; i < D.length; i += 4) if (D[i] < 250) { alfa = true; break; } }
+      const M = alfa ? 768 : 1024, s = Math.min(1, M / Math.max(img.width, img.height)); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); x.drawImage(img, 0, 0, c.width, c.height);
+      ok({ src: alfa ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85), asp: img.width / img.height, cb }); }; img.src = r.result; }; r.readAsDataURL(file); }); }
+
+  /* guardar: lo tuyo en este aparato y en tu cuenta; en un espacio, a los que están dentro (solo lo que cambió) */
+  let mioT = 0;
+  function guardarMio() { try { localStorage.setItem(RK, JSON.stringify(MIO)); } catch (e) { toast('⚠ La imagen es demasiado grande para guardarla aquí'); }
+    clearTimeout(mioT); if (NUBE.cuenta()) mioT = setTimeout(() => NUBE.guardarMio('refs', MIO).catch(() => {}), 3000); }
+  const PEND = {}; let espT = 0;
+  function cambia(k, parte, conImagen) { const d = REF.s[k] = Object.assign(REF.s[k] || {}, parte);
+    if (enEsp) { const E = X.ESP(); if (E && E.canal) { PEND[k] = Object.assign(PEND[k] || {}, parte); clearTimeout(espT); espT = setTimeout(() => { const P = {}; for (const q of Object.keys(PEND)) { P[q] = PEND[q]; delete PEND[q]; } E.canal.enviar({ refs: P }); }, conImagen ? 0 : 250); } }
+    else guardarMio(); refrescaRefs(); return d; }
+  function quita(k) { delete REF.s[k]; if (enEsp) { const E = X.ESP(); E && E.canal && E.canal.enviar({ refs: { [k]: null } }); } else guardarMio(); refrescaRefs(true); }
+  if (NUBE.cuenta() && !localStorage.getItem(RK)) NUBE.mio('refs').then(r => { if (r && r.data && r.data.s && !localStorage.getItem(RK)) { MIO = r.data; if (!enEsp) REF = MIO; try { localStorage.setItem(RK, JSON.stringify(MIO)); } catch (e) {} refrescaRefs(true); } }).catch(() => {});
+  /* enganches con el espacio compartido */
+  const deEsp = d => { REF = { siempre: MIO.siempre, s: JSON.parse(JSON.stringify((d && d.refs) || {})) }; enEsp = true; refrescaRefs(true); };
+  HOOK.doc = deEsp;
+  HOOK.refs = (P, autor) => { if (!enEsp) return; for (const [k, v] of Object.entries(P)) { if (v === null) delete REF.s[k]; else REF.s[k] = Object.assign(REF.s[k] || {}, v); } refrescaRefs(true); if (autor) toast(`🖼 ${autor} ha cambiado una referencia`); };
+  HOOK.cierra = () => { enEsp = false; REF = MIO; refrescaRefs(true); };
+  { const E = X.ESP(); if (E && E.doc !== undefined) deEsp(E.doc); }
+
+  let rfTodo = false;
+  function refrescaRefs(todo) { const box = $('tlr'); if (box.classList.contains('hide')) return; if (todo || rfTodo) { rfTodo = false; panelRefs(); } }
+  function panelRefs() { const box = $('tlr'); if (box.classList.contains('hide')) return;
+    box.innerHTML = `<h3>🖼 Referencias</h3><p>Pon un dibujo o una foto detrás del modelo para copiar su forma. Se ve al mirar desde su lado (botón 👁).${enEsp ? ' <b>Son del espacio compartido:</b> las veis todos.' : ''}</p>
+      <label class="chk"><input type="checkbox" id="rfs" ${REF.siempre ? 'checked' : ''}> Verlas desde cualquier ángulo</label>
+      ${SLOTS.map(s => { const d = REF.s[s.k];
+        return `<div class="rf" data-k="${s.k}"><div class="h"><b>${s.n}</b><button data-r="ver">👁 Ir a esta vista</button></div>
+        ${!d || !d.src ? `<div class="r"><button data-r="sube">📷 Subir imagen</button></div>` : `
+          <div class="r"><img src="${d.src}" alt=""><div><label class="chk"><input type="checkbox" data-c="on" ${d.on !== false ? 'checked' : ''}> Ver</label>
+          <label class="chk"><input type="checkbox" data-c="top" ${d.top ? 'checked' : ''}> Encima del modelo</label><label class="chk"><input type="checkbox" data-c="flip" ${d.flip ? 'checked' : ''}> Espejo</label></div></div>
+          <div class="row"><span>Opacidad</span><input type="range" data-v="op" min=".1" max="1" step=".01" value="${d.op ?? .6}"></div>
+          <div class="row"><span>Tamaño</span><input type="range" data-v="h" min="5" max="400" step=".5" value="${d.h || 60}"></div>
+          <div class="row"><span>Altura</span><input type="range" data-v="y" min="-120" max="200" step=".25" value="${d.y || 0}"></div>
+          <div class="row"><span>A un lado</span><input type="range" data-v="x" min="-150" max="150" step=".25" value="${d.x || 0}"></div>
+          <div class="r"><button data-r="enc" title="Pone el dibujo a la altura del modelo midiendo lo que no es fondo">📐 Encajar con el modelo</button><button data-r="sube">🔄 Cambiar</button><button data-r="del">🗑 Quitar</button></div>`}</div>`; }).join('')}
+      <div class="r" style="display:flex;justify-content:flex-end"><button id="rfx">Cerrar</button></div><input type="file" id="rff" accept="image/*" style="display:none">`;
+    stopK(box); let slot = null;
+    $('rfx').onclick = () => box.classList.add('hide');
+    $('rfs').onchange = e => { REF.siempre = MIO.siempre = e.target.checked; guardarMio(); };
+    $('rff').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !slot) return; toast('Preparando la imagen…');
+      try { const r = await cargarImagen(f); const s = SLOTS.find(q => q.k === slot), nueva = !REF.s[slot] || !REF.s[slot].src;
+        cambia(slot, Object.assign({ on: true, op: .6, top: false, flip: false }, r), true); rfTodo = true; if (nueva) encajar(s); view(slot); refrescaRefs(true); toast('🖼 Referencia puesta: ajústala si hace falta'); }
+      catch (err) { toast('⚠ ' + (err.message || 'no se pudo cargar')); } };
+    box.querySelectorAll('.rf').forEach(c => { const k = c.dataset.k, s = SLOTS.find(q => q.k === k);
+      c.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const a = b.dataset.r;
+        if (a === 'ver') view(k); else if (a === 'sube') { slot = k; $('rff').click(); } else if (a === 'enc') { encajar(s); rfTodo = true; refrescaRefs(true); }
+        else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Seguro?'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑 Quitar'; b.classList.remove('warn'); }, 2500); return; } quita(k); } });
+      c.querySelectorAll('[data-c]').forEach(i => i.onchange = () => cambia(k, { [i.dataset.c]: i.checked }));
+      c.querySelectorAll('[data-v]').forEach(i => i.oninput = () => cambia(k, { [i.dataset.v]: +i.value })); }); }
+
+  /* ======================= NOTAS PARA CLAUDE ======================= */
+  const TIPOS = { forma: '🔧 Forma', color: '🎨 Color', anim: '🏃 Movimiento', idea: '💡 Idea' };
+  let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {};
+  const PINS = new THREE.Group(); PINS.name = 'chinchetas'; g.scene.add(PINS); KEEP.add(PINS);
+  /* la pieza se guarda por su lugar en la lista del modelo (o el número de la forma añadida), y el punto en su propio espacio */
+  const claveDe = o => { if (!o) return ''; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : ''; };
+  const objDe = c => { if (!c) return null; const [t, v] = c.split(':'); if (t === 'p') return L[+v] || null; if (t === 'a') return ALL().find(o => o.userData.tlAdd && String(o.userData.tlAdd.id) === v) || null; return null; };
+  function sprite(txt, col) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = col; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.scale.setScalar(.042); s.renderOrder = 95; return s; }
+  function pinta() { for (const s of [...PINS.children]) { PINS.remove(s); s.material.map.dispose(); s.material.dispose(); }
+    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.pos && n.modelo === MODEL);
+    vis.forEach(n => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n }; PINS.add(s); });
+    if (NUEVA && NUEVA.pos) { const s = sprite('+', '#f0973a'); s.userData = { n: NUEVA }; PINS.add(s); } }
+  const numero = n => { const ab = NOTAS.filter(x => x.modelo === MODEL).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
+  const _w = V();
+  function cadaFotoPins() { for (const s of PINS.children) { const n = s.userData.n, o = objDe(n.pieza); if (!o || !shown(o)) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(n.pos)).applyMatrix4(o.matrixWorld); } }
+  async function cargaNotas() { try { NOTAS = await NUBE.notas(MODEL); } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length; $('tlnb').textContent = ab ? String(ab) : ''; pinta(); panelNotas(); }
+  setInterval(() => { if (!document.hidden) cargaNotas(); }, 45000); cargaNotas();
+
+  /* foto de lo que se ve ahora (sin los paneles): se dibuja y se copia en el mismo momento */
+  function foto() { try { g.renderer.render(g.scene, g.camera); const src = cv, M = 960, s = Math.min(1, M / Math.max(src.width, src.height)), c = document.createElement('canvas');
+    c.width = Math.round(src.width * s); c.height = Math.round(src.height * s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82); } catch (e) { return ''; } }
+  const camAhora = () => ({ yaw: +OR.yaw.toFixed(4), pitch: +OR.pitch.toFixed(4), dist: +OR.dist.toFixed(2), tx: +OR.tx.toFixed(2), ty: +OR.ty.toFixed(2), tz: +OR.tz.toFixed(2), vista: X.vista(), anim: X.anim() });
+  /* tocar el modelo con la herramienta 📝: chincheta nueva y a escribir */
+  HOOK.tap = h => { if (!h) return toast('Toca el modelo donde está lo que hay que arreglar'); const o = h.object, c = claveDe(o); if (!c) return toast('Esa pieza no se puede marcar');
+    o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()); NUEVA = { pieza: c, pn: nm(o), pos: lp.toArray().map(v => +v.toFixed(3)), tipo: 'forma', texto: '' }; pinta(); abrir(); };
+  HOOK.frame = () => { cadaFoto(); cadaFotoPins(); };
+  /* después de dibujar el juego: se borra la profundidad, se vuelve a marcar solo la del modelo y encima van las referencias */
+  HOOK.post = (scene, R0r) => { if (!G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
+    r.autoClear = false; r.shadowMap.autoUpdate = false; r.clearDepth(); TC.layers.set(g.L_ALIEN); scene.overrideMaterial = SOLOZ; scene.background = null; R0r(scene, TC);
+    scene.overrideMaterial = null; scene.background = bg; TC.layers.mask = mask; R0r(RS, TC); r.autoClear = ac; r.shadowMap.autoUpdate = sa; };
+  function abrir() { const b = $('tln'); b.classList.remove('hide'); $('tlr').classList.add('hide'); $('tlc').classList.add('hide'); panelNotas(); }
+  function irA(n) { if (n.cam) { OR.t = { yaw: n.cam.yaw, pitch: n.cam.pitch, dist: n.cam.dist, tx: n.cam.tx, ty: n.cam.ty, tz: n.cam.tz }; OR.follow = false; if (n.cam.vista && n.cam.vista !== X.vista()) X.setVista(n.cam.vista); }
+    const o = objDe(n.pieza); if (o) select(o); }
+  function panelNotas() { const box = $('tln'); if (box.classList.contains('hide')) return; const yo = NUBE.cuenta() || {};
+    if (NUEVA) { box.innerHTML = `<h3>📝 Nota para Claude</h3><p>${NUEVA.pos ? `Sobre: <b>${esc(NUEVA.pn)}</b> (la chincheta naranja)` : 'Nota general (sin chincheta)'}</p>
+      <div class="tabs">${Object.entries(TIPOS).map(([k, t]) => `<button data-tp="${k}" class="${NUEVA.tipo === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <textarea id="ntt" placeholder="¿Qué hay que cambiar? Por ejemplo: la oreja más fina y un poco hacia atrás, como en el dibujo de referencia">${esc(NUEVA.texto)}</textarea>
+      <label class="chk"><input type="checkbox" id="ntf" checked> Mandar una foto de esta vista</label>
+      <div class="r" style="display:flex;gap:5px;margin-top:6px"><button id="nts" class="on">📨 Mandar a Claude</button><button id="ntc">Cancelar</button></div><p id="ntm"></p>`;
+      stopK(box); const t = $('ntt'); setTimeout(() => t.focus(), 30); t.oninput = () => NUEVA.texto = t.value;
+      box.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { NUEVA.tipo = b.dataset.tp; panelNotas(); });
+      $('ntc').onclick = () => { NUEVA = null; pinta(); panelNotas(); };
+      $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
+        const img = $('ntf').checked ? foto() : '', E = X.ESP();
+        try { await NUBE.crearNota({ modelo: MODEL, esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: camAhora(), texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
+        catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
+      return; }
+    const L2 = NOTAS.filter(n => n.modelo === MODEL), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
+    box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
+      <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
+      <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})</button></div>
+      ${V2.map(n => `<div class="nt ${n.estado}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b> <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc(nm(objDe(n.pieza) || {}) || '') : ''}</span></div>
+        <div class="tx">${esc(n.texto)}</div>${n.resp ? `<div class="rs">🤖 <b>Claude:</b> ${esc(n.resp)}</div>` : ''}${n.estado === 'hecha' && n.quien ? `<div class="m">✔ hecha por ${esc(n.quien)} · ${NUBE.hace(n.rts)}</div>` : ''}
+        ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}
+        <div class="r">${n.cam || n.pieza ? '<button data-n="ir">👁 Ir</button>' : ''}${n.foto ? `<button data-n="foto">${abiertaFoto[n.id] ? '🖼 Ocultar foto' : '🖼 Foto'}</button>` : ''}
+          ${n.estado === 'abierta' ? '<button data-n="ok">✔ Hecha</button>' : '<button data-n="re">↺ Reabrir</button>'}${n.autor === yo.nick || yo.nivel === 'admin' ? '<button data-n="del">🗑</button>' : ''}</div></div>`).join('') || `<p>${FILTRO === 'abierta' ? 'No hay nada pendiente.' : 'Todavía no hay notas hechas.'}</p>`}
+      <div class="r" style="display:flex;justify-content:flex-end"><button id="ntx">Cerrar</button></div>`;
+    $('ntx').onclick = () => box.classList.add('hide');
+    $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
+    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '' }; panelNotas(); };
+    box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
+    box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); c.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const a = b.dataset.n;
+      if (a === 'ir') irA(n);
+      else if (a === 'foto') { if (abiertaFoto[n.id]) delete abiertaFoto[n.id]; else { b.textContent = '…'; try { abiertaFoto[n.id] = (await NUBE.imgNota(n.id)).img; } catch (e) { toast('⚠ ' + e.message); } } panelNotas(); }
+      else if (a === 'ok' || a === 're') { try { await NUBE.cambiarNota(n.id, { estado: a === 'ok' ? 'hecha' : 'abierta' }); await cargaNotas(); } catch (e) { toast('⚠ ' + e.message); } }
+      else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Borrar?'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('warn'); }, 2500); return; }
+        try { await NUBE.borrarNota(n.id); await cargaNotas(); } catch (e) { toast('⚠ ' + e.message); } } }); }); }
+
+  HOOK.panel = k => { const r = $('tlr'), n = $('tln'), c = $('tlc');
+    if (k === 'refs') { r.classList.toggle('hide'); n.classList.add('hide'); c.classList.add('hide'); panelRefs(); }
+    if (k === 'notas') { n.classList.toggle('hide'); r.classList.add('hide'); c.classList.add('hide'); if (!n.classList.contains('hide')) { panelNotas(); cargaNotas(); } } };
+  return { REF: () => REF, NOTAS: () => NOTAS, cargaNotas, encajar, SLOTS, PL, PINS, foto, cajaModelo };
+}

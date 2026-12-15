@@ -38,6 +38,12 @@ export const version = (id, n) => req(`/esp/${id}/v/${n}`);
 export const guardarVersion = (id, nota) => req(`/esp/${id}/version`, { method: 'POST', body: { nota } });
 
 export const cuentas = () => req('/admin/cuentas');
+/* notas para Claude */
+export const notas = modelo => req('/notas' + (modelo ? '?modelo=' + encodeURIComponent(modelo) : ''));
+export const crearNota = b => req('/notas', { method: 'POST', body: b });
+export const imgNota = id => req(`/notas/${id}/img`);
+export const cambiarNota = (id, b) => req(`/notas/${id}`, { method: 'PUT', body: b });
+export const borrarNota = id => req(`/notas/${id}`, { method: 'DELETE' });
 export const cambiarNivel = (id, nivel) => req('/admin/nivel', { method: 'PUT', body: { id, nivel } });
 
 /* canal en vivo de un espacio: on.doc(data) al entrar (todo); on.patch(parche, autor) cuando otro cambia algo; on.gente(lista); on.estado(texto) */

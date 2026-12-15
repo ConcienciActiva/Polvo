@@ -36,7 +36,7 @@ g.scene.background = new THREE.Color(0xdfe6dc);
 const TC = new THREE.PerspectiveCamera(35, 1, .5, 4000);
 const OR = { yaw: .5, pitch: .18, dist: 105, tx: 0, ty: 21, tz: 0, t: null, follow: true };
 const R0r = g.renderer.render.bind(g.renderer);
-g.renderer.render = (s, c) => { if (c === g.camera) { TC.layers.mask = c.layers.mask; c = TC; } return R0r(s, c); };
+g.renderer.render = (s, c) => { if (c === g.camera) { TC.layers.mask = c.layers.mask; const r = R0r(s, TC); HOOK.post && HOOK.post(s, R0r); return r; } return R0r(s, c); };
 function camTick(dt) {
   if (OR.t) { const k = Math.min(1, dt * 8); for (const q of ['tx', 'ty', 'tz', 'dist', 'pitch']) if (OR.t[q] != null) OR[q] += (OR.t[q] - OR[q]) * k;
     if (OR.t.yaw != null) { let d = OR.t.yaw - OR.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); OR.yaw += d * k; }
@@ -82,6 +82,7 @@ const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) ret
 /* ---------- guardar ---------- */
 const store = () => { try { return JSON.parse(localStorage.getItem(CORE.KEY) || 'null') || { v: 1, on: true, m: {} }; } catch (e) { return { v: 1, on: true, m: {} }; } };
 let DATA = store(); DATA.m = DATA.m || {}; if (DATA.on == null) DATA.on = true;
+const HOOK = {}; /* lo engancha taller-plus.js (referencias y notas) */
 let saveT = 0, ESP = null; /* ESP: espacio compartido abierto (lo hecho va al espacio, en vivo, y no a tu taller) */
 function save() { clearTimeout(saveT); if (ESP) { stat('👥 Enviando…'); saveT = setTimeout(() => { saveT = 0; espEnviar(); }, 500); return; }
   stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } subirMio(); }, 350); }
@@ -115,7 +116,7 @@ function hullsAll(on) { hullsOn = on; for (const o of ALL()) if (o.isMesh) { con
 /* ---------- pinceles ---------- */
 const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0', st: 'bola', scol: '#e05a50' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
 const saveUI = () => { try { localStorage.setItem('polvo-taller-ui', JSON.stringify(BR)); } catch (e) {} };
-const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura'], ['shape', '➕', 'Formas'], ['erase', '❌', 'Borrar formas']];
+const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura'], ['shape', '➕', 'Formas'], ['erase', '❌', 'Borrar formas'], ['nota', '📝', 'Nota para Claude']];
 const RC = new THREE.Raycaster(); RC.layers.enableAll();
 const cv = g.renderer.domElement, NDC = new THREE.Vector2();
 function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
@@ -197,6 +198,7 @@ body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.
 #tl .help{position:absolute;left:150px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
 #tl .hide{display:none!important}#tl i.tx,#tl i.sx{font-style:normal}#tl i.sx{display:none}
 #tl .fold{display:none}
+@media (max-width:1180px){#tl .top .ic i.tx{display:none}}
 #tl .cloud{position:absolute;left:50%;transform:translateX(-50%);top:62px;width:360px;max-width:calc(100% - 20px);max-height:calc(100% - 140px);overflow:auto;padding:12px;z-index:3}
 #tl .cloud h3{margin:0 0 6px;font-size:16px}#tl .cloud p{margin:4px 0;font-size:12px;opacity:.85}
 #tl .cloud input[type=text],#tl .cloud input[type=password]{width:100%;box-sizing:border-box;font:inherit;border:0;border-radius:9px;padding:7px 9px;margin:3px 0;background:rgba(255,255,255,.92);color:#222}
@@ -214,7 +216,8 @@ UI.innerHTML = `
 <div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option disabled>Ciervo (pronto)</option></select>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
- <button data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
+ <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
+ <button class="ic" data-a="refs" title="Imágenes de referencia detrás del modelo">🖼<i class="tx"> Referencias</i></button><button class="ic" data-a="notas" title="Notas para Claude: marca lo que hay que arreglar">📝<i class="tx"> Notas</i><b class="nb" id="tlnb"></b></button>
  <button data-a="cloud" title="Equipo: subir tu trabajo y ver el de los demás">☁<i class="tx"> Equipo</i></button>
  <button class="fold" data-a="tfold">🧰</button><button class="fold" data-a="pfold">📋</button>
  <span class="st" id="tlst"></span><button data-a="exit">← Salir</button></div>
@@ -222,7 +225,7 @@ UI.innerHTML = `
 <div class="pn help" id="tlh"></div>
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
-<div class="pn cloud hide" id="tlc"></div><div class="pn viewing hide" id="tlv"></div>
+<div class="pn cloud hide" id="tlc"></div><div class="pn cloud hide" id="tlr"></div><div class="pn cloud hide" id="tln"></div><div class="pn viewing hide" id="tlv"></div>
 <div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
@@ -241,6 +244,7 @@ function renderTools() { const t = BR.tool, brush = isBrush();
    <div class="lbl">Color</div><input type="color" id="tsc" value="${BR.scol}">
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="tsy" ${BR.sym ? 'checked' : ''}> Simetría</label></div>`;
   $('tlh').innerHTML = t === 'shape' ? `<b>Formas:</b> toca el modelo donde quieras poner la forma: se pega a esa pieza y se mueve con ella. Luego puedes esculpirla con los pinceles, pintarla, moverla o estirarla. En la vista 🎒 Mochila se pegan a la mochila.` :
+    t === 'nota' ? `<b>Nota para Claude:</b> toca el modelo justo donde está lo que hay que arreglar y escribe qué cambiar. Se manda con una foto de esta vista.` :
     t === 'erase' ? `<b>Borrar formas:</b> toca una forma que hayas añadido para quitarla (se puede deshacer). Las piezas originales del modelo no se borran.` : brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
     `Toca una pieza para elegirla. Arrastra para girar · rueda o pellizco para acercar · Mayús o botón central para desplazar · F encuadra.`;
   $('tlt').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { BR.tool = b.dataset.t; saveUI(); renderTools(); });
@@ -303,7 +307,8 @@ UI.querySelector('.top').addEventListener('click', e => { const b = e.target.clo
   else if (a === 'imp') $('tlf').click();
   else if (a === 'wipe') { if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('warn'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; }, 3000); return; }
     pushUndo(); clearAll(); if (!hullsOn) hullsAll(false); save(); renderPart(); renderList(); delete b.dataset.sure; b.classList.remove('warn'); b.innerHTML = '🗑<i class="tx"> De cero</i>'; toast('Modelo como el original (se puede deshacer)'); }
-  else if (a === 'cloud') { const c = $('tlc'); c.classList.toggle('hide'); if (!c.classList.contains('hide')) { c.innerHTML = '<p>Cargando…</p>'; renderCloud(); } }
+  else if (a === 'refs' || a === 'notas') HOOK.panel && HOOK.panel(a);
+  else if (a === 'cloud') { const c = $('tlc'); c.classList.toggle('hide'); $('tlr').classList.add('hide'); $('tln').classList.add('hide'); if (!c.classList.contains('hide')) { c.innerHTML = '<p>Cargando…</p>'; renderCloud(); } }
   else if (a === 'exit') { location.href = location.pathname; }
   else if (a === 'tfold') UI.classList.toggle('tfold'); else if (a === 'pfold') UI.classList.toggle('pfold'); });
 $('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL], A.root); applyView(); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
@@ -330,7 +335,7 @@ function aplicar(M, P) { M = cl(M) || {}; for (const f of ['o', 'g']) { M[f] = M
   if (P.a) { const by = Object.fromEntries((M.a || []).map(x => [x.id, x])); for (const [k, v] of Object.entries(P.a)) { if (v === null) delete by[k]; else by[k] = v; } M.a = Object.values(by); }
   if (P.n != null) M.n = P.n; return M; }
 function espEnviar() { if (!ESP || !ESP.base) return; const P = diff(ESP.base, ser()); if (P) { ESP.canal.enviar(P); ESP.base = aplicar(ESP.base, P); } stat('👥 En vivo ✓'); }
-function espLlega(P, autor) { if (!ESP || !ESP.base || !P || !['o', 'g', 'a', 'n'].some(k => P[k] != null)) return; /* lo del laboratorio de escenarios no toca el taller */ if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
+function espLlega(P, autor) { if (ESP && P && P.refs && HOOK.refs) HOOK.refs(P.refs, autor); if (!ESP || !ESP.base || !P || !['o', 'g', 'a', 'n'].some(k => P[k] != null)) return; /* lo del laboratorio de escenarios no toca el taller */ if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
   const cur = ser(), mine = diff(ESP.base, cur) || {}; ESP.base = aplicar(ESP.base, P);
   const Q = cl(P); for (const f of ['o', 'g', 'a']) if (Q[f] && mine[f]) for (const k of Object.keys(mine[f])) delete Q[f][k];
   const next = aplicar(cur, Q); if (!eq(next, cur)) applyData({ m: { [MODEL]: next } });
@@ -343,13 +348,13 @@ function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); cl
   ESP = { id: e.id, nombre: e.nombre, invit: e.invit, base: null, gente: [], estado: 'conectando', cola: [] };
   /* al (re)conectar llega el espacio entero: si tenías algo sin mandar, se manda encima */
   ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = Object.assign({ n: L.length, o: {}, g: {}, a: [] }, d && d.m && d.m[MODEL]), mine = ESP.base ? diff(ESP.base, ser()) : null;
-      ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
+      ESP.doc = d || null; HOOK.doc && HOOK.doc(d); ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
     patch: espLlega,
     gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
   urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: en vivo. Toca 👥 arriba para invitar o volver`); }
 /* la dirección recuerda en qué taller estás: al recargar vuelves al mismo */
 function urlEsp(id) { try { const u = new URL(location.href); if (id) u.searchParams.set('esp', id); else u.searchParams.delete('esp'); history.replaceState(null, '', u); } catch (e) {} }
-function cerrarEspacio(sinCargar) { if (!ESP) return; clearTimeout(saveT); saveT = 0; espEnviar(); ESP.canal.cerrar(); ESP = null; UNDO.length = 0; REDO.length = 0; syncTop();
+function cerrarEspacio(sinCargar) { if (!ESP) return; clearTimeout(saveT); saveT = 0; espEnviar(); ESP.canal.cerrar(); ESP = null; HOOK.cierra && HOOK.cierra(); UNDO.length = 0; REDO.length = 0; syncTop();
   if (!sinCargar) { DATA = store(); DATA.m = DATA.m || {}; applyData(DATA); stat('🏠 Tu taller'); urlEsp(''); } marca(); renderCloud(); }
 function marca() { const b = UI.querySelector('[data-a=cloud]'); if (b) { b.innerHTML = ESP ? `👥<i class="tx"> ${esc(ESP.nombre)}</i> ${ESP.estado === 'en vivo' ? '🟢' : '🟠'}${ESP.gente.length ? ' ' + ESP.gente.length : ''}` : `☁<i class="tx"> Equipo</i>`;
     b.title = ESP ? `Espacio compartido «${ESP.nombre}» · ${ESP.estado}${ESP.gente.length ? ' · Dentro: ' + ESP.gente.join(', ') : ''} · toca para invitar o volver a tu taller` : 'Equipo: espacios compartidos'; }
@@ -417,7 +422,7 @@ function setView(v) { VIEW.k = v === 'full' || v === 'bare' ? v : 'acc'; VIEW.ac
 
 /* ---------- ratón y dedos ---------- */
 const PTR = new Map(); let gest = null, stroke = null, hover = null;
-const isBrush = () => !['pick', 'shape', 'erase'].includes(BR.tool);
+const isBrush = () => !['pick', 'shape', 'erase', 'nota'].includes(BR.tool);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => { e.preventDefault(); e.stopImmediatePropagation(); OR.dist *= Math.exp(e.deltaY * .0012); OR.t = null; }, { capture: true, passive: false });
 cv.addEventListener('pointerdown', ev => { ev.stopImmediatePropagation(); ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -438,6 +443,7 @@ const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete
   if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
   if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); select(h ? h.object : null); }
   else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'nota') { const h = pick(ev.clientX, ev.clientY); HOOK.tap && HOOK.tap(h); }
   else if (!q.moved && q.b === 0 && BR.tool === 'erase') { const h = pick(ev.clientX, ev.clientY); if (h && CORE.isAdd(h.object)) delShape(h.object); else if (h) toast('Esa pieza es del modelo: solo se borran las formas añadidas'); } };
 cv.addEventListener('pointerup', ev => { ev.stopImmediatePropagation(); onUp(ev); }, { capture: true });
 cv.addEventListener('pointercancel', ev => { ev.stopImmediatePropagation(); PTR.delete(ev.pointerId); stroke = null; gest = null; }, { capture: true });
@@ -459,7 +465,7 @@ window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.m
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
   if (h && (isBrush() || BR.tool === 'shape')) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(BR.r); RING.visible = true;
     RING.material.color.set(BR.tool === 'shape' ? BR.scol : BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
-  if (stroke && h) brushApply(h, dt); };
+  if (stroke && h) brushApply(h, dt); HOOK.frame && HOOK.frame(); };
 
 /* ---------- arranque ---------- */
 renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
@@ -471,4 +477,6 @@ stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded 
     if (E0) abrirEspacio(E0); /* con lo recordado se entra al momento; luego se comprueba que sigues dentro */
     (c ? NUBE.yo() : Promise.reject(new Error('sin cuenta'))).then(y => { const e = (y.espacios || []).find(x => x.id === id); if (!e) { if (ESP) cerrarEspacio(); else urlEsp(''); toast('Ese espacio ya no está: estás en tu taller'); } else if (!ESP) abrirEspacio(e); })
       .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
+import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textContent || '')).then(m => { window.__tplus = m.montar({ THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP,
+  ESP: () => ESP, vista: () => VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: v => { setView(v); $('tlm').value = v; }, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
 window.__taller = { NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

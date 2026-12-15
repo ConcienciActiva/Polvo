@@ -391,3 +391,30 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - Copiar código da «✔ Código copiado»;
   - un admin de prueba ve el espacio de otro, entra sin código y los dos se ven dentro, en el taller y en escenarios;
   - una cuenta que no es admin no puede entrar en un espacio ajeno (403) y solo ve los suyos.
+
+## v145: Referencias detrás del modelo y notas para Claude
+
+- **🖼 Referencias** (Taller, arriba):
+  - un dibujo o una foto para **Frente**, **Lado** y **Detrás**;
+  - se ve al mirar desde su lado y se apaga sola al girar; o, si lo eliges, desde cualquier ángulo;
+  - va detrás del modelo, pero se dibuja como si estuviera en su centro, así que la escala coincide aunque acerques o alejes la cámara;
+  - el suelo no la tapa: se dibuja en una pasada aparte que solo tapa el modelo;
+  - ajustes: Ver, Encima del modelo (para comparar la silueta), Espejo, Opacidad, Tamaño, Altura y A un lado;
+  - **📐 Encajar con el modelo** mide lo que no es fondo del dibujo y lo pone a la altura del modelo; se hace solo al subir la primera imagen;
+  - las imágenes se guardan reducidas (1024 px; 768 px si tienen transparencia) en el aparato y en tu cuenta (`/mio/refs`);
+  - en un espacio compartido son del espacio y van en vivo: se manda la imagen una vez y después solo los ajustes.
+- **📝 Notas para Claude** (herramienta 📝 y botón Notas):
+  - se toca el modelo donde está lo que hay que arreglar y sale una chincheta naranja;
+  - se elige el tipo (🔧 Forma, 🎨 Color, 🏃 Movimiento, 💡 Idea), se escribe qué cambiar y se manda con una foto de esa vista, con la referencia incluida;
+  - también hay notas generales, sin chincheta;
+  - las notas abiertas salen numeradas en rojo sobre el modelo, siguiendo la pieza aunque se mueva;
+  - el panel tiene Por hacer y Hechas, y en cada nota: 👁 Ir (vuelve a esa cámara y elige la pieza), 🖼 Foto, ✔ Hecha / ↺ Reabrir y 🗑 (quien la escribió o un admin);
+  - Claude las lee con la llave (`/notas` y `/notas/:id/img`), mira la foto, lo arregla y responde (`resp`); la respuesta sale en verde con «🤖 Claude».
+  - El servidor guarda la tabla `notas` y CORS acepta DELETE.
+- **Barra de arriba:** por debajo de 1180 px de ancho, Exportar, Importar, De cero, Referencias y Notas van solo con icono, para que todo quepa en una línea.
+- **Probado:**
+  - dibujo de prueba de frente: se mide su silueta, encaja de la antena a los pies y sigue encajando al acercar la cámara;
+  - de lado la referencia de frente se oculta, y la de lado encaja de los pies a la antena;
+  - nota con chincheta en la cabeza, mandada con foto; Claude la lee, ve la foto con la chincheta y la referencia, contesta y la marca hecha; la respuesta y la foto se ven en el panel;
+  - en un espacio compartido la referencia va al espacio (servidor) sin tocar la tuya, y al volver a tu taller vuelven tus referencias;
+  - la barra cabe en 800 px y en el móvil en horizontal.
