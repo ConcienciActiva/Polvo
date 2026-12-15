@@ -171,6 +171,18 @@ const clampBox = () => { const c = v => Math.max(-BOX, Math.min(BOX, v));
   if (Math.abs(P.x) > BOX || Math.abs(P.y) > BOX) { P.x = c(P.x); P.y = c(P.y); } if (Math.abs(P.tx) > BOX || Math.abs(P.ty) > BOX) { P.tx = c(P.tx); P.ty = c(P.ty); P.path = null; }
   for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); } };
 const inBox = p => Math.abs(p.x) <= BOX && Math.abs(p.z) <= BOX;
+/* ---------- 📣 avisos: el Laboratorio manda una nota (o un error) al servidor local de avisos, que la deja en el buzón de Claude ---------- */
+const AVISOS = 'http://127.0.0.1:8770', ERRS = [];
+const anotaErr = m => { m = String(m || '').slice(0, 400); ERRS.push(new Date().toTimeString().slice(0, 8) + ' ' + m); if (ERRS.length > 20) ERRS.shift(); return m; };
+function captura() { try { g.renderer.render(g.scene, g.camera); const c = g.renderer.domElement, k = Math.min(1, 1280 / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = c.width * k | 0; o.height = c.height * k | 0; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .82); } catch (e) { return ''; } }
+function datosAviso(tipo, nota) { const f = n => Math.round(n * 10) / 10; return { tipo, nota, version: (document.getElementById('verv') || {}).textContent || '', url: location.pathname + location.search, alien: { x: f(P.x), y: f(P.y), yaw: f(P.yaw || 0), vel: f(P.speed || 0), accion: P.act ? P.act.k : null }, camara: { az: f(cam.az || 0), zoom: f(cam.z || 0) }, errores: ERRS.slice(-10), pantalla: innerWidth + 'x' + innerHeight, navegador: navigator.userAgent.slice(0, 160), captura: captura() }; }
+async function mandaAviso(d) { const r = await fetch(AVISOS + '/aviso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
+async function avisar() { const nota = prompt('📣 ¿Qué quieres decirle a Claude? (se manda con una captura y los datos de la escena)'); if (nota === null) return;
+  try { await mandaAviso(datosAviso('aviso', nota)); toast('📣 Aviso enviado a Claude'); } catch (e) { toast('📣 No se pudo enviar: ¿está encendido el servidor de avisos?'); } }
+{ let ult = 0; const auto = m => { m = anotaErr(m); if (Date.now() - ult < 20000) return; ult = Date.now(); mandaAviso(datosAviso('error', m)).catch(() => {}); };
+  addEventListener('error', e => auto((e.message || 'error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')));
+  addEventListener('unhandledrejection', e => auto('promesa rechazada: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
+  const ce = console.error.bind(console); console.error = (...a) => { anotaErr(a.map(x => x && x.message || String(x)).join(' ')); ce(...a); }; }
 let toastT = 0; const toast = msg => { let t = document.getElementById('labtoast'); if (!t) { t = document.createElement('div'); t.id = 'labtoast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600); };
 
 /* ---------- circuito: los ciervos dan vueltas pasando por rampas, escalones y baches ---------- */
@@ -314,7 +326,7 @@ const CATS = { terr: { i: '⛰️', n: 'Terreno', l: Object.keys(TINFO).map(k =>
   crit: { i: '🦌', n: 'Criaturas', l: [['fawn', 'Cría', '🦌'], ['doe', 'Hembra', '🦌'], ['buck', 'Macho', '🦌'], ['herd', 'Manada', '🦌🦌']] } };
 LAB.cat = 'terr'; LAB.q = '';
 const top = document.createElement('div'); top.id = 'labtop'; top.className = 'lp';
-top.innerHTML = `<span class="ttl">🧪<span class="tx"> Lab</span></span>${B('lib', '📚', 'Biblioteca')}${B('ins', '🔍', 'Propiedades')}<span class="sep"></span>
+top.innerHTML = `<span class="ttl">🧪<span class="tx"> Lab</span></span>${B('lib', '📚', 'Biblioteca')}${B('ins', '🔍', 'Propiedades')}${B('avisar', '📣', 'Avisar a Claude: nota + captura + datos')}<span class="sep"></span>
 ${B('pause', '⏸', 'Pausa (P)')}${B('step', '⏭', 'Un fotograma (N)')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}<span class="sep"></span>
 ${B('t:pick', '✋', 'Elegir y mover (V)')}${B('t:erase', '🗑', 'Borrar (B)')}${B('undo', '↶', 'Deshacer (Ctrl+Z)')}${B('redo', '↷', 'Rehacer (Ctrl+Y)')}<span class="sep"></span>
 ${B('cam:spec', '🎥<span class="tx"> Espectador</span>', 'Cámara libre: se ve desde todos los ángulos (C cambia)')}${B('cam:game', '👁<span class="tx"> Juego</span>', 'La cámara del juego, como la ve quien juega (C cambia)')}${B('sneak', '🤫', 'Sigilo del alien (Z o Ctrl)')}<span class="sep"></span>
@@ -346,7 +358,7 @@ ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:d
 <div class="pane" data-p="dbg">
  <details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
  <details open><summary>Medir en vivo</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>
- <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}${B('sheet', '🔬 Revisión')}${B('sheetpk', '🎒 Mochila')}${B('lidtg', '🎒 Abrir tapa')}</div><div id="labtests"></div></details>
+ <details open><summary>Pruebas automáticas</summary><div class="k" style="font-size:11px">Montan el diseño por defecto, puntúan y te devuelven tu diseño</div><div class="row">${B('atests', '👽 Alien')}${B('tests', '🦌 Ciervos')}${B('sheet', '🔬 Revisión')}${B('sheetpk', '🎒 Mochila')}${B('lidtg', '🎒 Abrir tapa')}${B('bagan', '🎒 Sacar y abrir la mochila')}</div><div id="labtests"></div></details>
  <details><summary>Ajustes de los ciervos</summary><div class="k" style="font-size:11px">Cambia en vivo cómo se mueven y reaccionan. "Copiar valores" da los cambios para pasarlos al juego.</div><div id="labtune"></div>
   <div class="row">${B('tu:reset', '↺ Restablecer')}${B('tu:copy', '📋 Copiar valores')}</div></details></div>`;
 const help = document.createElement('div'); help.id = 'labhelp'; help.className = 'lp';
@@ -441,7 +453,9 @@ function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { co
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); renderInspector(); }
 function act(a, b) {
+  if (a === 'avisar') { avisar(); return; }
   if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sheet') { reviewSheet(); return; } if (a === 'sheetpk') { reviewSheet('pack'); return; } if (a === 'lidtg') { LAB.lidOpen = !LAB.lidOpen; return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
+  if (a === 'bagan') { P.act = null; P.speed = 0; P.tx = P.x; P.ty = P.y; g.bagStart(false); toast('Se quita la mochila, la abre, rebusca y se la vuelve a poner'); return; }
   if (a === 'bl:on' || a.startsWith('blp:') || a.startsWith('blt:')) { blAct(a); return; }
   if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); }
   else if (a === 'ctrl') setCtrl(!LAB.ctrl && LAB.sel);

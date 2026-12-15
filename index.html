@@ -1180,6 +1180,11 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     const ul=Tube(48,8);tubeSet(ul,pts,()=>.42);part(ul,0x1c201c,lid,false);
     const by=UY-UH,bzz=bz(0,by)-.5;const rg=new THREE.TorusGeometry(1.05,.22,8,20).translate(0,by-H.y,bzz-H.z);part(rg,0x1c201c,lid,false);part(new THREE.CircleGeometry(.85,16).rotateY(Math.PI).translate(0,by-H.y,bzz-.05-H.z),C.red,lid,false);}
    A.mouth=part(new THREE.SphereGeometry(1,24,8).scale(9,1.3,7).translate(0,55.5,-15.8),0x2a0f0d,A.pack,false);A.mouth.add(part(new THREE.SphereGeometry(1,24,8).scale(9.5,1.0,7.5).translate(0,55.2,-15.8),0x7a2a24,A.pack,false));A.mouth.visible=false;}
+  {/* bolsillo de abajo con cremallera y tirador (como el de Blender) */const pz=(x,y)=>-20.6-1.7*Math.pow(Math.max(0,1-(x/7.4)**4-((y-37.9)/4.9)**4),.25);
+   part(rbox(7.4,4.9,1.7,.5).translate(0,37.9,-20.6),C.red,A.pack);
+   const zp=[];for(let k=0;k<=8;k++){const x=-6.2+12.4*k/8,y=41.2-.35*(x/6.2)**2;zp.push(new THREE.Vector3(x,y,pz(x,y)-.12));}
+   const zg=Tube(32,6);tubeSet(zg,zp,()=>.3);part(zg,0x3b3f46,A.pack,false);
+   part(rbox(.55,1.2,.3,.6).translate(3.6,40.0,pz(3.6,40.0)-.4),0x3b3f46,A.pack);}
   /* correas, como en el dibujo: asa ancha y acolchada que sale de lo alto de la mochila, pasa por encima del hombro
      (entre el cuello y el brazo) y baja por el pecho hasta media altura del torso, donde acaba redondeada.
      La cinta se orienta con la normal real del cuerpo, así queda plana sobre el pecho y no de canto. */
@@ -1213,6 +1218,10 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
       {const Dn=catmull(pts,pts.length*10),cl=[0];for(let i=1;i<Dn.length;i++)cl.push(cl[i-1]+Dn[i].distanceTo(Dn[i-1]));const Lt=cl[cl.length-1],NS=96,out=[];let k=0;
        for(let i=0;i<=NS;i++){const d=Lt*i/NS;while(k<cl.length-2&&cl[k+1]<d)k++;const u=(d-cl[k])/Math.max(1e-9,cl[k+1]-cl[k]);out.push(Dn[k].clone().lerp(Dn[k+1],u));}pts.length=0;pts.push(...out);}}
      A.strapPts.push(pts);
+     {/* hebilla en el pecho, donde la hombrera acolchada pasa a ser cinta; va con la correa (también cuando se quita la mochila) */
+      const i0=Math.round(pts.length*.53),p0=pts[i0],Tn=pts[i0+1].clone().sub(pts[i0-1]).normalize(),Nn=strapN(p0.clone(),new THREE.Vector3()),Bn=Tn.clone().cross(Nn).normalize();Nn.crossVectors(Bn,Tn).normalize();
+      const bx=new THREE.BoxGeometry(4.0,1.5,1.15,2,1,1),M4=new THREE.Matrix4().makeBasis(Bn,Tn,Nn).setPosition(p0.clone().addScaledVector(Nn,.55));bx.applyMatrix4(M4);bx.computeVertexNormals();
+      const ba=bx.attributes.position;bx.userData.base=Float32Array.from(ba.array);bx.userData.wt=new Float32Array(ba.count);(A.strapG=A.strapG||[]).push(bx);part(bx,0x3b3f46,A.UB);}
      /* acolchada por el hombro, se estrecha un poco al rodear la axila */
      const g=Tube(96,14);tubeSet(g,pts,(d,L)=>{/* la hombrera acolchada se estrecha suave hasta la cinta (sin escalón: el contorno ya no hace piquitos) */const q=Math.max(0,Math.min(1,(d/L-.4)/.24)),e=q*q*(3-2*q),
        /* donde entra en la mochila se ensancha un poco, como cosida: el borde llega a la mochila en curva, sin escalón */fh=Math.max(0,1-d/3.2),ce=Math.min(1,(L-d)/1.7);return (1.6-.4*e)*(1+.18*fh*fh*(3-2*fh))*Math.sqrt(Math.max(0,1-(1-ce)**2));},.55,strapN);
@@ -1305,9 +1314,9 @@ function buildAlien(){const A=AL,root=A.root;root.scale.setScalar(.41);scene.add
     m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <shadowmap_pars_fragment>',SC);};{const pk=m.customProgramCacheKey?m.customProgramCacheKey():'';const k2='alienShadow'+(pk==='eyecut'?'|eyecut':'');m.customProgramCacheKey=()=>k2;}m.needsUpdate=true;});}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const JUN={k:.28,xw:11,tl:1};
-function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift();
+function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL.bgLt=t;const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift();
   /* piernas: el pie se apoya en el suelo y la rodilla se calcula para llegar a él (sin patinar) */
-  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnvS(),G=gaitSpec(P.speed,1+.9*(P.snk||0)),hs0=27.6+(hipY(ph,G)-27.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-8.5*(P.duck||0)-7*(P.land||0)-6.5*(P.snk||0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
+  const K=P.sitK||0,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),SC=ss(K/.42),SL=ss((K-.36)/.52),TW=P.tiredW||0,AC=actEnvS(),G=gaitSpec(P.speed,1+.9*(P.snk||0)),hs0=27.6+(hipY(ph,G)-27.6)*w+(P.bo||0)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-8.5*(P.duck||0)-7*(P.land||0)-6.5*(P.snk||0)+(AL.bgN?AL.bgN.c('DIP')*AL.bgN.w:0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   {const sH=stoneH(P.x,P.y);A.sh=(A.sh||0)+(sH-(A.sh||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(sH<(A.sh||0)?20:10)||1);}
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
@@ -1352,15 +1361,23 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
       A.pr=A.pr||{x:0,z:0,vx:0,vz:0};const R=A.pr;R.vx+=((tx-R.x)*95-R.vx*8.5)*dS;R.vz+=((tz-R.z)*80-R.vz*8)*dS;R.x+=R.vx*dS;R.z+=R.vz*dS;}
       if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+.045*kw2*Math.sin(2*(P.ph||0)-1.1)-.018*bb,0,A.pr.z+.025*kw2*Math.sin((P.ph||0)-.9));/* al botar, la parte de abajo se mece (cuelga de las correas) */const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
     A.pack.position.y+=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);
-    if(A.strapG){A.pack.updateMatrix();const e=A.pack.matrix.elements,key=e[0]+e[5]*3+e[10]*7+e[12]*11+e[13]*13+e[14]*17+e[4]*19+e[8]*23;if(key!==A.strapK){A.strapK=key;
-          for(const g of A.strapG){const b=g.userData.base,w=g.userData.wt,pa=g.attributes.position.array;for(let i=0,j=0;i<w.length;i++,j+=3){const x=b[j],y=b[j+1],z=b[j+2],k=w[i];if(k<=0){pa[j]=x;pa[j+1]=y;pa[j+2]=z;continue;}
-            pa[j]=x+(e[0]*x+e[4]*y+e[8]*z+e[12]-x)*k;pa[j+1]=y+(e[1]*x+e[5]*y+e[9]*z+e[13]-y)*k;pa[j+2]=z+(e[2]*x+e[6]*y+e[10]*z+e[14]-z)*k;}g.attributes.position.needsUpdate=true;}}}}
+    {/* abrir la mochila: sale de la espalda girando por la derecha del alien y queda delante, algo inclinada hacia él */const G2=A.bgN;A.bgS=0;A.bgD=0;
+     if(G2&&G2.w>0){const w2=G2.w,a=G2.c('PACK'),sa=Math.max(0,Math.min(1,a)),phi=Math.PI*(1+a),r=10.5+3.5*a+7.5*Math.sin(Math.PI*sa),Pt=V(r*Math.sin(phi)-3*a,54-(9*a+2.5*Math.sin(Math.PI*sa)),r*Math.cos(phi));
+      const qq=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.32*sa*sa*(3-2*sa),Math.PI*a,0,'YXZ'));A.pack.quaternion.slerp(qq,w2);
+      const pos=Pt.sub(V(0,54,-11).applyQuaternion(A.pack.quaternion));A.pack.position.lerp(pos,w2);A.bgS=G2.cl('STRP')*w2;A.bgD=(window.__bdr??.5)*G2.c('DROOP')*A.bgS;
+      /* tapa y boca */const lr=G2.c('LID'),mo=G2.cl('MOU');A.lid.rotation.x=Math.max(A.lid.rotation.x*(1-w2),lr);if((ITEMS.lid||0)<=.06||mo>.03){A.mouth.visible=mo>.03;A.mouth.scale.set(1,1,Math.max(.05,mo));}
+      const lc=A.bgLc||0;A.bgLc=lr;if(lc>.6&&lr<=.6&&SFX.lid)SFX.lid(.6);}}
+    if(A.strapG){A.pack.updateMatrix();const e=A.pack.matrix.elements,ks=A.bgS||0,key=e[0]+e[5]*3+e[10]*7+e[12]*11+e[13]*13+e[14]*17+e[4]*19+e[8]*23+ks*29+(A.bgD||0)*31;A.strapM=null;if(ks>0)A.strapM=A.pack.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(0,54,-11).multiply(new THREE.Matrix4().makeRotationX(A.bgD||0)).multiply(new THREE.Matrix4().makeScale(1,1-.25*ks,1-(window.__bsz??.72)*ks)).multiply(new THREE.Matrix4().makeTranslation(0,-54,11)));if(key!==A.strapK){A.strapK=key;
+           /* fuera de los hombros, las correas van enteras con la mochila y cuelgan (giran hacia abajo desde arriba de la mochila) */const f=A.strapM?A.strapM.elements:null;
+          for(const g of A.strapG){const b=g.userData.base,w=g.userData.wt,pa=g.attributes.position.array;for(let i=0,j=0;i<w.length;i++,j+=3){const x=b[j],y=b[j+1],z=b[j+2],k=w[i];if(k<=0&&!f){pa[j]=x;pa[j+1]=y;pa[j+2]=z;continue;}
+             pa[j]=x+(e[0]*x+e[4]*y+e[8]*z+e[12]-x)*k;pa[j+1]=y+(e[1]*x+e[5]*y+e[9]*z+e[13]-y)*k;pa[j+2]=z+(e[2]*x+e[6]*y+e[10]*z+e[14]-z)*k;
+            if(f){const X=pa[j],Y=pa[j+1],Z=pa[j+2];pa[j]=X+((f[0]*x+f[4]*y+f[8]*z+f[12])-X)*ks;pa[j+1]=Y+((f[1]*x+f[5]*y+f[9]*z+f[13])-Y)*ks;pa[j+2]=Z+((f[2]*x+f[6]*y+f[10]*z+f[14])-Z)*ks;}}g.attributes.position.needsUpdate=true;}}}}
   /* brazos: hombro → codo → mano redondeada, balanceo contrario a la pierna */
   /* la cabeza se ladea hacia la mano que la toca (rascarse) y se apoya en la mano (pensar): giro alrededor del cuello */
   {const dk=Math.min(1,dtp*7);let rT=-.3*AC.scratch+.04*AC.scratch*Math.sin(t*7.5)+.3*AC.hand,pT=.05*AC.scratch+.2*AC.hand-.04*AC.stretch;
    /* al andar la cabeza acompaña el paso: se mece hacia el pie que apoya y cabecea un poco en cada pisada (más al correr) */
    const wk=w*(1-SC)*(1-Math.max(AC.scratch,AC.hand,AC.stretch,AC.wave));pT+=wk*.02*G.g;A.hR0=(A.hR0||0)+(rT-(A.hR0||0))*(dtp>0?dk:1);A.hP0=(A.hP0||0)+(pT-(A.hP0||0))*(dtp>0?dk:1);
-   A.hR=A.hR0+wk*(.062-.025*G.g)*Math.sin(ph-.5);A.hP=A.hP0+wk*(.038-.012*G.g)*Math.cos(2*ph+2.4);}
+   A.hR=A.hR0+wk*(.062-.025*G.g)*Math.sin(ph-.5);A.hP=A.hP0+wk*(.038-.012*G.g)*Math.cos(2*ph+2.4);if(A.bgN){const G2=A.bgN;A.hP+=(G2.c('HP')-.65*G2.c('LEAN'))*G2.w;}}
   const arm=[0,0];
   for(const[i,s]of[[0,1],[1,-1]]){let ge=P.gest?Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI)**.6:0,zf=Math.max(-1,Math.min(1,leg[i].zl/11)),bt=-(.45+.5*G.g)*zf-.1*w-aw*.35+Math.sin(t*1.3+i)*.03*(1-w)+(i===0?1.05:.15)*ge+1.1*(P.stl||0),
       et=.22+w*(.3+1.1*G.g+.3*Math.max(0,bt))+aw*.5-(i===0?.1:0)*ge+.7*(P.stl||0);
@@ -1417,6 +1434,13 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
        Tw=V(C.ex+rx*sd-C.nx*ins,up,C.ez+rz*sd-C.nz*ins),T=Tw.applyMatrix4(A.UB.matrixWorld.clone().invert()),
        D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*.8,-.5,-.3);po.addScaledVector(u,-po.dot(u)).normalize();
       el.lerp(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),kk);hd.lerp(sh.clone().addScaledVector(u,dl),kk);d2=d2.clone().lerp(V(0,.2,1).normalize(),kk).normalize();}
+     /* abrir la mochila: las manos van a sitios de la mochila (correa, lado, tapa, dentro; la derecha la sujeta por abajo) */
+     if(A.bgN&&A.bgN.w>0){const G2=A.bgN,inf=Math.max(0,Math.min(1,G2.c(i===0?'IKL':'IKR')))*G2.w;if(inf>.001){A.pack.updateMatrix();A.lid.updateMatrix();const Mp=A.pack.matrix,x=G2.x,rum=2.2*Math.PI*2*x;
+       let T;if(i===1)T=V(9.6,33.5,-11.5).applyMatrix4(Mp);else{const W={s:Math.max(0,G2.c('LS')),d:Math.max(0,G2.c('LD')),l:Math.max(0,G2.c('LL')),n:Math.max(0,G2.c('LI'))},tot=W.s+W.d+W.l+W.n||1;
+        const pS=V(5.6,47,10.8),pS2=A.strapM?pS.clone().applyMatrix4(A.strapM):pS.clone();pS.lerp(pS2,A.bgS||0);const pD=V(-11.4,40,-14).applyMatrix4(Mp),pL=V(0,-7.2,-1.2).applyMatrix4(A.lid.matrix).applyMatrix4(Mp),pN=V(1.2*Math.sin(rum*.5),53-1.4*(1+Math.sin(rum)),-15.8+.8*Math.cos(rum*.5)).applyMatrix4(Mp);
+        T=pS.multiplyScalar(W.s/tot).addScaledVector(pD,W.d/tot).addScaledVector(pL,W.l/tot).addScaledVector(pN,W.n/tot);}
+       const kk=inf*inf*(3-2*inf),D=T.clone().sub(sh),dl=Math.min(D.length(),ARM1+ARM2-.4),u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=V(s*.9,-.55,-.35);po.addScaledVector(u,-po.dot(u)).normalize();
+       el.lerp(sh.clone().addScaledVector(u,ea).addScaledVector(po,eh),kk);hd.lerp(sh.clone().addScaledVector(u,dl),kk);d2=d2.clone().lerp(hd.clone().sub(el).normalize(),kk).normalize();}}
     /* el brazo nunca se alarga: tras todas las poses se recoloca el codo para que brazo y antebrazo midan lo mismo */
     {const D=hd.clone().sub(sh);let dl=D.length();const R=ARM1+ARM2-.15;if(dl>R){hd.copy(sh).addScaledVector(D,R/dl);dl=R;}
      if(dl>1e-3){const u=D.normalize(),ea=(ARM1*ARM1+dl*dl-ARM2*ARM2)/(2*dl),eh=Math.sqrt(Math.max(0,ARM1*ARM1-ea*ea)),po=el.clone().sub(sh);po.addScaledVector(u,-po.dot(u));
@@ -1432,8 +1456,8 @@ function poseAlien(){const A=AL,w=P.w*(1-(P.fallK||0)),ph=P.ph,lift=playerLift()
     (A.armJ||(A.armJ=[]))[i]={sh:sh.clone(),el:el.clone(),hd:hd.clone(),tip:hd.clone().addScaledVector(d2,2.4)};
     tubeSet(A.arms[i],[V(s*4.5,50.8,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
-  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd))*(1-Math.max(.85*Math.max(AC.scratch,AC.hand,AC.wave),.97*AC.stretch));hd=Math.max(-1.1,Math.min(1.1,hd));{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
-  const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));const bsg=(P.brushSide>0?1:-1)*(P.brush||0);A.U.rotation.y=tw+lead-.34*bsg;A.U.rotation.z+=-.1*bsg;hd=hd+tw-lead*.6;
+  let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd))*(1-Math.max(.85*Math.max(AC.scratch,AC.hand,AC.wave),.97*AC.stretch));hd=Math.max(-1.1,Math.min(1.1,hd));if(A.bgN)hd+=-(A.bgN.c('HY')-.6*A.bgN.c('TW'))*A.bgN.w;{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
+  const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));const bsg=(P.brushSide>0?1:-1)*(P.brush||0);A.U.rotation.y=tw+lead-.34*bsg+(A.bgN?A.bgN.c('TW')*A.bgN.w:0);A.U.rotation.x+=A.bgN?A.bgN.c('LEAN')*A.bgN.w:0;A.U.rotation.z+=-.1*bsg;hd=hd+tw-lead*.6;
   const sR=Math.sin(leg[0].a),sL=Math.sin(leg[1].a),legMove=Math.abs(sR)+Math.abs(sL)>1e-4;
   const tlt=(A.hR||0)*7+(A.hP||0)*13;if(Math.abs(hd-(A.lastHd||0))>1e-4||Math.abs(tlt-(A.lastTl||0))>1e-4||legMove||A.legDef){A.lastHd=hd;A.lastTl=tlt;const hR=A.hR||0,hP=A.hP||0,tl=Math.abs(hR)+Math.abs(hP)>1e-5;A.legDef=legMove;const g=A.body.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,B=A.base,BN=A.baseN;
     for(let i=0;i<pa.length;i+=3){const y=B[i+1],wgt=y<54?0:y>62?1:(y-54)/8,an=-hd*wgt*wgt*(3-2*wgt),c=Math.cos(an),s=Math.sin(an);
@@ -1609,6 +1633,28 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}
 function antennaKick(){ANT.vx+=(Math.random()-.5)*60;ANT.vy+=(Math.random()-.5)*60;ANT.vz+=25;}
 /* gestos suavizados: si un gesto se corta (echa a andar, otra acción…), se desvanece en ~0,2 s en vez de saltar */
+/* ---------- abrir la mochila (como la animación hecha en Blender, rehecha en este alien) ----------
+   mira por encima del hombro, se saca la correa, la mochila gira por su derecha hasta delante (la recoge con el brazo derecho),
+   abre la tapa, mira y rebusca (sigue rebuscando mientras la ventana de la mochila está abierta), cierra, se la cuelga y se la recoloca.
+   Cada canal: puntos (segundos, valor) unidos con una curva suave */
+const BAG={D:6.4,SHOW:2.65,L0:2.85,L1:3.9,
+  W:[[0,0],[.25,1],[6.0,1],[6.4,0]],PACK:[[0,0],[.95,0],[1.35,.45],[1.75,1.05],[1.95,.98],[2.15,1],[4.8,1],[5.25,.5],[5.65,-.03],[5.8,0]],
+  STRP:[[0,0],[.7,0],[.95,1],[5.55,1],[5.75,0]],DROOP:[[0,0],[1.0,0],[1.6,1],[4.9,1],[5.45,0]],
+  LID:[[0,0],[2.3,0],[2.62,2.5],[2.76,2.2],[2.9,2.32],[4.15,2.32],[4.42,0],[4.5,.1],[4.58,0]],MOU:[[0,0],[2.33,0],[2.55,1],[4.3,1],[4.44,0]],
+  DIP:[[0,0],[.25,-1.0],[.5,0],[1.6,0],[1.8,-1.6],[2.1,-.4],[4.8,-.4],[5.6,-1.2],[5.85,.6],[6.05,-.3],[6.35,0]],
+  TW:[[0,0],[.9,0],[1.35,.22],[1.9,-.06],[2.2,0],[4.8,0],[5.2,.2],[5.6,-.04],[5.9,0]],LEAN:[[0,0],[2.3,.04],[2.9,.2],[4.1,.2],[4.5,.04],[6.0,0]],
+  HP:[[0,0],[.35,-.05],[1.3,.05],[1.9,.28],[2.6,.38],[3.3,.42],[3.6,.34],[4.0,.4],[4.5,.18],[5.4,.02],[6.0,0]],
+  HY:[[0,0],[.3,-.55],[.8,-.5],[1.2,-.1],[1.9,-.22],[2.5,-.12],[4.4,-.12],[5.0,-.45],[5.6,-.3],[6.1,0]],
+  IKL:[[0,0],[.3,0],[.55,1],[5.65,1],[6.05,0]],IKR:[[0,0],[1.15,0],[1.55,1],[5.2,1],[5.6,0]],
+  LS:[[0,1],[1.2,1],[1.45,0],[4.95,0],[5.2,1],[6.1,1]],LD:[[0,0],[1.2,0],[1.45,1],[2.1,1],[2.3,0],[4.4,0],[4.6,1],[4.95,1],[5.2,0]],
+  LL:[[0,0],[2.1,0],[2.3,1],[2.62,1],[2.8,0],[3.95,0],[4.1,1],[4.4,1],[4.6,0]],LI:[[0,0],[2.62,0],[2.85,1],[3.95,1],[4.1,0]]};
+function bagCh(K,x){if(x<=K[0][0])return K[0][1];const n=K.length;if(x>=K[n-1][0])return K[n-1][1];let i=0;while(i<n-2&&x>K[i+1][0])i++;
+  const a=K[Math.max(0,i-1)][1],b=K[i][1],c=K[i+1][1],d=K[Math.min(n-1,i+2)][1],q=(x-K[i][0])/(K[i+1][0]-K[i][0]);
+  return .5*(2*b+(c-a)*q+(2*a-5*b+4*c-d)*q*q+(3*b-a-3*c+d)*q*q*q);}
+/* estado de la animación: tiempo y cuánto manda (si se interrumpe, se suelta en ~0,3 s) */
+function bagState(dt){const A=AL,on=P.act&&P.act.k==='bag';if(on){A.bgT=P.act.t;A.bgK=1;}else A.bgK=Math.max(0,(A.bgK||0)-dt*3.2);
+  if(!(A.bgK>0))return null;const x=A.bgT||0,c=v=>Math.max(0,Math.min(1,v));return{x,w:c(bagCh(BAG.W,x))*(on?1:A.bgK*A.bgK*(3-2*A.bgK)),c:K=>bagCh(BAG[K],x),cl:K=>c(bagCh(BAG[K],x))};}
+function bagStart(hold){if(P.act&&P.act.k==='bag')return true;if(P.act||(P.sitK||0)>.05||P.clm||P.speed>3||P.sleep||(AL.vy||0)<0)return false;P.tx=P.x;P.ty=P.y;P.path=null;P.act={k:'bag',t:0,d:BAG.D,hold:!!hold};P.idle=0;P.actCd=Math.max(P.actCd||0,4);return true;}
 function actEnvS(){const r=actEnv(),S=AL.acS||(AL.acS={}),dt=Math.min(.1,Math.max(0,t-(AL.acT??t)));AL.acT=t;
   for(const k of['scratch','stretch','giggle','hand','wave','flor','hide']){const v=S[k]||0;S[k]=r[k]>=v?r[k]:Math.max(r[k],v-dt*4.5);r[k]=S[k];}return r;}
 /* llega junto a la flor: se gira hacia ella y se agacha a tocarla (si no se ha puesto a hacer otra cosa) */
@@ -1683,7 +1729,7 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
   P.lw=(P.lw||0)+(((P.wr&&P.wr.arr)?1:0)-(P.lw||0))*Math.min(1,dt*3);
   if(P.exh&&P.speed<3&&!(P.tiredT>0)&&!P.wr){P.tiredT=5;if(LIFE.tcd<6){think('yo','cansado');LIFE.tcd=12;}}
   P.tiredT=(P.tiredT||0)-dt;P.tiredW=(P.tiredW||0)+((P.tiredT>0&&!wantsMove?1:0)-(P.tiredW||0))*Math.min(1,dt*4);
-  if(wantsMove){P.sit=0;P.act=null;}if(P.act){const x0=P.act.t/P.act.d;P.act.t+=dt;const x1=P.act.t/P.act.d;if(P.act.k==='sneeze'&&x0<.56&&x1>=.56){antennaKick();P.bv=(P.bv||0)+28;if(LIFE.tcd<4){think('yo','estornudo');LIFE.tcd=12;}}if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
+  if(wantsMove){P.sit=0;P.act=null;}if(P.act){const x0=P.act.t/P.act.d;P.act.t+=dt;if(P.act.k==='bag'){const B0=P.act;if(B0.show&&B0.t>=BAG.SHOW){B0.show=0;$('bag').classList.add('on');bagUI();SFX.pop();}if(B0.hold&&B0.t>BAG.L1)B0.t-=BAG.L1-BAG.L0;}const x1=P.act.t/P.act.d;if(P.act.k==='sneeze'&&x0<.56&&x1>=.56){antennaKick();P.bv=(P.bv||0)+28;if(LIFE.tcd<4){think('yo','estornudo');LIFE.tcd=12;}}if(P.act.t>=P.act.d)P.act=null;}P.actCd=(P.actCd??7)-dt;
   const busyBody=P.gest||(P.stl||0)>.05||P.tiredT>0||LIFE.bf.some(b=>b.st==='land');
   if(!wantsMove&&P.speed<3&&!P.act&&!P.sit&&!busyBody&&P.idle>6&&P.actCd<=0){
     if(P.idle>26){P.sit=1;if(LIFE.tcd<6){think('yo','sentarse');LIFE.tcd=14;}}
@@ -2468,9 +2514,13 @@ function repStep(dt){if(window.__lab)return;const R=REP.run,S=repShip();
     if(REP.n>=REP.need&&REP.lights.length){const k=(t*6)|0;REP.lights.forEach((m,i)=>m.material.color.setHex((i+k)%4===0?0xffffff:0x7ff2e0));if(REP.dome)REP.dome.material.emissive.setRGB(.15+.08*Math.sin(t*3),.35,.4);}}}
 function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tcd=14;SFX.fixed&&SFX.fixed();cuaNew('¡La nave, reparada!');},400);}
 function cuaRep(){CUA.lastNew.rep=1;}
-function bagOpen(on){$('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
+function bagOpen(on){const ba=P.act&&P.act.k==='bag'?P.act:null;
+  /* abrir: si está quieto, primero se quita la mochila y la abre; la ventana sale cuando la tapa ya está abierta. Cerrar: cierra y se la vuelve a colgar */
+  if(on&&!window.__lab&&!$('bag').classList.contains('on')&&!ba&&bagStart(true)){P.act.show=1;return;}
+  if(ba){if(on)ba.show=0;else{ba.hold=0;ba.show=0;}}
+  $('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
+window.__game={bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
