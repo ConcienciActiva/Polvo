@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v146 | 3410812 | v146: alien hecho en Blender como opción (Ajustes o ?blender), con sus animaciones y la de abrir la mochila |
+| v145 | ddbc22c | Registro de versiones |
 | v145 | 99762d9 | v145: referencias detrás del modelo y notas para Claude |
 | v144 | 08386f3 | Registro de versiones |
 | v144 | 98a8f83 | v144: invitar desde dentro, sin cartel en medio |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 97066c0 | Escudo anticosquillas: al tercer toque la antena suelta un destello y una onda de luz lo cubre |
 |  | 51202c8 | Tocar al alien le hace cosquillas: se ríe, se retuerce y cierra los ojos |
 |  | 893906d | Se agacha a mirar y oler flores cercanas |
-|  | a143030 | Mira atrás al pararse tras correr, tropezón ocasional corriendo, hipo tras correr mucho |
-|  | 984aa83 | Gestos nuevos: estornudo, mirarse la mano abriendo y cerrando, despedir a la mariposa con la mano |
