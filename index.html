@@ -3214,7 +3214,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       hideThink();if(!preserveLoadedPose)restorePose();else{P.act=null;P.look=null;P.lookUp=0;}
       window.__DUST&&window.__DUST.set('burst');
       T.classList.add('swoop');
-      swoop={t:0,d:1.15,tAz:targetAz??orig.camAz,tZ:targetZ??orig.camZ,done:onDone};
+      swoop={t:0,d:reduced?.28:1.15,tAz:targetAz??orig.camAz,tZ:targetZ??orig.camZ,done:onDone};
       return true;
     };
     const onPtr=e=>{if(!on||swoop)return;ptrX=(e.clientX/(innerWidth||1))*2-1;ptrY=(e.clientY/(innerHeight||1))*2-1;ptrT=3.2;};
@@ -3232,7 +3232,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       if(swoop){
         swoop.t+=rdt;const k=Math.min(1,swoop.t/swoop.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
         applyEnv(1-e);
-        const st=updateMenuCam(e);setMenuSun(st.sYaw,st.gy);
+        const st=updateMenuCam(reduced?0:e);setMenuSun(st.sYaw,st.gy);
         if(k>=1){const sw=swoop;on=false;swoop=null;detach3d();applyEnv(0);cam.el=undefined;cam.z=cam.tz=sw.tZ;cam.az=cam.taz=sw.tAz;T.classList.remove('live3d','swoop');sw.done&&sw.done();T.remove();}
         return;
       }
