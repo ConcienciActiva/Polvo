@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pedir a los agentes · Polvo de otro cielo</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka-latin.woff2) format('woff2');font-weight:300 700}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Fredoka,system-ui,sans-serif;color:#fff7ea;background:radial-gradient(120% 80% at 50% 115%,#f2b36b 0%,#c9728a 26%,#5b4a8c 56%,#1f2447 100%) fixed;display:flex;justify-content:center;padding:28px 16px 40px}
+main{width:min(560px,100%)}
+h1{margin:0;font-size:clamp(26px,6vw,38px);text-shadow:0 3px 0 #0004}h1 span{display:inline-block;animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-4px)}}
+.sub{opacity:.85;margin:6px 0 22px;font-size:15px}
+.card{background:#1d2140d9;border:2px solid #0006;border-radius:20px;padding:16px;box-shadow:0 6px 0 #0004;margin-bottom:16px}
+label{display:block;font-size:14px;opacity:.85;margin-bottom:6px}
+input,textarea{width:100%;font:500 16px Fredoka,system-ui,sans-serif;border:2px solid #0006;border-radius:14px;padding:11px 13px;background:#fff7ea;color:#2a2340}
+textarea{min-height:110px;resize:vertical}
+button{font:600 17px Fredoka,system-ui,sans-serif;border:2px solid #0006;border-radius:14px;padding:11px 16px;cursor:pointer;background:#ffe2a8;color:#3b2c4f;box-shadow:0 4px 0 #0005;transition:transform .12s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}button.sec{background:#fff3;color:#fff7ea}
+.row{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}.row .grow{flex:1}
+.msg{font-size:14px;min-height:20px;margin-top:8px}.err{color:#ffb4a8}
+.p{border-top:1px dashed #fff3;padding:12px 0}.p:first-child{border-top:0}
+.p .t{white-space:pre-wrap;word-break:break-word}.p .r{margin-top:6px;font-size:14px;background:#0003;border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;margin-right:6px;color:#2a2340}
+.when{font-size:12px;opacity:.65}
+.nota{font-size:13px;opacity:.75;line-height:1.4}
+</style></head><body><main>
+<h1><span>🤖</span> Pedir a los agentes</h1>
+<div class="sub">Escribe lo que quieres que Claude y Antigravity hagan en el juego. Xiomara recibe tu petición y decide si se hace.</div>
+
+<div class="card" id="acceso"><label for="cod">Tu código personal</label><input id="cod" autocomplete="off" spellcheck="false" placeholder="amigo-…">
+<div class="row"><button id="entrar">Entrar</button></div><div class="msg" id="m0"></div></div>
+
+<div id="dentro" hidden>
+<div class="card"><label for="txt">¿Qué quieres pedir? <span id="quien"></span></label>
+<textarea id="txt" maxlength="1000" placeholder="Por ejemplo: que los ciervos huyan un poco más rápido cuando el alien corre hacia ellos"></textarea>
+<div class="row"><span class="grow nota"><span id="cnt">0</span>/1000</span><button id="enviar">📨 Enviar</button></div><div class="msg" id="m1"></div></div>
+<div class="card"><div class="row" style="margin:0 0 6px"><b class="grow">Tus peticiones</b><button class="sec" id="salir">Cambiar código</button></div><div id="lista"><div class="nota">Cargando…</div></div></div>
+<div class="nota">Nada se ejecuta sin que Xiomara lo acepte. Máximo 20 peticiones al día. No escribas contraseñas ni datos personales.</div>
+</div>
+</main>
+<script>
+const API='https://polvo-peticiones.iluminationlife.workers.dev',$=i=>document.getElementById(i);
+const COL={nueva:'#c8c4e6',vista:'#a8d4ff','aceptada':'#bfe8a8','denegada':'#ffb4a8','en curso':'#ffe2a8','hecha':'#8fd07a'};
+const TXT={nueva:'Enviada',vista:'Xiomara la está mirando',aceptada:'Aceptada',denegada:'No se hará','en curso':'Se está haciendo',hecha:'¡Hecha!'};
+let cod=localStorage.getItem('polvo-pedir-codigo')||'',tm=null;
+const pide=(p,o={})=>fetch(API+p,{...o,headers:{'Content-Type':'application/json','X-Codigo':cod,...(o.headers||{})}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('error '+r.status));return d;});
+let recien=[];/* la nube tarda hasta un minuto en listar lo nuevo: lo recién enviado se muestra ya */
+function pinta(ps){ps=recien.filter(r=>!ps.some(p=>p.id===r.id)).concat(ps);const L=$('lista');L.textContent='';if(!ps.length){L.innerHTML='<div class="nota">Todavía no has pedido nada.</div>';return;}
+  for(const p of ps){const d=document.createElement('div');d.className='p';const c=document.createElement('span');c.className='chip';c.style.background=COL[p.estado]||'#ddd';c.textContent=TXT[p.estado]||p.estado;
+    const w=document.createElement('span');w.className='when';w.textContent=new Date(p.creada).toLocaleString('es',{dateStyle:'short',timeStyle:'short'});
+    const t=document.createElement('div');t.className='t';t.textContent=p.texto;d.append(c,w,t);
+    if(p.respuesta){const r=document.createElement('div');r.className='r';r.textContent='💬 '+p.respuesta;d.append(r);}L.append(d);}}
+async function carga(){try{const d=await pide('/mias');$('quien').textContent='('+d.quien+')';pinta(d.peticiones);return true;}catch(e){return e;}}
+async function entrar(){cod=$('cod').value.trim()||cod;$('m0').textContent='';const r=await carga();
+  if(r!==true){$('m0').textContent=r.message==='código no válido'?'Ese código no es válido.':'No se pudo conectar: '+r.message;$('m0').className='msg err';return;}
+  localStorage.setItem('polvo-pedir-codigo',cod);$('acceso').hidden=true;$('dentro').hidden=false;clearInterval(tm);tm=setInterval(carga,20000);}
+$('entrar').onclick=entrar;$('cod').onkeydown=e=>{if(e.key==='Enter')entrar();};
+$('txt').oninput=()=>$('cnt').textContent=$('txt').value.length;
+$('enviar').onclick=async()=>{const t=$('txt').value.trim();if(t.length<3){$('m1').textContent='Escribe un poco más.';$('m1').className='msg err';return;}
+  $('enviar').disabled=true;try{const d=await pide('/peticion',{method:'POST',body:JSON.stringify({texto:t})});recien.unshift({id:d.id,texto:t,estado:'nueva',creada:Date.now()});$('txt').value='';$('cnt').textContent=0;$('m1').textContent='✨ Enviada. Xiomara recibe un aviso al momento.';$('m1').className='msg';carga();}
+  catch(e){$('m1').textContent=e.message;$('m1').className='msg err';}$('enviar').disabled=false;};
+$('salir').onclick=()=>{localStorage.removeItem('polvo-pedir-codigo');cod='';clearInterval(tm);$('cod').value='';$('dentro').hidden=true;$('acceso').hidden=false;};
+if(cod){$('cod').value=cod;entrar();}
+</script></body></html>
