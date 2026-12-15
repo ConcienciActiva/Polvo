@@ -326,7 +326,7 @@ lib.innerHTML = `<div class="cats">${Object.entries(CATS).map(([k, c]) => `<butt
 <div class="grp">Diseño</div><div class="row">${B('lay:save', '💾 Guardar copia')}${B('lay:load', '📂 Cargar copia')}${B('lay:def', '↺ Por defecto')}${B('clear', '🧹 Vaciar')}</div>
 <div class="k" style="font-size:11px">Todo se guarda solo: al volver a entrar sigue como lo dejaste.</div>`;
 const ins = document.createElement('div'); ins.id = 'labins'; ins.className = 'lp';
-ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:dbg', '🧪 Depurar')}</div>
+ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:dbg', '🧪 Depurar')}${B('pt:bl', '🎨 Blender')}</div>
 <div class="pane" data-p="props">
  <div id="labedit"></div>
  <div id="labdeer"><div class="grp">Ciervo elegido</div><div id="labsel" class="k"></div>
@@ -335,6 +335,14 @@ ins.innerHTML = `<div class="tabs">${B('pt:props', '🔍 Propiedades')}${B('pt:d
   <div class="grp">Conducta</div><div class="row">${B('f:graze', 'Pastar')}${B('f:alert', 'Alerta')}${B('f:flee', 'Huir')}${B('f:stomp', 'Pisotón')}</div>
   <canvas id="labcv" width="460" height="140"></canvas><div class="k" style="font-size:11px">Rodilla/corvejón (j2) de las 4 patas, últimos 3 s</div></div>
  <div id="labscene"></div></div>
+<div class="pane" data-p="bl">
+ <div class="k" style="font-size:11px">El alien hecho en Blender, solo aquí en el Laboratorio. Pruébalo y elige qué animaciones te quedas; el juego no cambia hasta que lo decidas.</div>
+ <div class="row">${B('bl:on', '👽 Usar el alien de Blender')}</div>
+ <details open><summary>Ver una animación sola</summary><div class="k" style="font-size:11px">Se repite en el sitio. Usa ⏸, ¼× y ⏭ de arriba para verla fotograma a fotograma, y la cámara 🎥 para girar alrededor.</div>
+  <div class="row">${['Reposo', 'Caminar', 'Correr', 'Sigilo', 'Agachado', 'Salto', 'Abrir mochila'].map(n => B('blp:' + n, '▶ ' + n)).join('')}${B('blp:', '⏹ Parar')}</div></details>
+ <details open><summary>Qué se coge de Blender</summary><div class="k" style="font-size:11px">Marcadas: se usan al mover al alien. Sin marcar: correr, sigilo y agachado usan "Caminar"; el salto y abrir la mochila no se hacen.</div>
+  <div class="row">${['Reposo', 'Caminar', 'Correr', 'Sigilo', 'Agachado', 'Salto', 'Abrir mochila'].map(n => B('blt:' + n, n)).join('')}</div><div id="labbl" class="k"></div></details>
+</div>
 <div class="pane" data-p="dbg">
  <details open><summary>Rayos X</summary><div class="row">${B('x:bones', 'Esqueleto')}${B('x:feet', 'Pezuñas')}${B('x:col', 'Choques')}${B('x:ghost', 'Fantasma')}</div></details>
  <details open><summary>Medir en vivo</summary><div id="labmet" class="k"></div><div class="row">${B('rec', '⏺ Medir 10 s')}${B('copy', '📋 Copiar informe')}${B('mreset', 'Reiniciar')}</div></details>
@@ -413,16 +421,28 @@ document.getElementById('labscene').addEventListener('click', e => { if (e.targe
   if (r.dataset.i != null) { const it = LAB.items[+r.dataset.i]; if (it) { setEsel(it); frameOn(it.d.x, it.d.z, it.type === 'obj' ? 60 : Math.max(it.d.L, it.d.W)); } }
   else if (r.dataset.h != null) { const h = ANI.herds[+r.dataset.h]; if (h) { select(h.list[0]); frameOn(h.list[0].x, h.list[0].z, 90); } }
   else if (r.dataset.al) frameOn(P.x, P.y, 50); renderInspector(true); syncButtons(); });
+/* ---------- alien hecho en Blender (solo en el Laboratorio): verlo, probar cada animación y elegir qué se coge ---------- */
+const BL = { on: false, play: '', m: null, take: (() => { try { return JSON.parse(localStorage.getItem('polvo-blender-elige') || 'null'); } catch (e) { return null; } })() || { Reposo: 1, Caminar: 1, Correr: 1, Sigilo: 1, Agachado: 1, Salto: 1, 'Abrir mochila': 1 } };
+async function blMod() { if (!BL.m) BL.m = await import('./blender-alien.js?v=' + (document.getElementById('verv')?.textContent || '')); return BL.m; }
+async function blAct(a) {
+  if (a === 'bl:on') { const m = await blMod(); toast(BL.on ? 'Alien de siempre' : 'Cargando el alien de Blender…'); const r = await m.enable(!BL.on); BL.on = !!r; if (!BL.on) { m.play(null); BL.play = ''; } else toast('Alien de Blender'); try { localStorage.setItem('polvo-lab-blender', BL.on ? '1' : '0'); } catch (e) {} }
+  else if (a.startsWith('blp:')) { const n = a.slice(4), m = await blMod(); if (n && !BL.on) { BL.on = !!(await m.enable(true)); } BL.play = n; m.play(n || null); }
+  else if (a.startsWith('blt:')) { const n = a.slice(4), m = await blMod(); m.setTake(n, !m.TAKE[n]); }
+  const info = document.getElementById('labbl'); if (info && BL.m) info.textContent = 'Se coge: ' + (BL.m.CLIPS.filter(n => BL.m.TAKE[n]).join(', ') || 'nada');
+  syncButtons(); }
+try { if (localStorage.getItem('polvo-lab-blender') === '1') setTimeout(() => blAct('bl:on'), 600); } catch (e) {}
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
   if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
   else if (a.startsWith('cat:')) on = LAB.cat === a.slice(4) && !LAB.q; else if (a.startsWith('pt:')) on = LAB.pane === a.slice(3); else if (a === 'help') on = document.body.classList.contains('lab-help');
   else if (a === 'lib') on = !document.body.classList.contains('lab-nolib'); else if (a === 'ins') on = !document.body.classList.contains('lab-noins');
   else if (a === 'hud') on = !!LAB.opt.hud; else if (a === 'set') on = document.body.classList.contains('lab-set'); else if (a.startsWith('ctl:')) on = g.CTL && g.CTL.mode === a.slice(4); else if (a === 'cam:spec') on = LAB.cam === 'spec'; else if (a === 'cam:game') on = LAB.cam === 'game'; else if (a === 'undo') b.disabled = !UNDO.length; else if (a === 'redo') b.disabled = !REDO.length;
+  else if (a === 'bl:on') on = !!BL.on; else if (a.startsWith('blp:')) on = BL.play === a.slice(4) && !!a.slice(4); else if (a.startsWith('blt:')) { const t = BL.m ? BL.m.TAKE : BL.take; on = !!(t && t[a.slice(4)]); b.textContent = (on ? '☑ ' : '☐ ') + a.slice(4); }
   else if (a === 'follow') on = SP.follow; else if (a === 'sneak') on = !!P.sneak; else if (a === 'ctrl') on = !!LAB.ctrl; else if (a === 'rec') on = !!REC;
   else if (a.startsWith('f:') && LAB.sel) { const h = LAB.sel.h, k = a.slice(2); on = k === 'walk' ? h.fv === 16 : k === 'trot' ? h.fv === 42 : k === 'gallop' ? h.fv === 95 : k === 'free' ? h.fv == null : k === 'graze' ? h.st === 'graze' : k === 'alert' ? h.st === 'alert' : k === 'flee' ? h.st === 'flee' : false; }
   b.classList.toggle('on', on); }); renderInspector(); }
 function act(a, b) {
   if (a === 'atests') { LAB.atests = null; alienTests(); return; } if (a === 'sheet') { reviewSheet(); return; } if (a === 'sheetpk') { reviewSheet('pack'); return; } if (a === 'lidtg') { LAB.lidOpen = !LAB.lidOpen; return; } if (a === 'tests') { LAB.tests = null; runTests(); return; }
+  if (a === 'bl:on' || a.startsWith('blp:') || a.startsWith('blt:')) { blAct(a); return; }
   if (a === 'sneak') { P.sneak = !P.sneak; toast(P.sneak ? 'Sigilo: agachado y en silencio (Z o Ctrl)' : 'Sigilo desactivado'); }
   else if (a === 'ctrl') setCtrl(!LAB.ctrl && LAB.sel);
   else if (a === 'tu:reset') { Object.assign(g.DTUNE, TDEF); buildTune(); } else if (a === 'tu:copy') { const d = {}; for (const k in TDEF) if (g.DTUNE[k] !== TDEF[k]) d[k] = g.DTUNE[k]; navigator.clipboard?.writeText(JSON.stringify(d)).catch(() => {}); toast(Object.keys(d).length ? 'Valores copiados' : 'Sin cambios'); }

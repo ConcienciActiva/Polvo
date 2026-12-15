@@ -52,6 +52,13 @@ function lineFor(name) {
 }
 
 let B = null, on = false, loading = null;
+/* qué se coge de Blender (se elige en el Laboratorio). Lo que no se coge usa otra: correr, sigilo y agachado -> caminar */
+export const CLIPS = ['Reposo', 'Caminar', 'Correr', 'Sigilo', 'Agachado', 'Salto', 'Abrir mochila'];
+export const TAKE = (() => { let t = null; try { t = JSON.parse(localStorage.getItem('polvo-blender-elige') || 'null'); } catch (e) {} return Object.assign(Object.fromEntries(CLIPS.map(c => [c, true])), t || {}); })();
+export function setTake(n, v) { TAKE[n] = !!v; try { localStorage.setItem('polvo-blender-elige', JSON.stringify(TAKE)); } catch (e) {} }
+/* probar una animación sola (se repite hasta pulsar otra o pararla) */
+let FORCE = null;
+export function play(n) { FORCE = n ? { n, t: 0 } : null; if (B) { if (n) B.A[n].reset().play(); else B.A['Reposo'].timeScale = 1; } }
 function prepare(gltf, meta) {
   const root = new THREE.Group(); root.scale.setScalar(41); root.add(gltf.scene);
   const list = [];
@@ -88,7 +95,8 @@ function load() {
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 function step() {
   if (!on || !B) return;
-  const now = performance.now(), dt = Math.min(.05, (now - B.last) / 1000); B.last = now;
+  const now = performance.now(), L = window.__lab; let dt = Math.min(.05, (now - B.last) / 1000); B.last = now;
+  if (L) dt *= L.paused ? 0 : L.ts;   /* en el Laboratorio sigue la pausa y la cámara lenta */
   const { A } = B, v = P.speed || 0;
   /* sitio y giro: los del alien del juego */
   B.root.position.copy(AL.root.position); B.root.rotation.y = AL.root.rotation.y;
@@ -97,16 +105,18 @@ function step() {
   B.wm += (sm(0, 8, v) - B.wm) * k; B.g += (sm(45, 90, v) - B.g) * k;
   const s = cl(P.snk || 0), c = cl(P.duck || 0) * (1 - s);
   const W = { Caminar: (1 - B.g) * (1 - s - c), Correr: B.g, Sigilo: (1 - B.g) * s, Agachado: (1 - B.g) * c };
+  for (const n of ['Correr', 'Sigilo', 'Agachado']) if (!TAKE[n]) { W.Caminar += W[n]; W[n] = 0; }
+  if (!TAKE.Caminar) { const r = W.Caminar; W.Caminar = 0; const o = W.Correr + W.Sigilo + W.Agachado; if (o > 0) for (const n of ['Correr', 'Sigilo', 'Agachado']) W[n] += r * W[n] / o; else W.Correr = TAKE.Correr ? r : 0; }
   let st = 0, ws = 0; for (const n of B.LOCO) { st += W[n] * B.stride[n]; ws += W[n]; }
   B.u = (B.u + (ws > 0 ? v * dt / (st / ws) : 0)) % 1;
   for (const n of B.LOCO) A[n].time = B.u * A[n].getClip().duration;
   /* salto: empieza al despegar el del juego */
-  if ((P.hop || 0) > .95 && B.hop < 0) { B.hop = 0; A['Salto'].reset().play(); A['Salto'].time = .7; A['Salto'].timeScale = .62; }
+  if ((P.hop || 0) > .95 && B.hop < 0 && TAKE.Salto) { B.hop = 0; A['Salto'].reset().play(); A['Salto'].time = .7; A['Salto'].timeScale = .62; }
   if (B.hop >= 0) { B.hop += dt; if (B.hop > 1.6) B.hop = -1; }
   B.hopW += ((B.hop >= 0 && B.hop < 1.3 ? 1 : 0) - B.hopW) * Math.min(1, dt * (B.hop >= 0 && B.hop < 1.3 ? 30 : 5));
   /* abrir la mochila: al abrir la mochila del juego, si está quieto */
   const bagOn = !!document.getElementById('bag')?.classList.contains('on');
-  if (bagOn && !B.bagWas && v < 3 && B.bag < 0) { B.bag = 0; A['Abrir mochila'].reset().play(); }
+  if (bagOn && !B.bagWas && v < 3 && B.bag < 0 && TAKE['Abrir mochila']) { B.bag = 0; A['Abrir mochila'].reset().play(); }
   B.bagWas = bagOn;
   if (B.bag >= 0) { B.bag += dt; if (B.bag > 6.6 || v > 6) B.bag = -1; }
   B.bagW += ((B.bag >= 0 ? 1 : 0) - B.bagW) * Math.min(1, dt * (B.bag >= 0 ? 12 : 4));
@@ -117,6 +127,12 @@ function step() {
   A['Salto'].setEffectiveWeight(top > 0 ? top * B.hopW / (B.hopW + B.bagW || 1) : 0);
   A['Abrir mochila'].setEffectiveWeight(top > 0 ? top * B.bagW / (B.hopW + B.bagW || 1) : 0);
   for (const n of B.LOCO) A[n].timeScale = 0;
+  if (FORCE) {   /* probando una sola: solo esa, a su velocidad, en bucle */
+    FORCE.t += dt; const a = A[FORCE.n], d = a.getClip().duration;
+    for (const n of CLIPS) A[n].setEffectiveWeight(n === FORCE.n ? 1 : 0);
+    a.paused = false; a.enabled = true; a.timeScale = 0; a.time = FORCE.t % (d + (B.LOCO.includes(FORCE.n) || FORCE.n === 'Reposo' ? 0 : .8));
+    if (a.time > d) a.time = d;
+  }
   B.mixer.update(dt);
 }
 function hook() { const prev = window.__tpost; window.__tpost = () => { if (prev) prev(); step(); }; }
@@ -126,11 +142,11 @@ export async function enable(v) {
   if (on) {
     try { await load().then(b => B = b); } catch (e) { console.warn('alien de Blender: no se pudo cargar', e); on = false; return false; }
     if (!hooked) { hook(); hooked = true; }
-    if (!B.root.parent) scene.add(B.root);
+    if (!B.root.parent) { B.root.userData.keep = 1; scene.add(B.root); }
     B.root.visible = true; AL.root.visible = false; B.last = performance.now();
   } else {
     if (B) B.root.visible = false; AL.root.visible = true;
   }
   return on;
 }
-window.__blenderAlien = { enable, get B() { return B; } };
+window.__blenderAlien = { enable, play, setTake, TAKE, CLIPS, get B() { return B; }, get on() { return on; } };

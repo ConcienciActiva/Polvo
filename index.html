@@ -193,7 +193,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
  <button class="pri" id="tcont">▶ Continuar</button><button id="tnew">Nueva partida</button><button id="tlab" style="display:none">🧪 Laboratorio</button><button id="tcta">👤 Entrar</button><button id="tset">⚙ Ajustes</button></div>
  <div class="acc" id="tacc"></div><div class="cta" id="tctab"></div>
  <div class="labc"><p class="labm" id="tlabm"></p><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlabb">← Volver</button></div>
- <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tbla">👽 Alien de Blender: no</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
+ <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div></div><div class="ver" id="tver"></div></section>
 <section class="s-load"><div class="bar"><i id="lbar"></i><svg class="run" id="lrun"><use href="#alrun"/></svg></div><div class="pct"><span id="lmsg"></span><b id="lpct">0%</b></div><div class="tip" id="ltip"></div><div class="rotq"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="none" stroke="#ffe2a8" stroke-width="3"/><circle cx="30" cy="48" r="2" fill="#ffe2a8"/></svg>Gira el teléfono para entrar</div></section>
 </div>
 <script>(function(){
@@ -221,7 +221,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v146</div>
+  <div id="verv">v147</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2478,10 +2478,6 @@ window.__game={PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,dee
  else{if(q.has('lab'))import('./lab.js?v='+v);
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
   try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
-/* alien hecho en Blender (prueba): opción en Ajustes, o ?blender en la dirección */
-{const bl=$('tbla'),q2=new URLSearchParams(location.search);let onB=q2.has('blender')||localStorage.getItem('polvo-blender')==='1';const lbl=()=>{bl.textContent='👽 Alien de Blender: '+(onB?'sí':'no');};lbl();
- const setB=x=>{onB=x;lbl();import('./blender-alien.js?v='+(q2.get('v')||$('verv')?.textContent||'')).then(m=>m.enable(x)).then(r=>{if(x&&!r){onB=false;lbl();}});};
- if(q2.has('taller'))bl.style.display='none';else if(onB)setB(true);bl.onclick=e=>{e.stopPropagation();try{localStorage.setItem('polvo-blender',onB?'0':'1');}catch(_){}setB(!onB);};}
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
 let last=performance.now();
 /* ---------- sonido: todo generado aquí, sin archivos ---------- */
