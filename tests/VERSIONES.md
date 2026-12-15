@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v145 | 99762d9 | v145: referencias detrás del modelo y notas para Claude |
+| v144 | 08386f3 | Registro de versiones |
 | v144 | 98a8f83 | v144: invitar desde dentro, sin cartel en medio |
 | v143 | 804996d | Registro de versiones |
 | v143 | cb04e1c | v143: Laboratorio solo o compartido, elegido antes de entrar |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 893906d | Se agacha a mirar y oler flores cercanas |
 |  | a143030 | Mira atrás al pararse tras correr, tropezón ocasional corriendo, hipo tras correr mucho |
 |  | 984aa83 | Gestos nuevos: estornudo, mirarse la mano abriendo y cerrando, despedir a la mariposa con la mano |
-|  | 2cbb586 | Reacciones: se sujeta la antena y entorna los ojos con las ráfagas, se sacude el polvo al levantarse, mira al cielo de vez en cuando |
-|  | 69785c4 | Manos que se cierran en puño al correr y se abren con el susto o al tocar |
