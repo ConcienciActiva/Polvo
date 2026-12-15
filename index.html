@@ -3035,7 +3035,8 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* ---- Hito 1 + 2 + 3: plano cinematográfico bajo de atardecer 3D con cúpula de cielo, sol rasante, alien 3/4 con contorno y transición continua ---- */
   const MENU3D=(()=>{
     const orig={ambSky:amb.color.clone(),ambGnd:amb.groundColor.clone(),ambInt:amb.intensity,sunCol:sun.color.clone(),sunInt:sun.intensity,fogCol:scene.fog.color.clone(),fogNear:scene.fog.near,fogFar:scene.fog.far,clearCol:renderer.getClearColor(new THREE.Color()),camZ:cam.tz,camAz:cam.taz,outPX:OUTU.uPX.value,pYaw:P.yaw,pTYaw:P.tyaw,pHYaw:P.hyaw};
-    const dusk={ambSky:new THREE.Color(0x9a86bf),ambGnd:new THREE.Color(0x747850),ambInt:1.05,sunCol:new THREE.Color(0xffb163),sunInt:2.1,fogCol:new THREE.Color(0xeb9b78),fogNear:950,fogFar:3600,clearCol:new THREE.Color(0x2d2850)};
+    const dusk={ambSky:new THREE.Color(0x6e5b96),ambGnd:new THREE.Color(0x4a5238),ambInt:.72,sunCol:new THREE.Color(0xffaa55),sunInt:2.35,fogCol:new THREE.Color(0xe89470),fogNear:950,fogFar:3600,clearCol:new THREE.Color(0x282348)};
+    const rimLight=new THREE.PointLight(0xffc26b,2.4,260,1.2);rimLight.layers.enableAll();
     const tmpC=new THREE.Color();
     const MTHINKS=['¿Cuánto tiempo llevó este polvo en caer?','Los ciervos no parecen tener prisa.','La antena capta algo suave en el aire…','El horizonte brilla distinto al atardecer.','El viento huele a hierba tibia.'];
     /* cámara perspectiva cinematográfica solo para el menú + cúpula degradada de atardecer con sol bajo */
@@ -3066,14 +3067,14 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       restoreBlockers();
       const seen=new Set();
       const hide=m=>{if(!m||!m.visible||seen.has(m))return;seen.add(m);m.visible=false;hiddenObjs.push(m);};
-      /* 1) Ocultar edificios caja blancos lejanos (tower rad>130), postes/farolas/semáforos/muros en el cono frontal y obstáculos pegados a la cámara */
+      /* 1) Ocultar edificios y ruinas caja (tower/fallen rad>=110), farolas, tejadillo azul (slab), carteles, postes, muros y obstáculos cercanos */
       for(const o of OBJ){
         if(!o||!o.m||o.ship||!o.m.visible)continue;
-        if((o.rad||0)>130){hide(o.m);continue;}
-        const dx=o.x-cx,dz=o.y-cz,dCam=Math.hypot(dx,dz);
+        if((o.rad||0)>=110){hide(o.m);continue;}
+        const dx=o.x-cx,dz=o.y-cz,dCam=Math.hypot(dx,dz),dAl=Math.hypot(o.x-P.x,o.y-P.y);
         const along=dx*fwdX+dz*fwdZ,perp=Math.abs(dx*(-fwdZ)+dz*fwdX);
-        const isPole=!!(o.pole||o.lamp||o.wall||o.id==='semaforo'||o.id==='mural'||o.sgnDown);
-        if(dCam<240||(along>-30&&along<520&&perp<(isPole?260:115))||(isPole&&dCam<480))hide(o.m);
+        const isDistract=!!(o.pole||o.lamp||o.wall||o.sgnDown||o.id==='semaforo'||o.id==='mural'||(o.m.userData&&(o.m.userData.slab||o.m.userData.house)));
+        if(dCam<240||(isDistract&&(dCam<720||dAl<460))||(along>-30&&along<520&&perp<(isDistract?360:115)))hide(o.m);
       }
       /* 2) Ocultar también postes/cables/estructuras sueltas de scene.children muy cerca del frente de la cámara */
       const keep=new Set([AL.root,skyDome,amb,sun,sun.target]);
@@ -3103,6 +3104,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       tmpC.copy(orig.clearCol).lerp(dusk.clearCol,k);
       renderer.setClearColor(tmpC,1);
       skyUni.uFade.value=k;
+      rimLight.intensity=2.4*k;
     };
     const getHorizonYaw=()=>{
       if(shipO&&isFinite(shipO.x)&&isFinite(shipO.y))return Math.atan2(shipO.x-P.x,shipO.y-P.y);
@@ -3138,9 +3140,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
         const toCamYaw=Math.atan2(-(cx-P.x),cz-P.y);
         P.yaw=P.tyaw=toCamYaw+(port?.36:-.42);
       }
-      /* sol bajo en el horizonte visual + luz rasante lateral-frontal para cel-shading nítido del alien */
+      /* sol bajo en el horizonte visual + luz rasante lateral-frontal y contra cálida para cel-shading nítido del alien */
       const sYaw=baseYaw+.14;
       skyUni.uSunDir.value.set(Math.sin(sYaw),.105,Math.cos(sYaw)).normalize();
+      rimLight.position.set(P.x+Math.sin(sYaw)*52,gy+48,P.y+Math.cos(sYaw)*52);
       return{cx,cz,fwdX,fwdZ,sYaw,gy};
     };
     const setMenuSun=(sYaw,gy)=>{
@@ -3165,10 +3168,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
       el.textContent=MTHINKS[thinkI++%MTHINKS.length];el.classList.add('on');thinkHide=4.2;};
     const hideThink=()=>{const el=$('mthink');if(el)el.classList.remove('on');};
     const restorePose=()=>{P.yaw=orig.pYaw;P.tyaw=orig.pTYaw;P.hyaw=orig.pHYaw;P.act=null;P.look=null;P.lookUp=0;};
-    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restoreBlockers();if(skyDome.parent)scene.remove(skyDome);};
+    const detach3d=()=>{window.__menuCam=null;window.__menuSun=null;OUTU.uPX.value=orig.outPX;restoreBlockers();if(skyDome.parent)scene.remove(skyDome);if(rimLight.parent)scene.remove(rimLight);};
     const fallback=()=>{if(fb)return;fb=true;on=false;swoop=null;hideThink();detach3d();restorePose();T.classList.remove('live3d');T.classList.add('svgfb');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;window.__menuPause3d=true;};
     const stop=()=>{on=false;swoop=null;hideThink();detach3d();restorePose();window.__menuPause3d=false;T.classList.remove('live3d','svgfb','swoop');applyEnv(0);cam.el=undefined;cam.z=cam.tz=orig.camZ;cam.az=cam.taz=orig.camAz;};
-    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);T.classList.add('live3d');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
+    const start=()=>{if(fb)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){fallback();return;}on=true;mt=0;warm=0;fpsAcc=0;fpsN=0;lastNow=performance.now();window.__menuPause3d=false;if(!skyDome.parent)scene.add(skyDome);if(!rimLight.parent)scene.add(rimLight);T.classList.add('live3d');applyEnv(1);const st=updateMenuCam(0);hideBlockers(st.cx,st.cz,st.fwdX,st.fwdZ);window.__menuCam=mCam;setMenuSun(st.sYaw,st.gy);};
     const enterGame=(onDone,targetAz,targetZ,preserveLoadedPose)=>{
       const mq=matchMedia('(orientation:portrait) and (pointer:coarse)');
       if(!on||fb||!TT.ready||mq.matches){stop();return false;}
