@@ -18,7 +18,8 @@ const GRAD = (() => { const n = 16, d = new Uint8Array(n * 4); for (let i = 0; i
 const mats = {};
 function mat(name) {
   const k = name.replace(/\.\d+$/, ''); if (mats[k]) return mats[k];
-  const c = COLS[k] ?? 0xff00ff;
+  /* piezas sacadas del juego: el material se llama «juego <color>» */
+  const jm = /^juego ([0-9a-f]{6})/.exec(k), c = jm ? parseInt(jm[1], 16) : (COLS[k] ?? 0xff00ff);
   const m = FLAT.has(k) ? new THREE.MeshBasicMaterial({ color: c, fog: false })
     : new THREE.MeshToonMaterial({ color: c, gradientMap: GRAD, emissive: new THREE.Color(c).multiplyScalar(AEM), fog: false });
   return (mats[k] = m);
@@ -45,7 +46,8 @@ function hullMat(t) {
   return (hulls[t] = m);
 }
 function lineFor(name) {
-  if (/^Ojo|^Raya|^Mochila · boca$|cremallera/.test(name)) return 0;
+  /* sin contorno, como en el juego: ojos, raya, tapa y boca de la mochila, puntera, goma y costuras de la zapatilla */
+  if (/^Ojo|^Raya|^Mochila · (boca|tapa|botón)|cremallera| · (puntera|goma|raya|costuras)$/.test(name)) return 0;
   if (/Cordón|tirador|costura|lengüeta|refuerzo|hebilla|cinta|botón|borde|cosa|talón|puntera|suela/.test(name)) return .0026;
   if (/Correa|Zapatilla|Mano|Antena/.test(name)) return .0036;
   return .0045;
@@ -82,7 +84,7 @@ function prepare(gltf, meta) {
   for (const k of ['Salto', 'Abrir mochila']) { A[k].setLoop(THREE.LoopOnce); A[k].clampWhenFinished = true; }
   const LOCO = ['Caminar', 'Correr', 'Sigilo', 'Agachado'];
   const stride = {}; for (const k of LOCO) stride[k] = meta[k].v * A[k].getClip().duration;   /* lo que avanza en un ciclo (unidades del juego) */
-  return { root, mixer, A, LOCO, stride, u: 0, wm: 0, g: 0, hop: -1, hopW: 0, bag: -1, bagW: 0, bagWas: false, last: performance.now() };
+  return { suelo: meta.suelo || 0, root, mixer, A, LOCO, stride, u: 0, wm: 0, g: 0, hop: -1, hopW: 0, bag: -1, bagW: 0, bagWas: false, last: performance.now() };
 }
 function load() {
   if (loading) return loading;
@@ -99,7 +101,7 @@ function step() {
   if (L) dt *= L.paused ? 0 : L.ts;   /* en el Laboratorio sigue la pausa y la cámara lenta */
   const { A } = B, v = P.speed || 0;
   /* sitio y giro: los del alien del juego */
-  B.root.position.copy(AL.root.position); B.root.rotation.y = AL.root.rotation.y;
+  B.root.position.copy(AL.root.position);B.root.position.y-=(B.suelo||0)*AL.root.scale.y; B.root.rotation.y = AL.root.rotation.y;
   /* mezcla de la marcha (suavizada) */
   const k = Math.min(1, dt * 8);
   B.wm += (sm(0, 8, v) - B.wm) * k; B.g += (sm(45, 90, v) - B.g) * k;
