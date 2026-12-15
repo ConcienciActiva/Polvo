@@ -629,7 +629,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v149</div>
+  <div id="verv">v150</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -3071,6 +3071,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
     const skyDome=new THREE.Mesh(new THREE.SphereGeometry(3200,24,16),skyMat);
     skyDome.layers.set(L_FLOOR);skyDome.renderOrder=-10;
     const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let lastFps=0;renderer.domElement.addEventListener('webglcontextlost',()=>{if(on)fallback();});
     let on=false,fb=false,tier=0,swoop=null,mt=0,warm=0,fpsAcc=0,fpsN=0,lastNow=performance.now(),hiddenObjs=[];
     let ptrT=0,ptrX=0,ptrY=0,thinkCd=4.5,thinkHide=0,thinkI=Math.floor(Math.random()*MTHINKS.length),unlockedAudio=false;
     const setGrassQ=q=>{GRASS.q=q;for(const c of GRASS.chunks)c.count=Math.floor(c.userData.full*q);};
@@ -3080,13 +3081,13 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
         renderer.setPixelRatio(Math.min(1,devicePixelRatio||1));
         setGrassQ(Math.min(GRASS.q??1,.45));
         mCam.far=4200;mCam.updateProjectionMatrix();
-        setVerTag('3D');
+        setVerTag('3D ligero');
       }else if(lv===2){
         renderer.setPixelRatio(.75);
         setGrassQ(Math.min(GRASS.q??1,.25));
         sun.castShadow=false;
         mCam.far=3700;mCam.updateProjectionMatrix();
-        setVerTag('3D');
+        setVerTag('3D muy ligero');
       }
       fpsAcc=0;fpsN=0;warm=1.5;
     };
@@ -3246,10 +3247,10 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
             if(fpsAcc>=4){
               const fps=fpsN/fpsAcc;
               fpsAcc=0;fpsN=0;
-              if(fps<20){
+              lastFps=fps;if(fps<20){
                 if(tier===0)applyTier(1);
                 else if(tier===1)applyTier(2);
-                else{fallback();return;}
+                /* ya en el nivel más ligero: se queda en 3D igualmente (el 2D solo sale con ?menu3d=0 o si WebGL falla) */
               }
             }
           }
