@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v147 | 145f7c0 | v147: el alien de Blender sale del juego y pasa al Laboratorio (pestaña Blender: verlo, probar cada animación y elegir cuáles se cogen) |
+| v146 | 307889c | Registro de versiones |
 | v146 | 3410812 | v146: alien hecho en Blender como opción (Ajustes o ?blender), con sus animaciones y la de abrir la mochila |
 | v145 | ddbc22c | Registro de versiones |
 | v145 | 99762d9 | v145: referencias detrás del modelo y notas para Claude |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 4801451 | Toques: si el dedo roza al alien pero hay un objeto detrás, gana el objeto |
 |  | 4601570 | Hierba: base del color del suelo, manchas secas y frescas, brillo en las olas de viento, puntas a contraluz, rastro aplastado que se recupera y briznas al correr |
 |  | 97066c0 | Escudo anticosquillas: al tercer toque la antena suelta un destello y una onda de luz lo cubre |
-|  | 51202c8 | Tocar al alien le hace cosquillas: se ríe, se retuerce y cierra los ojos |
-|  | 893906d | Se agacha a mirar y oler flores cercanas |
