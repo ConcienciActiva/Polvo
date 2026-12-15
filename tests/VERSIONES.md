@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v149 | c6c807e | v149: el menú 3D ya no cae al 2D en móviles por los tirones de carga (se aligera antes de rendirse), respeta «reducir movimiento» sin perder el 3D, 2D de atardecer, ?menu3d=1/0 y etiqueta 3D/2D — hecho por Antigravity |
+| v148 | 008860b | Respetar prefers-reduced-motion también en la entrada al juego (sin barrido de cámara) |
+| v148 | 09e2ff1 | Arreglo fallback 3D/2D del menú: abaratamiento escalonado, medición FPS robusta, ?menu3d=1/0, etiqueta 3D/2D y 2D de atardecer |
+| v148 | 3fd0f5d | Registro de versiones |
 | v148 | 5475733 | v148: menú principal y carga nuevos (atardecer 3D con el alien real, logotipo con planeta, polvo de estrellas, entrada al juego sin cortes) — hecho por Antigravity |
 | v147 | 3a60b93 | Junta el menú nuevo de Antigravity (atardecer 3D, logotipo, polvo de estrellas, entrada sin cortes) |
 | v147 | 402bd02 | Retoques finales menú 3D: ocultar ruinas/tejadillo/farola y añadir luz de contra cálida al alien |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 3577267 | Saltito al subir corriendo a una piedra, equilibrio con los brazos encima, flores de trébol y cartel en alto para pasar agachado |
 |  | 04329f0 | Piedras planas a las que se sube, helechos junto a árboles y muros, tréboles en la orilla del camino |
 |  | d55df09 | Flores que se cierran cuando el alien pasa muy cerca |
-|  | b20464a | Esconderse en la hierba alta: se agacha, la hierba se cierra sobre él y asoma la antena |
-|  | 0da33bb | Espigas: 1100 tallos altos con semilla dorada, sobre todo en la hierba alta |
-|  | eb618cf | Agotado y con algo sólido cerca: va, se gira de espaldas y se apoya a recuperar el aliento |
-|  | 6447904 | Semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas |
