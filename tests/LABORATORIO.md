@@ -373,3 +373,21 @@ Inspirado en cómo se organizan los editores profesionales (barra arriba, biblio
   - el taller del mismo espacio sigue en vivo y conserva el escenario;
   - un espacio inexistente lleva a lo tuyo;
   - el menú cabe en vertical y, desplazándolo, en horizontal.
+
+## v144: Invitar desde dentro, sin cartel en medio, y los admin entran en todo
+
+- **Taller compartido sin cartel en medio:**
+  - el estado va en el botón de arriba: «👥 nombre 🟢 número de personas»;
+  - al tocarlo se abre el panel con quién está dentro, el **código de invitación**, **📋 Copiar código**, **📤 Mandar invitación** (WhatsApp y demás, o copia el mensaje entero), el historial y **🏠 Volver a mi taller**.
+- **Escenarios compartidos:** el aviso de arriba a la derecha tiene **🔗 Invitar** y **🏠** para volver a tu laboratorio.
+- **Menú:** al elegir un espacio compartido se ve su código y el botón **🔗 Mandar invitación**.
+- **Copiar:** si el navegador no deja usar el portapapeles moderno, se copia por otro camino.
+- **Admin:**
+  - ven **todos** los espacios compartidos, con 👑 y de quién son, y entran **sin código**;
+  - no se hacen miembros, así que no cuentan como personas del espacio, aunque sí salen en «Dentro» mientras están.
+  - El servidor deja entrar a un admin en cualquier espacio que exista; a los demás les sigue diciendo que no (403).
+- **Probado:**
+  - sin cartel en medio;
+  - Copiar código da «✔ Código copiado»;
+  - un admin de prueba ve el espacio de otro, entra sin código y los dos se ven dentro, en el taller y en escenarios;
+  - una cuenta que no es admin no puede entrar en un espacio ajeno (403) y solo ve los suyos.

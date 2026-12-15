@@ -346,25 +346,26 @@ function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); cl
       ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
     patch: espLlega,
     gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
-  urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: lo que hagáis se ve en vivo`); }
+  urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: en vivo. Toca 👥 arriba para invitar o volver`); }
 /* la dirección recuerda en qué taller estás: al recargar vuelves al mismo */
 function urlEsp(id) { try { const u = new URL(location.href); if (id) u.searchParams.set('esp', id); else u.searchParams.delete('esp'); history.replaceState(null, '', u); } catch (e) {} }
 function cerrarEspacio(sinCargar) { if (!ESP) return; clearTimeout(saveT); saveT = 0; espEnviar(); ESP.canal.cerrar(); ESP = null; UNDO.length = 0; REDO.length = 0; syncTop();
   if (!sinCargar) { DATA = store(); DATA.m = DATA.m || {}; applyData(DATA); stat('🏠 Tu taller'); urlEsp(''); } marca(); renderCloud(); }
-function marca() { const b = UI.querySelector('[data-a=cloud]'); if (b) b.innerHTML = ESP ? `👥<i class="tx"> ${esc(ESP.nombre)}</i>` : `☁<i class="tx"> Equipo</i>`;
-  const v = $('tlv'); if (ESP) { v.classList.remove('hide'); v.innerHTML = `<span>👥 <b>${esc(ESP.nombre)}</b> · ${ESP.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(ESP.estado)} · ${ESP.gente.length ? 'Dentro: ' + ESP.gente.map(esc).join(', ') : ''}</span><button data-e="mio">🏠 Volver a mi taller</button>`; v.querySelector('[data-e=mio]').onclick = () => { cerrarEspacio(); toast('De vuelta en tu taller'); }; }
-  else v.classList.add('hide'); }
+function marca() { const b = UI.querySelector('[data-a=cloud]'); if (b) { b.innerHTML = ESP ? `👥<i class="tx"> ${esc(ESP.nombre)}</i> ${ESP.estado === 'en vivo' ? '🟢' : '🟠'}${ESP.gente.length ? ' ' + ESP.gente.length : ''}` : `☁<i class="tx"> Equipo</i>`;
+    b.title = ESP ? `Espacio compartido «${ESP.nombre}» · ${ESP.estado}${ESP.gente.length ? ' · Dentro: ' + ESP.gente.join(', ') : ''} · toca para invitar o volver a tu taller` : 'Equipo: espacios compartidos'; }
+  $('tlv').classList.add('hide'); /* sin cartel en medio: el estado va en el botón de arriba y lo demás en su panel */ }
 let HIST = null;
 async function renderCloud(msg) { const box = $('tlc'); if (box.classList.contains('hide')) return; const c = NUBE.cuenta();
   if (!c) { box.innerHTML = `<h3>☁ Equipo</h3><p>Para trabajar con otros entra con tu cuenta desde el menú principal (👤).</p><div class="r"><button id="tcx">Cerrar</button></div>`; $('tcx').onclick = () => box.classList.add('hide'); return; }
   let E = []; try { E = (await NUBE.yo()).espacios || []; } catch (e) { box.innerHTML = `<h3>☁ Equipo</h3><p>⚠ ${esc(e.message)}</p><div class="r"><button id="tcx">Cerrar</button></div>`; $('tcx').onclick = () => box.classList.add('hide'); return; }
   const H = ESP && HIST === ESP.id ? await NUBE.historial(ESP.id).catch(() => []) : null;
   box.innerHTML = `<h3>☁ Equipo</h3><p>Eres <b>${esc(c.nick)}</b>. Ahora trabajas en: <b>${ESP ? '👥 ' + esc(ESP.nombre) : '🏠 tu taller'}</b></p>
-   ${ESP ? `<div class="pf"><b>👥 ${esc(ESP.nombre)}</b><p>Invita a alguien del equipo dándole este código:</p><div style="font:700 18px ui-monospace,Menlo,monospace;letter-spacing:2px;user-select:all;-webkit-user-select:all">${esc(ESP.invit || '')}</div>
+   ${ESP ? `<div class="pf"><b>👥 ${esc(ESP.nombre)}</b><p>${ESP.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(ESP.estado)}${ESP.gente.length ? ' · Dentro: ' + ESP.gente.map(esc).join(', ') : ''}</p><p>Código de invitación:</p><div style="font:700 18px ui-monospace,Menlo,monospace;letter-spacing:2px;user-select:all;-webkit-user-select:all">${esc(ESP.invit || '…')}</div>
+     <div class="r"><button id="tcic">📋 Copiar código</button><button id="tcis">📤 Mandar invitación</button></div>
      <div class="r"><button id="tcm" class="on">✔ Llevar a mi taller</button><button id="tch">🕘 Historial</button><button id="tcv">📌 Guardar versión</button><button id="tcq">🏠 Volver a mi taller</button></div>
      ${H ? (H.length ? H.map(h => `<div class="hv"><span>${NUBE.hace(h.ts)} · ${esc(h.autor)}${h.nota ? ' · ' + esc(h.nota) : ''}</span><button data-n="${h.n}">↺ Usar</button></div>`).join('') : '<p>Sin versiones todavía</p>') : ''}</div>` : ''}
    <div class="pf"><b>Espacios compartidos</b><p>Lo que hagáis dentro se ve en vivo solo entre vosotros. A tu juego no llega hasta que pulses "Llevar a mi taller".</p>
-     ${E.map(e => `<div class="hv"><span>${ESP && ESP.id === e.id ? '🟢 ' : ''}${esc(e.nombre)} · ${e.n} ${e.n === 1 ? 'persona' : 'personas'}</span>${ESP && ESP.id === e.id ? '' : `<button data-esp="${e.id}">Entrar</button>`}</div>`).join('') || '<p>Todavía no estás en ningún espacio.</p>'}
+     ${E.map(e => `<div class="hv"><span>${ESP && ESP.id === e.id ? '🟢 ' : ''}${e.ajeno ? '👑 ' : ''}${esc(e.nombre)} · ${e.ajeno ? 'de ' + esc(e.gente || 'nadie') : `${e.n} ${e.n === 1 ? 'persona' : 'personas'}`}</span>${ESP && ESP.id === e.id ? '' : `<button data-esp="${e.id}">Entrar</button>`}</div>`).join('') || '<p>Todavía no estás en ningún espacio.</p>'}
      <input type="text" id="tcj" placeholder="Código de invitación (XXXX-XXXX)" maxlength="12"><div class="r"><button id="tcjb">🔑 Unirme</button></div>
      ${NUBE.esEquipo(c) ? `<input type="text" id="tcn" placeholder="Nombre del espacio nuevo" maxlength="40"><div class="r"><button id="tcnb">➕ Crear espacio</button></div>` : ''}</div>
    <p id="tcmsg">${esc(msg || '')}</p><div class="r"><button id="tcx">Cerrar</button></div>`;
@@ -375,6 +376,8 @@ async function renderCloud(msg) { const box = $('tlc'); if (box.classList.contai
   q('tcjb').onclick = async () => { try { const e = await NUBE.unirse(q('tcj').value); abrirEspacio(Object.assign({}, e, { invit: q('tcj').value.toUpperCase() })); } catch (e) { say('⚠ ' + e.message); } };
   if (q('tcnb')) q('tcnb').onclick = async () => { const n = q('tcn').value.trim(); if (!n) return say('Ponle un nombre'); try { const e = await NUBE.crearEspacio(n); abrirEspacio(e); } catch (e) { say('⚠ ' + e.message); } };
   if (ESP) {
+    q('tcic').onclick = async () => { say((await NUBE.copiar(ESP.invit || '')) ? '✔ Código copiado: ' + ESP.invit : 'Mantén pulsado el código para copiarlo'); };
+    q('tcis').onclick = async () => { const r = await NUBE.mandarInvitacion(ESP); say(r === 'copiado' ? '✔ Invitación copiada: pégala en WhatsApp o donde quieras' : r === 'enviado' ? '✔ Invitación enviada' : r === 'no' ? 'Mantén pulsado el código para copiarlo' : ''); };
     q('tcq').onclick = () => { cerrarEspacio(); toast('De vuelta en tu taller'); };
     q('tch').onclick = () => { HIST = HIST === ESP.id ? null : ESP.id; renderCloud(); };
     q('tcv').onclick = async () => { espEnviar(); try { await NUBE.guardarVersion(ESP.id, ''); toast('📌 Versión guardada'); if (HIST) renderCloud(); } catch (e) { say('⚠ ' + e.message); } };

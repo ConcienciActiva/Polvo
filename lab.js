@@ -302,7 +302,7 @@ body.labctrl #labjoy,body.labctrl #labrun{display:block}
 #labhelp .ft{padding:7px 12px;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px;opacity:.75}
 #labtoast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(217,96,90,.92);color:#fff;font:600 15px Fredoka,system-ui,sans-serif;padding:8px 14px;border-radius:12px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}
 #labesp{position:fixed;right:10px;top:52px;display:flex;gap:10px;align-items:center;background:rgba(33,37,58,.92);color:#fff;font:500 13px Fredoka,system-ui,sans-serif;padding:6px 8px 6px 12px;border-radius:12px;z-index:60;max-width:94vw}
-#labesp button{font:600 13px Fredoka,system-ui,sans-serif;background:#ffe2a8;color:#2a2440;border:0;border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+#labesp button+button{margin-left:-4px}#labesp button{font:600 13px Fredoka,system-ui,sans-serif;background:#ffe2a8;color:#2a2440;border:0;border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 #labesp{max-width:min(520px,60vw)}@media (max-width:900px){#labesp .gn{display:none}#labesp{font-size:12px;max-width:44vw}}`;
 document.head.appendChild(css);
 const B = (id, t, tip) => `<button data-a="${id}"${tip ? ` title="${tip}"` : ''}>${t}</button>`;
@@ -743,15 +743,16 @@ if (LESP.id) { LESP.mio = getLayout(); /* se guarda lo tuyo antes de que llegue 
   const firma = L => JSON.stringify([L.terr, L.plant, L.obj, (L.herds || []).map(h => h.kinds)]), manadas = L => JSON.stringify((L.herds || []).map(h => h.kinds));
   const S = { nombre: '', gente: [], estado: 'conectando', last: null, cola: null, canal: null };
   const ban = document.createElement('div'); ban.id = 'labesp'; document.body.appendChild(ban);
-  const pinta = () => { ban.title = S.gente.length ? 'Dentro: ' + S.gente.join(', ') : ''; ban.innerHTML = `<span>👥 <b>${esc(S.nombre)}</b> · ${S.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(S.estado)}${S.gente.length ? ` · 👤 ${S.gente.length}<i class="gn" style="font-style:normal">: ${S.gente.map(esc).join(', ')}</i>` : ''}</span><button>🏠 Mi laboratorio</button>`;
-    ban.querySelector('button').onclick = () => { S.canal && S.canal.cerrar(); location.href = location.pathname + '?lab'; }; };
+  const pinta = () => { ban.title = S.gente.length ? 'Dentro: ' + S.gente.join(', ') : ''; ban.innerHTML = `<span>👥 <b>${esc(S.nombre)}</b> · ${S.estado === 'en vivo' ? '🟢 en vivo' : '🟠 ' + esc(S.estado)}${S.gente.length ? ` · 👤 ${S.gente.length}<i class="gn" style="font-style:normal">: ${S.gente.map(esc).join(', ')}</i>` : ''}</span><button data-b="inv" title="Copiar o mandar el código de invitación">🔗 Invitar</button><button data-b="mio" title="Volver a tu laboratorio">🏠</button>`;
+    ban.querySelector('[data-b=mio]').onclick = () => { S.canal && S.canal.cerrar(); location.href = location.pathname + '?lab'; };
+    ban.querySelector('[data-b=inv]').onclick = async () => { const r = await S.N.mandarInvitacion(S); toast(r === 'copiado' ? 'Invitación copiada · código ' + S.invit : r === 'enviado' ? 'Invitación enviada' : 'Código: ' + S.invit); }; };
   const fuera = m => { toast(m + ': estás en tu laboratorio'); LESP.mio = null; ban.remove(); try { const u = new URL(location.href); u.searchParams.delete('esp'); history.replaceState(null, '', u); } catch (e) {} };
   /* poner lo que llega: las manadas siguen vivas si no cambió cuáles hay */
   const pon = L => { if (LAB.testing) { S.cola = L; return; } setLayout(L, false, manadas(L) === manadas(getLayout())); S.last = firma(getLayout()); };
   (async () => { const N = await import('./nube.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
     const c = N.cuenta(); let e = c && (c.espacios || []).find(x => x.id === LESP.id);
     try { const y = await N.yo(); e = (y.espacios || []).find(x => x.id === LESP.id); } catch (x) { if (!e) return fuera('Sin conexión'); }
-    if (!e) return fuera('Ese espacio ya no está'); S.nombre = e.nombre; pinta();
+    if (!e) return fuera('Ese espacio ya no está'); S.nombre = e.nombre; S.invit = e.invit; S.N = N; pinta();
     S.canal = N.canal(e.id, {
       doc: d => { if (d && d.lab) { if (S.last === null || firma(getLayout()) === S.last) pon(d.lab); else S.canal.enviar({ lab: getLayout() }); } /* lo tuyo sin mandar manda */
         else { S.last = ''; } /* espacio sin escenario todavía: se sube lo que tienes abierto */ },

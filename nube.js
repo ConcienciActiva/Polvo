@@ -55,5 +55,15 @@ export function canal(esp, on) {
     cerrar() { vivo = false; clearInterval(pingT); try { ws && ws.close(); } catch (e) {} } };
 }
 
+/* invitar: el mensaje con el código, para mandarlo (WhatsApp, etc.) o copiarlo */
+export const textoInvitacion = e => `Únete a mi espacio «${e.nombre}» en Polvo de otro cielo.\nEntra en el juego → 🧪 Laboratorio → «Unirte con su código» y escribe: ${e.invit}\nhttps://concienciactiva.github.io/Polvo/`;
+export async function mandarInvitacion(e) { const text = textoInvitacion(e);
+  if (navigator.share) { try { await navigator.share({ text }); return 'enviado'; } catch (x) { if (x && x.name === 'AbortError') return 'cancelado'; } }
+  return (await copiar(text)) ? 'copiado' : 'no'; }
+export async function copiar(t) { try { await navigator.clipboard.writeText(t); return true; } catch (x) {}
+  /* plan B para navegadores que no dejan usar el portapapeles moderno */
+  try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
+    const ok = document.execCommand('copy'); a.remove(); return ok; } catch (x) { return false; } }
+
 export function hace(ts) { const s = (Date.now() - ts) / 1000; if (s < 60) return 'hace un momento'; if (s < 3600) return `hace ${Math.round(s / 60)} min`; if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
   return new Date(ts).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
