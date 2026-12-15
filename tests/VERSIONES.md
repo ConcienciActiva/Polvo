@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v151 | 29d5b42 | v151: menú con fondo 2D ilustrado «El valle de los mogotes» (ilustración de Antigravity, versión vertical para móvil), movimiento suave, luciérnagas y paralaje |
+| v150 | 5d51541 | Registro de versiones |
 | v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
 | v149 | 187ca29 | Registro de versiones |
 | v149 | c6c807e | v149: el menú 3D ya no cae al 2D en móviles por los tirones de carga (se aligera antes de rendirse), respeta «reducir movimiento» sin perder el 3D, 2D de atardecer, ?menu3d=1/0 y etiqueta 3D/2D — hecho por Antigravity |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 0dacd77 | Unión piernas-trasero sin estirones: cada nalga gira suave con su muslo alrededor de la cadera en vez de arrastrarse |
 |  | e60c4de | Bocadillo blanco con piquito y fuente Chocolate Classical Sans incluida |
 |  | d2c7387 | Culete redondeado: el cuerpo se cierra en cúpula bajo las caderas en vez de colgar como un faldón |
-|  | 0753f07 | Sonido generado en el juego: viento con las ráfagas, pájaros, pasos según el suelo, voz del alien, gestos, ronquidos, cuervo y música suave |
-|  | 3577267 | Saltito al subir corriendo a una piedra, equilibrio con los brazos encima, flores de trébol y cartel en alto para pasar agachado |
