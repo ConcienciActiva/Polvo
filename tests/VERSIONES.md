@@ -4,6 +4,25 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v151 | 29d5b42 | v151: menú con fondo 2D ilustrado «El valle de los mogotes» (ilustración de Antigravity, versión vertical para móvil), movimiento suave, luciérnagas y paralaje |
+| v150 | 5d51541 | Registro de versiones |
+| v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
+| v149 | 187ca29 | Registro de versiones |
+| v149 | c6c807e | v149: el menú 3D ya no cae al 2D en móviles por los tirones de carga (se aligera antes de rendirse), respeta «reducir movimiento» sin perder el 3D, 2D de atardecer, ?menu3d=1/0 y etiqueta 3D/2D — hecho por Antigravity |
+| v148 | 008860b | Respetar prefers-reduced-motion también en la entrada al juego (sin barrido de cámara) |
+| v148 | 09e2ff1 | Arreglo fallback 3D/2D del menú: abaratamiento escalonado, medición FPS robusta, ?menu3d=1/0, etiqueta 3D/2D y 2D de atardecer |
+| v148 | 3fd0f5d | Registro de versiones |
+| v148 | 5475733 | v148: menú principal y carga nuevos (atardecer 3D con el alien real, logotipo con planeta, polvo de estrellas, entrada al juego sin cortes) — hecho por Antigravity |
+| v147 | 3a60b93 | Junta el menú nuevo de Antigravity (atardecer 3D, logotipo, polvo de estrellas, entrada sin cortes) |
+| v147 | 402bd02 | Retoques finales menú 3D: ocultar ruinas/tejadillo/farola y añadir luz de contra cálida al alien |
+| v147 | 330a8ec | Pulido menú 3D: alien 3/4 frente con contorno OUTU, horizonte natural despejado y aire en móvil |
+| v147 | e9fdee4 | pedir.html: firma como Conciencia |
+| v147 | 940b61f | Página para que amigos pidan cosas a los agentes (Xiomara acepta o deniega cada petición) |
+| v147 | b58deda | Plano cinematográfico bajo 3D con cúpula de atardecer, sol rasante y encuadre despejado |
+| v147 | f50dcd0 | Hitos 2 y 3: logotipo artesanal, polvo de estrellas, mundo 3D reactivo y transición continua |
+| v147 | 74b75bc | Hito 1 menú 3D: atardecer vivo a pantalla completa, cámara orbital y fallback SVG |
+| v147 | 7ba9ed6 | Rediseño de pantalla de carga y menú principal cel-shaded animado |
+| v147 | 36986e1 | Registro de versiones |
 | v147 | 145f7c0 | v147: el alien de Blender sale del juego y pasa al Laboratorio (pestaña Blender: verlo, probar cada animación y elegir cuáles se cogen) |
 | v146 | 307889c | Registro de versiones |
 | v146 | 3410812 | v146: alien hecho en Blender como opción (Ajustes o ?blender), con sus animaciones y la de abrir la mochila |
@@ -135,22 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 |  | 0dacd77 | Unión piernas-trasero sin estirones: cada nalga gira suave con su muslo alrededor de la cadera en vez de arrastrarse |
 |  | e60c4de | Bocadillo blanco con piquito y fuente Chocolate Classical Sans incluida |
 |  | d2c7387 | Culete redondeado: el cuerpo se cierra en cúpula bajo las caderas en vez de colgar como un faldón |
-|  | 0753f07 | Sonido generado en el juego: viento con las ráfagas, pájaros, pasos según el suelo, voz del alien, gestos, ronquidos, cuervo y música suave |
-|  | 3577267 | Saltito al subir corriendo a una piedra, equilibrio con los brazos encima, flores de trébol y cartel en alto para pasar agachado |
-|  | 04329f0 | Piedras planas a las que se sube, helechos junto a árboles y muros, tréboles en la orilla del camino |
-|  | d55df09 | Flores que se cierran cuando el alien pasa muy cerca |
-|  | b20464a | Esconderse en la hierba alta: se agacha, la hierba se cierra sobre él y asoma la antena |
-|  | 0da33bb | Espigas: 1100 tallos altos con semilla dorada, sobre todo en la hierba alta |
-|  | eb618cf | Agotado y con algo sólido cerca: va, se gira de espaldas y se apoya a recuperar el aliento |
-|  | 6447904 | Semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas |
-|  | 3017392 | A ratos, andando por la hierba, deja caer una mano abierta y roza las puntas |
-|  | 09021c5 | Hierba en 52 trozos con recorte por cámara (solo se dibuja lo visible) y calidad automática que la aclara si el móvil va lento |
-|  | 5f031f4 | Rodeo: de frente a propósito frena con las manos |
-|  | c75c4c4 | Objetos pequeños: los rodea sin frenar por el lado corto, apoyando la mano del lado del objeto y manteniendo el ritmo |
-|  | 1f47249 | Hierba: más densa (21000 matas) con zonas de hierba alta |
-|  | b880d7c | Se queda dormido tras cabecear: respiración honda, antena caída, Zzz |
-|  | 7740f8c | Hierba: flores que se mecen y se apartan al pasar |
-|  | b24c30c | Obstáculos: sensor delante |
-|  | 4801451 | Toques: si el dedo roza al alien pero hay un objeto detrás, gana el objeto |
-|  | 4601570 | Hierba: base del color del suelo, manchas secas y frescas, brillo en las olas de viento, puntas a contraluz, rastro aplastado que se recupera y briznas al correr |
-|  | 97066c0 | Escudo anticosquillas: al tercer toque la antena suelta un destello y una onda de luz lo cubre |
