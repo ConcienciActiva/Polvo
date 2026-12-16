@@ -337,17 +337,26 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
         const [X, Z] = W(SPRING.x + (k ? .35 : -.3), y1 + .15 + k * .2); f.position.set(X, (hM(SPRING.x, y1 + .2) + .15) * U, Z); f.renderOrder = 3; f.userData.k = k; G.add(f); FOAM.push(f); } }
     ribbon(ARROYO, .55); }
   const add = (m, x, y, dy = 0) => { const [X, Z] = W(x, y); m.position.set(X, hM(x, y) * U + dy, Z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; };
-  /* nave: medio enterrada, inclinada, con humo */
-  const ship = new THREE.Group(); { const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), LM(0xe6e9ec)); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), LM(0x9fc9d2)); dome.position.y = .9 * U; ship.add(dome);
+  /* nave: medio enterrada, inclinada, con humo (ESTUDIO-17 Paso 1: casco pintado por vértice con roce sutil en panza, cúpula con latido tenue de hogar) */
+  const _uAntN = { value: 0 };
+  const domeM = new THREE.MeshLambertMaterial({ color: 0x9fc9d2, emissive: 0xffc878, emissiveIntensity: 0 });
+  const ship = new THREE.Group(); {
+    const hg = new THREE.SphereGeometry(1, 20, 12), hp = hg.attributes.position, hc = new Float32Array(hp.count * 3), cc = new THREE.Color(), cBand = new THREE.Color(0x88a9b8), cSoot = new THREE.Color(0x66605a), cRed = new THREE.Color(0x9b664f);
+    for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i); cc.setHex(0xedeae3);
+      const bd = Math.max(0, 1 - Math.abs(y) / .14); if (bd > 0) cc.lerp(cBand, .52 * bd);
+      if (y < -.2) { const u = Math.min(1, (-y - .2) / .55); cc.lerp(cSoot, .5 * u); if (x > .1) cc.lerp(cRed, .34 * u * Math.min(1, (x - .1) / .5)); }
+      hc[i * 3] = cc.r; hc[i * 3 + 1] = cc.g; hc[i * 3 + 2] = cc.b; }
+    hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+    const hull = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true })); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeM); dome.position.y = .9 * U; ship.add(dome);
     ship.rotation.set(.18, -.33, -.22); }
   add(ship, SHIP.x, SHIP.y, -1 * U);
   { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 88], [-72, 62], [72, 62]]) solid(X + c * t, Z - s * t, r); }                                   /* medio enterrada en el montón que empujó */
-  /* humo cozy (ESTUDIO-8 B, weenie nº1): bolitas crema cálido de pocas caras que suben en una S suave con el viento,
-     para que la nave se encuentre desde la loma, el vado y la dolina sin flechas */
+  /* humo cozy (ESTUDIO-8 B, weenie nº1; ESTUDIO-17: acoplado al viento real GUST y teñido por hora) */
   const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .55 + Math.random() * .5; s.userData.sp = Math.random() * 6.28; s.userData.ox = (Math.random() - .5) * 90; s.userData.oz = (Math.random() - .5) * 90; G.add(s); smoke.push(s); }
-  /* tornillos: rombos amarillos que flotan y giran */
-  const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
+  /* tornillos: rombos amarillos que flotan y giran con guiño suave de tesoro */
+  const screwM = new THREE.MeshLambertMaterial({ color: 0xffd400, emissive: 0xffb820, emissiveIntensity: .14 });
+  const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), screwM); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
   const trunkM = LM(VIVO ? 0x8a7660 : 0x9b958c), crownM = LM(0x8f9a86);
   for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) { solid(...W(x, y), 16); const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
@@ -365,11 +374,26 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   for (const [x, y] of [[15, 99], [17, 100.5], [131, 97.5], [134, 97], [70, 99.5]]) for (let k = 0; k < 5; k++) { const b = add(new THREE.Mesh(new THREE.CylinderGeometry(.08 * U, .1 * U, 11 * U, 5).translate(0, 5.5 * U, 0), crownM), x + (Math.random() - .5) * 1.5, y + (Math.random() - .5) * 1.5); b.rotation.set((Math.random() - .5) * .5, 0, (Math.random() - .5) * .5); }
   }
   /* torre de hormigas */
-  /* torre de hormigas (ESTUDIO-8 B, weenie nº4): tres chimeneas de barro abultadas, de terracota cálida, en vez de un cono liso */
-  { const prof = (h, r) => { const p = []; for (let i = 0; i <= 10; i++) { const u = i / 10; p.push(new THREE.Vector2(Math.max(.05 * U, r * (1 - u * .82) * (1 + .1 * Math.sin(u * 19))), u * h)); } return p; };
-    const tm = new THREE.MeshLambertMaterial({ color: 0xb07a58, flatShading: true }), tm2 = new THREE.MeshLambertMaterial({ color: 0x9a6648, flatShading: true });
-    const tw = new THREE.Group(); for (const [dx, dz, h, r, m] of [[0, 0, 5 * U, 1.9 * U, tm], [1.3 * U, .7 * U, 3.4 * U, 1.1 * U, tm2], [-1.1 * U, .9 * U, 2.6 * U, .9 * U, tm]]) {
-      const ms = new THREE.Mesh(new THREE.LatheGeometry(prof(h, r), 9), m); ms.position.set(dx, -.15 * U, dz); ms.rotation.y = dx; ms.castShadow = ms.receiveShadow = true; tw.add(ms); }
+  /* torre de hormigas (ESTUDIO-8 B, weenie nº4; ESTUDIO-17: barro estratificado, boca hueca y halo cian nocturno sin PointLight) */
+  { const prof = (h, r) => { const p = []; for (let i = 0; i <= 10; i++) { const u = i / 10;
+        if (i === 9) p.push(new THREE.Vector2(r * .24, h));
+        else if (i === 10) p.push(new THREE.Vector2(r * .12, h * .92));
+        else p.push(new THREE.Vector2(Math.max(.05 * U, r * (1 - u * .82) * (1 + .1 * Math.sin(u * 19))), u * h)); } return p; };
+    const tm = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    tm.onBeforeCompile = sh => { sh.uniforms.uAntN = _uAntN;
+      sh.vertexShader = 'varying float vLy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLy=position.y;');
+      sh.fragmentShader = 'uniform float uAntN;\nvarying float vLy;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.08,.28,.25)*uAntN*(1.-smoothstep(0.,72.,vLy));\n#include <opaque_fragment>'); };
+    tm.customProgramCacheKey = () => 'antTw';
+    const tw = new THREE.Group(), cBase = new THREE.Color(0x6b4632), cMouth = new THREE.Color(0x2f1e16), cTmp = new THREE.Color();
+    for (const [dx, dz, h, r, hex] of [[0, 0, 5 * U, 1.9 * U, 0xb07a58], [1.3 * U, .7 * U, 3.4 * U, 1.1 * U, 0x9a6648], [-1.1 * U, .9 * U, 2.6 * U, .9 * U, 0xb07a58]]) {
+      const gg = new THREE.LatheGeometry(prof(h, r), 9), gp = gg.attributes.position, gc = new Float32Array(gp.count * 3);
+      for (let i = 0; i < gp.count; i++) { const y = gp.getY(i), u = Math.max(0, Math.min(1, y / h)), rx = Math.hypot(gp.getX(i), gp.getZ(i));
+        cTmp.setHex(hex).multiplyScalar(.94 + .08 * Math.sin(u * 26));
+        if (u < .24) cTmp.lerp(cBase, (1 - u / .24) * .72);
+        if (u > .86) cTmp.lerp(cMouth, Math.min(1, (u - .86) / .14) * (rx < r * .2 ? 1 : .68));
+        gc[i * 3] = cTmp.r; gc[i * 3 + 1] = cTmp.g; gc[i * 3 + 2] = cTmp.b; }
+      gg.setAttribute('color', new THREE.BufferAttribute(gc, 3));
+      const ms = new THREE.Mesh(gg, tm); ms.position.set(dx, -.15 * U, dz); ms.rotation.y = dx; ms.castShadow = ms.receiveShadow = true; tw.add(ms); }
     add(tw, 127.5, 84);
     solid(...W(127.5, 84), 52); }
   /* marabú: matas grises enmarañadas por todo el borde */
@@ -400,9 +424,20 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false })); const [X, Z] = W(x, y); sp.position.set(X, (Math.min(12, Math.max(hM(x, y), 0)) + 4) * U, Z); sp.scale.set(.16, .03, 1); sp.renderOrder = 40; G.add(sp); labels.push(sp); }
   scene.add(G);
   let t = 0;
-  const tick = dt => { t += dt; WATER_T.value = t; FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); }); screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
-    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * .055) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = .7 * Math.min(1, k * 8) * (1 - k * k);
-      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * 230 + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] - k * 140 + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
+  const _smC = new THREE.Color(), _smE = new THREE.Color(), _smDay = new THREE.Color(0xece7dc), _smNgt = new THREE.Color(0x4e6478), _smED = new THREE.Color(0x3a3630), _smEN = new THREE.Color(0x283444), _smWarm = new THREE.Color(0x7c5c3e);
+  const tick = (dt, env) => { t += dt; WATER_T.value = t;
+    const night = env ? env.night : 0, ga = env ? env.ga : 0, wx = env ? env.gdx : .854, wz = env ? env.gdz : -.52, sunC = env && env.sunC ? env.sunC : null;
+    _uAntN.value = night;
+    domeM.emissiveIntensity = .02 + night * (.14 + .1 * (.5 + .5 * Math.sin(t * 2.513)));   /* 0.4 Hz, mismo pulso tenue que SND.shg */
+    screwM.emissiveIntensity = .12 + night * .22 + .08 * (.5 + .5 * Math.sin(t * 3.1));
+    FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); });
+    screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; const sc = 1 + .04 * Math.sin(t * 3.1 + m.userData.i); m.scale.setScalar(sc); });
+    _smC.copy(_smDay); if (sunC) _smC.lerp(sunC, .38 * (1 - night)); _smC.lerp(_smNgt, night * .82);
+    const wSp = env ? 210 + ga * 230 : 269, opBase = .7 - .18 * night;
+    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * (.055 + ga * .032)) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = opBase * Math.min(1, k * 8) * (1 - k * k);
+      _smE.copy(_smED).lerp(_smEN, night); if (night > .05 && k < .28) _smE.lerp(_smWarm, night * (1 - k / .28) * .55);
+      s.material.color.copy(_smC); s.material.emissive.copy(_smE);
+      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * wx * wSp + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
 }
