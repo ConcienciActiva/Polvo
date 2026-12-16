@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v203 | 5f7a44b | v203: ciervos más naturales: no desaparecen de lejos, mastican a su ritmo y miran alrededor al descansar |
+| v202 | c8da93d | Ciervos (ESTUDIO-18 bloque B): no se cortan de golpe en la vista lejana ni desde los balcones |
+| v202 | 4cc203d | Registro de versiones |
 | v202 | 87a6365 | v202: el humo de la nave ya no tapa el juego con manchas blancas |
 | v201 | 200bf38 | Humo de la nave: cuando queda entre la cámara y el alien se aparta (antes, con el viento real, bajaba delante como grandes manchas blancas sobre la hierba) |
 | v201 | 62b5587 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v160 | dcd6bbc | v160: cotorras de paso y borde de marabú más espeso y oscuro |
 | v159 | 8bb708b | Borde del valle (ESTUDIO-6 §3.1): el marabú se espesa, crece y oscurece hacia fuera |
 | v159 | e4c85db | Cotorras de paso (ESTUDIO-6 §6.2, valle-cielo.js): una bandada de 5–7 cruza sobre el alien cada 45–80 s de día, con graznidos lejanos |
-| v159 | f378e85 | Registro de versiones |
-| v159 | 4d134d1 | v159: río con hondura, espuma de orilla y corriente |
-| v158 | 88ddda8 | ESTUDIO-6 §1.1–1.2 y §6.3: el río pinta su hondura en tres bandas, espuma en las orillas y hebras de corriente |
