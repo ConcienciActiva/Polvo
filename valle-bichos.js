@@ -7,8 +7,8 @@
 //   mariposas (3 especies) · cocuyos · libélulas · chipojos (lagartijas) · grillos (cantan de noche) · bibijaguas
 // ============================================================
 export function bichos(C) {
-  const { THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R, pick, SPOTS } = C;
-  const { hM, Mm } = V, { moist, riverD, riverW, inRect, MOG, mogQ, ARROYO, SINK, SPRING, RIVER, WL, ANTS, polyD } = V._;
+  const { THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R, pick, SPOTS, F, ECO } = C;
+  const { hM, Mm } = V, { moist, riverD, riverW, inRect, MOG, mogQ } = V._, WL = F.agua.nivel;
   const P = g.P, TAU = Math.PI * 2, WIND = [.917, .4];
   const gy = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
   const free = (X, Z) => { const [x, y] = Mm(X, Z); return inRect(x, y) && !V.blockedM(x, y); };
@@ -44,11 +44,12 @@ export function bichos(C) {
     const a = Array.from({ length: n }, (_, i) => ({ i, x: 0, y: -1e5, z: 0, yaw: R(0, TAU), pitch: 0, roll: 0, st: 'off', tm: R(0, 3), vis: 0, s: 0, e: 0, sp: R(.8, 1.2), ph: R(0, TAU), tx: 0, ty: 0, tz: 0 }));
     return { im, aS, aE, a, n, sc, name }; }
   const o3 = new THREE.Object3D(); o3.rotation.order = 'YXZ'; const mB = new THREE.Matrix4(), qB = new THREE.Quaternion(), vS = new THREE.Vector3();
-  function put(K2, b, mtx) { if (mtx) K2.im.setMatrixAt(b.i, mtx); else { o3.position.set(b.x, b.y, b.z); o3.rotation.set(b.pitch, b.yaw, b.roll); o3.scale.setScalar(Math.max(.0001, b.vis)); o3.updateMatrix(); K2.im.setMatrixAt(b.i, o3.matrix); }
+  function put(K2, b, mtx) { if (mtx) K2.im.setMatrixAt(b.i, mtx); else { o3.position.set(b.x, b.y, b.z); o3.rotation.set(b.pitch, b.yaw, b.roll); o3.scale.setScalar(Math.max(.0001, b.vis * (b.k || 1))); o3.updateMatrix(); K2.im.setMatrixAt(b.i, o3.matrix); }
     K2.aS.array[b.i] = b.s; K2.aE.array[b.i] = b.e; }
   function flush(K2) { K2.im.instanceMatrix.needsUpdate = true; K2.aS.needsUpdate = true; K2.aE.needsUpdate = true; }
   /* contagio: cuando uno se asusta, los vecinos se asustan también al poco (0,15–0,4 s) */
-  function spread(K2, b, rad, cb) { for (const c of K2.a) if (c !== b && c.st !== 'flee' && Math.hypot(c.x - b.x, c.z - b.z) < rad) setTimeout(() => cb(c), R(150, 400)); }
+  const LATER = []; function spread(K2, b, rad, cb) { for (const c of K2.a) if (c !== b && c.st !== 'off' && c.st !== 'flee' && Math.hypot(c.x - b.x, c.z - b.z) < rad) LATER.push([R(.15, .4), cb, c]); }
+  function later(dt) { for (let i = LATER.length - 1; i >= 0; i--) if ((LATER[i][0] -= dt) <= 0) { const [, cb, c] = LATER[i]; LATER.splice(i, 1); cb(c); } }
   const faceTo = (b, vx, vz) => { if (vx * vx + vz * vz > .01) b.yaw = Math.atan2(vx, vz) + Math.PI; };
   const near = (fx, fz, test, r0, r1, tries = 30) => { for (let k = 0; k < tries; k++) { const a = R(0, TAU), r = R(r0, r1), X = fx + Math.cos(a) * r, Z = fz + Math.sin(a) * r, [x, y] = Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && test(x, y, X, Z)) return [X, Z]; } return null; };
 
@@ -64,8 +65,8 @@ export function bichos(C) {
     const p = near(fx, fz, K2.hab, r0, r1); return p ? [p[0], p[1], 12] : null; }
   function butterflies(dt, on) { for (const K2 of BUT) { for (const b of K2.a) {
       if (b.st === 'off') { if (!on) { b.vis = 0; put(K2, b); continue; } const f = flower(K2, pl.x, pl.z, 150, 900); if (!f) continue; b.x = f[0]; b.z = f[1]; b.y = gy(b.x, b.z) + f[2]; b.st = 'perch'; b.tm = R(1, 6); }
-      if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500) { b.st = 'off'; continue; }
-      b.vis = lerp(b.vis, on, Math.min(1, dt * .8)); if (!on && b.vis < .02) { b.st = 'off'; b.vis = 0; put(K2, b); continue; }
+      if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500) { if (antennaBy === b) antennaBy = null; b.st = 'off'; continue; }
+      b.vis = lerp(b.vis, on, Math.min(1, dt * .8)); if (!on && b.vis < .02) { if (antennaBy === b) antennaBy = null; b.st = 'off'; b.vis = 0; put(K2, b); continue; }
       const scared = b.st !== 'flee' && b.st !== 'ant' && fear(b.x, b.z, 105, 40) > 0;
       if (scared) { const go = c => { if (c.st === 'off' || c.st === 'ant') return; c.st = 'flee'; c.tm = R(1.2, 1.8); const a = Math.atan2(c.z - pl.z, c.x - pl.x); c.tx = Math.cos(a) * .7 + WIND[0] * .5; c.tz = Math.sin(a) * .7 + WIND[1] * .5; c.ty = gy(c.x, c.z) + R(35, 60) + 30; };
         go(b); spread(K2, b, 160, go); }
@@ -85,11 +86,12 @@ export function bichos(C) {
       else if (b.st === 'flee') { b.s = 0; const sp = 60 * b.sp; b.x += b.tx * sp * dt; b.z += b.tz * sp * dt; b.y = lerp(b.y, b.ty, Math.min(1, dt * 2)) + Math.sin(uTime.value * 9) * .8;
         b.yaw += dt * 4; b.roll = .4;
         if (b.tm < 0) { const a = Math.atan2(b.z - pl.z, b.x - pl.x), f = flower(K2, b.x + Math.cos(a) * 250, b.z + Math.sin(a) * 250, 0, 160); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; b.st = 'fly'; } else { b.tm = .5; } } }
-      if (!free(b.x, b.z) && b.st !== 'flee' && b.st !== 'ant') { b.st = 'off'; }
+      if (!free(b.x, b.z) && b.st !== 'flee' && b.st !== 'ant' && b.st !== 'toAnt') { b.st = 'off'; }
       put(K2, b); }
-    /* curiosa: con el alien quieto más de 4 s, una (de una especie al azar) viene a posarse en su antena */
+    flush(K2); }
+  /* curiosa: con el alien quieto más de 4 s, una (de una especie al azar) viene a posarse en su antena */
     if (on > .8 && pl.still > 4 && !antennaBy && Math.random() < dt * .08) { const K2 = pick(BUT), b = K2.a.find(c => c.st === 'perch' && Math.hypot(c.x - pl.x, c.z - pl.z) < 400); if (b) { b.st = 'toAnt'; antennaBy = b; } }
-    flush(K2); } }
+  }
 
   /* ================= COCUYOS =================
      de 18:30 a 5:30 (aparecen poco a poco) · flotan despacio (6–14 u/s) por lo húmedo con sus dos faroles verdes
@@ -99,7 +101,7 @@ export function bichos(C) {
   cgGeo.setAttribute('position', new THREE.BufferAttribute(cgPos, 3)); cgGeo.setAttribute('color', new THREE.BufferAttribute(cgCol, 3));
   const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
   const cgMat = new THREE.PointsMaterial({ map: dot, size: 34, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const cg = new THREE.Points(cgGeo, cgMat); cg.frustumCulled = false; G.add(cg);
-  const humid = (x, y) => moist(x, y) > .45 || Math.hypot(x - 60, y - 82) < 22;
+  const humid = (x, y) => moist(x, y) > .45 || F.humedas.some(([hx, hy, hr]) => Math.hypot(x - hx, y - hy) < hr);
   function cocuyos(dt, on) { if (!COC) return; let orbiting = COC.a.filter(c => c.st === 'orbit').length;
     for (const b of COC.a) {
       if (b.st === 'off') { if (on < .05) { b.vis = 0; put(COC, b); cgCol.fill(0, b.i * 3, b.i * 3 + 3); continue; } const p = near(pl.x, pl.z, humid, 100, 1100); if (!p) continue; b.hx = p[0]; b.hz = p[1]; b.x = p[0]; b.z = p[1]; b.y = gy(b.x, b.z) + R(15, 60); b.st = 'drift'; b.vis = 0; }
@@ -120,8 +122,8 @@ export function bichos(C) {
   /* ================= LIBÉLULAS =================
      de 10:00 a 18:00 sobre el agua (río, charca de la dolina, arroyo) · patrulla: carrera recta 55–85 u/s durante 0,8–1,5 s
      y parada en seco suspendida 1,2–3 s · susto (120 u corriendo / 60 despacio): salto lateral seco de 60–110 u */
-  const WATER = []; { for (let i = 0; i < RIVER.length - 1; i++) for (let k = 0; k < 6; k++) { const t = k / 6, x = lerp(RIVER[i][0], RIVER[i + 1][0], t), y = lerp(RIVER[i][1], RIVER[i + 1][1], t); if (x > 2 && x < 158) WATER.push(V.W(x, y)); }
-    for (const [x, y] of ARROYO) WATER.push(V.W(x, y)); WATER.push(V.W(SINK.x, SINK.y - 3)); }
+  const WATER = []; for (const Ln of F.agua.lineas) for (let i = 0; i < Ln.length - 1; i++) for (let k = 0; k < 6; k++) { const t = k / 6; WATER.push(V.W(lerp(Ln[i][0], Ln[i + 1][0], t), lerp(Ln[i][1], Ln[i + 1][1], t))); }
+  for (const [x, y] of F.agua.charcas) WATER.push(V.W(x, y));
   const waterY = (X, Z) => Math.max(WL * U, gy(X, Z));
   const LIB = kind('libelula', LOW ? 3 : 6, 2.4, { rate: 55, a0: -.25, a1: .5, restRate: 55, restA: .05, restAmp: .25 });
   function dragonflies(dt, on) { if (!LIB) return; for (const b of LIB.a) {
@@ -135,84 +137,148 @@ export function bichos(C) {
       put(LIB, b); } flush(LIB); }
 
   /* ================= CHIPOJOS (lagartijas) =================
-     de 7:00 a 18:00 en troncos (palma real, yagruma, ceiba, tocones) y piedras
+     de 7:00 a 18:00 en los troncos que dice la ficha (palma real, yagruma, ceiba, tocones…)
+     cuántos hay en cada zona lo dice el ecosistema (valle-eco.js); las crías son más pequeñas (×0,6)
      mañana (7–10:30): al sol, del lado del este y más arriba · mediodía (11:30–15): a la sombra, del lado del oeste y más abajo
-     sin molestias: quieta, de vez en cuando cabecea (3 flexiones) y abre la papada rosada, o cambia de sitio en el tronco
-     susto (120 u corriendo / 60 despacio): se queda tiesa 0,3 s y corre al otro lado del tronco y más arriba; vuelve a asomar a los 10–20 s */
-  const PERCH = []; for (const [key, rad, h0, h1] of [['real', .42, 1, 2.6], ['yag', .22, 1, 2.4], ['ceiba', 1.25, 1.2, 3], ['roto', .38, .6, 2], ['quemado', .3, .3, .9], ['cand', .5, 1, 2]])
-    for (const s of (SPOTS[key] || [])) PERCH.push({ X: s.X, Z: s.Z, r: rad * U * s.k, h0: h0 * U * s.k, h1: h1 * U * s.k, y0: s.Y, used: null, im: s.im, ii: s.i });
+     sin molestias: quieto, cabecea y abre la papada rosada, o cambia de sitio en el tronco
+     con hambre: si ve un grillo a menos de 160 u del tronco, baja, corre por el suelo y lo caza (a veces el grillo salta a tiempo); luego vuelve a subir
+     susto (120 u corriendo / 60 despacio): se queda tieso 0,3 s y corre al otro lado del tronco y más arriba; vuelve a asomar a los 10–20 s */
+  const PERCH = []; for (const [key, [rad, h0, h1]] of Object.entries(F.troncos))
+    for (const s of (SPOTS[key] || [])) PERCH.push({ X: s.X, Z: s.Z, r: rad * U * s.k, h0: h0 * U * s.k, h1: h1 * U * s.k, y0: s.Y, used: null, im: s.im, ii: s.i, cell: ECO ? ECO.cellAt(s.x, s.y) : null });
   /* el tronco de verdad: un rayo desde fuera hacia el eje a esa altura dice dónde está la corteza (vale para la palma abombada y las aletas de la ceiba) */
-  const ray = new THREE.Raycaster(), tmpM = new THREE.Mesh(); tmpM.matrixAutoUpdate = false;
+  const ray = new THREE.Raycaster(), tmpM = new THREE.Mesh(), rayD = new THREE.Vector3(); tmpM.matrixAutoUpdate = false;
   function bark(p, th, hh) { if (!p.im) return p.r; tmpM.geometry = p.im.geometry; p.im.getMatrixAt(p.ii, tmpM.matrixWorld); tmpM.material = p.im.material;
-    const c = Math.cos(th), s = Math.sin(th); ray.set(vS.set(p.X + c * 400, p.y0 + hh, p.Z + s * 400), new THREE.Vector3(-c, 0, -s)); ray.far = 420;
+    const c = Math.cos(th), s = Math.sin(th); ray.set(vS.set(p.X + c * 400, p.y0 + hh, p.Z + s * 400), rayD.set(-c, 0, -s)); ray.far = 420;
     const h = ray.intersectObject(tmpM, false).find(q => Math.hypot(q.point.x - p.X, q.point.z - p.Z) < p.r * 3.5); return h ? Math.hypot(h.point.x - p.X, h.point.z - p.Z) : -1; }
   const LAG = kind('lagartija', LOW ? 6 : 12, 2, { rate: 0, a0: 0, a1: 0, wiggle: [.5, 22, 1.4, 7.8], piv: [0, .004, -.044] });
   const sunAz = () => (DAY.h < 12 ? 0 : Math.PI);   // el sol sale por el este (+X) y se pone por el oeste
-  function lizPose(b) { const p = b.p, n = new THREE.Vector3(Math.cos(b.th), 0, Math.sin(b.th)), X = p.X + n.x * (b.rr + 1.6), Z = p.Z + n.z * (b.rr + 1.6), Y = p.y0 + b.hh;
-    /* cabeza hacia arriba (a veces de lado), barriga contra el tronco */
-    const up0 = new THREE.Vector3(Math.sin(b.tilt) * Math.cos(b.th + 1.57), Math.cos(b.tilt), Math.sin(b.tilt) * Math.sin(b.th + 1.57)), la = (b.lift || 0) * .5,   /* al lucirse separa la cabeza del tronco */
-      up = up0.clone().multiplyScalar(Math.cos(la)).addScaledVector(n, Math.sin(la)), zA = up.clone().negate(), yA = n.clone().multiplyScalar(Math.cos(la)).addScaledVector(up0, -Math.sin(la)), xA = new THREE.Vector3().crossVectors(yA, zA).normalize();
-    mB.makeBasis(xA, yA, zA); qB.setFromRotationMatrix(mB); const bob = b.bob || 0; mB.compose(new THREE.Vector3(X + n.x * bob, Y, Z + n.z * bob), qB, new THREE.Vector3(1, 1, 1).multiplyScalar(Math.max(.0001, b.vis))); return mB; }
+  const _n = new THREE.Vector3(), _u0 = new THREE.Vector3(), _u = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _p = new THREE.Vector3(), _sc = new THREE.Vector3();
+  function lizPose(b) { const sc = Math.max(.0001, b.vis * (b.k || 1));
+    if (b.ground) {   /* en el suelo: tumbado, mirando hacia donde corre */
+      _z.set(-Math.cos(b.ga), 0, -Math.sin(b.ga)); _y.set(0, 1, 0); _x.crossVectors(_y, _z).normalize(); mB.makeBasis(_x, _y, _z); qB.setFromRotationMatrix(mB);
+      b.x = b.gx; b.z = b.gz; b.y = gy(b.gx, b.gz) + 1.2 * (b.k || 1); mB.compose(_p.set(b.x, b.y, b.z), qB, _sc.setScalar(sc)); return mB; }
+    const p = b.p; _n.set(Math.cos(b.th), 0, Math.sin(b.th)); const X = p.X + _n.x * (b.rr + 1.6), Z = p.Z + _n.z * (b.rr + 1.6), Y = p.y0 + b.hh;
+    /* en el tronco: cabeza hacia arriba (a veces de lado), barriga contra la corteza; al lucirse separa la cabeza */
+    _u0.set(Math.sin(b.tilt) * Math.cos(b.th + 1.57), Math.cos(b.tilt), Math.sin(b.tilt) * Math.sin(b.th + 1.57)); const la = (b.lift || 0) * .5;
+    _u.copy(_u0).multiplyScalar(Math.cos(la)).addScaledVector(_n, Math.sin(la)); _z.copy(_u).negate(); _y.copy(_n).multiplyScalar(Math.cos(la)).addScaledVector(_u0, -Math.sin(la)); _x.crossVectors(_y, _z).normalize();
+    mB.makeBasis(_x, _y, _z); qB.setFromRotationMatrix(mB); const bob = b.bob || 0; b.x = X + _n.x * bob; b.z = Z + _n.z * bob; b.y = Y; mB.compose(_p.set(b.x, b.y, b.z), qB, _sc.setScalar(sc)); return mB; }
   /* elige un sitio del tronco donde haya corteza (si el rayo no da, prueba otro ángulo) */
   function spot(b, th, hh) { for (let k = 0; k < 6; k++) { const r = bark(b.p, th + k * .9, hh); if (r > 0) { b.tth = th + k * .9; b.thh = hh; b.trr = r; return true; } } return false; }
+  const inCell = new Map(), wantLiz = c => c ? Math.round(c.L) : 1, foot = (b, k = 3) => [b.p.X + Math.cos(b.th) * (b.rr + k), b.p.Z + Math.sin(b.th) * (b.rr + k)];
+  function dropPrey(b) { if (b.prey) { b.prey.hunted = null; b.prey = null; } }
   function lizards(dt, on) { if (!LAG) return; const h = DAY.h, morning = h > 6.8 && h < 10.5, noon = h > 11.5 && h < 15;
+    inCell.clear(); for (const b of LAG.a) if (b.st !== 'off' && b.p && b.p.cell) inCell.set(b.p.cell, (inCell.get(b.p.cell) || 0) + 1);
     for (const b of LAG.a) {
-      if (b.st === 'off') { if (on < .05) { b.vis = 0; put(LAG, b); continue; } const c = PERCH.filter(p => !p.used && Math.hypot(p.X - pl.x, p.Z - pl.z) < 1000 && Math.hypot(p.X - pl.x, p.Z - pl.z) > 150); if (!c.length) { b.vis = 0; put(LAG, b); continue; }
-        b.p = pick(c); if (!spot(b, R(0, TAU), R(b.p.h0, b.p.h1))) { b.vis = 0; put(LAG, b); continue; } b.p.used = b; b.th = b.tth; b.hh = b.thh; b.rr = b.trr; b.tilt = R(-.3, .3); b.st = 'idle'; b.tm = R(1, 4); b.vis = 0; }
-      const p = b.p; if (Math.hypot(p.X - pl.x, p.Z - pl.z) > 1500 || on < .02) { p.used = null; b.st = 'off'; continue; }
-      b.vis = lerp(b.vis, b.st === 'hide' ? 0 : on, Math.min(1, dt * (b.st === 'hide' ? 6 : 1.2))); b.tm -= dt;
+      if (b.st === 'off') { if (on < .05) { b.vis = 0; put(LAG, b); continue; }
+        const c = PERCH.filter(p => { if (p.used) return false; const d = Math.hypot(p.X - pl.x, p.Z - pl.z); return d < 1000 && d > 150 && (!p.cell || (inCell.get(p.cell) || 0) < wantLiz(p.cell)); });
+        if (!c.length) { b.vis = 0; put(LAG, b); continue; }
+        b.p = pick(c); if (!spot(b, R(0, TAU), R(b.p.h0, b.p.h1))) { b.vis = 0; put(LAG, b); continue; }
+        const cl = b.p.cell; b.k = cl && Math.random() < cl.Ln / Math.max(.01, cl.L) ? .6 : R(.92, 1.08); b.hun = R(0, .8); b.ground = 0; b.prey = null;
+        b.p.used = b; if (cl) inCell.set(cl, (inCell.get(cl) || 0) + 1); b.th = b.tth; b.hh = b.thh; b.rr = b.trr; b.tilt = R(-.3, .3); b.st = 'idle'; b.tm = R(1, 4); b.vis = 0; }
+      const p = b.p; if (Math.hypot(p.X - pl.x, p.Z - pl.z) > 1500 || on < .02) { dropPrey(b); p.used = null; b.ground = 0; b.st = 'off'; continue; }
+      /* si en la zona ya hay más de los que la cuenta dice (se murieron o se fueron), el que sobra se marcha cuando el alien no está cerca */
+      if (p.cell && b.st === 'idle' && (inCell.get(p.cell) || 0) > wantLiz(p.cell) && Math.hypot(p.X - pl.x, p.Z - pl.z) > 450) { b.st = 'leave'; inCell.set(p.cell, inCell.get(p.cell) - 1); }
+      b.vis = lerp(b.vis, b.st === 'leave' ? 0 : on, Math.min(1, dt * 1.2)); if (b.st === 'leave') { if (b.vis < .02) { p.used = null; b.st = 'off'; } put(LAG, b, lizPose(b)); continue; }
+      b.tm -= dt; b.hun = (b.hun || 0) + dt / (b.k < .8 ? 30 : 50);   /* las crías comen más a menudo */
       const dA = Math.atan2(pl.z - p.Z, pl.x - p.X);
-      if ((b.st === 'idle' || b.st === 'move' || b.st === 'show') && fear(p.X, p.Z, 120, 60) > 0) { b.st = 'freeze'; b.tm = .3; b.e = 0; b.lift = 0; b.bob = 0; }
+      if (b.ground) { if (b.st !== 'back' && fear(b.gx, b.gz, 120, 60) > 0) { dropPrey(b); b.st = 'back'; b.fast = 1; } }
+      else if ((b.st === 'idle' || b.st === 'move' || b.st === 'show' || b.st === 'up' || b.st === 'down') && fear(p.X, p.Z, 120, 60) > 0) { dropPrey(b); b.st = 'freeze'; b.tm = .3; b.e = 0; b.lift = 0; b.bob = 0; }
       if (b.st === 'idle') { b.s = lerp(b.s, 0, Math.min(1, dt * 8)); b.bob = 0; b.e = lerp(b.e, 0, Math.min(1, dt * 6)); b.lift = lerp(b.lift || 0, 0, Math.min(1, dt * 6));
-        if (b.tm < 0) { const r = Math.random(); if (r < .45) { b.st = 'show'; b.tm = 1.6; }
+        /* ¿hay un grillo a tiro? (con hambre, de pleno día, y con el alien lejos) */
+        if (b.hun > 1 && on > .8 && GRI && Math.random() < dt * 2) { const q = GRI.a.find(c => c.st === 'sit' && c.vis > .6 && !c.hunted && Math.hypot(c.x - p.X, c.z - p.Z) < 160 && Math.hypot(c.x - pl.x, c.z - pl.z) > 70);
+          if (q && spot(b, Math.atan2(q.z - p.Z, q.x - p.X), 9 * b.k)) { b.prey = q; q.hunted = b; q.warned = 0; b.st = 'down'; b.tm = 2.5; } }
+        if (b.st === 'idle' && b.tm < 0) { const r = Math.random(); if (r < .45) { b.st = 'show'; b.tm = 1.6; }
           else { b.st = 'move'; b.tm = R(.3, .7); const want = morning ? sunAz() : noon ? sunAz() + Math.PI : b.th + R(-1.2, 1.2); spot(b, want + R(-.6, .6), Math.max(p.h0, Math.min(p.h1, (morning ? lerp(p.h0, p.h1, .75) : noon ? lerp(p.h0, p.h1, .25) : b.hh) + R(-15, 15)))); b.ttilt = R(-.35, .35); } } }
       else if (b.st === 'show') { const k = 1 - b.tm / 1.6; b.lift = Math.sin(Math.min(1, k * 1.15) * Math.PI); b.e = Math.sin(Math.min(1, k * 1.4) * Math.PI); b.bob = Math.max(0, Math.sin(k * Math.PI * 6)) * 3; if (b.tm < 0) { b.st = 'idle'; b.tm = R(3, 9); b.e = 0; b.bob = 0; b.lift = 0; } }
-      else if (b.st === 'move' || b.st === 'run') { b.s = 1; const k = Math.min(1, dt * (b.st === 'run' ? 9 : 5)); b.th += (b.tth - b.th) * k; b.hh += (b.thh - b.hh) * k; b.rr += (b.trr - b.rr) * k; b.tilt += ((b.ttilt || 0) - b.tilt) * k;
-        if (b.tm < 0) { b.st = b.st === 'run' ? 'hide' : 'idle'; b.tm = b.st === 'hide' ? R(10, 20) : R(2, 6); } }
+      else if (b.st === 'move' || b.st === 'run' || b.st === 'up' || b.st === 'down') { b.s = 1; const k = Math.min(1, dt * (b.st === 'run' ? 9 : b.st === 'down' ? 4 : 5)); b.th += (b.tth - b.th) * k; b.hh += (b.thh - b.hh) * k; b.rr += (b.trr - b.rr) * k; b.tilt += ((b.ttilt || 0) - b.tilt) * k;
+        if (b.st === 'down' && (Math.abs(b.hh - b.thh) < 2 || b.tm < 0)) { if (!b.prey) { b.st = 'up'; b.tm = 1; spot(b, b.th, R(p.h0, p.h1)); } else { [b.gx, b.gz] = foot(b); b.ga = b.th; b.ground = 1; b.st = 'dash'; b.tm = 2.2; } }
+        else if (b.tm < 0 && b.st !== 'down') { b.st = b.st === 'run' ? 'hide' : 'idle'; b.tm = b.st === 'hide' ? R(10, 20) : R(2, 6); } }
+      else if (b.st === 'dash') { b.s = 1; const q = b.prey;
+        if (!q || q.st === 'off' || q.st === 'gone') { dropPrey(b); b.st = 'back'; }
+        else { const dx = q.x - b.gx, dz = q.z - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = Math.atan2(dz, dx);
+          if (d < 25 && !q.warned) { q.warned = 1; if (Math.random() < .3) hopFrom(q, b.gx, b.gz); }   /* el grillo lo ve venir… o no */
+          if (d < 4 && q.st === 'sit') { q.st = 'off'; q.vis = 0; put(GRI, q); q.hunted = null; b.prey = null; if (ECO) ECO.take(ECO.cellAt(...Mm(q.x, q.z)), 'C'); b.hun = 0; b.st = 'eat'; b.tm = .9; b.eaten = (b.eaten || 0) + 1; EATEN.n++; }
+          else { const st = Math.min(85 * dt, d); b.gx += dx / d * st; b.gz += dz / d * st; if (b.tm < 0) { dropPrey(b); b.st = 'back'; } } } }
+      else if (b.st === 'eat') { b.s = 0; if (b.tm < 0) b.st = 'back'; }
+      else if (b.st === 'back') { b.s = 1; const [fx, fz] = foot(b), dx = fx - b.gx, dz = fz - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = Math.atan2(dz, dx); const st = Math.min((b.fast ? 120 : 60) * dt, d); b.gx += dx / d * st; b.gz += dz / d * st;
+        if (d < 3) { b.ground = 0; b.hh = 9 * b.k; spot(b, b.th, b.fast ? Math.min(p.h1 * 1.3, p.h1) : R(p.h0, p.h1)); b.st = b.fast ? 'run' : 'up'; b.tm = b.fast ? .6 : 1.2; b.fast = 0; } }
       else if (b.st === 'freeze') { b.s = 0; if (b.tm < 0) { b.st = 'run'; b.tm = .5; spot(b, dA + Math.PI, Math.min(p.h1 * 1.3, b.hh + R(15, 30))); b.ttilt = 0; spread(LAG, b, 200, c => { if (c.st === 'idle' || c.st === 'show') { c.st = 'freeze'; c.tm = .2; } }); } }
       else if (b.st === 'hide') { b.s = 0; if (b.tm < 0 && fear(p.X, p.Z, 150, 80) === 0) { b.st = 'idle'; b.tm = R(1, 3); if (spot(b, dA + Math.PI + R(-.8, .8), b.hh)) { b.th = b.tth; b.rr = b.trr; } } else if (b.tm < 0) b.tm = 2; }
       put(LAG, b, lizPose(b)); }
     flush(LAG); }
+  const EATEN = { n: 0 };
 
   /* ================= GRILLOS =================
-     escondidos en la hierba alrededor del alien (aparecen delante de él según camina) · si pasa a menos de 45 u saltan 20–36 u
-     de noche cantan (chirrido de 3 pulsos a ~4,6 kHz); los que tienen al alien a menos de 90 u se callan y no vuelven a cantar hasta 3–6 s después */
+     en la hierba alrededor del alien; cuántos se dejan ver lo dice el ecosistema (uno visible por cada ~8 de la cuenta de las zonas de alrededor)
+     las ninfas (recién nacidas) son más pequeñas · si el alien pasa a menos de 45 u saltan 20–36 u (y los vecinos también)
+     de noche cantan (chirrido de 3 pulsos a ~4,6 kHz); se callan si el alien está a menos de 90 u y tardan 3–6 s en volver a cantar */
   const GRI = kind('grillo', LOW ? 10 : 20, 4, { rate: 0, a0: 0, a1: 0 });
-  const grassy = (x, y) => !V.blockedM(x, y) && V.trailD(x, y) > 1.2 && riverD(x, y).d > riverW(riverD(x, y).x) + 1.5 && !MOG.some(m => mogQ(m, x, y) < 1.05);
+  const grassy = ECO ? ECO.grassy : (x, y) => !V.blockedM(x, y) && V.trailD(x, y) > 1.2 && riverD(x, y).d > riverW(riverD(x, y).x) + 1.5 && !MOG.some(m => mogQ(m, x, y) < 1.05);
+  function hopFrom(c, fx, fz) { if (c.st !== 'sit') return; const a = Math.atan2(c.z - fz, c.x - fx) + R(-.5, .5), L = R(20, 36) * (c.k || 1); c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'hop'; c.tm = .4; c.hp = R(12, 20) * (c.k || 1); faceTo(c, c.tx - c.x, c.tz - c.z); }
+  let wantG = GRI ? GRI.n : 0, wantT = 0;
   function crickets(dt) { if (!GRI) return; const night = NIGHT.value;
+    if (ECO && (wantT -= dt) < 0) { wantT = 1; let sum = 0; const [mx, my] = Mm(pl.x, pl.z), r = 420 / U; for (const c of ECO.cells) if (Math.hypot(c.x - mx, c.y - my) < r) sum += c.C; wantG = Math.min(GRI.n, Math.round(sum / 8)); }
+    let active = 0; for (const b of GRI.a) if (b.st !== 'off') active++;
     for (const b of GRI.a) {
-      if (b.st === 'off' || Math.hypot(b.x - pl.x, b.z - pl.z) > 480) { const p = near(pl.x, pl.z, grassy, 150, 420); if (!p) continue; b.x = p[0]; b.z = p[1]; b.y = gy(b.x, b.z) + 2; b.st = 'sit'; b.vis = 0; b.quiet = 0; b.next = R(0, 2); }
-      b.vis = lerp(b.vis, 1, Math.min(1, dt * 2)); b.tm -= dt; const d = Math.hypot(b.x - pl.x, b.z - pl.z);
-      if (b.st === 'sit' && d < (pl.v > 4 ? 45 : 22)) { const hop = c => { if (c.st !== 'sit') return; const a = Math.atan2(c.z - pl.z, c.x - pl.x) + R(-.5, .5), L = R(20, 36); c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'hop'; c.tm = .4; c.hp = R(12, 20); faceTo(c, c.tx - c.x, c.tz - c.z); };
-        hop(b); spread(GRI, b, 70, hop); }
-      if (b.st === 'hop') { const k = 1 - Math.max(0, b.tm) / .4; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * b.hp; b.pitch = -.4 + .8 * k; if (b.tm < 0) { b.st = 'sit'; b.pitch = 0; b.y = gy(b.x, b.z) + 2; if (!grassy(...Mm(b.x, b.z))) b.st = 'off'; } }
+      if (b.st !== 'off' && !b.hunted && Math.hypot(b.x - pl.x, b.z - pl.z) > 480) { b.st = 'off'; active--; }
+      if (b.st === 'off') { if (active >= wantG) { b.vis = 0; put(GRI, b); continue; }
+        const p = near(pl.x, pl.z, (x, y) => grassy(x, y) && (!ECO || Math.random() < ((ECO.cellAt(x, y) || {}).C || 0) / 40), 150, 420); if (!p) { b.vis = 0; put(GRI, b); continue; }
+        const cl = ECO && ECO.cellAt(...Mm(p[0], p[1])); b.k = cl && Math.random() < cl.Cn / Math.max(.01, cl.C) ? .55 : R(.9, 1.1);
+        b.x = p[0]; b.z = p[1]; b.y = gy(b.x, b.z) + 2; b.st = 'sit'; b.vis = 0; b.quiet = 0; b.next = R(0, 2); b.hunted = null; b.warned = 0; b.yaw = R(0, TAU); active++; }
+      const d = Math.hypot(b.x - pl.x, b.z - pl.z);
+      /* si sobran (la cuenta ha bajado), los que están lejos del alien se van metiendo en la hierba */
+      if (b.st === 'sit' && active > wantG && d > 300 && !b.hunted) { b.st = 'gone'; active--; }
+      b.vis = lerp(b.vis, b.st === 'gone' ? 0 : 1, Math.min(1, dt * 2)); if (b.st === 'gone') { if (b.vis < .02) b.st = 'off'; put(GRI, b); continue; }
+      b.tm -= dt;
+      if (b.st === 'sit' && d < (pl.v > 4 ? 45 : 22)) { hopFrom(b, pl.x, pl.z); spread(GRI, b, 70, c => hopFrom(c, pl.x, pl.z)); }
+      if (b.st === 'hop') { const k = 1 - Math.max(0, b.tm) / .4; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * b.hp; b.pitch = -.4 + .8 * k;
+        if (b.tm < 0) { b.st = 'sit'; b.pitch = 0; b.y = gy(b.x, b.z) + 2; if (!grassy(...Mm(b.x, b.z)) && !b.hunted) b.st = 'gone'; } }
       if (d < 90) b.quiet = R(3, 6); else b.quiet -= dt;
-      if (night > .5 && b.quiet <= 0 && (b.next -= dt) < 0) { b.next = R(.9, 1.6); chirp(b, d); }
+      if (night > .5 && b.st === 'sit' && b.quiet <= 0 && (b.next -= dt) < 0) { b.next = R(.9, 1.6); chirp(b, d); }
       put(GRI, b); }
     flush(GRI); }
   /* el canto: tres pulsitos muy agudos, más bajos cuanto más lejos, a la izquierda o a la derecha según dónde esté */
-  function chirp(b, d) { const S = g.SND && g.SND(); if (!S || !S.ctx || S.ctx.state !== 'running' || !S.on || d > 700) return;
+  let voices = 0, lastChirp = 0; function chirp(b, d) { const S = g.SND && g.SND(); if (!S || !S.ctx || S.ctx.state !== 'running' || !S.on || d > 700 || voices >= 4 || S.ctx.currentTime - lastChirp < .12) return; voices++; lastChirp = S.ctx.currentTime;
     const c = S.ctx, t0 = c.currentTime + R(0, .05), vol = .028 / (1 + d / 160), f = 4400 + (b.i % 5) * 90, pan = c.createStereoPanner ? c.createStereoPanner() : null, gn = c.createGain();
     gn.gain.value = 0; if (pan) { pan.pan.value = Math.max(-1, Math.min(1, ((b.x - pl.x) - (b.z - pl.z)) / 500)); gn.connect(pan); pan.connect(S.master); } else gn.connect(S.master);
     const os = c.createOscillator(); os.type = 'sine'; os.frequency.value = f; os.connect(gn);
     for (let k = 0; k < 3; k++) { const t = t0 + k * .055; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + .006); gn.gain.linearRampToValueAtTime(0, t + .032); }
-    os.start(t0); os.stop(t0 + .2); os.onended = () => { os.disconnect(); gn.disconnect(); if (pan) pan.disconnect(); }; }
+    os.start(t0); os.stop(t0 + .2); os.onended = () => { voices--; os.disconnect(); gn.disconnect(); if (pan) pan.disconnect(); }; }
 
   /* ================= BIBIJAGUAS =================
      dos filas entre el hormiguero y el cráter (donde está el metal caliente): van y vuelven a 8–12 u/s, separadas 12–22 u;
      si el alien pisa la fila, las de al lado lo rodean en un arco de 25 u y retoman el camino; de noche van a medio ritmo */
   const ANT = kind('bibijagua', LOW ? 14 : 26, 5, { rate: 0, a0: 0, a1: 0 });
-  const AP = ANTS.map(([x, y]) => V.W(x, y)), segL = []; let AL = 0; for (let i = 0; i < AP.length - 1; i++) { const l = Math.hypot(AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]); segL.push(l); AL += l; }
+  const AP = (F.hormigueros[0] ? F.hormigueros[0].camino : []).map(([x, y]) => V.W(x, y)), segL = []; let AL = 0; for (let i = 0; i < AP.length - 1; i++) { const l = Math.hypot(AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]); segL.push(l); AL += l; }
   function along(s) { s = ((s % AL) + AL) % AL; for (let i = 0; i < segL.length; i++) { if (s <= segL[i]) { const k = s / segL[i], x = lerp(AP[i][0], AP[i + 1][0], k), z = lerp(AP[i][1], AP[i + 1][1], k); return [x, z, AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]]; } s -= segL[i]; } return [...AP[AP.length - 1], 1, 0]; }
   if (ANT) ANT.a.forEach((b, i) => { b.lane = i % 2; b.s0 = (i >> 1) * R(12, 22) * 2.2; b.pos = b.s0; });
-  function ants(dt) { if (!ANT) return; const mid = along(AL / 2), far = Math.hypot(mid[0] - pl.x, mid[1] - pl.z) > 1100, spd = NIGHT.value > .5 ? .5 : 1;
+  function ants(dt) { if (!ANT || !AL) return; const mid = along(AL / 2), far = Math.hypot(mid[0] - pl.x, mid[1] - pl.z) > 1100, spd = NIGHT.value > .5 ? .5 : 1;
     for (const b of ANT.a) { if (far) { b.vis = 0; put(ANT, b); continue; } b.vis = 1;
       b.pos += (b.lane ? -1 : 1) * R(8, 12) * spd * dt; const [x, z, dx, dz] = along(b.pos), L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
-      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) off += (b.lane ? 1 : -1) * (25 - dd) * 1.2;   /* rodean las zapatillas */
+      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; }   /* rodean las zapatillas por el otro lado */
       b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1)); b.pitch = 0; put(ANT, b); }
     flush(ANT); }
 
-  function tick(dt) { dt = Math.min(dt, .1); sense(dt); const h = DAY.h;
+  let lastH = DAY.h, saveT = 0;
+  function tick(dt) { dt = Math.min(dt, .1); sense(dt); const h = DAY.h; later(dt);
+    if (ECO) { const dh = ((h - lastH) % 24 + 24) % 24; lastH = h; if (dh > 0 && dh < 12) ECO.step(dh, (h - dh + 24) % 24); if ((saveT += dt) > 20) { saveT = 0; ECO.save(); } }
     butterflies(dt, act(h, 7, 17.5)); cocuyos(dt, act(h, 18.5, 5.5)); dragonflies(dt, act(h, 10, 18)); lizards(dt, act(h, 7, 18)); crickets(dt); ants(dt); }
-  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH };
+  /* ---------- panel del ecosistema (botón 🌿 junto al reloj): cuentas, gráfica de los últimos días y adelantar el tiempo ---------- */
+  function panel(ui) { if (!ECO) return; const bt = document.createElement('button'); bt.textContent = '🌿'; bt.title = 'Ecosistema'; bt.dataset.a = 'eco'; ui.appendChild(bt);
+    const pn = document.createElement('div'); pn.id = 'veco'; pn.style.cssText = 'position:fixed;left:12px;bottom:132px;z-index:40;background:rgba(30,40,30,.86);color:#eef5e0;border-radius:12px;padding:8px 10px;font:600 12px/1.45 Fredoka,sans-serif;display:none;width:260px';
+    const B = 'style="background:rgba(255,255,255,.14);color:#eef5e0;border:0;border-radius:8px;padding:3px 8px;font:inherit;cursor:pointer"';
+    pn.innerHTML = `<div data-t></div><canvas width="520" height="150" style="width:260px;height:75px;display:block;margin:6px 0;background:rgba(0,0,0,.18);border-radius:6px"></canvas>
+      <div style="font-size:11px;opacity:.85;margin-bottom:5px"><span style="color:#e6c35a">━ grillos</span> · <span style="color:#5fc4e8">━ chipojos</span> · <span style="color:#8fd16a">━ hierba</span></div>
+      <div style="display:flex;gap:4px"><button data-b="d" ${B}>⏩ 1 día</button><button data-b="s" ${B}>⏩ 10 días</button><button data-b="r" ${B}>↺ empezar</button></div>`;
+    document.body.appendChild(pn);
+    bt.addEventListener('click', e => { e.stopPropagation(); pn.style.display = pn.style.display === 'none' ? 'block' : 'none'; draw(); });
+    pn.addEventListener('click', e => { const k = e.target.dataset.b; if (!k) return; if (k === 'd') ECO.step(24, DAY.h); if (k === 's') ECO.step(240, DAY.h); if (k === 'r') ECO.reset(); ECO.save(); draw(); });
+    function draw() { if (pn.style.display === 'none') return; const t = ECO.tot();
+      pn.querySelector('[data-t]').innerHTML = `🦗 grillos <b>${Math.round(t.C)}</b> <span style="opacity:.75">(${Math.round(t.Cn)} ninfas · ${Math.round(t.Ce)} huevos)</span><br>🦎 chipojos <b>${Math.round(t.L)}</b> <span style="opacity:.75">(${Math.round(t.Ln)} crías · ${t.Le.toFixed(1)} huevos)</span><br>🌱 hierba ${Math.round(t.G * 100)} % · día ${Math.floor(ECO.clock / 24) + 1} · cazados a la vista: ${EATEN.n}`;
+      const cv = pn.querySelector('canvas'), q = cv.getContext('2d'), H = ECO.hist; q.clearRect(0, 0, 520, 150); if (H.length < 2) return;
+      const line = (i, col, mx) => { q.strokeStyle = col; q.lineWidth = 3; q.beginPath(); H.forEach((r, k) => { const x = k / (H.length - 1) * 520, y = 146 - r[i] / mx * 140; k ? q.lineTo(x, y) : q.moveTo(x, y); }); q.stroke(); };
+      line(3, '#8fd16a', 1); line(1, '#e6c35a', Math.max(1, ...H.map(r => r[1]))); line(2, '#5fc4e8', Math.max(1, ...H.map(r => r[2]))); }
+    setInterval(draw, 1000); }
+
+  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN };
 }

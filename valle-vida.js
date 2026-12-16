@@ -26,7 +26,7 @@ export async function cargar(THREE) {
     for (const k of Object.keys(gg.attributes)) if (!['position', 'normal'].includes(k)) gg.deleteAttribute(k);
     gg.setAttribute('color', new THREE.BufferAttribute(C, 3)); gg.setAttribute('aW', new THREE.BufferAttribute(A, 1)); gg.setAttribute('aD', new THREE.BufferAttribute(D, 1)); if (!gg.attributes.normal) gg.computeVertexNormals();
     const key = o.name.replace(/_\d+$/, ''); (M[key] = M[key] || []).push(gg); });
-  M.__bichos = (await import('./valle-bichos.js?v=' + Date.now())).bichos; return M; }
+  const v = '?v=' + Date.now(); M.__bichos = (await import('./valle-bichos.js' + v)).bichos; M.__ficha = (await import('./valle-ficha.js' + v)).ficha; M.__eco = (await import('./valle-eco.js' + v)).eco; return M; }
 
 export function vida(THREE, g, V, G, MODS = null) {
   const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst, polyD, moist, FANS, ARROYO, SINK, SPRING, TRAILS, GULLY } = V._;
@@ -66,7 +66,7 @@ export function vida(THREE, g, V, G, MODS = null) {
      float R=78.*smoothstep(25.,90.,a);float e=r-R+(n-.5)*95.;
      if(e<0.)discard;
      float f=1.-smoothstep(0.,60.,e);
-     if(f>0.&&h31(floor(vWp*.11+vec3(0.,uTime*.4,0.)))<f*.8)discard;
+     if(f>0.&&h31(floor(vWp*.11))<f*.8)discard;
      fr=f;}}`).replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+vec3(.04,.05,.0),fr*.55);');
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '');
@@ -407,7 +407,8 @@ export function vida(THREE, g, V, G, MODS = null) {
   function farDay(fogC) { const [zen, sil] = skyAt(DAY.h); skyU.uZen.value.copy(zen); skyU.uHor.value.copy(fogC);
     for (const r of ridges) if (!r.near) r.m.material.color.copy(sil).lerp(fogC, r.li === 2 ? .6 : .3); }
   /* ---------- la vida pequeña (mariposas, cocuyos, libélulas, chipojos, grillos, bibijaguas) vive en valle-bichos.js ---------- */
-  const BI = MODS && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS }) : null;
+  const F = MODS && MODS.__ficha ? MODS.__ficha(V) : null, ECO = F && MODS.__eco ? MODS.__eco({ V, SPOTS, F }) : null;   /* la ficha de vida del escenario y el ecosistema (valle-ficha.js · valle-eco.js) */
+  const BI = F && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO }) : null;
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
     farDay(k.fog); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
@@ -417,13 +418,13 @@ export function vida(THREE, g, V, G, MODS = null) {
   document.head.appendChild(st); document.body.appendChild(ui); let paused = false, fast = 1;
   ui.addEventListener('click', e => { const a = e.target.dataset.a; if (a === 't') DAY.h = (DAY.h + 3) % 24; if (a === 'p') { paused = !paused; e.target.textContent = paused ? '▶' : '⏸'; } if (a === 'f') { fast = fast === 1 ? 10 : fast === 10 ? 60 : 1; e.target.textContent = fast + '×'; } applyDay(); paint(); });
   const paint = () => { const h = Math.floor(DAY.h), m = Math.floor((DAY.h - h) * 60); ui.firstChild.textContent = (DAY.h > 6.5 && DAY.h < 19.5 ? '☀ ' : '🌙 ') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
-  applyDay(); paint();
+  applyDay(); paint(); if (BI) BI.panel(ui);
 
-  let t = 0, last = -1;
+  let t = 0, last = -1; const O3 = new THREE.Object3D();
   function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     /* semillas: van con el viento alrededor de lo que se mira */
-    const o = new THREE.Object3D(), wx = .917, wz = .4, ws = 70 + 40 * Math.sin(t * .3);
+    const o = O3, wx = .917, wz = .4, ws = 70 + 40 * Math.sin(t * .3);
     for (let i = 0; i < SEEDS; i++) { const s = sdat[i]; s.x += (wx * ws + Math.sin(t * 1.3 + s.p) * 20) * dt; s.z += (wz * ws + Math.cos(t * 1.1 + s.p) * 20) * dt; s.y += Math.sin(t * 2 + s.p) * 12 * dt;
       if (s.x > 900) s.x -= 1800; if (s.z > 900) s.z -= 1800; if (s.x < -900) s.x += 1800; if (s.z < -900) s.z += 1800;
       const X = focus.x + s.x, Z = focus.z + s.z, [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U + s.y, Z); o.rotation.set(t * 2 + s.p, t * 1.3 + s.p, 0); o.scale.setScalar(s.s * (1 - NIGHT.value * .7)); o.updateMatrix(); seeds.setMatrixAt(i, o.matrix); }
@@ -431,5 +432,5 @@ export function vida(THREE, g, V, G, MODS = null) {
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
     if (BI) BI.tick(dt); }
-  return { tick, DAY, all, ui, OBJS, LOW, BUGS: BI, SPOTS };
+  return { tick, DAY, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F };
 }
