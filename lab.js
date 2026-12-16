@@ -448,7 +448,8 @@ async function blAct(a) {
   else if (a.startsWith('blt:')) { const n = a.slice(4), m = await blMod(); m.setTake(n, !m.TAKE[n]); }
   const info = document.getElementById('labbl'); if (info && BL.m) info.textContent = 'Se coge: ' + (BL.m.CLIPS.filter(n => BL.m.TAKE[n]).join(', ') || 'nada');
   syncButtons(); }
-try { if (localStorage.getItem('polvo-lab-blender') === '1') setTimeout(() => blAct('bl:on'), 600); } catch (e) {}
+/* en el valle va siempre nuestro alien; el de Blender solo se prueba en el gimnasio */
+try { if (!VALLE && localStorage.getItem('polvo-lab-blender') === '1') setTimeout(() => blAct('bl:on'), 600); } catch (e) {}
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
   if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
   else if (a.startsWith('cat:')) on = LAB.cat === a.slice(4) && !LAB.q; else if (a.startsWith('pt:')) on = LAB.pane === a.slice(3); else if (a === 'help') on = document.body.classList.contains('lab-help');
