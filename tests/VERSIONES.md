@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v190 | 4c573c0 | v190: dolina y cueva con su propio encuadre |
+| v189 | 58e727f | Cámara: tope general de 52° (paredes y cimas ya se abren) |
+| v189 | c8ef821 | Prototipo de elevación mínima por zona (dolina 42° y boca de cueva 40°, ESTUDIO-14 2.1) |
+| v189 | 4abe6f3 | Registro de versiones |
 | v189 | d3c7502 | v189: cámara al caminar: anticipa subidas y bajadas y no se vuelve cenital entre árboles (ESTUDIO-14) |
 | v188 | f593cf3 | Cámara al caminar (ESTUDIO-14 de Antigravity): adelanto ágil al andar y suave al parar, menor de cerca |
 | v188 | b1258c6 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v150 | 5d51541 | Registro de versiones |
 | v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
 | v149 | 187ca29 | Registro de versiones |
-| v149 | c6c807e | v149: el menú 3D ya no cae al 2D en móviles por los tirones de carga (se aligera antes de rendirse), respeta «reducir movimiento» sin perder el 3D, 2D de atardecer, ?menu3d=1/0 y etiqueta 3D/2D — hecho por Antigravity |
-| v148 | 008860b | Respetar prefers-reduced-motion también en la entrada al juego (sin barrido de cámara) |
-| v148 | 09e2ff1 | Arreglo fallback 3D/2D del menú: abaratamiento escalonado, medición FPS robusta, ?menu3d=1/0, etiqueta 3D/2D y 2D de atardecer |
-| v148 | 3fd0f5d | Registro de versiones |
