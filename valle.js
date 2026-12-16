@@ -53,6 +53,8 @@ function moist(x, y) { const R = riverD(x, y); let m = Math.exp(-Math.max(0, R.d
 const inRect = (x, y) => x > 0 && x < 160 && y > 0 && y < 112;
 const marabu = (x, y) => { if (!inRect(x, y)) return 1; const w = 8 + 1.2 * Math.sin(y * .7) + .8 * Math.sin(y * 1.9);
   if (x < w) return 1; if (x > 160 - w + 1 && y < 98) return 1; if (y < 6 + Math.sin(x * .9) && (x < 22 || x > 116)) return 1; if (x > 116 && x < 133 && y < 15) return 1; return 0; };
+/* cuánto se adentra un punto en el marabú (m, 0 fuera, hasta 6): el borde se espesa y oscurece hacia fuera (ESTUDIO-6 §3.1) */
+const maraDepth = (x, y) => { if (!marabu(x, y)) return 0; for (let r = 1; r <= 6; r++) for (let a = 0; a < 8; a++) if (!marabu(x + Math.cos(a * .785) * r, y + Math.sin(a * .785) * r)) return r - .5; return 6; };
 
 /* altura del suelo, en metros, sin el agua */
 export function hM(x, y) {
@@ -155,7 +157,7 @@ function natCol(c, x, y, hh) {
   if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) c.lerp(new THREE_C().setHex(0x5b5046), .55);              // abanico quemado
   if (inF && s.d < w * 1.15) mix(0xa9603f, 0x96563a, n);                                                        // surco: tierra roja abierta
   if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xa45c3c, 0x925234, n);
-  if (marabu(x, y) && inRect(x, y)) mix(0x5f6a3c, 0x6f7845, n);
+  if (marabu(x, y) && inRect(x, y)) { mix(0x5f6a3c, 0x6f7845, n); c.lerp(new THREE_C().setHex(0x324024), Math.min(1, maraDepth(x, y) / 5) * .8); }   // más hondo, más oscuro
   { const d = trailD(x, y); if (d < 1) c.lerp(new THREE_C().setHex(0x9a8a60), (1 - d) * .65); }                              // veredas
   { const d = polyD(x, y, ANTS); if (d < .3) c.lerp(new THREE_C().setHex(0x6e5236), (1 - d / .3) * .7); }                     // camino de las hormigas
   for (const F of FANS) { const r = Math.hypot(x - F.x, y - F.y); if (r < F.r * 1.4) c.lerp(new THREE_C().setHex(0x8f8a62), (1 - r / (F.r * 1.4)) * .45); }
@@ -169,7 +171,7 @@ function natCol(c, x, y, hh) {
   if (!inRect(x, y)) mix(0x6f9f4c, 0x7aa852, n);
   return c; }
 let THREE_C = null;
-export const _ = { polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
+export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
 export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VIVO = !!opts.vivo;
   /* COL: lo sólido que se construye aquí (nave, tocones, troncos tumbados, torre de hormigas), en círculos {x:X, y:Z, r} como g.OBJ */
   const COL = [], solid = (X, Z, r) => COL.push({ x: X, y: Z, r, valle: 1 });

@@ -269,7 +269,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* bambú también en los abanicos húmedos de las cañadas */
   plant('bambu', FANS.slice(1).map(F => [F.x + 2.5, F.y + 1.5]), { amp: 45, H: 330, stiff: 2.2, vars: 2, col: 22 });
   /* marabú-red por todo el borde (es el límite) */
-  { const list = []; const MS = LOW ? 3.4 : 2.6; for (let x = 1; x < 160; x += MS) for (let y = 1; y < 111; y += MS) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.3) * (LOW ? 1.2 : 1)]); }
+  { const list = []; const MS = LOW ? 3.4 : 2.6; for (let x = 1; x < 160; x += MS) for (let y = 1; y < 111; y += MS) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.15) * (.85 + .12 * Math.min(5, V._.maraDepth(jx, jy))) * (LOW ? 1.2 : 1)]); }   /* más alto cuanto más hondo */
     plant('mara', list, { amp: 5, H: 80, vars: 4 }); }
   /* rocas con musgo: pie de los mogotes, alrededor de la dolina y del manantial, y en la pedrera */
   { const rocks = scatter(60, () => { const m = pick(MOG), a = R(0, 6.283); let q = 1.03; const x = m.x + Math.cos(a) * m.a * q * 1.02, y = m.y + Math.sin(a) * m.b * q * 1.02; return inRect(x, y) && !marabu(x, y) && hM(x, y) < 6 ? [x, y, R(.7, 1.6)] : null; });
