@@ -20,7 +20,15 @@ const MOG = [ { n: 'grande', x: 70, y: 4, a: 47, b: 19, p: 4, H: 35, s: 1 },
               { n: 'pequeño', x: 147, y: 38, a: 16, b: 27, p: 3, H: 20, s: 7 } ];
 const PED = { ax: 122.5, ay: 64.5, bx: 135, by: 52, w: 3.4, n: 6, st: 1.1 };   // pedrera: 6 piedras de 1,1 m talladas en la roca
 const MIRA = { x: 137, y: 50, r: 4.6, h: 1 + 6 * 1.1 };
+/* (#4 ESTUDIO-10) bajada en bucle del Mirador: cornisa natural por la cara sur del mogote pequeño hacia la torre de hormigas */
+const BAJ = { pts: [[137.5, 53.2], [140.8, 59], [140.2, 66.2], [134.2, 73.8]], w: 2.2 };
+const BAJ_L = (() => { const L = [0]; for (let i = 1; i < BAJ.pts.length; i++) L.push(L[i - 1] + Math.hypot(BAJ.pts[i][0] - BAJ.pts[i - 1][0], BAJ.pts[i][1] - BAJ.pts[i - 1][1])); return L; })();
 const inPed = (x, y) => { const s = segD(x, y, PED.ax, PED.ay, PED.bx, PED.by); return s.t >= 0 && s.t <= 1 && s.d < PED.w ? s : null; };
+function bajAt(x, y) { let best = null;
+  for (let i = 0; i < BAJ.pts.length - 1; i++) { const [ax, ay] = BAJ.pts[i], [bx, by] = BAJ.pts[i + 1], s = segD(x, y, ax, ay, bx, by);
+    const tc = Math.max(0, Math.min(1, s.t)); if (!best || s.d < best.d) best = { d: s.d, t: (BAJ_L[i] + tc * (BAJ_L[i + 1] - BAJ_L[i])) / BAJ_L[BAJ_L.length - 1] }; }
+  return best; }
+const inBaj = (x, y) => { const b = bajAt(x, y); return b && b.d < BAJ.w ? b : null; };
 const DOL = { x: 29, y: 80, rx: 14, ry: 16, d: 4 };
 /* ---- lo que explica el terreno (ver fondo-ia/ESCENARIO-1-POR-QUE.md) ---- */
 const GULLY = [46, 84, 97];                                       // cañadas en la cara sur del mogote grande: por ahí baja el agua cuando llueve
@@ -95,15 +103,22 @@ export function hM(x, y) {
   { const d = polyD(x, y, ARROYO); if (d < 1.6) h -= .45 * (1 - (d / 1.6) ** 2); }                                          // arroyo de la resurgencia
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r) h -= 1.1 * (1 - (r / SINK.r) ** 2); }                     // sumidero
   for (const T of TRAILS) { const d = polyD(x, y, T); if (d < .9) h -= .1 * (1 - d / .9); }                                // veredas pisadas
+  const hBase = h;   /* altura del valle antes de mogotes (para la bajada en bucle del Mirador) */
   /* mogotes: paredes casi verticales y cima redondeada; pedrera al pie del grande, junto a la cueva */
   for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) { let top = m.H * (.82 + .18 * Math.sqrt(Math.max(0, 1 - q * q)));
       if (m.n === 'grande' && y > m.y) for (const gx of GULLY) top *= 1 - .45 * Math.exp(-(((x - gx) / 4.5) ** 2)) * sst(m.y - 4, m.y + m.b * .9, y);   /* la cañada baja desde la cima en V */ h = lerp(h, top, sst(1.0, .975, q)); }
     /* talud: la pared se desmorona y al pie queda una rampa de piedras (más grande junto a la cueva) */
     if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b), W0 = m.n === 'grande' && x > 54 && x < 88 ? 6.5 : 4.5, H0 = m.n === 'grande' && x > 54 && x < 88 ? 2.2 : 1.4;
       if (d < W0) h += H0 * (1 - d / W0) ** 1.7 * (.7 + .3 * Math.sin(x * 2.1) * Math.sin(y * 1.7)); } }
-  for (const F of FANS) { const r = Math.hypot(x - F.x, y - F.y); if (r < F.r * 1.4) h += 1.1 * (1 - sst(0, F.r * 1.4, r)); }   // abanicos de las cañadas
-  /* pedrera del mirador: repisas que se trepan (cada una ~1,8 m) y la repisa del mirador tallada en el mogote pequeño */
+  /* (#6 ESTUDIO-10) abanicos de las cañadas: cauce seco excavado (-0,5 m) entre dos hombros de piedra (+0,8 m) — compresión al pie del paredón */
+  for (const F of FANS) { const ax = Math.abs(x - F.x), dy = Math.abs(y - (F.y + .8));
+    if (ax < 7.5 && dy < 6.2) { const ly = 1 - sst(1.4, 6.2, dy);
+      h += (-.5 * (1 - sst(0, 2.5, ax)) + .8 * Math.exp(-(((ax - 3.8) / 1.75) ** 2))) * ly; } }
+  /* pedrera del mirador: repisas que se trepan (cada una ~1,8 m), la repisa del mirador y su bajada en bucle por la cornisa sur */
   { const s = inPed(x, y); if (s) h = 1 + Math.min(PED.n - 1, Math.floor(s.t * PED.n)) * PED.st; }
+  { const b = bajAt(x, y); if (b && b.d < BAJ.w + 2.4 && !inPed(x, y)) {
+      const u = Math.max(0, Math.min(1, (b.t - .06) / .92)), ramp = lerp(MIRA.h, hBase, u);
+      h = b.d < BAJ.w ? ramp : lerp(ramp, h, sst(BAJ.w, BAJ.w + 2.4, b.d)); } }
   { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (r < MIRA.r) h = MIRA.h; }
   /* río: cauce con orillas, vado poco hondo, poza muy honda e islote de grava */
   { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 3.5) { const bed = WL - riverDepth(R.x) * Math.sqrt(Math.max(0, 1 - (R.d / w) ** 2)); 
@@ -124,7 +139,7 @@ export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
 /* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
 export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
   for (const m of MOG) if (mogQ(m, x, y) < 1.005) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
-    const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y)))) return true; }
+    const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y) || inBaj(x, y)))) return true; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
   const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true;
   if (R.x > 49 && R.x < 67 && y < riverY(R.x) && R.d < riverW(R.x) + .45) return true;   /* el borde del barranco de la poza: no se baja de un salto */
@@ -151,7 +166,7 @@ export function soilAt(x, y) {   /* x, y en metros; el orden es la prioridad (lo
   const hh = hM(x, y), R = riverD(x, y), rw = riverW(R.x);
   if (WL - hh > .05 && R.d < rw + 2) return SOILS.agua;
   if (polyD(x, y, ARROYO) < .7) return SOILS.agua;
-  if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) return SOILS.caliza;
+  if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y) || inBaj(x, y)) return SOILS.caliza;
   for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) return q > .975 ? SOILS.caliza : SOILS.musgo; if (q < 1.06) return SOILS.musgo; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + 2.2) return SOILS.barro;
   if (R.d < rw + 2.2 && R.d >= rw - .3) return (x > 96 && x < 118) || (x > 114 && y > 102) ? SOILS.arena : moist(x, y) > .72 ? SOILS.barro : SOILS.arena;
@@ -200,7 +215,7 @@ function natCol(c, x, y, hh) {
         if (m.n === 'grande') { const gd = Math.min(...GULLY.map(gx => Math.abs(x - gx))); if (gd < 5.5) c.lerp(new THREE_C().setHex(gd < 2.6 ? 0x46603a : 0x6d6f5c), (1 - gd / 5.5) * .75); } }   // la cañada: piedra mojada y musgo donde corre el agua
       else mix(0x4c7f3d, 0x5d8f45, n); } else if (q < 1.06) c.lerp(new THREE_C().setHex(0x55803f), .6); }      // caliza con rayas; cima de bosque; musgo al pie
   { const R = riverD(x, y), rw = riverW(R.x); if (R.d < rw + 2.2 && R.d >= rw - .3) mix(0xcbb994, 0xb9a882, n); if (hh < WL + .05 && R.d < rw + 1.5) mix(0x5f8578, 0x6e9284, n); }
-  if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) mix(0xd2c7ae, 0xbfb398, n);
+  if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y) || inBaj(x, y)) mix(0xd2c7ae, 0xbfb398, n);
   if (!inRect(x, y)) mix(0x6f9f4c, 0x7aa852, n);
   /* AO falso horneado (ESTUDIO-9 B.1.1): oscurece hacia verde-azulado donde la luz del cielo llega menos — pie de los mogotes,
      fondo de la dolina, fondo del surco y bajo la ceiba. Da volumen de estudio sin coste */
