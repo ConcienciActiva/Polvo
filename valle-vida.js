@@ -372,8 +372,8 @@ export function vida(THREE, g, V, G, MODS = null) {
   plant('flor', scatter(LOW ? 40 : 70, () => { const a = R(0, 6.283), r = R(7, 11); const x = 40 + Math.cos(a) * r, y = 70 + Math.sin(a) * r; return free(x, y, .4) ? [x, y, R(.9, 1.4)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 4, shadow: false, gk: .9, fq: 1.15 });
   plant('flor', scatter(LOW ? 30 : 60, () => { const x = R(10, 150), y = R(40, 100); return free(x, y, .4) && !marabu(x, y) ? [x, y, R(.8, 1.2)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
   plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
-  /* selva del fondo, al otro lado del río */
-  plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 113 + R(0, 7), R(1.2, 1.8)]), { amp: 6, H: 260, vars: 3 });
+  /* selva del fondo, al otro lado del río (ESTUDIO-19: despeja orilla sur para que el río y el vado respiren) */
+  plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 118.5 + R(0, 7.5), R(1.0, 1.45)]), { amp: 6, H: 260, vars: 3 });
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 24, H: 620, stiff: 3.2, vars: 2, see: false, gk: .85, fq: .56 });
 
   /* ---------- lianas que cuelgan de los bordes de los mogotes ---------- */
@@ -517,8 +517,8 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* selva alrededor del valle: copas apretadas fuera del marabú y por las lomas cercanas (el valle no es una baldosa) */
   { const NF = LOW ? 520 : 1500, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, LOW ? 0 : 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), NF), o = new THREE.Object3D(), cc = new THREE.Color(); let k = 0;
     for (let tries = 0; tries < NF * 8 && k < NF; tries++) { const a = R(0, 6.283), r = R(2300, 6200), X = Math.cos(a) * r * 1.25, Z = Math.sin(a) * r, [x, y] = V.Mm(X, Z);
-      if (inRect(x, y + 0) && y < 112) continue; if (riverD(x, y).d < riverW(riverD(x, y).x) + 2 && x > -30 && x < 190) continue;
-      const inPlane = Math.abs(X) < 3900 && Math.abs(Z) < 2900, gy = inPlane ? hM(x, y) * U : ringH(X, Z), sc = R(90, 190) * (r > 4500 ? 1.5 : 1);
+      if (inRect(x, y + 0) && y < 119) continue; if (riverD(x, y).d < riverW(riverD(x, y).x) + 2 && x > -30 && x < 190) continue;
+      const inPlane = Math.abs(X) < 3900 && Math.abs(Z) < 2900, gy = inPlane ? hM(x, y) * U : ringH(X, Z), sc = (y < 126 && x > -20 && x < 180 ? R(75, 125) : R(90, 190)) * (r > 4500 ? 1.5 : 1);
       o.position.set(X, gy + sc * .45, Z); o.rotation.set(0, R(0, 6), 0); o.scale.set(sc * R(.9, 1.3), sc * R(.55, .75), sc * R(.9, 1.3)); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
       im.setColorAt(k, cc.setHex(pick([0x4f8a3e, 0x5e9844, 0x467d39, 0x6aa24c]))); k++; }
     im.count = k; im.castShadow = !LOW; im.receiveShadow = true; FAR.add(im); }

@@ -203,7 +203,7 @@ function natCol(c, x, y, hh) {
   { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1) mix(0x4f8a45, 0x5f9a4c, n); }  // dolina: sombra y humedad
   if (inF && s.d < w * 3.2) { const k = 1 - sst(w * 1.2, w * 3.2, s.d); c.lerp(new THREE_C().setHex(0xa0714e), k * .5 * sst(.1, .4, t)); }   // tierra levantada
   if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) c.lerp(new THREE_C().setHex(0x5b5046), .55);              // abanico quemado
-  if (inF && s.d < w * 1.15) mix(0xb86544, 0xa35a3e, n);   /* ESTUDIO-8 D: terracota luminosa, no marrón barro */                                                        // surco: tierra roja abierta
+  { const fd = s.d + (nz2(x * .7, y * .7) - .5) * .95; if (inF && fd < w * 1.35) c.lerp(new THREE_C().setHex(0xb86544).lerp(new THREE_C().setHex(0xa35a3e), n), 1 - sst(w * .85, w * 1.35, fd)); }   /* ESTUDIO-8 D / ESTUDIO-19: borde orgánico de tierra roja sin dientes de sierra */
   if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xb05f40, 0x9a5238, n);
   if (marabu(x, y) && inRect(x, y)) { mix(0x5f6a3c, 0x6f7845, n); c.lerp(new THREE_C().setHex(0x324024), Math.min(1, maraDepth(x, y) / 5) * .8); }   // más hondo, más oscuro
   { const d = trailD(x, y); if (d < 1) c.lerp(new THREE_C().setHex(0x9a8a60), (1 - d) * .65); }                              // veredas
@@ -363,8 +363,12 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     if (VIVO) for (let k = 0; k < 5; k++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.12 * U, (.6 + .5 * Math.abs(Math.sin(k * 3 + x))) * U, 4), LM(0xd8c29a)); const a = k / 5 * 6.283; sp.position.set(Math.cos(a) * .22 * U, hh * U + .25 * U, Math.sin(a) * .22 * U); sp.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); t.add(sp); } }   /* astillas: la nave las partió */
   if (!VIVO) for (const [x, y] of [[9, 30], [12, 26], [16, 31], [10.5, 36]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.3 * U, .45 * U, 10 * U, 8).translate(0, 5 * U, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3 * U, 0), crownM); cr.position.y = 10.5 * U; t.add(cr); }
   const dir = Math.atan2(FUR.by - FUR.ay, FUR.bx - FUR.ax);
-  for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, .4 * U); l.rotation.y = -dir + (Math.random() - .5) * .3; { const [X, Z] = W(x, y), c = Math.cos(l.rotation.y), s = Math.sin(l.rotation.y); for (let t = -84; t <= 84; t += 42) solid(X + c * t, Z - s * t, 15); }
-    const root = new THREE.Mesh(new THREE.CircleGeometry(1.1 * U, 10), LM(0xb59486)); root.position.set(-3.3 * U, .2 * U, 0); root.rotation.y = Math.PI / 2; l.add(root); }
+  for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) {
+    const ry = -dir + (Math.random() - .5) * .3, c = Math.cos(ry), s = Math.sin(ry), h1 = hM(x - c * 3.2, y + s * 3.2), h2 = hM(x + c * 3.2, y - s * 3.2);
+    const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, ((h1 + h2) / 2 - hM(x, y) + .24) * U);
+    l.rotation.order = 'YXZ'; l.rotation.set(0, ry, Math.atan2(h2 - h1, 6.4));
+    { const [X, Z] = W(x, y); for (let t = -84; t <= 84; t += 42) solid(X + c * t, Z - s * t, 15); }
+    const root = new THREE.Mesh(new THREE.CylinderGeometry(.42 * U, .88 * U, .75 * U, 7).rotateZ(-Math.PI / 2), LM(0x7c6552)); root.position.set(-3.2 * U, 0, 0); l.add(root); }
   if (!VIVO) {
   /* palmas reales (columna y penacho), palmas de sierra en los mogotes, yagrumas en la dolina, bambú en la orilla */
   const palm = (x, y, H, r, crown) => { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(r * .8 * U, r * U, H * U, 8).translate(0, H * U / 2, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.ConeGeometry(crown * U, crown * .7 * U, 7), crownM); cr.position.y = H * U; cr.rotation.x = Math.PI; t.add(cr); return t; };
@@ -408,9 +412,9 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   for (let x = 38; x < 58; x += 1) { const y = wallY(x); const b = new THREE.Mesh(new THREE.BoxGeometry(1.05 * U, .45 * U, .2 * U), LM(0x9a5a52)); const [X, Z] = W(x, y + .1); b.position.set(X, (hM(x, y + 2) + 4.5 + .6 * Math.sin(x * .5)) * U, Z); G.add(b); }
   /* cascadita del manantial (pared norte de la dolina) */
   { const sk = new THREE.Mesh(new THREE.CircleGeometry(.9 * U, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x141a16 })); const [sx, sz] = W(SINK.x, SINK.y + .4); sk.position.set(sx, (hM(SINK.x, SINK.y + .4) + .08) * U, sz); G.add(sk); }   /* boca del sumidero */
-  { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * U, 3.2 * U), new THREE.MeshLambertMaterial({ color: 0x9fe3f0, transparent: true, opacity: .75, side: THREE.DoubleSide })); const [X, Z] = W(27, 66.2); f.position.set(X, (hM(27, 67) + 1.6) * U, Z); G.add(f); }
-  /* bandera del mirador */
-  add(new THREE.Mesh(new THREE.ConeGeometry(.5 * U, 1.2 * U, 4).translate(0, 2 * U, 0), LM(0xf2c14e)), MIRA.x + 1.5, MIRA.y + 1.5);
+  if (!VIVO) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * U, 3.2 * U), new THREE.MeshLambertMaterial({ color: 0x9fe3f0, transparent: true, opacity: .75, side: THREE.DoubleSide })); const [X, Z] = W(27, 66.2); f.position.set(X, (hM(27, 67) + 1.6) * U, Z); G.add(f); }
+  /* bandera del mirador (solo maqueta gris) */
+  if (!VIVO) add(new THREE.Mesh(new THREE.ConeGeometry(.5 * U, 1.2 * U, 4).translate(0, 2 * U, 0), LM(0xf2c14e)), MIRA.x + 1.5, MIRA.y + 1.5);
   /* fondo: mogotes lejanos azulados y la selva al otro lado del río */
   { const far = new THREE.MeshLambertMaterial({ color: VIVO ? 0x8fae9c : 0xa8b8c8, flatShading: true });
     for (let i = 0; i < (VIVO ? 0 : 26); i++)   /* en vivo el fondo lo pinta valle-vida (capas con niebla y cielo) */ { const a = i / 26 * Math.PI * 2 + Math.sin(i * 5) * .1, R = 4600 + 1400 * Math.abs(Math.sin(i * 3.7)), Hh = 1400 + 1900 * Math.abs(Math.sin(i * 2.3)), rr = 500 + 500 * Math.abs(Math.cos(i * 1.7));
