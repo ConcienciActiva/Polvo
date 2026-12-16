@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v179 | 1129e31 | v179: copas como masa pintada, lianas en cruz, tono por ejemplar |
+| v178 | 50bddd3 | Árboles (ESTUDIO-9 B.4.2/3/5): copas de ceiba y bosque como una sola masa pintada (normales hacia fuera), lianas en cruz visibles desde cualquier ángulo, tono ±6 % por ejemplar en bosque, marañón, guano, candelabro, odre, yagruma y palma |
+| v178 | 212e8c5 | Registro de versiones |
 | v178 | a4dfe4d | v178: relieve tanda 3 de Antigravity (bajada en bucle del mirador, cauces con hombros en las cañadas) |
 | v177 | bfd4524 | Merge branch 'antigravity' into prueba-ag |
 | v176 | a17da58 | Relieve tanda 3 (ESTUDIO-10 #4 y #6): bajada en bucle del Mirador y cauce con hombros en cañadas |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v135 | 2295d2d | v135: manos sin bultitos, correas que acompañan a la mochila, zapatillas con contorno limpio |
 | v134 | dca5afe | Registro de versiones |
 | v134 | 0b608f8 | v134: correas con curva suave y suela unida a puntera y talón, contorno de la suela sin meterse en el suelo |
-| v133 | 8dfb2fc | Registro de versiones |
-| v133 | 774fe18 | v133: hoja de controles del laboratorio con pestañas PC, táctil y botones |
-| v132 | fc60cf1 | Registro de versiones |
