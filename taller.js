@@ -202,8 +202,9 @@ RING.renderOrder = 50; RING.visible = false; g.scene.add(RING); KEEP.add(RING);
 
 /* ---------- animación del modelo ---------- */
 const ANIM = { mode: 'idle' };
-function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; if (k === 'idle') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
-function animTick() { if (ANIM.mode === 'idle') { P.tx = P.x; P.ty = P.y; P.path = null; return; }
+/* 🧍 Quieto se queda de pie (antes, a los 26 s se sentaba solo); 🪑 Sentarse es su propio botón (nota de Jancel) */
+function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; if (k === 'sit') P.sit = 1; else if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } if (k === 'idle' || k === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
+function animTick() { if (ANIM.mode === 'idle' || ANIM.mode === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; if (ANIM.mode === 'sit') P.sit = 1; else { P.idle = Math.min(P.idle || 0, 20); if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } } return; }
   const a = Math.atan2(P.y, P.x), R = 80, ah = ANIM.mode === 'run' ? 1.7 : .85; P.path = null; P.tx = Math.cos(a + ah) * R; P.ty = Math.sin(a + ah) * R; }
 
 /* ---------- interfaz ---------- */
@@ -340,11 +341,11 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
 function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<button data-b="${a}" class="${on ? 'on' : ''}">${t}</button>`;
   if (GAL.k) { B.innerHTML = b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯');
     B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b; if (a.startsWith('v:')) view(a.slice(2)); else frameSel(); }); return; }
-  B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
+  B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('sit', '🪑<i class="tx"> Sentarse</i>', m === 'sit') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
    '<span class="sep"></span>' + b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯') +
    '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
   B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b;
-    if (a === 'pause') LAB.paused = !LAB.paused; else if (['idle', 'walk', 'run', 'sneak'].includes(a)) setAnim(a); else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
+    if (a === 'pause') LAB.paused = !LAB.paused; else if (['idle', 'walk', 'run', 'sneak', 'sit'].includes(a)) setAnim(a); else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
     else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'follow') OR.follow = !OR.follow;
     syncBottom(); }); }
 function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
