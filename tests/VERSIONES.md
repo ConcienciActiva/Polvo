@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v166 | d8d1e3c | v166: raíces en palmas, yagrumas, ceibones y bosque |
+| v165 | f335375 | Raíces (pasada 2 de plantas): mazo de raíces en la palma real, raíces zancudas y anillos en la yagruma, raíces en el ceibón y los árboles del bosque |
+| v165 | 26e2bd7 | Registro de versiones |
 | v165 | 825db0b | v165: charca y arroyos con el agua del río |
 | v164 | 55b00ca | Agua (ESTUDIO-7 C.1): la charca de la dolina y los dos arroyos usan el agua del río (hondura en bandas, espuma en la orilla, corriente) |
 | v164 | a7d1144 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v109 | 85a47b8 | Pantalla de título con intro y barra de carga, y menú principal: Continuar, Nueva partida, Laboratorio y Ajustes (sonido y música) |
 | v108 | 2ab0372 | Laboratorio (?lab o desde el menú): mapa de pruebas con rampas 10/20/30°, escalones y baches |
 | v107 | 10748d1 | Ciervos: la pata cierra sobre su objetivo al final del vuelo (aterriza en su sitio), anticipación reiniciada en cada despegue, hombro con tope más blando, recogida de la mano más amplia al empezar, hocico pegado a la hierba al pastar |
-| v106 | 1e0291c | Ciervos que viven en el mundo: tres manadas fijas con territorio propio (querencia de descanso y comederos unidos por trochas que rodean los obstáculos y cruzan la senda) |
-| v105 | cb85474 | Ciervos: articulaciones con masa e inercia en el vuelo (muelle implícito con anticipación de velocidad: sin latigazos ni temblores), apoyo sin pulso al aterrizar, topes blandos del hombro, mano menos lanzada al galope, crías con recogida más amplia y huida limitada, hocico con más margen |
-| v104 | 9c89957 | Ciervos: mano al galope con más recorrido de hombro y carpo plegado, curva de recogida suave al despegar y al aterrizar, cuartilla sin rebote al apoyar, crías con zancada proporcionada a su tamaño, hocico con más margen sobre la hierba |
