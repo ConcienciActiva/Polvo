@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v210 | 28940ef | v210: interfaz acogedora: reloj arriba y plegable, botones grandes para el dedo, mismo estilo que el menú (Antigravity) |
+| v209 | fbdd6e3 | Estilo cozy unificado en HUD del valle y 2 ajustes del menú (ESTUDIO-22 Commit 2) |
+| v209 | ef9f02f | HUD dentro de #game, reloj plegable 4 s, toque >=44 px y 🎮 corto (ESTUDIO-22 Commit 1) |
+| v209 | 402ca06 | Registro de versiones |
 | v209 | d7c61a3 | v209: plantas pulidas: odre y bambú sin agujeros, bromelias naturales, más variedad de tono, flores y guano (Antigravity) |
 | v208 | 2022803 | Pulido de plantas y árboles: odre/bambú sin cortes, bromelias, TONO y flores (ESTUDIO-21) |
 | v208 | 8fc0af3 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v168 | 42ba203 | Hitos cozy (ESTUDIO-8 B): anillo de flores en la ceiba y florecitas por el prado, torre de hormigas en tres chimeneas de terracota con honguitos que brillan de noche, nubes cozy que derivan y se tiñen con el sol |
 | v168 | be43b7b | Registro de versiones |
 | v168 | 5dab954 | v168: cada planta con su viento, humo cozy de la nave |
-| v167 | eef62d0 | Cada planta con su viento (ESTUDIO-8 tabla A): palma lenta y pesada, ceiba casi quieta, bambú muy expresivo, temblor corto en hojas duras |
-| v167 | c19fd04 | Registro de versiones |
-| v167 | 9ffd237 | v167: viento cozy (hojitas en vez de confeti, ola de luz en la hierba, ráfagas con respiración) |
-| v166 | 42d81a3 | Viento cozy (ESTUDIO-8 A.1–A.4): sin confeti blanco — 40 hojitas de colores que caen meciéndose en vez de 140 papelitos, hojas arrastradas por la ráfaga en vez de tubos blancos, ola de luz en la hierba, ráfagas con respiración por el eje del valle |
