@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v217 | 33328b7 | v217: Taller: mochila roja con dial (modelo de Conciencia, sin correas viejas, ganchos al hombro) y Zapatos aislables con malla y contornos |
+| v216 | 285a461 | Registro de versiones |
 | v216 | 72a6092 | v216: Taller: botón 🔄 Actualizar con pantalla de carga (guarda, trae lo último y recarga sin salir) |
 | v215 | b77da79 | Registro de versiones |
 | v215 | 2c0dc33 | v215: Taller: 🧍 Quieto se queda de pie y 🪑 Sentarse es un botón aparte (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v173 | ff1d97c | v173: relieve tanda 1 (llegada con cresta, marabú en ladera, vado en playa, barranco de la poza) |
 | v172 | bf9fd1a | Relieve tanda 1 (ESTUDIO-10 #1 #5 #8): llegada en hondonada con cresta que se corona y abre el valle |
 | v172 | ab365a9 | Registro de versiones |
-| v172 | eac5e42 | v172: agua pulida (cáusticas, luz por hora, espuma crema) |
-| v171 | 938ede2 | Agua pulida (ESTUDIO-9 B.2): cáusticas de día en lo somero, toque dorado al atardecer, azul hondo con brillo de luna de noche, espuma crema |
