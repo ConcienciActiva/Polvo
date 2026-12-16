@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v163 | 416386d | v163: tres alturas de cámara (lejana, normal, cercana), palmas enteras delante, sin silueta detrás de rocas y lomas |
+| v162 | 3154456 | Vistas: tres alturas con − y + (lejana, normal, cercana para investigar) |
+| v162 | 901f863 | Registro de versiones |
 | v162 | 8489c61 | v162: vistas observar y primera persona (👁), yagruma verde plateada, sin halo blanco en las hojas |
 | v161 | 3850f10 | Bordes blancos de las hojas (ESTUDIO-7 A.0 #1 y #3): el hueco de la copa ya no se aclara en halo (se funde en sombra) y la banda de luz de la vegetación no llega a blanco puro |
 | v161 | a294ba2 | Vistas del valle (valle-vista.js, botón 👁 o tecla V): observar (cámara baja que gira despacio, solo hasta donde dejan los árboles) y primera persona desde los ojos del alien |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v100 | dbc4f5e | Ciervos: paso lateral real, codo siempre detrás del hombro y recogida que termina antes de apoyar (sin latigazo), marchas según velocidad relativa al tamaño (las crías ya no trotan sin parar) con margen, manada más unida al huir, pecho que cede con cada apoyo, columna que ondula al paso, cabeza que anticipa el giro, alerta con cabeceo de engaño y pisotón |
 | v99 | 0fea1c7 | Ciervos: escápula que rota y se desliza, proporciones de la mano según estudio, frecuencia real por marcha (1,05/2/2,45 Hz), menudillo que cede al apoyar, progreso de apoyo por pata (sin chasquidos), como mucho dos patas en el aire al paso, empujes de obstáculos y separación graduales (sin saltos), hocico al suelo al pastar, orejas con muelle, más inclinación en curvas |
 | v98 | 5a7a73a | Ciervos: esqueleto nuevo (columna en dos piezas, patas de tres huesos con cuartilla y pezuña, masas musculares), pezuñas clavadas al suelo sin patinar con pasos de recolocación, cinemática inversa de tres huesos, músculos con muelles de inercia, cabeza estabilizada, columna que se flexiona al galope y se curva al girar, respiración que se acelera tras correr |
-| v97 | 44bf2df | Losas de edificios caídos sólidas (el repaso de colisión ya no deja huecos), ninguna pieza tapa los puntos de mirar, ciervos que no dan media vuelta dentro de la fila, animación con paso de tiempo limitado |
-| v96 | ded6131 | Postes y farolas sólidos donde salen del suelo, cabeza de los ciervos sólida y fila más larga, taludes cubiertos del todo, repaso de colisión de todo lo sólido, piezas colocadas cerca de su sitio, galope sin tirones, alerta más larga, música con reintentos limitados |
-| v95 | 0390800 | Taludes sólidos, ciervos que no se atraviesan (cuerpo de tres círculos), pasto real, casa y postes más sepultados, sin cables ni chimenea, huellas en vez de rodadas, colisiones de cuernas y huesos |
