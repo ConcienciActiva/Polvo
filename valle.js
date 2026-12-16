@@ -78,6 +78,17 @@ export function hM(x, y) {
       if (s.d > w * 1.5 && s.d < w * 3.2) h += .6 * Math.sin(Math.PI * (s.d - w * 1.5) / (1.7 * w)) * sst(.15, .5, t); } }
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), cx = FUR.bx + dx / L * 9, cy = FUR.by + dy / L * 9; h += 2.2 * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * 3.2 ** 2)); }
   { const r = Math.hypot(x - 112, y - 74); if (r < 3) h -= 1.5 * (1 - (r / 3) ** 2); h += .5 * Math.exp(-((r - 3.3) ** 2) / .6); }   // cráter pequeño
+  /* (ESTUDIO-10 #2) dos lomas medianas que rompen la vista (regla del triángulo): hay que subirlas o rodearlas para ver qué esconden.
+     La del norte, entre el surco y el mogote, tapa a medias la boca de la cueva; la del este tapa la base de la torre de hormigas
+     y deja asomar solo las chimeneas. Suaves (<15°), se caminan enteras */
+  { const g = (cx, cy, rx, ry, A) => A * Math.exp(-2 * (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) / 1.21);
+    h += g(66, 40, 10, 6, 2.4) + g(108, 86, 9, 6, 2.1); }
+  /* (#3) la ceiba sobre un zócalo ancho y llano arriba (un nido con vista a tres lados) y una lengua al borde de la dolina:
+     el balcón natural para asomarse a la cascadita antes de bajar por la rampa */
+  { const r = Math.hypot(x - 40, y - 70); h += 1.5 * (1 - sst(6, 11, r));
+    const q = Math.hypot((x - 35.5) / 4.5, (y - 73.5) / 3.2); h += 1.2 * (1 - sst(.6, 1.2, q)); }
+  /* (#7) terraza de vega: antes del río el suelo baja un escalón suave; arriba la pradera seca, abajo la vega húmeda del río */
+  if (x > 46) h -= .75 * sst(87, 92, y) * sst(46, 52, x);
   /* dolina: cuenco hundido, pared empinada al oeste y rampa suave al este */
   { const dx = (x - DOL.x) / DOL.rx, dy = (y - DOL.y) / DOL.ry, q = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), rim = .1 + .5 * Math.max(0, Math.cos(ang - .35)) ** 2;
     if (q < 1.05) h -= DOL.d * (1 - sst(1 - rim, 1.0, q)); }
@@ -236,7 +247,8 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   gm.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  {float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*smoothstep(10.,75.,vGw.y);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
+  {float kpz=step(-930.,vGw.x)*step(vGw.x,-390.)*step(1290.,vGw.z)*step(vGw.z,1480.);   /* el barranco de la poza también es caliza */
+   float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*max(smoothstep(10.,75.,vGw.y),kpz);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
    if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
      float band=.5+.5*sin(vGw.y*.05+sin(vGw.x*.02)*2.);
      vec3 cal=mix(vec3(.886,.843,.753),vec3(.80,.76,.68),band*.5);
