@@ -39,6 +39,8 @@ function segD(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L2 = d
 function riverD(x, y) { let best = 1e9, bx = 0; for (let i = 0; i < RIVER.length - 1; i++) { const [ax, ay] = RIVER[i], [cx, cy] = RIVER[i + 1], s = segD(x, y, ax, ay, cx, cy);
   if (s.d < best) { best = s.d; bx = lerp(ax, cx, Math.max(0, Math.min(1, s.t))); } } return { d: best, x: bx }; }
 const riverW = x => 4.5 + 3.2 * Math.exp(-(((x - 116) / 9) ** 2));
+/* altura (y del mapa) de la línea central del río en x: para saber de qué orilla es un punto */
+const riverY = x => { for (let i = 0; i < RIVER.length - 1; i++) { const [ax, ay] = RIVER[i], [bx, by] = RIVER[i + 1]; if (x >= ax && x <= bx) return lerp(ay, by, (x - ax) / (bx - ax)); } return 103; };
 const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(113, 118, x))); d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
 function mogQ(m, x, y) { const dx = (x - m.x) / m.a, dy = (y - m.y) / m.b, ang = Math.atan2(dy, dx);
   let q = Math.pow(Math.abs(dx) ** m.p + Math.abs(dy) ** m.p, 1 / m.p) * (1 + .035 * Math.sin(ang * 7 + m.s) + .025 * Math.sin(ang * 13 + 1 + m.s));
@@ -54,13 +56,22 @@ const inRect = (x, y) => x > 0 && x < 160 && y > 0 && y < 112;
 const marabu = (x, y) => { if (!inRect(x, y)) return 1; const w = 8 + 1.2 * Math.sin(y * .7) + .8 * Math.sin(y * 1.9);
   if (x < w) return 1; if (x > 160 - w + 1 && y < 98) return 1; if (y < 6 + Math.sin(x * .9) && (x < 22 || x > 116)) return 1; if (x > 116 && x < 133 && y < 15) return 1; return 0; };
 /* cuánto se adentra un punto en el marabú (m, 0 fuera, hasta 6): el borde se espesa y oscurece hacia fuera (ESTUDIO-6 §3.1) */
+/* lo mismo pero continuo (m, negativo fuera): para que la ladera del borde suba lisa, sin escalones */
+const maraD = (x, y) => { const w = 8 + 1.2 * Math.sin(y * .7) + .8 * Math.sin(y * 1.9); let d = Math.max(w - x, -y, x - 160, y - 112);
+  if (y < 98) d = Math.max(d, x - (161 - w)); else d = Math.max(d, Math.min(x - (161 - w), 98 - y));
+  if (x < 22 || x > 116) d = Math.max(d, Math.min(6 + Math.sin(x * .9) - y, x < 22 ? 22 - x : x - 116));
+  d = Math.max(d, Math.min(15 - y, x - 116, 133 - x)); return d; };
 const maraDepth = (x, y) => { if (!marabu(x, y)) return 0; for (let r = 1; r <= 6; r++) for (let a = 0; a < 8; a++) if (!marabu(x + Math.cos(a * .785) * r, y + Math.sin(a * .785) * r)) return r - .5; return 6; };
 
 /* altura del suelo, en metros, sin el agua */
 export function hM(x, y) {
   let h = 2 * (1 - x / 160) + .35 * Math.sin(x * .21) * Math.cos(y * .17) + .2 * Math.sin(x * .5 + y * .3);
-  h += 2.6 * Math.exp(-((x - 20) ** 2 + (y - 45) ** 2) / (2 * 11 ** 2));                       // loma del inicio
-  if (marabu(x, y)) h += .5;
+  /* llegada (ESTUDIO-10 #1): naces en una hondonada suave y delante, al este, un hombro alargado tapa el valle; al coronarlo
+     (5–6 pasos) se abre de golpe: el surco rojo, la nave humeando, la ceiba y el mogote grande */
+  h += 1.6 * Math.exp(-((x - 18) ** 2 + (y - 45) ** 2) / (2 * 9 ** 2));
+  h += 2.4 * Math.exp(-(((x - 25.5) / 2.6) ** 2 + ((y - 47) / 5) ** 2) / 2);
+  /* el valle en cuenco (#8): el marabú sube en ladera suave hacia la selva, sin bordillo; ya empieza a subir 2 m antes del borde */
+  { const md = maraD(x, y); if (md > -2) h += 2.4 * sst(-2, 6, md); }
   /* surco: se hunde poco a poco; a los lados, alas de tierra levantada; delante de la nave, el montón que empujó */
   { const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), t = Math.max(0, Math.min(1, s.t)), w = 2 + 2.2 * t, dep = 1.5 * sst(0, .6, t) + .25;
     if (s.t > -.05 && s.t < 1.05) { h -= dep * (1 - sst(0, w * 1.9, s.d));                  /* bordes suaves (~23°): se entra y se sale andando */
@@ -84,7 +95,14 @@ export function hM(x, y) {
   { const s = inPed(x, y); if (s) h = 1 + Math.min(PED.n - 1, Math.floor(s.t * PED.n)) * PED.st; }
   { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (r < MIRA.r) h = MIRA.h; }
   /* río: cauce con orillas, vado poco hondo, poza muy honda e islote de grava */
-  { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 3.5) { const bed = WL - riverDepth(R.x) * Math.sqrt(Math.max(0, 1 - (R.d / w) ** 2)); h = lerp(Math.min(h, WL + .4), h, sst(w - .4, w + 3.5, R.d)); if (R.d < w) h = Math.min(h, bed); } }
+  { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 3.5) { const bed = WL - riverDepth(R.x) * Math.sqrt(Math.max(0, 1 - (R.d / w) ** 2)); 
+      /* (#5) el terreno explica el río: en el vado la orilla baja en playa tendida y somera (invita a cruzar al islote);
+         en la poza honda, la orilla norte es un barranco de caliza de ~2 m sobre el agua: frena y regala un balcón para mirar los peces */
+      const kv = sst(97, 101, R.x) * (1 - sst(114, 118, R.x)), north = y < riverY(R.x), kp = north ? sst(46, 50, R.x) * (1 - sst(66, 70, R.x)) : 0;
+      let hb = lerp(Math.min(h, WL + .4), h, sst(w - .4, w + 3.5, R.d));
+      if (kv > 0) hb = lerp(hb, lerp(Math.min(h, WL + .15), h, sst(w - .6, w + 7, R.d) ** 1.4), kv);
+      if (kp > 0 && R.d >= w - .2) { const top = Math.max(h, WL + 2.3), hc = R.d < w + .7 ? lerp(WL + .1, top, sst(w - .2, w + .7, R.d)) : lerp(top, h, sst(w + 5, w + 9, R.d)); hb = lerp(hb, hc, kp); }
+      h = hb; if (R.d < w) h = Math.min(h, bed); } }
   { const q = Math.hypot((x - ISLET.x) / ISLET.rx, (y - ISLET.y) / ISLET.ry); if (q < 1) h = Math.max(h, WL + .25 * (1 - q * q) + .05); }
   if (y > 110) h += sst(110, 118, y) * 1.2;                                                     // otra orilla (selva de fondo)
   return h;
@@ -97,7 +115,9 @@ export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
   for (const m of MOG) if (mogQ(m, x, y) < 1.005) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
     const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y)))) return true; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
-  const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true; return false; }
+  const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true;
+  if (R.x > 49 && R.x < 67 && y < riverY(R.x) && R.d < riverW(R.x) + .45) return true;   /* el borde del barranco de la poza: no se baja de un salto */
+  return false; }
 export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
 export const tall = (X, Z) => { const [x, y] = Mm(X, Z); let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
 
