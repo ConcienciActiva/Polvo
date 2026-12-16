@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v186 | 4618043 | v186: miradores: la ceiba y la cima del mogote ya no tapan al alien |
+| v185 | eaff78c | Vistas: en los balcones Observar esquiva troncos gruesos pegados (ceiba) y mira más alto |
+| v185 | fd3a031 | Despejar cono del balcón de la ceiba y eje del Mirador sin objetos nuevos |
+| v185 | 900c636 | Registro de versiones |
 | v185 | fc16fbb | v185: Observar: arrastra para girar |
 | v184 | df60172 | Observar: tras arrastrar, la altura elegida se respeta mientras dura la pausa |
 | v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v147 | 940b61f | Página para que amigos pidan cosas a los agentes (Xiomara acepta o deniega cada petición) |
 | v147 | b58deda | Plano cinematográfico bajo 3D con cúpula de atardecer, sol rasante y encuadre despejado |
 | v147 | f50dcd0 | Hitos 2 y 3: logotipo artesanal, polvo de estrellas, mundo 3D reactivo y transición continua |
-| v147 | 74b75bc | Hito 1 menú 3D: atardecer vivo a pantalla completa, cámara orbital y fallback SVG |
-| v147 | 7ba9ed6 | Rediseño de pantalla de carga y menú principal cel-shaded animado |
-| v147 | 36986e1 | Registro de versiones |
-| v147 | 145f7c0 | v147: el alien de Blender sale del juego y pasa al Laboratorio (pestaña Blender: verlo, probar cada animación y elegir cuáles se cogen) |
