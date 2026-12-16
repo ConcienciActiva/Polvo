@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v185 | fc16fbb | v185: Observar: arrastra para girar |
+| v184 | df60172 | Observar: tras arrastrar, la altura elegida se respeta mientras dura la pausa |
+| v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
+| v184 | be54889 | Registro de versiones |
 | v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
 | v183 | 3c79fc5 | Cámara (ESTUDIO-12 de Antigravity): las hojas entre el alien y la cámara se abren también a su altura |
 | v183 | c3b34c2 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v147 | 7ba9ed6 | Rediseño de pantalla de carga y menú principal cel-shaded animado |
 | v147 | 36986e1 | Registro de versiones |
 | v147 | 145f7c0 | v147: el alien de Blender sale del juego y pasa al Laboratorio (pestaña Blender: verlo, probar cada animación y elegir cuáles se cogen) |
-| v146 | 307889c | Registro de versiones |
-| v146 | 3410812 | v146: alien hecho en Blender como opción (Ajustes o ?blender), con sus animaciones y la de abrir la mochila |
-| v145 | ddbc22c | Registro de versiones |
-| v145 | 99762d9 | v145: referencias detrás del modelo y notas para Claude |
