@@ -2556,7 +2556,7 @@ function sTone(t0,dur,f0,f1,type,gain,bus,att,pan){const c=SND.ctx,o=c.createOsc
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);let n=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);n=p;}
   o.connect(g);n.connect(bus||SND.sfx);o.start(t0);o.stop(t0+dur+.05);return o;}
 /* pasos según el suelo */
-function sStep(run,kind){if(!sOK())return;SND.lr=!SND.lr;const t0=SND.ctx.currentTime,v=(run?1:.65)*(SND.lr?1.08:.9)*(!run&&P.speed<22?.72:1);   /* pie izquierdo y derecho suenan un pelín distinto: no cansa el oído (ESTUDIO-11 §2.3) */
+function sStep(run,kind){if(!sOK())return;SND.lr=!SND.lr;const t0=SND.ctx.currentTime,v=(run?1:.65)*(SND.lr?1.08:.9)*(!run&&P.speed<22?.72:1)*(SND.kS||1);   /* pie izquierdo y derecho suenan un pelín distinto (ESTUDIO-11 §2.3) y volumen según zoom/vista (ESTUDIO-16 §4.2) */
   if(kind==='stone'){sNoise(t0,.05,'bandpass',R(1700,2300),3,.09*v);sTone(t0,.05,R(240,300),180,'triangle',.05*v);}
   else if(kind==='dirt'){sNoise(t0,.09,'lowpass',R(700,1000),1,.1*v);sNoise(t0+.025,.06,'bandpass',R(350,500),1.5,.06*v);}
   else if(kind==='water'){sNoise(t0,.16,'bandpass',R(900,1300),1.2,.11*v);sNoise(t0+.04,.12,'lowpass',R(400,600),1,.07*v);sTone(t0+.02,.08,R(520,700),R(900,1200),'sine',.03*v);}   /* chapoteo */
@@ -2609,11 +2609,16 @@ function musStep(){const c=SND.ctx;if(!c||c.state!=='running')return;const now=c
 function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='running')SND.ctx.suspend();return;}else if(SND.ctx.state==='suspended'&&SND.unlocked)SND.ctx.resume();
   if(SND.ctx.state!=='running')return;const now=SND.ctx.currentTime;
   trkStep(now);/* sin música generada: solo ambiente y la canción */
+  /* (ESTUDIO-16 §4.2) mezcla según zoom (cam.z) y vista (normal · observar · 1ª persona), suavizada sin GC ni sonidos nuevos */
+  if(!SND.vb)SND.vb=document.getElementById('vistab');
+  const vp=!!window.__vistaCam,vo=!vp&&!!(SND.vb&&SND.vb.classList.contains('on')),z=cam.z||.75,zc=z<.75?Math.max(0,(z-.45)/.3):Math.min(1,(z-.75)/.6),kl=Math.min(1,(dt||.016)*3);
+  const tS=vp?1.1:vo?1:z<.75?.65+.35*zc:1+.15*zc,tW=vp?1:vo?1.15:z<.75?1.2-.2*zc:1-.15*zc,tA=vp?1.3:vo?1.25:z<.75?.75+.25*zc:1+.25*zc;
+  SND.kS=(SND.kS??1)+(tS-(SND.kS??1))*kl;SND.kW=(SND.kW??1)+(tW-(SND.kW??1))*kl;SND.kA=(SND.kA??1)+(tA-(SND.kA??1))*kl;
   /* viento y hojas con las ráfagas */
-  const gs=GRASS.u&&GRASS.u.uGA?GRASS.u.uGA.value:0;SND.wg.gain.setTargetAtTime(.025+gs*.09,now,.25);SND.wf.frequency.setTargetAtTime(380+gs*500,now,.3);SND.lg.gain.setTargetAtTime(gs*.035,now,.3);
+  const gs=GRASS.u&&GRASS.u.uGA?GRASS.u.uGA.value:0;SND.wg.gain.setTargetAtTime((.025+gs*.09)*SND.kW,now,.25);SND.wf.frequency.setTargetAtTime(380+gs*500,now,.3);SND.lg.gain.setTargetAtTime(gs*.035*SND.kW,now,.3);
   /* pájaros de vez en cuando */
   const AMB=window.__ambiente?window.__ambiente(P.x,P.y):null,ng=AMB?AMB.noche:0;
-  if(AMB){SND.wag.gain.setTargetAtTime(.05*AMB.agua,now,.4);SND.waf.frequency.setTargetAtTime(800+300*Math.sin(now*.7),now,.5);
+  if(AMB){SND.wag.gain.setTargetAtTime(.05*AMB.agua*SND.kA,now,.4);SND.waf.frequency.setTargetAtTime(800+300*Math.sin(now*.7),now,.5);
     /* grillos de noche: ternas de chirridos agudos, cada uno a su ritmo */
     if(ng>.4){SND.nextCri-=dt;if(SND.nextCri<=0){SND.nextCri=R(.35,1.1)/ng;const f=R(3900,4700),v=.012*ng*R(.5,1),t0=now+R(0,.05);for(let k=0;k<3;k++)sTone(t0+k*.055,.035,f,f*.98,'sine',v);}}}
   SND.nextBird-=dt;if(SND.nextBird<=0){SND.nextBird=R(5,14);if(ng<.6)SFX.bird();}   /* los pájaros, de día */
