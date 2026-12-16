@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v156 | d032878 | v156: el valle guarda la partida |
+| v155 | 0dedc36 | El valle guarda la partida (valle-partida.js): sitio, mirada, cámara y hora cada 10 s y al salir |
+| v155 | 0ffa807 | Registro de versiones |
 | v155 | 8eca662 | v155: el valle es el juego (▶ Jugar), sin el mundo viejo |
 | v154 | a752388 | Borrado el mundo viejo: ciudad, carretera, coche, casa, farolas, nave vieja, piedras, objetos, cuervo y mariposas viejas (−340 líneas) |
 | v154 | d59feb3 | Arranque sin el mundo viejo: no se construyen suelo, ciudad, piedras ni objetos |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v75 | 7c49c69 | Contorno más fino al alejar la cámara (mínimo en pantalla reducido a la mitad) |
 | v74 | 2bc1824 | Personaje fiel a los dibujos de referencia: colores claros y planos (verde, rojo coral, naranja), contorno casi negro que ya no se pierde con la niebla y con grosor mínimo en pantalla |
 | v73 | 80f0a52 | Cámara: giro continuo manteniendo Q/E o manteniendo el dedo y arrastrando a un lado |
-| v72 | 256e99a | Mochila: balanceo hacia atrás al arrancar (antes iba hacia el cuerpo), impulso proporcional a la velocidad, vaivén con cada paso |
-| v71 | b099ff7 | Animación más viva: mochila con inercia (arranca, frena, gira, pasos), la cabeza acompaña cada paso |
-| v70 | c1c5021 | Gestos sin parpadeos: el empuje anti-choque se suaviza en el tiempo |
