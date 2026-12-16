@@ -87,6 +87,7 @@ export function bichos(C) {
       else if (b.st === 'flee') { b.s = 0; const sp = 60 * b.sp; b.x += b.tx * sp * dt; b.z += b.tz * sp * dt; b.y = lerp(b.y, b.ty, Math.min(1, dt * 2)) + Math.sin(uTime.value * 9) * .8;
         b.yaw += dt * 4; b.roll = .4;
         if (b.tm < 0) { const a = Math.atan2(b.z - pl.z, b.x - pl.x), f = flower(K2, b.x + Math.cos(a) * 250, b.z + Math.sin(a) * 250, 0, 160); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; b.st = 'fly'; } else { b.tm = .5; } } }
+      if (CH && (b.st === 'flee' || (b.st === 'fly' && !CH.hit(b.tx, b.tz, 4)))) [b.x, b.z] = CH.out(b.x, b.z, 4);   /* rodea troncos, rocas y la nave */
       if (!free(b.x, b.z) && b.st !== 'flee' && b.st !== 'ant' && b.st !== 'toAnt') { b.st = 'off'; }
       put(K2, b); }
     flush(K2); }
@@ -117,6 +118,7 @@ export function bichos(C) {
         b.x = lerp(b.x, nx, Math.min(1, dt * 1.5)); b.z = lerp(b.z, nz, Math.min(1, dt * 1.5)); b.y = lerp(b.y, pl.y + b.ry + Math.sin(a * 2) * 8, Math.min(1, dt * 1.5)); faceTo(b, -Math.sin(a), Math.cos(a));
         if (pl.v > 5) { b.st = 'drift'; b.hx = b.x; b.hz = b.z; } }
       if (on < .02) b.st = 'off';
+      if (CH && b.st !== 'orbit') [b.x, b.z] = CH.out(b.x, b.z, 3);   /* flotan alrededor de los troncos, no a través */
       put(COC, b); const gl = (1 - b.s) * b.vis * NIGHT.value; cgPos[b.i * 3] = b.x; cgPos[b.i * 3 + 1] = b.y + 1; cgPos[b.i * 3 + 2] = b.z; cgCol[b.i * 3] = .72 * gl; cgCol[b.i * 3 + 1] = gl; cgCol[b.i * 3 + 2] = .35 * gl; }
     flush(COC); cgGeo.attributes.position.needsUpdate = true; cgGeo.attributes.color.needsUpdate = true; cgMat.size = 30 + 4 * Math.sin(uTime.value * 2.1); }
 
@@ -131,9 +133,10 @@ export function bichos(C) {
       if (b.st === 'off') { if (on < .05) { b.vis = 0; put(LIB, b); continue; } const c = WATER.filter(w => Math.hypot(w[0] - pl.x, w[1] - pl.z) < 1300); if (!c.length) { b.vis = 0; put(LIB, b); continue; } const w = pick(c); b.x = w[0] + R(-40, 40); b.z = w[1] + R(-40, 40); b.fh = R(22, 38); b.y = waterY(b.x, b.z) + b.fh; b.st = 'hover'; b.tm = R(1.2, 3); }
       if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500 || on < .02) { b.st = 'off'; continue; }
       b.vis = lerp(b.vis, on, Math.min(1, dt * .5)); b.tm -= dt; b.s = 0;
-      if (b.st !== 'jump' && fear(b.x, b.z, 120, 60) > 0) { const a = Math.atan2(b.z - pl.z, b.x - pl.x) + (Math.random() < .5 ? 1.57 : -1.57), d = R(60, 110); b.tx = b.x + Math.cos(a) * d; b.tz = b.z + Math.sin(a) * d; b.st = 'jump'; b.tm = .35; }
-      if (b.st === 'hover') { b.y += Math.sin(uTime.value * 3 + b.ph) * .15; b.pitch = 0; if (b.tm < 0) { const c = WATER.filter(w => { const d = Math.hypot(w[0] - b.x, w[1] - b.z); return d > 60 && d < 260; }); const w = c.length ? pick(c) : [b.x + R(-80, 80), b.z + R(-80, 80)]; b.tx = w[0] + R(-30, 30); b.tz = w[1] + R(-30, 30); b.st = 'dash'; b.tm = R(.8, 1.5); faceTo(b, b.tx - b.x, b.tz - b.z); } }
+      if (b.st !== 'jump' && fear(b.x, b.z, 120, 60) > 0) { let a = Math.atan2(b.z - pl.z, b.x - pl.x) + (Math.random() < .5 ? 1.57 : -1.57); const d = R(60, 110); if (CH && !CH.linea(b.x, b.z, b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, 4)) a += Math.PI; b.tx = b.x + Math.cos(a) * d; b.tz = b.z + Math.sin(a) * d; b.st = 'jump'; b.tm = .35; }
+      if (b.st === 'hover') { b.y += Math.sin(uTime.value * 3 + b.ph) * .15; b.pitch = 0; if (b.tm < 0) { const c = WATER.filter(w => { const d = Math.hypot(w[0] - b.x, w[1] - b.z); return d > 60 && d < 260 && (!CH || CH.linea(b.x, b.z, w[0], w[1], 6)); }); const w = c.length ? pick(c) : [b.x + R(-80, 80), b.z + R(-80, 80)]; b.tx = w[0] + R(-30, 30); b.tz = w[1] + R(-30, 30); b.st = 'dash'; b.tm = R(.8, 1.5); faceTo(b, b.tx - b.x, b.tz - b.z); } }
       else { const k = Math.min(1, dt / Math.max(b.tm, .05)); b.x = lerp(b.x, b.tx, k); b.z = lerp(b.z, b.tz, k); b.y = lerp(b.y, waterY(b.x, b.z) + b.fh, Math.min(1, dt * 3)); b.pitch = .15;
+        if (CH) [b.x, b.z] = CH.out(b.x, b.z, 4);
         if (b.tm < 0) { b.st = 'hover'; b.tm = R(1.2, 3); } }
       put(LIB, b); } flush(LIB); }
 

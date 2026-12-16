@@ -44,7 +44,12 @@ export async function preparar(g, { gris = false } = {}) {
   /* que nada se salga del valle ni se quede dentro de una pared */
   function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
     if (Math.abs(P.x) > BOX || Math.abs(P.y) > BOX) { P.x = c(P.x); P.y = c(P.y); } if (Math.abs(P.tx) > BOX || Math.abs(P.ty) > BOX) { P.tx = c(P.tx); P.ty = c(P.ty); P.path = null; }
-    for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); if (VM.blocked(a.x, a.z)) [a.x, a.z] = VM.fix(a.x, a.z); } }
+    /* ciervos: si pisan donde no se puede, se deslizan por el borde (vuelven sólo en el eje que choca) en vez de saltar con fix() */
+    for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z);
+      if (VM.blocked(a.x, a.z)) { const fx = a._fx, fz = a._fz;
+        if (fx === undefined || Math.hypot(a.x - fx, a.z - fz) > 60) [a.x, a.z] = VM.fix(a.x, a.z);
+        else if (!VM.blocked(a.x, fz)) a.z = fz; else if (!VM.blocked(fx, a.z)) a.x = fx; else { a.x = fx; a.z = fz; } }
+      a._fx = a.x; a._fz = a.z; } }
 
   let sweep = 0;
   /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
