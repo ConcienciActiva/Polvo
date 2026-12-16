@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v200 | 4a3e72a | v200: hongos que respiran de noche, esporas sobre la torre y hormigas de ida y vuelta (ESTUDIO-17, Antigravity) |
+| v199 | 52d1cdb | Torre de hormigas: halo cian nocturno más tenue y solo en la base, para que se siga leyendo el barro |
+| v199 | 81613c2 | Hongos vivos, esporas en torre y bibijaguas expresivas (ESTUDIO-17 Paso 2) |
+| v199 | a2aac69 | Registro de versiones |
 | v199 | c7441bf | v199: la nave late de noche y la torre de hormigas tiene barro y boca (ESTUDIO-17, Antigravity) |
 | v198 | dcf15fd | Nave: casco, cúpula y tornillos vuelven al sombreado facetado del valle |
 | v198 | 2564f86 | Nave y torre de hormigas más vivas con 0 objetos nuevos (ESTUDIO-17 Paso 1) |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v157 | 7e8200a | Registro de versiones |
 | v157 | d1b873d | v157: tipos de suelo (agua con ondas, barro, polvo de color), choques de ciervos y bichos voladores, paleta por hora y peces en la poza |
 | v156 | 5e094ed | Luz y vida lejana (ESTUDIO-6 §4 y §6.2): paleta por hora con tarde cálida, hora dorada y crepúsculo (sombra fría, luz cálida) |
-| v156 | b3600e2 | Choques (ESTUDIO-5 §7–9): los ciervos se deslizan por los bordes sin tirones |
-| v156 | 959172f | Tipos de suelo del valle (soilAt, ESTUDIO-5): polvo del color del suelo, salpicaduras y ondas en el agua, chapoteo y barro en los pasos, el agua y el barro frenan, la vereda anima |
-| v156 | 1549507 | Registro de versiones |
-| v156 | d032878 | v156: el valle guarda la partida |
