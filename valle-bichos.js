@@ -288,18 +288,18 @@ export function bichos(C) {
   const ANT = kind('bibijagua', LOW ? 14 : 26, 5, { rate: 0, a0: 0, a1: 0 });
   const AP = (F.hormigueros[0] ? F.hormigueros[0].camino : []).map(([x, y]) => V.W(x, y)), segL = []; let AL = 0; for (let i = 0; i < AP.length - 1; i++) { const l = Math.hypot(AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]); segL.push(l); AL += l; }
   function along(s) { s = ((s % AL) + AL) % AL; for (let i = 0; i < segL.length; i++) { if (s <= segL[i]) { const k = s / segL[i], x = lerp(AP[i][0], AP[i + 1][0], k), z = lerp(AP[i][1], AP[i + 1][1], k); return [x, z, AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]]; } s -= segL[i]; } return [...AP[AP.length - 1], 1, 0]; }
-  if (ANT) ANT.a.forEach((b, i) => { b.lane = i % 2; b.s0 = (i >> 1) * R(12, 22) * 2.2; b.pos = b.s0; });
+  if (ANT) ANT.a.forEach((b, i) => { b.lane = i % 2; b.k = b.lane ? 1.14 : .92; b.s0 = (i >> 1) * R(12, 22) * 2.2; b.pos = b.s0; });
   function ants(dt) { if (!ANT || !AL) return; const mid = along(AL / 2), far = Math.hypot(mid[0] - pl.x, mid[1] - pl.z) > 1100, spd = NIGHT.value > .5 ? .5 : 1;
     for (const b of ANT.a) { if (far) { b.vis = 0; put(ANT, b); continue; }
       if ((b.pause = (b.pause || 0) - dt) <= 0) {
-        const prev = ((b.pos % AL) + AL) % AL, step = (b.lane ? -1 : 1) * (9 + 2 * Math.sin(uTime.value * 3 + b.ph)) * spd * dt;
+        const prev = ((b.pos % AL) + AL) % AL, step = (b.lane ? -.88 : 1.08) * (9 + 2 * Math.sin(uTime.value * 3 + b.ph)) * spd * dt;
         b.pos += step; const cur = ((b.pos % AL) + AL) % AL;
         if ((step > 0 && cur < prev) || (step < 0 && cur > prev)) b.pause = R(1, 1.5);   /* pausa al recoger en el cráter o entregar en la torre */
         else if (Math.random() < dt * .25 && ANT.a.some(c => c !== b && c.lane !== b.lane && Math.hypot(c.x - b.x, c.z - b.z) < 5)) b.pause = .22; }   /* saludo de antenas */
       const [x, z, dx, dz] = along(b.pos), L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, sMod = ((b.pos % AL) + AL) % AL;
       b.vis = Math.min(1, sMod / 14);   /* entran suavemente al agujero de la torre */
       let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; if (CH.hit(x + nx * off, z + nz * off, 2)) off = (b.lane ? 1 : -1) * 3; }   /* si al rodear se metería en una roca, sigue por su carril */
-      b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1), Math.min(1, dt * 10)); b.pitch = 0; b.roll = b.pause > 0 ? 0 : Math.sin(uTime.value * 16 + b.ph) * .12; put(ANT, b); }
+      b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1), Math.min(1, dt * 10)); b.pitch = b.lane ? -.07 : .03; b.roll = b.pause > 0 ? 0 : Math.sin(uTime.value * 16 + b.ph) * .12; put(ANT, b); }
     flush(ANT); }
 
   let lastH = DAY.h, saveT = 0;
@@ -329,7 +329,7 @@ export function bichos(C) {
   function curiosos(x, z, r) { const out = [], add = (K2, w, ok) => { if (!K2) return; for (const b of K2.a) { if (b.st === 'off' || (b.vis !== undefined && b.vis < .3) || (ok && !ok(b))) continue;
         const d = Math.hypot(b.x - x, b.z - z); if (d < 25 || d > r) continue; out.push({ w: w * (1.2 - d / r), t: { get x() { return b.x; }, get y() { return b.z; }, get h() { return b.y; } } }); } };
     for (const K2 of BUT) add(K2, 2.4, b => b.st !== 'ant');
-    add(COC, 2.2); add(LIB, 2.6); add(LAG, 2, b => b.st === 'dash' || b.st === 'run' || b.st === 'eat' || Math.random() < .3); add(GRI, 1.6, b => b.st !== 'gone' && (b.st === 'hop' || Math.random() < .25));
+    add(COC, 2.2); add(LIB, 2.6); add(LAG, 2, b => b.st === 'dash' || b.st === 'run' || b.st === 'eat' || Math.random() < .3); add(GRI, 1.6, b => b.st !== 'gone' && (b.st === 'hop' || Math.random() < .25)); add(ANT, 1.5, b => b.vis > .5);
     return out; }
   return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour, curiosos };
 }

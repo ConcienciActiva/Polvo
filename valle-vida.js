@@ -448,21 +448,21 @@ export function vida(THREE, g, V, G, MODS = null) {
   const SCOL = [0x8cc456, 0x8cc456, 0x9fcf62, 0x7db64c, 0x8cc456, 0xe5c85c, 0xe5c85c, 0xd9b04e, 0xf2a8b8, 0xf7e8a4];
   for (let i = 0; i < SEEDS; i++) { sdat.push({ x: R(-900, 900), y: R(20, 260), z: R(-900, 900), p: R(0, 6.28), s: R(1.3, 2) }); seeds.setColorAt(i, new THREE.Color(SCOL[i % SCOL.length])); }
   seeds.frustumCulled = false; G.add(seeds);
-  /* honguitos de la torre de hormigas: cian apagado de día, se encienden de noche y se ven desde la pradera y el vado */
-  const hongM = new THREE.MeshBasicMaterial({ color: 0x4f8f86 }), hongG = merge([part(new THREE.SphereGeometry(1, 8, 4, 0, 6.283, 0, 1.4), M4(), 0xffffff), part(new THREE.CylinderGeometry(.25, .35, 1.2, 5).translate(0, -.6, 0), M4(), 0xffffff)]);
-  hongG.deleteAttribute('color'); const hong = new THREE.InstancedMesh(hongG, hongM, 14), O3h = new THREE.Object3D();
+  /* honguitos de la torre de hormigas (ESTUDIO-17 Paso 2): volumen diurno con 3 tonos y respiración cian orgánica de noche */
+  const hongM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x4ae8ce, emissiveIntensity: 0, flatShading: true }), hongG = merge([part(new THREE.SphereGeometry(1, 8, 4, 0, 6.283, 0, 1.4), M4(), 0xffffff), part(new THREE.CylinderGeometry(.25, .35, 1.2, 5).translate(0, -.6, 0), M4(), 0xffffff)]);
+  hongG.deleteAttribute('color'); const hong = new THREE.InstancedMesh(hongG, hongM, 14), O3h = new THREE.Object3D(), _hc = new THREE.Color(), HCOL = [0x4b8d84, 0x5aa396, 0x3f7c76];
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + R(-.2, .2), r = R(2.1, 2.9), x = 127.5 + Math.cos(a) * r, y = 84 + Math.sin(a) * r, [X, Z] = Wd(x, y), k = R(4, 8);
-    O3h.position.set(X, hM(x, y) * U + k * 1.1, Z); O3h.rotation.set(R(-.2, .2), 0, R(-.2, .2)); O3h.scale.set(k, k * .7, k); O3h.updateMatrix(); hong.setMatrixAt(i, O3h.matrix); }
+    O3h.position.set(X, hM(x, y) * U + k * 1.1, Z); O3h.rotation.set(R(-.2, .2), 0, R(-.2, .2)); O3h.scale.set(k, k * .7, k); O3h.updateMatrix(); hong.setMatrixAt(i, O3h.matrix); hong.setColorAt(i, _hc.setHex(HCOL[i % 3])); }
   G.add(hong);
   /* nubes cozy (ESTUDIO-8 B.2): grupos de bolas aplastadas crema que derivan despacio, teñidas por el sol; de noche se apagan */
   const nubM = new THREE.MeshLambertMaterial({ color: 0xfffaf0, emissive: 0xfff4e4, emissiveIntensity: .55, flatShading: true, transparent: true, opacity: .92, fog: false }), nubes = new THREE.Group(); nubes.frustumCulled = false;
   for (let i = 0; i < (LOW ? 7 : 11); i++) { const c = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(blob(1), nubM); b.position.set(R(-300, 300) * (k ? 1 : 0), R(0, 60), R(-120, 120) * (k ? 1 : 0)); b.scale.set(R(260, 420), R(90, 140), R(200, 300)); c.add(b); }
     c.position.set(R(-9000, 9000), R(4500, 5500), R(-9000, 9000)); c.userData.v = R(14, 22); nubes.add(c); }
   G.add(nubes);
-  /* ---------- luciérnagas (dolina, pradera, orilla) y estrellas ---------- */
+  /* ---------- luciérnagas (dolina, pradera, orilla y ~15 esporas sobre la torre de hormigas) y estrellas ---------- */
   const FF = 260, ffPos = new Float32Array(FF * 3), ffBase = [];
-  for (let i = 0; i < FF; i++) { const z = rnd(); let x, y; if (z < .4) { const a = R(0, 6.28), q = R(0, 1); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else if (z < .75) { x = R(40, 95); y = R(72, 96); } else { x = R(10, 150); const b = bank(x); y = b[1] - R(0, 3); }
-    const [X, Z] = Wd(x, y); ffBase.push([X, hM(x, y) * U + R(15, 90), Z, R(0, 6.28), R(.5, 1.5)]); }
+  for (let i = 0; i < FF; i++) { const z = rnd(); let x, y, hi = 90; if (z < .4) { const a = R(0, 6.28), q = R(0, 1); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else if (z < .69) { x = R(40, 95); y = R(72, 96); } else if (z < .94) { x = R(10, 150); const b = bank(x); y = b[1] - R(0, 3); } else { const a = R(0, 6.28), r = R(1.5, 4.5); x = 127.5 + Math.cos(a) * r; y = 84 + Math.sin(a) * r; hi = 165; }
+    const [X, Z] = Wd(x, y); ffBase.push([X, hM(x, y) * U + R(18, hi), Z, R(0, 6.28), R(.5, 1.5)]); }
   const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
   const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
   const ffMat = new THREE.PointsMaterial({ map: dot, color: 0xd8ff7a, size: 12, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const ff = new THREE.Points(ffGeo, ffMat); ff.frustumCulled = false; G.add(ff);
@@ -549,9 +549,10 @@ export function vida(THREE, g, V, G, MODS = null) {
   const F = MODS && MODS.__ficha ? MODS.__ficha(V) : null, ECO = F && MODS.__eco ? MODS.__eco({ V, SPOTS, F }) : null;   /* la ficha de vida del escenario y el ecosistema (valle-ficha.js · valle-eco.js) */
   const CH = MODS && MODS.__choques ? MODS.__choques(g.OBJ) : null;   /* g.OBJ: lo mismo contra lo que choca el alien (valle-choque.js) */
   const BI = F && CH && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO, CH }) : null;
+  let t = 0, last = -1; const O3 = new THREE.Object3D();
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); _CL.copy(k.fog); if (k.n <= .5) _CL.lerp(base.clear, 1 - k.n * 2); g.renderer.setClearColor(_CL, 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
-    hongM.color.setHex(0x4f8f86).lerp(_C_HONG, k.n); nubM.color.copy(k.sc).lerp(_C_NUB1, .55); nubM.emissive.copy(k.sc).lerp(_C_NUB2, .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
+    hongM.emissiveIntensity = k.n * (.62 + .18 * (.5 + .5 * Math.sin(t * 1.57))); nubM.color.copy(k.sc).lerp(_C_NUB1, .55); nubM.emissive.copy(k.sc).lerp(_C_NUB2, .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
     if (V.AGUA_U) { const u = V.AGUA_U.uWSun.value; u[0] = k.sc.r; u[1] = k.sc.g; u[2] = k.sc.b; V.AGUA_U.uWN.value = k.n; }
     farDay(k.fog, k.sc, k.n); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
   /* relojito en pantalla: tócalo para adelantar 3 horas; ⏯ para pararlo */
@@ -562,7 +563,6 @@ export function vida(THREE, g, V, G, MODS = null) {
   const paint = () => { const h = Math.floor(DAY.h), m = Math.floor((DAY.h - h) * 60); ui.firstChild.textContent = (DAY.h > 6.5 && DAY.h < 19.5 ? '☀ ' : '🌙 ') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
   applyDay(); paint(); if (BI) BI.panel(ui);
 
-  let t = 0, last = -1; const O3 = new THREE.Object3D();
   function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); if (window.__vistaCam) uAl.value.set(0, -1e5, 0); else uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y);   /* en 1ª persona no se abre nada: estás dentro */ if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     for (const c of nubes.children) { c.position.x += c.userData.v * dt * .9; c.position.z += c.userData.v * dt * .4; for (const ax of ['x', 'z']) { const d = c.position[ax] - focus[ax]; if (d > 9500) c.position[ax] -= 19000; else if (d < -9500) c.position[ax] += 19000; } }
