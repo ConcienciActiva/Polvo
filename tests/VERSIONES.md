@@ -4,6 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v155 | 8eca662 | v155: el valle es el juego (▶ Jugar), sin el mundo viejo |
+| v154 | a752388 | Borrado el mundo viejo: ciudad, carretera, coche, casa, farolas, nave vieja, piedras, objetos, cuervo y mariposas viejas (−340 líneas) |
+| v154 | d59feb3 | Arranque sin el mundo viejo: no se construyen suelo, ciudad, piedras ni objetos |
+| v154 | 310e01d | El valle es el juego: ▶ Jugar abre ?valle (juego.js) |
+| v154 | 95d8a62 | Valle: choques compartidos (valle-choque.js) |
+| v154 | 5986047 | Silueta del alien detrás de las cosas (en todo el juego) |
+| v154 | 597ce26 | Registro de versiones |
 | v154 | 4d015c8 | v154: el valle vivo en el Laboratorio (fondo real, bichos con cabeza, ecosistema que se regula solo) |
 | v153 | e557067 | Ecosistema: hora correcta en pasos largos y carga a prueba de datos rotos (revisión de Antigravity) |
 | v153 | 9ca5493 | Valle: ecosistema que se regula solo (ficha de vida del escenario, poblaciones por zonas, crías, chipojos que cazan grillos, panel 🌿) + 7 arreglos de la revisión de Antigravity |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v72 | 256e99a | Mochila: balanceo hacia atrás al arrancar (antes iba hacia el cuerpo), impulso proporcional a la velocidad, vaivén con cada paso |
 | v71 | b099ff7 | Animación más viva: mochila con inercia (arranca, frena, gira, pasos), la cabeza acompaña cada paso |
 | v70 | c1c5021 | Gestos sin parpadeos: el empuje anti-choque se suaviza en el tiempo |
-| v69 | dc74d5f | Hierba y flores: viento con ruido que avanza en la dirección del viento (manchas que ruedan por el prado) en vez de ondas senoidales |
-| v68 | 3b72b5b | Gestos: el choque brazo-cabeza sigue el giro de la cabeza, evita los ojos y la barbilla (también con el grosor del brazo) |
-| v67 | 923e540 | Alien: ladea la cabeza hacia la mano al rascarse y la apoya en la mano al pensar (el cuello se dobla suave) |
-| v66 | 707a414 | Alien: al sentarse una espinilla descansa sobre la otra (sin atravesarse) |
-| v65 | 179ad15 | Hierba: matas en abanico con hojas anchas que se afinan |
-| v64 | 73ed3dd | Fuera el botón de música y la música generada: solo suenan el ambiente y la canción «Polvo» (al llegar a la nave y luego al azar cada 4-10 min) |
-| v63 | 8d78fab | Canción «Polvo»: empieza la primera vez que el alien llega a la nave y vuelve sola cada 4-10 min |
