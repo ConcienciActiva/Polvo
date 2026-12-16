@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v199 | c7441bf | v199: la nave late de noche y la torre de hormigas tiene barro y boca (ESTUDIO-17, Antigravity) |
+| v198 | dcf15fd | Nave: casco, cúpula y tornillos vuelven al sombreado facetado del valle |
+| v198 | 2564f86 | Nave y torre de hormigas más vivas con 0 objetos nuevos (ESTUDIO-17 Paso 1) |
+| v198 | f112956 | Registro de versiones |
 | v198 | 40e473a | v198: la yagruma enseña su envés plateado desde abajo (Antigravity) |
 | v197 | 0b7a483 | Envés plateado en hojas de yagruma por !gl_FrontFacing/vWy (ESTUDIO-9 B.4.4) |
 | v197 | c67ca4b | Merge branch 'main' into antigravity |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v156 | 959172f | Tipos de suelo del valle (soilAt, ESTUDIO-5): polvo del color del suelo, salpicaduras y ondas en el agua, chapoteo y barro en los pasos, el agua y el barro frenan, la vereda anima |
 | v156 | 1549507 | Registro de versiones |
 | v156 | d032878 | v156: el valle guarda la partida |
-| v155 | 0dedc36 | El valle guarda la partida (valle-partida.js): sitio, mirada, cámara y hora cada 10 s y al salir |
-| v155 | 0ffa807 | Registro de versiones |
-| v155 | 8eca662 | v155: el valle es el juego (▶ Jugar), sin el mundo viejo |
-| v154 | a752388 | Borrado el mundo viejo: ciudad, carretera, coche, casa, farolas, nave vieja, piedras, objetos, cuervo y mariposas viejas (−340 líneas) |
