@@ -2002,7 +2002,7 @@ function herdStep(h,dt){susDraw(h,dt);h.t+=dt;h.stT-=dt;const L=h.list[0];let dA
   /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
   if(!h.ctrl&&h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
     if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */
-      if(H.next){/* el escenario decide (rutina por hora: valle-juego.js) */const n=H.next(L.x,L.z,H);if(n.stay){h.rest=n.stay==='rest'?1:0;grazeStart(h,n.stay==='rest'?AQ(35,70):AQ(18,34));}h.path=n.path;h.pi=1;}
+      if(H.next){/* el escenario decide (rutina por hora: valle-juego.js) */const n=H.next(L.x,L.z,H);if(n.stay){h.rest=n.stay==='rest'?1:0;h.drink=n.stay==='drink'?1:0;grazeStart(h,n.stay==='rest'?AQ(35,70):AQ(18,34));}h.path=n.path;h.pi=1;}
       else{const sp=H.spots[H.tgt];if(!H.loop){h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));}h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}}
     else{/* tras huir vuelve a su zona, al sitio más cercano */let j=0,bd=1e9;H.spots.forEach((p,k)=>{const d=Math.hypot(p.x-L.x,p.z-L.z);if(d<bd){bd=d;j=k;}});const q=dPath(L.x,L.z,H.spots[j].x,H.spots[j].z);if(q&&q.length>1){h.path=q;h.pi=1;H.tgt=j;h.toSpot=true;}else{h.path=[[L.x,L.z],[H.spots[j].x,H.spots[j].z]];h.pi=1;H.tgt=j;h.toSpot=true;}}}
   if(!h.ctrl&&h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
@@ -2021,7 +2021,9 @@ function herdStep(h,dt){susDraw(h,dt);h.t+=dt;h.stT-=dt;const L=h.list[0];let dA
     if(ahead&&e<a.gap*.9){const fy=Math.atan2(dx,dz);moveDeer(a,a.x+Math.sin(fy)*20,a.z+Math.cos(fy)*20,Math.min(a.vs,L.sp*.6),h,dt);}else moveDeer(a,tx,tz,still?0:a.vs,h,dt);}
   /* alerta: todas miran al alien; la guía golpea el suelo */
   for(const a of h.list){a.al=h.st==='alert'?1:0;if(a.al)a.lookT=Math.max(-1.3,Math.min(1.3,Math.atan2(Math.sin(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw),Math.cos(Math.atan2(P.x-a.x,P.y-a.z)-a.yaw))));
-    a.stomp=Math.max(0,a.stomp-((a.alT||0)>1.8?dt:0));const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)&&!(h.rest&&Math.sin(a.t*.3+a.ph*6.3)>-.3)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);}
+    a.stomp=Math.max(0,a.stomp-((a.alT||0)>1.8?dt:0));const gzT=h.st==='graze'&&a.sp<3&&!(a===L&&Math.sin(h.t*.9)>.55)&&!(h.rest&&Math.sin(a.t*.3+a.ph*6.3)>-.3)?1:0;a.gz=sm(a.gz,gzT,a.gz<gzT?1.6:4,dt);
+    /* bebiendo en el vado: con el hocico en el agua, cada poco un anillo pequeño (ESTUDIO-9 B.7.1) */
+    if(h.drink&&a.gz>.8&&window.__aguaY){a.rpT=(a.rpT??AQ(.5,2))-dt;if(a.rpT<=0){a.rpT=AQ(1.8,3.6);const wy=window.__aguaY();for(const k of[22,30,38]){const mx=a.x+Math.sin(a.yaw)*k*a.s/2.5,mz=a.z+Math.cos(a.yaw)*k*a.s/2.5;if(hgt(mx,mz)<wy-1){ripple(mx,mz,false);break;}}}}}
   /* separación: nadie se mete dentro de otro */
   const pre=h.list.map(a=>[a.x,a.z]);
   for(let it=0;it<2;it++)for(let i=0;i<h.list.length;i++)for(let j=i+1;j<h.list.length;j++){const a=h.list[i],b=h.list[j];if(Math.hypot(b.x-a.x,b.z-a.z)>(a.s+b.s)*9)continue;const ra=a.s*3,rb=b.s*3,A=dC(a),Bc=dC(b);
