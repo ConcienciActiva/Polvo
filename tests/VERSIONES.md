@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v176 | eabc6c1 | v176: paseo con ritmo (sombra fresca bajo las copas, mirar desde los balcones) |
+| v175 | 639d70c | Paseo con ritmo (ESTUDIO-11 §2.4, §2.6): bajo las copas el alien se refresca un poco más frío de día |
+| v175 | c6037c7 | Registro de versiones |
 | v175 | 2d1e0ab | v175: caminar ligero (cuestas, trote de crucero, cámara por delante, pisadas) |
 | v174 | 12c0cdc | Caminar ligero (ESTUDIO-11 §2.1–2.3, 2.5): impulso cuesta abajo y esfuerzo cuesta arriba con inclinación del cuerpo |
 | v174 | 36d09f9 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v130 | 057d12d | Laboratorio libre: terreno editable (rampas, muros, escalones, baches que se ponen, arrastran, estiran y giran), todas las plantas del juego y los objetos del mundo, guardar/cargar diseño |
 | v129 | 4e3e8dc | Registro de versiones |
 | v129 | 2e2edc1 | Alien: piel sin ondas (interpolación cúbica monótona del perfil), cuello más largo (+3,2), correas con orientación suavizada y más redondas, puntera más baja y corta que apoya dentro de una suela plana |
-| v128 | ea34cbf | Registro de versiones |
-| v128 | b888566 | Ciervos: indicador de sospecha sobre la guía (un ? que crece con la sospecha y se vuelve ! al alertarse) |
-| v127 | 6ccf88d | Registro de versiones |
