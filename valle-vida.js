@@ -43,7 +43,6 @@ export function vida(THREE, g, V, G, MODS = null) {
     'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
   function windMat(amp, H, stiff = 2, extra = {}, pers = {}) {   /* pers: personalidad con el viento (ESTUDIO-8): gk = cuánto la mueve la ráfaga, fq = ritmo del vaivén, tr = temblor corto de hoja rígida */   /* extra.noSee: la copa NO se abre sobre el alien (palmas: se quedan delante enteras) */
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide, ...extra });
-    m.customProgramCacheKey = () => 'wind' + stiff.toFixed(1) + (extra.noSee ? 'N' : 'S') + (extra.glow ? 'G' : '');   /* stiff va escrito en el sombreador: cada rigidez su programa */
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uGD, uGF, uGA, uNight: NIGHT, uAl, uAmp: { value: amp }, uH: { value: H }, uGk: { value: pers.gk ?? 1 }, uFq: { value: pers.fq ?? 1 }, uTr: { value: pers.tr ?? 0 } });
       sh.vertexShader = WIND + 'uniform float uTime;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform float uAmp;uniform float uH;uniform float uGk;uniform float uFq;uniform float uTr;varying vec3 vWp;\n' + sh.vertexShader.replace('#include <project_vertex>', `
 #ifdef USE_INSTANCING
@@ -71,9 +70,14 @@ export function vida(THREE, g, V, G, MODS = null) {
       if(f>0.&&h31(floor(vWp*.11))<f*.8)discard;
       fr=f;}}
    diffuseColor.rgb*=1.-fr*.12;}`);   /* ESTUDIO-7 A.0 #1: el borde del hueco se oscurece un poco (sombra de copa) en vez de aclararse en halo blanco */
+      /* LUZ PINTADA (ESTUDIO-8 D.2; A Short Hike, Tunic, Ghibli): lo que no recibe sol se enfría hacia azul-lavanda y lo soleado se calienta
+         a crema, un 10 % cada lado — así la sombra nunca es gris sucio sino color, como en un fondo pintado a mano */
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
+  outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);
+  #include <opaque_fragment>`);
       if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&vWp.y>uAl.y+70.)', 'if(false)');
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
-    m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '');
+    m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '');   /* stiff va escrito en el sombreador */
     return m; }
 
   /* ---------- piezas: se juntan en una sola geometría por especie (con color por vértice) ---------- */
@@ -473,7 +477,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     const p = g2.attributes.position, c = new Float32Array(p.count * 3), cc = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .13 * Math.sin(a * 5 + seed) + .07 * Math.sin(a * 11 + seed * 2);
       p.setX(i, x * k); p.setZ(i, z * k * .8); const top = y / H > .74, veg = Math.sin(a * 9 + seed * 2.3 + y / H * 6) + Math.sin(a * 17 - y / H * 9) > .9 || y / H < .08;
-      cc.setHex(top ? pick([0x4f7f3e, 0x5a8a44]) : veg ? 0x5d7d48 : 0xa09f92); if (!top && !veg && Math.abs(Math.sin(a * 23 + seed)) > .85) cc.setHex(0x6e6f66); c[i * 3] = cc.r; c[i * 3 + 1] = cc.g; c[i * 3 + 2] = cc.b; }
+      cc.setHex(top ? pick([0x4f7f3e, 0x5a8a44]) : veg ? 0x5d7d48 : 0xc9bda6); if (!top && !veg && Math.abs(Math.sin(a * 23 + seed)) > .85) cc.setHex(0x6a6f7a);   /* caliza crema y vetas pizarra azulada (ESTUDIO-8 D), no gris cemento */ c[i * 3] = cc.r; c[i * 3 + 1] = cc.g; c[i * 3 + 2] = cc.b; }
     g2.setAttribute('color', new THREE.BufferAttribute(c, 3)); g2.deleteAttribute('uv'); g2.computeVertexNormals(); return g2; }
   const ridges = [];
   [[5200, 6400, 800, 2000, 20, true], [7600, 9000, 1400, 2900, 26, false], [10200, 11400, 2000, 3600, 30, false]].forEach(([r0, r1, h0, h1, n, near], li) => {
