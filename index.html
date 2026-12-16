@@ -417,7 +417,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
    </div>
    <div class="acc" id="tacc"></div>
    <div class="cta" id="tctab"></div>
-   <div class="labc"><p class="labm" id="tlabm"></p><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlabb">← Volver</button></div>
+   <div class="labc"><p class="labm" id="tlabm"></p><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlab3" style="display:none">🏞️ El valle (en obras · solo admin)</button><button id="tlabb">← Volver</button></div>
    <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div>
   </div>
  </div>
@@ -522,7 +522,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v152</div>
+  <div id="verv">v153</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -3225,6 +3225,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
   $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
   $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
+  $('tlab3').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Entrando en el valle'],()=>{});setTimeout(()=>location.href='?lab&valle',700);};
   $('tlab2').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el taller'],()=>{});setTimeout(()=>location.href='?taller',700);};
   $('tset').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(620,.1);MENU3D.act('stretch',2.5);T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();MENU3D.chime(500,.08);T.classList.remove('sets');};
   $('tsnd').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();sndToggle('snd');sl();MENU3D.alertDeer();MENU3D.chime(660,.1);};$('tmus').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();sndToggle('mus');sl();MENU3D.alertDeer();MENU3D.chime(600,.1);};if($('tsndq'))$('tsndq').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();sndToggle('snd');sl();MENU3D.alertDeer();MENU3D.chime(660,.1);};}

@@ -14,6 +14,7 @@ const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
 /* el valle (Escenario 1, en obras) solo lo abren los administradores; el resto del equipo vuelve al gimnasio */
 if (new URLSearchParams(location.search).has('valle')) { let c = null; try { c = JSON.parse(localStorage.getItem('polvo-cuenta') || 'null'); } catch (e) {}
   if (!c || c.nivel !== 'admin') { location.replace(location.pathname + '?lab'); throw new Error('valle: solo administradores'); } }
+const ADM = (() => { try { return (JSON.parse(localStorage.getItem('polvo-cuenta') || 'null') || {}).nivel === 'admin'; } catch (e) { return false; } })();
 const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -342,7 +343,7 @@ top.innerHTML = `<span class="ttl">🧪<span class="tx"> Lab</span></span>${B('l
 ${B('pause', '⏸', 'Pausa (P)')}${B('step', '⏭', 'Un fotograma (N)')}${B('ts.25', '¼×')}${B('ts.5', '½×')}${B('ts1', '1×')}${B('ts2', '2×')}<span class="sep"></span>
 ${B('t:pick', '✋', 'Elegir y mover (V)')}${B('t:erase', '🗑', 'Borrar (B)')}${B('undo', '↶', 'Deshacer (Ctrl+Z)')}${B('redo', '↷', 'Rehacer (Ctrl+Y)')}<span class="sep"></span>
 ${B('cam:spec', '🎥<span class="tx"> Espectador</span>', 'Cámara libre: se ve desde todos los ángulos (C cambia)')}${B('cam:game', '👁<span class="tx"> Juego</span>', 'La cámara del juego, como la ve quien juega (C cambia)')}${B('sneak', '🤫', 'Sigilo del alien (Z o Ctrl)')}<span class="sep"></span>
-${B('hud', '📊', 'Mostrar u ocultar los datos: fps, ms… (H)')}${B('set', '⚙', 'Opciones')}${B('help', '?', 'Atajos y controles')}${B('exit', 'Salir')}`;
+${ADM ? B('valle', VALLE ? '🧪<span class="tx"> Gimnasio</span>' : '🏞️<span class="tx"> Valle</span>', VALLE ? 'Volver al gimnasio de pruebas' : 'Ir al valle del surco (solo administradores)') : ''}${B('hud', '📊', 'Mostrar u ocultar los datos: fps, ms… (H)')}${B('set', '⚙', 'Opciones')}${B('help', '?', 'Atajos y controles')}${B('exit', 'Salir')}`;
 const lib = document.createElement('div'); lib.id = 'lablib'; lib.className = 'lp';
 lib.innerHTML = `<div class="cats">${Object.entries(CATS).map(([k, c]) => `<button data-a="cat:${k}" title="${c.n}">${c.i}</button>`).join('')}</div>
 <input id="labq" placeholder="Buscar…" autocomplete="off"><div class="grp" id="labcatn"></div><div class="tiles" id="labtiles"></div>
@@ -479,7 +480,7 @@ function act(a, b) {
   else if (a.startsWith('cat:')) { LAB.cat = a.slice(4); LAB.q = ''; document.getElementById('labq').value = ''; renderLib(); }
   else if (a.startsWith('pt:')) setPane(a.slice(3));
   else if (a === 'lib' || a === 'ins') { const open = document.body.classList.toggle('lab-no' + a) === false; if (open && compact()) document.body.classList.add('lab-no' + (a === 'lib' ? 'ins' : 'lib')); }
-  else if (a === 'help') document.body.classList.toggle('lab-help'); else if (a === 'exit') { saveState(); location.href = location.pathname; }
+  else if (a === 'help') document.body.classList.toggle('lab-help'); else if (a === 'exit') { saveState(); location.href = location.pathname; } else if (a === 'valle') { saveState(); location.href = location.pathname + (VALLE ? '?lab' : '?lab&valle'); }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'undo') undo(); else if (a === 'redo') redo();
@@ -572,7 +573,7 @@ addEventListener('blur', () => { KF.clear(); rmb = false; });
 /* ---------- autoguardado: al volver a entrar, todo sigue como lo dejaste ---------- */
 let lastSave = '';
 /* espacio compartido (?lab&esp=…): el diseño es de todos y va en vivo; tu laboratorio de siempre (mio) no se toca */
-const LESP = { id: new URLSearchParams(location.search).get('esp'), mio: null };
+const LESP = { id: VALLE ? null : new URLSearchParams(location.search).get('esp'), mio: null };   /* el valle va siempre solo, sin espacio compartido */
 function saveState() { if (LAB.testing) return; const st = { v: 1, layout: LESP.mio || getLayout(), al: { x: +P.x.toFixed(1), z: +P.y.toFixed(1), yaw: +(P.yaw || 0).toFixed(3), sneak: !!P.sneak },
   cam: LAB.cam, sp: { fx: SP.fx, fy: SP.fy, fz: SP.fz, yaw: SP.yaw, pitch: SP.pitch, dist: SP.dist }, ts: LAB.ts, paused: LAB.paused, xr: LAB.xr, tune: g.DTUNE, cat: LAB.cat, pane: LAB.pane,
   opt: LAB.opt, lib: !document.body.classList.contains('lab-nolib'), ins: !document.body.classList.contains('lab-noins') };

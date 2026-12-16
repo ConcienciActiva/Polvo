@@ -13,7 +13,7 @@ const stop = f => e => { e.stopPropagation(); f(e); };
 
 export function montar({ T, $, info, SAVE, go }) {
   const acc = $('tacc'), cta = $('tctab');
-  const pinta = () => { const c = N.cuenta(); $('tlab').style.display = N.esEquipo(c) ? '' : 'none'; $('tcta').textContent = c ? '👤 ' + c.nick : '👤 Entrar'; };
+  const pinta = () => { const c = N.cuenta(); $('tlab').style.display = N.esEquipo(c) ? '' : 'none'; const v3 = $('tlab3'); if (v3) v3.style.display = c && c.nivel === 'admin' ? '' : 'none'; $('tcta').textContent = c ? '👤 ' + c.nick : '👤 Entrar'; };
   const copiar = (t, b) => { try { navigator.clipboard.writeText(t); b.textContent = '✔ Copiado'; } catch (e) { b.textContent = 'Mantén pulsado el código para copiarlo'; } };
 
   /* ---- pantalla de entrada ---- */
@@ -90,6 +90,7 @@ export function montar({ T, $, info, SAVE, go }) {
     try { const y = await N.yo(); if (T.classList.contains('ctas') && cta.querySelector('#tt0')) pon(y.espacios || []); } catch (e) { if (cta.querySelector('#tt0')) pon(c.espacios || []); } }
   $('tlab').onclick = stop(() => labo());
   $('tlab1').onclick = stop(() => ir('lab', MODO ? 'Entrando en el escenario compartido' : 'Abriendo el laboratorio'));
+  if ($('tlab3')) $('tlab3').onclick = stop(() => { const TT = window.__TT; TT.ready = false; TT.load(['Entrando en el valle'], () => {}); setTimeout(() => location.href = '?lab&valle', 700); });   /* el valle: solo administradores */
   $('tlab2').onclick = stop(() => ir('taller', MODO ? 'Entrando en el taller compartido' : 'Abriendo tu taller'));
   $('tlabb').onclick = stop(() => labo());
 
