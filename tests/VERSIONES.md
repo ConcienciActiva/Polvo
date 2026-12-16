@@ -4,6 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v182 | f9fe4d3 | v182: vida pequeña con vida propia (Antigravity: mariposas, cocuyos, libélulas, chipojos, cotorras) y ciervos que dejan anillos al beber |
+| v181 | 0dfdaa1 | Merge branch 'antigravity' into valle-blender |
+| v181 | 38489fa | Ciervos (ESTUDIO-9 B.7.1): al beber en el vado, con el hocico en el agua, cada poco un anillo pequeño |
+| v180 | d089e68 | Vida privada estilo Alba y curvas amables en bichos y cotorras (ESTUDIO-9 B.7) |
+| v181 | 432a869 | Registro de versiones |
 | v181 | f1fbf5c | v181: luz de borde del alien según la hora |
 | v180 | 8a3e7da | Alien (ESTUDIO-9 B.6.2): luz de borde cálida en la hora dorada y azulada de noche, para que su silueta se recorte tierna a cualquier hora |
 | v180 | d7b2604 | Registro de versiones |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v142 | 0c2b9e3 | v142: cuentas con código de recuperación, niveles (jugador/equipo/admin), partida en la nube y espacios compartidos en vivo en el Taller |
 | v140 | 7b621de | Registro de versiones |
 | v140 | 87a33ec | v140: correas de la mochila rehechas desde las cuatro marcas (arriba -> hombro -> esquina de abajo) |
-| v139 | c78aa6e | Registro de versiones |
-| v139 | a663b6b | v139: Taller: formas nuevas (crear, esculpir, borrar) y accesorios por separado (mochila suelta, alien sin accesorios) |
-| v138 | ba8febd | Registro de versiones |
-| v138 | 82a0b0e | v138: Taller de modelos: esculpir, pintar, color, contorno y piezas movidas, con menú Laboratorio de dos opciones |
-| v137 | 9ebe08e | Registro de versiones |
