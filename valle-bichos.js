@@ -276,7 +276,8 @@ export function bichos(C) {
   /* el canto: tres pulsitos muy agudos, más bajos cuanto más lejos, a la izquierda o a la derecha según dónde esté */
   let voices = 0, lastChirp = 0; function chirp(b, d) { const S = g.SND && g.SND(); if (!S || !S.ctx || S.ctx.state !== 'running' || !S.on || d > 700 || voices >= 4 || S.ctx.currentTime - lastChirp < .12) return; voices++; lastChirp = S.ctx.currentTime;
     const c = S.ctx, t0 = c.currentTime + R(0, .05), vol = .028 / (1 + d / 160), f = 4400 + (b.i % 5) * 90, pan = c.createStereoPanner ? c.createStereoPanner() : null, gn = c.createGain();
-    gn.gain.value = 0; if (pan) { pan.pan.value = Math.max(-1, Math.min(1, ((b.x - pl.x) - (b.z - pl.z)) / 500)); gn.connect(pan); pan.connect(S.master); } else gn.connect(S.master);
+    gn.gain.value = 0; if (pan) { const cm = window.__vistaCam || (window.__game && window.__game.camera), e = cm && cm.matrixWorld.elements, rx = e ? e[0] : 1, rz = e ? e[2] : 0, rl = Math.hypot(rx, rz) || 1;   /* (ESTUDIO-16) el lado de la PANTALLA (gira con la cámara y en 1ª persona con la cabeza), no un eje fijo */
+      pan.pan.value = Math.max(-1, Math.min(1, ((b.x - pl.x) * rx + (b.z - pl.z) * rz) / rl / 350)); gn.connect(pan); pan.connect(S.master); } else gn.connect(S.master);
     const os = c.createOscillator(); os.type = 'sine'; os.frequency.value = f; os.connect(gn);
     for (let k = 0; k < 3; k++) { const t = t0 + k * .055; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vol, t + .006); gn.gain.linearRampToValueAtTime(0, t + .032); }
     os.start(t0); os.stop(t0 + .2); os.onended = () => { voices--; os.disconnect(); gn.disconnect(); if (pan) pan.disconnect(); }; }
