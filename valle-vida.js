@@ -14,8 +14,22 @@ const vec2 WD=vec2(.917,.4);
 float windAt(vec2 xz,float t){vec2 p=xz*.0042-WD*t*.32;return (wn(p)*.62+wn(p*2.35+vec2(7.3,1.9)-WD*t*.25)*.38)*1.55-.3;}
 `;
 
-export function vida(THREE, g, V, G) {
-  const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst } = V._;
+/* modelos hechos en Blender (fondo-ia/blender-valle/valle_modelos.py → modelos/valle/valle.glb):
+   se cargan antes de montar el valle; cada uno queda como geometría con color por vértice (y 'aW' = 1 en las alas) */
+export async function cargar(THREE) {
+  const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const gl = await new Promise((ok, ko) => new GLTFLoader().load('./modelos/valle/valle.glb?v=' + Date.now(), ok, undefined, ko));
+  const M = {}; gl.scene.updateMatrixWorld(true);
+  gl.scene.traverse(o => { if (!o.isMesh) return; const src = o.geometry, gg = src.index ? src.toNonIndexed() : src.clone(); gg.applyMatrix4(o.matrixWorld);
+    const ca = gg.attributes.color, n = gg.attributes.position.count, C = new Float32Array(n * 3), A = new Float32Array(n);
+    for (let i = 0; i < n; i++) { C[i * 3] = ca ? ca.getX(i) : 1; C[i * 3 + 1] = ca ? ca.getY(i) : 1; C[i * 3 + 2] = ca ? ca.getZ(i) : 1; A[i] = ca && ca.itemSize === 4 && ca.getW(i) < .5 ? 1 : 0; }
+    for (const k of Object.keys(gg.attributes)) if (!['position', 'normal'].includes(k)) gg.deleteAttribute(k);
+    gg.setAttribute('color', new THREE.BufferAttribute(C, 3)); gg.setAttribute('aW', new THREE.BufferAttribute(A, 1)); if (!gg.attributes.normal) gg.computeVertexNormals();
+    const key = o.name.replace(/_\d+$/, ''); (M[key] = M[key] || []).push(gg); });
+  return M; }
+
+export function vida(THREE, g, V, G, MODS = null) {
+  const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst, polyD, moist, FANS, ARROYO, SINK, SPRING, TRAILS, GULLY } = V._;
   const hM = V.hM, Wd = V.W, GR = g.GRASS, uTime = GR.u.uTime, uGD = GR.u.uGD, uGF = GR.u.uGF, uGA = GR.u.uGA;
   let sd = 9137; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const NIGHT = { value: 0 }, uAl = { value: new THREE.Vector3(0, -1e5, 0) };   // noche · dónde está el alien (para ver a través de las copas)
@@ -162,6 +176,27 @@ export function vida(THREE, g, V, G) {
     L.push(part(new THREE.CylinderGeometry(.2 * U, .35 * U, H, 6).translate(0, H / 2, 0), M4(), 0x7d7464));
     for (let i = 0; i < 4; i++) L.push(part(blob(1), mt(R(-1.6, 1.6) * U, H + R(.5, 2) * U, R(-1.6, 1.6) * U, 0, R(0, 6), 0, R(2, 3) * U, R(1.4, 2) * U, R(2, 3) * U), pick([0x467f3a, 0x4f8a40, 0x3f7535, 0x5a9445])));
     return merge(L); };
+  /* árbol partido por la nave: tronco astillado y la copa tirada en el suelo hacia donde iba la nave (+z local) */
+  SP.roto = () => { const L = [], H = R(2.5, 4.5) * U;
+    L.push(part(new THREE.CylinderGeometry(.3 * U, .42 * U, H, 7).translate(0, H / 2, 0), M4(), 0x7d6a55));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; L.push(part(new THREE.ConeGeometry(.1 * U, R(.5, 1.1) * U, 4), mt(Math.cos(a) * .2 * U, H + .2 * U, Math.sin(a) * .2 * U, Math.sin(a) * .4, 0, -Math.cos(a) * .4), 0xe0cda4)); }
+    const cl = R(5, 7) * U; L.push(part(new THREE.CylinderGeometry(.2 * U, .3 * U, cl, 6).translate(0, cl / 2, 0), mt(R(-.3, .3) * U, .35 * U, 1 * U, Math.PI / 2 - .08, 0, 0), 0x7d6a55));
+    for (let i = 0; i < 4; i++) L.push(part(blob(1), mt(R(-1.6, 1.6) * U, R(1, 1.8) * U, cl + R(-1, 1.5) * U, 0, R(0, 6), 0, R(1.6, 2.4) * U, R(1, 1.5) * U, R(1.6, 2.4) * U), pick([0x5a8a42, 0x6a9248, 0x7f9a50])));   /* hojas ya algo mustias */
+    return merge(L); };
+  /* tocón quemado del abanico de fuego: negro, con brasas que se ven de noche */
+  SP.quemado = () => { const L = [], H = R(.5, 1.4) * U;
+    L.push(part(new THREE.CylinderGeometry(.24 * U, .4 * U, H, 7).translate(0, H / 2, 0), M4(), pick([0x4a3d33, 0x54463a])));
+    L.push(part(new THREE.CylinderGeometry(.6 * U, .75 * U, .06 * U, 9), M4(), 0x8d877c));   /* ceniza al pie */
+    for (let k = 0; k < 4; k++) L.push(part(new THREE.ConeGeometry(.09 * U, R(.3, .7) * U, 4), mt(R(-.15, .15) * U, H + .15 * U, R(-.15, .15) * U, R(-.4, .4), 0, R(-.4, .4)), 0x6b5a48));
+    for (let k = 0; k < 5; k++) L.push(part(new THREE.IcosahedronGeometry(.07 * U, 0), mt(R(-.25, .25) * U, R(.2, 1) * H, R(-.25, .25) * U), 0xff6a10));
+    return merge(L); };
+  /* trozos de la nave: chapas dobladas (claras, con el borde azul) */
+  SP.chapa = () => { const L = [], w = R(.5, 1.3) * U, d = R(.4, 1) * U;
+    L.push(part(new THREE.BoxGeometry(w, .05 * U, d), mt(0, .1 * U, 0, R(-.5, .5), 0, R(-.5, .5)), pick([0xdfe4ea, 0xcfd6de])));
+    L.push(part(new THREE.BoxGeometry(w, .06 * U, .09 * U), mt(0, .15 * U, d / 2, R(-.5, .5), 0, R(-.5, .5)), 0x5fb0d6));
+    return merge(L); };
+  /* terrones de tierra roja que salieron volando */
+  SP.terron = () => { const L = []; for (let i = 0; i < 4; i++) L.push(part(new THREE.DodecahedronGeometry(1, 0), mt(R(-.5, .5) * U, .1 * U, R(-.5, .5) * U, R(0, 3), R(0, 3), 0, R(.15, .4) * U), pick([0x9a5a3c, 0x8c5236, 0xa8653f]))); return merge(L); };
   /* roca con musgo encima */
   SP.roca = () => { const L = [], s = R(.6, 1.4) * U;
     L.push(part(new THREE.DodecahedronGeometry(1, 0), mt(0, s * .35, 0, R(0, 3), R(0, 3), 0, s, s * .7, s), pick([0xcfc6b2, 0xc4baa4, 0xd8cfbb])));
@@ -171,11 +206,11 @@ export function vida(THREE, g, V, G) {
   /* ---------- colocar: cada especie es un InstancedMesh con su viento ---------- */
   const all = [];
   function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0 } = {}) {
-    if (LOW && !['real', 'ceiba', 'cand', 'yag', 'odre', 'bambu'].includes(key)) shadow = false;
+    if (LOW && !['ceiba', 'cand', 'odre'].includes(key)) shadow = false;
     if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, glow ? { glow: true } : {});
     const per = geos.map(() => []); spots.forEach((s, i) => per[i % vars].push(s));
     per.forEach((list, vi) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[vi], mat, list.length), o = new THREE.Object3D();
-      list.forEach(([x, y, sc = 1, rot], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.set(0, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); });
+      list.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.order = 'YXZ'; o.rotation.set(tilt, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); });
       im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); all.push(im); }); }
   const free = (x, y, r = 1.5) => inRect(x, y) && !marabu(x, y) && !V.blockedM(x, y) && !MOG.some(m => mogQ(m, x, y) < 1.04) && !(riverD(x, y).d < riverW(riverD(x, y).x) + r) && !inPed(x, y)
     && Math.hypot(x - SHIP.x, y - SHIP.y) > 8 && Math.hypot(x - MIRA.x, y - MIRA.y) > MIRA.r + 1;
@@ -183,16 +218,33 @@ export function vida(THREE, g, V, G) {
   const scatter = (n, fn, tries = 40) => { const out = []; for (let i = 0; i < n * tries && out.length < n; i++) { const p = fn(); if (p) out.push(p); } return out; };
   const onMogTop = m => { const a = R(0, 6.283), q = R(0, .9); return [m.x + Math.cos(a) * m.a * q, m.y + Math.sin(a) * m.b * q]; };
 
+  /* si hay modelos de Blender, la palma real, la ceiba y la yagruma salen de ahí (en metros → ×U) */
+  if (MODS) { const use = (key, name) => { const L = MODS[name]; if (!L || !L.length) return; let k = 0;
+      SP[key] = () => { const gg = L[k++ % L.length].clone(); gg.scale(U, U, U); gg.deleteAttribute('aW'); return gg; }; };
+    use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); }
   /* palmas reales: los "testigos" sueltos del fondo del valle */
   plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 30, H: 650, stiff: 3, vars: 3, col: 14 });
   /* ceiba sola en la pradera */
-  plant('ceiba', [[40, 70, 1, .4]], { amp: 10, H: 600, stiff: 3, vars: 1, col: 52 });
+  plant('ceiba', [[40, 70, MODS ? 1.35 : 1, .4]], { amp: 10, H: 600, stiff: 3, vars: 1, col: 52 });
   /* palma candelabro en cimas y cornisas de los mogotes */
   plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [118, 30], [100, 26], [40, 28]], { amp: 14, H: 330, stiff: 3, vars: 3, col: 22 });
   /* bosque en las cimas (y una franja al pie norte) */
   plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, vars: 4 });
   /* yagruma-paraguas: la primera que vuelve tras el choque (bordes del surco) y en la dolina */
-  plant('yag', [[24, 84], [33, 88], [28, 76], [36, 79], [47, 38], [70, 66], [79, 49], [60, 44], [102, 74], [118, 78]], { amp: 22, H: 320, stiff: 2, vars: 3, col: 10 });
+  plant('yag', [[24, 84], [33, 88], [28, 76], [36, 79], [47.5, 31], [85, 31.5], [98.5, 31], [53, 34]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 22, H: 320, stiff: 2, vars: 3, col: 10 });
+  /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
+  { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
+    const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
+    /* árboles partidos a los dos lados del surco: la copa cayó hacia donde iba la nave */
+    plant('roto', [[.12, 1], [.18, -1], [.33, 1], [.47, -1], [.62, 1]].map(([t, sd]) => [...along(t, sd), 1, travel + R(-.35, .35)]), { amp: 4, H: 200, vars: 3, col: 12 });
+    /* tocones quemados en el abanico de fuego */
+    plant('quemado', scatter(12, () => { const t = R(.3, 1), sd = rnd() < .5 ? 1 : -1, w = 2 + 2.2 * t, off = R(1.3, 1.5 + 6 * (t - .2)); const p = [FUR.ax + dx * t - uy * sd * (w + off), FUR.ay + dy * t + ux * sd * (w + off)]; return free(...p, 1) ? p : null; }), { amp: 0, H: 60, vars: 3, glow: true, col: 9 });
+    /* chapas de la nave: más cuanto más cerca de la nave */
+    plant('chapa', scatter(30, () => { const t = Math.sqrt(rnd()) * .6 + .45, sd = R(-1, 1), w = 2 + 2.2 * Math.min(1, t); const p = [FUR.ax + dx * t - uy * sd * w * 2.2 + R(-2, 2), FUR.ay + dy * t + ux * sd * w * 2.2 + R(-2, 2)]; return inRect(...p) && Math.hypot(p[0] - SHIP.x, p[1] - SHIP.y) > 5 ? p : null; }), { amp: 0, H: 50, vars: 4, shadow: false });
+    /* terrones en las alas del surco */
+    plant('terron', scatter(40, () => { const t = R(.15, 1), sd = rnd() < .5 ? 1 : -1, w = 2 + 2.2 * t; const p = [FUR.ax + dx * t - uy * sd * w * R(1.6, 3.4), FUR.ay + dy * t + ux * sd * w * R(1.6, 3.4)]; return free(...p, 1) ? p : null; }), { amp: 0, H: 50, vars: 3, shadow: false });
+    /* la onda del golpe tumbó un poco los árboles cercanos a la nave, hacia fuera */
+    plant('bosque', [[103, 57], [104.5, 72], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
   /* ceibón-odre al pie de los mogotes */
   plant('odre', [[95, 28], [118, 27], [56, 26], [133, 62], [86, 27]], { amp: 4, H: 220, vars: 2, col: 36 });
   /* corcho-colmena: grupo en la dolina y en la ladera de la pedrera */
@@ -202,7 +254,9 @@ export function vida(THREE, g, V, G) {
   /* bambú-órgano y mariposa en las orillas */
   const bank = (x, side = -1) => { const R0 = riverD(x, 100); let y = 100; for (let k = 0; k < 40; k++) { const r = riverD(x, y); if (Math.abs(r.d - riverW(r.x) - 2) < .4) break; y += side * .3; } return [x, y]; };
   plant('bambu', [[15, 0], [17, 0], [70, 0], [131, 0], [134, 0], [92, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 45, H: 330, stiff: 2.2, vars: 3, col: 22 });
-  plant('mari', scatter(26, () => { const x = R(10, 155); const [bx, by] = bank(x); const p = [bx + R(-1, 1), by - R(0, 1.5)]; return free(...p, .3) ? p : null; }), { amp: 10, H: 50, vars: 3, shadow: false });
+  plant('mari', [...scatter(10, () => { const P = rnd() < .5 ? ARROYO : [[SPRING.x, SPRING.y + .6], [28.6, 77.5], [SINK.x, SINK.y - 3.4]], i = Math.floor(rnd() * (P.length - 1)), t = rnd(); const p = [P[i][0] + (P[i + 1][0] - P[i][0]) * t + R(-1.4, 1.4), P[i][1] + (P[i + 1][1] - P[i][1]) * t + R(-1.4, 1.4)]; return polyD(...p, P) > .7 ? p : null; }), ...scatter(26, () => { const x = R(10, 155); const [bx, by] = bank(x); const p = [bx + R(-1, 1), by - R(0, 1.5)]; return free(...p, .3) ? p : null; })], { amp: 10, H: 50, vars: 3, shadow: false });
+  /* bambú también en los abanicos húmedos de las cañadas */
+  plant('bambu', FANS.slice(1).map(F => [F.x + 2.5, F.y + 1.5]), { amp: 45, H: 330, stiff: 2.2, vars: 2, col: 22 });
   /* marabú-red por todo el borde (es el límite) */
   { const list = []; const MS = LOW ? 3.4 : 2.6; for (let x = 1; x < 160; x += MS) for (let y = 1; y < 111; y += MS) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.3) * (LOW ? 1.2 : 1)]); }
     plant('mara', list, { amp: 5, H: 80, vars: 4 }); }
@@ -251,11 +305,13 @@ export function vida(THREE, g, V, G) {
       if (TALL.some(T => Math.hypot((x - T.x) / T.rx, (y - T.y) / T.ry) < 1)) { kind = 'mata'; dens = .55; sx = R(9, 15); sy = R(22, 36); col = pick([0x9fba58, 0xa9c060, 0x93b052, 0xb3c46a]); }
       { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1.1) { dens = .35; col = pick([0x5f9a44, 0x6aa648, 0x4f8a3d]); if (rnd() < .2) { kind = 'trebol'; sx = sy = R(2.4, 3.4); } } }
       const near = Math.hypot(x - 20, y - 46) < 30 || Math.hypot(x - 60, y - 80) < 26;         // más densa donde más se juega
+      const mo = moist(x, y); if (kind === 'mata' && dens > .1 && dens < .5) { dens *= .55 + .8 * mo; if (mo < .35 && rnd() < .5) col = pick([0xb5b862, 0xa9ad58, 0xc2bf6e]); }   // seco al este: más rala y amarillenta
+      { const td = V.trailD(x, y); if (td < 1) dens *= .12 + .88 * td; }                       // veredas: la manada la tiene pisada
       if (rnd() > dens * (near ? 1.4 : 1)) continue;
       const [X, Z] = Wd(x, y); natG(gC, x, y); add(kind, X, Z, sx, sy, col, gC.getHex()); }
     /* flores y espigas por la pradera, helechos en la dolina y al pie de las paredes */
     for (let i = 0; i < (LOW ? 900 : 2200); i++) { const x = R(30, 130), y = R(60, 98); if (!free(x, y, 1)) continue; if (inFur(x, y, 2.4)) continue; const [X, Z] = Wd(x, y); add('flw', X, Z, R(1.6, 2.6), 0, pick([0xf2efe0, 0xf3d35a, 0xe9e2ff, 0xf6b8c8]), 0); }
-    for (let i = 0; i < 900; i++) { let x, y; if (rnd() < .6) { const a = R(0, 6.28), q = R(0, 1.05); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else { const m = pick(MOG), a = R(0, 6.283); x = m.x + Math.cos(a) * m.a * R(1.0, 1.08); y = m.y + Math.sin(a) * m.b * R(1.0, 1.08); }
+    for (let i = 0; i < 1300; i++) { let x, y; const z0 = rnd(); if (z0 < .25) { const F = pick(FANS); const a = R(0, 6.28), r = R(0, F.r * 1.3); x = F.x + Math.cos(a) * r; y = F.y + Math.sin(a) * r; } else if (rnd() < .6) { const a = R(0, 6.28), q = R(0, 1.05); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else { const m = pick(MOG), a = R(0, 6.283); x = m.x + Math.cos(a) * m.a * R(1.0, 1.08); y = m.y + Math.sin(a) * m.b * R(1.0, 1.08); }
       if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1)) continue; const [X, Z] = Wd(x, y); add('helecho', X, Z, R(12, 19), R(11, 17), pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046]), 0); }
     const GEO = { mata: GR.geos.mata, fina: GR.geos.fina, trebol: GR.geos.trebol, flw: GR.flw.geo, helecho: GR.ferns.geometry }, MAT = k => k === 'flw' ? GR.flw.mat : k === 'helecho' ? (GR.ferns.material || GR.mat) : GR.mat;
     const o = new THREE.Object3D(); let total = 0;
@@ -300,6 +356,39 @@ export function vida(THREE, g, V, G) {
   const DAY = { h: 9, speed: 24 / 480 };                         // un día entero en 8 minutos
   const lerpKey = h => { let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / Math.max(1e-6, b[0] - a[0]);
     return { sky: a[1].clone().lerp(b[1], t), gnd: a[2].clone().lerp(b[2], t), ai: a[3] + (b[3] - a[3]) * t, sc: a[4].clone().lerp(b[4], t), si: a[5] + (b[5] - a[5]) * t, fog: a[6].clone().lerp(b[6], t), n: a[7] + (b[7] - a[7]) * t }; };
+  /* ---------- mariposas (de día) y cocuyos (de noche), hechos en Blender ----------
+     las alas (aW = 1) se baten en el shader girando alrededor del cuerpo; cada bicho va a lo suyo:
+     la azufre por el prado seco y las flores, la naranja por el agua (bebe en el barro), la cebra a la sombra del monte;
+     los cocuyos vuelan despacio y bajito por la dolina, la pradera y la orilla, con sus dos faroles verdes encendidos */
+  const BUGS = [];
+  function bugMat(rate, a0, a1, glow) { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uNight: NIGHT });
+      sh.vertexShader = 'uniform float uTime;attribute float aW;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  if(aW>.5){float s=sign(position.x),ax=abs(position.x);float ph=sin(uTime*${rate.toFixed(1)}+float(gl_InstanceID)*2.17);float a=${a0.toFixed(2)}+${a1.toFixed(2)}*(ph*.5+.5);
+    transformed.x=s*ax*cos(a);transformed.y=position.y+ax*sin(a);}`);
+      if (glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.8,max(vColor.r,vColor.g))*step(vColor.b,.4)*(.4+uNight*2.6);'); };
+    m.customProgramCacheKey = () => 'bug' + rate + a0 + a1 + (glow ? 'g' : ''); return m; }
+  function swarm(geo, n, sc, mat, home) { const im = new THREE.InstancedMesh(geo.clone().scale(U * sc, U * sc, U * sc), mat, n); im.frustumCulled = false; im.castShadow = false;
+    const st = Array.from({ length: n }, () => ({ hx: 0, hz: 0, x: 0, z: 0, y: 0, p: R(0, 6.28), s: R(.7, 1.3), yaw: 0, on: false })); G.add(im); const B = { im, st, home, n, day: false }; BUGS.push(B); return B; }
+  if (MODS) { const NB = LOW ? 3 : 6;
+    const near = (fx, fz, test, r = 900) => { for (let k = 0; k < 40; k++) { const X = fx + R(-r, r), Z = fz + R(-r, r), [x, y] = V.Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && test(x, y)) return [X, Z]; } return null; };
+    const day = [['mariposa_azufre', (x, y) => moist(x, y) < .45 && V.trailD(x, y) > 1], ['mariposa_naranja', (x, y) => moist(x, y) > .55], ['mariposa_cebra', (x, y) => MOG.some(m => mogQ(m, x, y) < 1.35) || moist(x, y) > .7]];
+    for (const [k, test] of day) if (MODS[k]) swarm(MODS[k][0], NB, 2.4, bugMat(15, .1, 1.25, false), (fx, fz) => near(fx, fz, test)).day = true;
+    if (MODS.cocuyo) swarm(MODS.cocuyo[0], LOW ? 14 : 28, 3, bugMat(38, -.1, .9, true), (fx, fz) => near(fx, fz, (x, y) => moist(x, y) > .4 || Math.hypot(x - 60, y - 82) < 22, 1100)).day = false; }
+  /* el resplandor de cada cocuyo (un punto verde que se ve de lejos) */
+  const cgN = 28, cgPos = new Float32Array(cgN * 3), cgGeo = new THREE.BufferGeometry(); cgGeo.setAttribute('position', new THREE.BufferAttribute(cgPos, 3));
+  const cgMat = new THREE.PointsMaterial({ map: dot, color: 0xb8ff5a, size: 34, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const cg = new THREE.Points(cgGeo, cgMat); cg.frustumCulled = false; G.add(cg);
+  function bugsTick(dt, focus) { const o = new THREE.Object3D(), n = NIGHT.value;
+    for (const B of BUGS) { const act = B.day ? n < .45 : n > .35; B.im.visible = act; if (!act) { B.st.forEach(s => s.on = false); continue; }
+      B.st.forEach((s, i) => { if (!s.on || Math.hypot(s.hx - focus.x, s.hz - focus.z) > 1400) { const h = B.home(focus.x, focus.z); if (!h) return; s.hx = h[0]; s.hz = h[1]; s.x = h[0]; s.z = h[1]; s.on = true; }
+        const sp = B.day ? 1 : .45, tt = t * s.s * sp + s.p;
+        const nx = s.hx + Math.sin(tt * .9) * 90 + Math.sin(tt * 2.3) * 25, nz = s.hz + Math.cos(tt * .7) * 90 + Math.sin(tt * 1.9 + 1) * 25;
+        const vx = nx - s.x, vz = nz - s.z; if (vx * vx + vz * vz > .01) s.yaw = Math.atan2(vx, vz) + Math.PI; s.x = nx; s.z = nz;
+        const [x, y] = V.Mm(s.x, s.z), up = B.day ? 25 + 18 * Math.sin(tt * 1.7) + 8 * Math.sin(tt * 5.3) : 18 + 30 * (.5 + .5 * Math.sin(tt * .8));
+        o.position.set(s.x, hM(x, y) * U + Math.max(8, up), s.z); o.rotation.set(B.day ? Math.sin(tt * 5.3) * .25 : 0, s.yaw, B.day ? Math.sin(tt * 2.3) * .3 : 0); o.updateMatrix(); B.im.setMatrixAt(i, o.matrix);
+        if (!B.day && i < cgN) { cgPos[i * 3] = o.position.x; cgPos[i * 3 + 1] = o.position.y + 2; cgPos[i * 3 + 2] = o.position.z; } });
+      B.im.instanceMatrix.needsUpdate = true; }
+    cgMat.opacity = Math.max(0, n - .35) * 1.1; cgMat.size = 30 + 4 * Math.sin(t * 2.1); cgGeo.attributes.position.needsUpdate = true; }
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
     NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
@@ -321,6 +410,7 @@ export function vida(THREE, g, V, G) {
       const X = focus.x + s.x, Z = focus.z + s.z, [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U + s.y, Z); o.rotation.set(t * 2 + s.p, t * 1.3 + s.p, 0); o.scale.setScalar(s.s * (1 - NIGHT.value * .7)); o.updateMatrix(); seeds.setMatrixAt(i, o.matrix); }
     seeds.instanceMatrix.needsUpdate = true;
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
-      ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); } }
-  return { tick, DAY, all, ui, OBJS, LOW };
+      ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
+    bugsTick(dt, focus); }
+  return { tick, DAY, all, ui, OBJS, LOW, BUGS };
 }

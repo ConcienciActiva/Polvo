@@ -16,6 +16,8 @@ if (new URLSearchParams(location.search).has('valle')) { let c = null; try { c =
   if (!c || c.nivel !== 'admin') { location.replace(location.pathname + '?lab'); throw new Error('valle: solo administradores'); } }
 const ADM = (() => { try { return (JSON.parse(localStorage.getItem('polvo-cuenta') || 'null') || {}).nivel === 'admin'; } catch (e) { return false; } })();
 const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null;
+/* modelos de Blender del valle (si fallan, el valle sigue con los de código) */
+const VMODS = VALLE && !new URLSearchParams(location.search).has('gris') ? await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; }) : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -53,7 +55,7 @@ const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none';
 P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
 const GRIS = new URLSearchParams(location.search).has('gris'), VB = VM ? VM.build(THREE, g.scene, { vivo: !GRIS }) : null;
 /* ?lab&valle → con plantas, musgo, viento y día y noche · ?lab&valle&gris → la maqueta en gris */
-const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group) : null; LAB.vida = VIDA;
+const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group, VMODS) : null; LAB.vida = VIDA;
 if (VIDA) { g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; }
 if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
   [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }
