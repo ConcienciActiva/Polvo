@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v196 | 6bf24ad | v196: el agua, el viento y los pasos cambian de volumen con el zoom y la vista (Antigravity) |
+| v195 | 342a485 | Merge branch 'antigravity' into valle-blender |
+| v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
+| v195 | 6002b01 | Registro de versiones |
 | v195 | 6983e7d | v195: primera persona a la altura de los ojos del alien |
 | v194 | d42e2ed | Primera persona: ojos a la altura real del alien (36), pequeño entre las plantas — decisión de Conciencia |
 | v194 | d70fc0c | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v153 | e557067 | Ecosistema: hora correcta en pasos largos y carga a prueba de datos rotos (revisión de Antigravity) |
 | v153 | 9ca5493 | Valle: ecosistema que se regula solo (ficha de vida del escenario, poblaciones por zonas, crías, chipojos que cazan grillos, panel 🌿) + 7 arreglos de la revisión de Antigravity |
 | v153 | 5edf978 | Valle: fondo lejano en capas con cielo por hora, ver a través sin aro, límites de zoom, vida pequeña con cabeza (chipojos, grillos, libélulas, bibijaguas de Blender) |
-| v153 | adba4de | Valle: cañadas en V con musgo, árbol partido de Blender, ceiba con copa redonda como las del juego, mariposas que se posan |
-| v153 | 5217459 | Valle: terreno con sentido (cañadas, abanicos, talud, sumidero, arroyo de la resurgencia, veredas de la manada, humedad que decide la hierba, restos del choque) y modelos de Blender (palma real, ceiba, yagruma, mariposas cebra/azufre/naranja, cocuyos) |
-| v153 | 73b54ed | Registro de versiones |
-| v153 | fb45cf3 | v153: entrada al valle para administradores (botón 🏞️ en el menú del Laboratorio y en su barra, 🧪 para volver al gimnasio) |
