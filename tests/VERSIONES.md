@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v192 | a124a36 | v192: al girar, las palmas enmarcan a los lados en vez de tapar el centro (ESTUDIO-15) |
+| v191 | 24b8bc8 | Composiciones al girar (ESTUDIO-15 de Antigravity): 4 palmas, una yagruma y 2 macollas de bambú se corren 2,5–4 m del centro del encuadre a los lados |
+| v191 | 8805f9f | Registro de versiones |
 | v191 | f1b7be9 | v191: vista lejana: la cámara no se asoma al borde del mapa (Antigravity) |
 | v190 | 19816c2 | Soft clamp en vista lejana en camFollow a 14 m de los bordes (ESTUDIO-14 1.3) |
 | v190 | bd7b202 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v151 | 7f1bbb1 | Notas internas: el mundo es de muchísimo tiempo después (no 15.000 años) |
 | v151 | 54883ea | Alien de Blender igual que el del juego: piezas exactas del juego (ojos, antena, mochila, correas, zapatillas), sombreado suave, grosor de brazos y piernas y altura de piernas del juego |
 | v151 | 8d7353b | Mochila: asa de cinta arriba, base reforzada y cosas dentro al abrirla (traído del alien de Blender) |
-| v151 | 8fc8c26 | Junta main (v151) en mochila-wip |
-| v151 | 0e4d8e5 | Registro de versiones |
-| v151 | 29d5b42 | v151: menú con fondo 2D ilustrado «El valle de los mogotes» (ilustración de Antigravity, versión vertical para móvil), movimiento suave, luciérnagas y paralaje |
