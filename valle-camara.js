@@ -28,13 +28,13 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     ROCK.push({ X: s.X, Z: s.Z, top: s.Y + b.max.y * s.k, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k }); }
   for (const c of COL) ROCK.push({ X: c.x, Z: c.y, top: g.hgt(c.x, c.y) + Math.min(60, c.r * .9), r: c.r });
   function solido(e, ax, az, ay) { const dx = Math.sin(cam.az), dz = Math.cos(cam.az), t = Math.tan(e);
-    for (const q of ROCK) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 4 || a > 500) continue; if (Math.abs(vx * dz - vz * dx) > q.r * .8) continue; if (q.top > ay + a * t) return true; }
-    for (let a = 20; a <= 700; a += 20) { const [x, y] = V.Mm(ax + dx * a, az + dz * a); if (V.hM(x, y) * U > ay + a * t) return true; }
-    return false; }
+    for (const q of ROCK) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 4 || a > 500) continue; if (Math.abs(vx * dz - vz * dx) > q.r * .8) continue; if (q.top > ay + a * t) return 1; }
+    for (let a = 20; a <= 700; a += 20) { const [x, y] = V.Mm(ax + dx * a, az + dz * a); if (V.hM(x, y) * U > ay + a * t) return 2; }
+    return 0; }
   let silT = 0, sil = 1, oculto = 0;
   let T = 0, want = EL0, el = EL0, clearT = 0;
   function tick(dt, on) {
-    if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; oculto = solido(cam.el ?? EL0, P.x, P.y, ay) ? oculto + .2 : 0; sil = !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
+    if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; const so = solido(cam.el ?? EL0, P.x, P.y, ay); oculto = so === 1 ? oculto + .2 : 0; sil = so === 2 ? .7 : !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* tras una piedra te pierdes un poco; tras el relieve (pared de mogote, loma) la pared se abre alrededor y queda una silueta suave por si acaso */   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
     window.__silK = (window.__silK ?? 1) + (sil - (window.__silK ?? 1)) * Math.min(1, dt * 4);
     if (!on) { if (cam.el !== undefined) { el += (EL0 - el) * Math.min(1, dt * 3); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; } return; }
     if ((T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */

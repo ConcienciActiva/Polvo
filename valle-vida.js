@@ -33,6 +33,19 @@ export function vida(THREE, g, V, G, MODS = null) {
   const hM = V.hM, Wd = V.W, GR = g.GRASS, uTime = GR.u.uTime, uGD = GR.u.uGD, uGF = GR.u.uGF, uGA = GR.u.uGA;
   let sd = 9137; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const NIGHT = { value: 0 }, uAl = { value: new THREE.Vector3(0, -1e5, 0) };   // noche · dónde está el alien (para ver a través de las copas)
+  /* (ESTUDIO-12, mediciones de cámara) al pie de los mogotes, al girar, la pared de caliza tapaba al alien en ~1 de cada 3 vistas:
+     la pared se abre igual que las copas — un hueco con borde de tramado orgánico alrededor del alien, solo en la roca vertical que queda
+     entre él y la cámara (estilo Hades/Diablo/Tunic). El suelo llano y las lomas no se abren */
+  { const gr = G.children.find(o => o.isMesh && o.material && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'sueloValle');
+    if (gr) { const gm = gr.material, prev = gm.onBeforeCompile;
+      gm.onBeforeCompile = (sh, r) => { prev(sh, r); sh.uniforms.uAl = uAl;
+        sh.fragmentShader = 'uniform vec3 uAl;\n' + SEE + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {float wl=1.-smoothstep(.38,.62,normalize(vGn).y);
+   if(wl>.3&&vGw.y>uAl.y+18.){vec3 dv=normalize(cameraPosition-uAl);vec3 v=vGw-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+    if(a>40.&&r<210.){float n=vn3(vGw*.02)*.6+vn3(vGw*.07)*.4;float R=90.*smoothstep(40.,130.,a);float e=r-R+(n-.5)*90.;
+     if(e<0.)discard;float f=1.-smoothstep(0.,55.,e);if(f>0.&&h31(floor(vGw*.11))<f*.8)discard;
+     diffuseColor.rgb*=1.-f*.15;}}}`); };
+      gm.customProgramCacheKey = () => 'sueloValle2'; gm.needsUpdate = true; } }
   const LOW = new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;   // móvil: menos de todo
   const OBJS = [];                                              // troncos y rocas que chocan con el alien                                   // 0 de día, 1 de noche (para lo que brilla)
 
