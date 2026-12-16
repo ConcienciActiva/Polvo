@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v197 | 28f0496 | v197: sonidos nuevos: bambú que canta con el viento, la nave que late, la cueva que respira |
+| v196 | d78f44a | Sonido (ESTUDIO-16, pedido por Conciencia): bambú-órgano con las ráfagas (2–3 notas pentatónicas del lado donde está), latido tibio de la nave al acercarse, aire hueco en la boca de la cueva |
+| v196 | 5e536f8 | Registro de versiones |
 | v196 | 6bf24ad | v196: el agua, el viento y los pasos cambian de volumen con el zoom y la vista (Antigravity) |
 | v195 | 342a485 | Merge branch 'antigravity' into valle-blender |
 | v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v154 | 5986047 | Silueta del alien detrás de las cosas (en todo el juego) |
 | v154 | 597ce26 | Registro de versiones |
 | v154 | 4d015c8 | v154: el valle vivo en el Laboratorio (fondo real, bichos con cabeza, ecosistema que se regula solo) |
-| v153 | e557067 | Ecosistema: hora correcta en pasos largos y carga a prueba de datos rotos (revisión de Antigravity) |
-| v153 | 9ca5493 | Valle: ecosistema que se regula solo (ficha de vida del escenario, poblaciones por zonas, crías, chipojos que cazan grillos, panel 🌿) + 7 arreglos de la revisión de Antigravity |
-| v153 | 5edf978 | Valle: fondo lejano en capas con cielo por hora, ver a través sin aro, límites de zoom, vida pequeña con cabeza (chipojos, grillos, libélulas, bibijaguas de Blender) |
