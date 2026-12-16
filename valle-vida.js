@@ -252,12 +252,15 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* ---------- colocar: cada especie es un InstancedMesh con su viento ---------- */
   const all = [];
   const SPOTS = {};
+  const TONO = new Set(['bosque', 'mara', 'guano', 'cand', 'odre', 'yag', 'real']);
   function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0, caps = null, see = true, gk, fq, tr } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
     if (LOW && !['ceiba', 'cand', 'odre'].includes(key)) shadow = false;
     if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, { ...(glow ? { glow: true } : {}), ...(see ? {} : { noSee: true }) }, { gk, fq, tr });
     const per = geos.map(() => []); spots.forEach((s, i) => per[i % vars].push(s));
     per.forEach((list, vi) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[vi], mat, list.length), o = new THREE.Object3D();
       list.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.order = 'YXZ'; o.rotation.set(tilt, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); (SPOTS[key] = SPOTS[key] || []).push({ x, y, X, Z, Y: o.position.y, k, vi, i }); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); if (caps) for (const [lx, lz, r] of caps) { const a = o.rotation.y; OBJS.push({ x: X + (Math.cos(a) * lx + Math.sin(a) * lz) * k, y: Z + (-Math.sin(a) * lx + Math.cos(a) * lz) * k, r: r * k, valle: 1 }); } });
+      /* (ESTUDIO-9 B.4.5) que los grupos grandes no parezcan clones: cada ejemplar un ±6 % de tono (unos más amarillos, otros más azulados) */
+      if (TONO.has(key)) { const tc = new THREE.Color(); list.forEach((_, i) => { const v = 1 + R(-.06, .06), w = R(-.03, .03); im.setColorAt(i, tc.setRGB(v + w, v, v - w)); }); im.instanceColor.needsUpdate = true; }
       im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); all.push(im); for (const q of SPOTS[key]) if (q.vi === vi && !q.im) q.im = im; }); }
   const free = (x, y, r = 1.5) => inRect(x, y) && !marabu(x, y) && !V.blockedM(x, y) && !MOG.some(m => mogQ(m, x, y) < 1.04) && !(riverD(x, y).d < riverW(riverD(x, y).x) + r) && !inPed(x, y)
     && Math.hypot(x - SHIP.x, y - SHIP.y) > 8 && Math.hypot(x - MIRA.x, y - MIRA.y) > MIRA.r + 1;
@@ -292,6 +295,14 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* palmas reales: los "testigos" sueltos del fondo del valle */
   plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 24, H: 620, stiff: 3.2, vars: 3, col: 14, see: false, gk: .85, fq: .56 });   /* las palmas delante se ven enteras (decisión de Conciencia) */
   /* ceiba sola en la pradera */
+  /* (ESTUDIO-9 B.4.2) copas como una sola masa pintada (Ghibli/Ori): las normales de las hojas apuntan sobre todo hacia fuera desde el
+     centro de la copa, así la luz la modela como un volumen y no como bolas facetadas pegadas */
+  for (const key of ['ceiba', 'bosque']) { const f = SP[key]; if (!f) continue; SP[key] = () => { let gg = f(); if (gg.index) gg = gg.toNonIndexed();
+      const P = gg.attributes.position, C = gg.getAttribute('color'); if (!C) return gg; if (!gg.attributes.normal) gg.computeVertexNormals(); const N = gg.attributes.normal;
+      const leaf = []; let cx = 0, cy = 0, cz = 0; for (let v = 0; v < P.count; v++) { const r = C.getX(v), g2 = C.getY(v), b = C.getZ(v); if (g2 > r * 1.08 && g2 > b * 1.1) { leaf.push(v); cx += P.getX(v); cy += P.getY(v); cz += P.getZ(v); } }
+      if (leaf.length < 9) return gg; cx /= leaf.length; cy /= leaf.length; cz /= leaf.length; const t = new THREE.Vector3(), n = new THREE.Vector3();
+      for (const v of leaf) { t.set(P.getX(v) - cx, (P.getY(v) - cy) * 1.6 + 6, P.getZ(v) - cz).normalize(); n.set(N.getX(v), N.getY(v), N.getZ(v)).multiplyScalar(.35).addScaledVector(t, .65).normalize(); N.setXYZ(v, n.x, n.y, n.z); }
+      N.needsUpdate = true; return gg; }; }
   plant('ceiba', [[40, 70, MODS ? 1.35 : 1, .4]], { amp: 7, H: 600, stiff: 3.5, vars: 1, col: 52, gk: .45, fq: .7 });
   /* palma candelabro en cimas y cornisas de los mogotes */
   plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [118, 30], [100, 26], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
@@ -347,7 +358,9 @@ export function vida(THREE, g, V, G, MODS = null) {
       const top = hM(x, y) * U, len = R(.3, .8) * top, [X, Z] = Wd(x, y), nx = Math.cos(a) * 8, nz = Math.sin(a) * 8, w = R(5, 9), seg = 8;
       for (let k = 0; k < seg; k++) { const y0 = top - len * k / seg, y1 = top - len * (k + 1) / seg, ww = w * (1 - k / seg * .6);
         pos.push(X + nx - ww, y0, Z + nz, X + nx + ww, y0, Z + nz, X + nx + ww * .8, y1, Z + nz, X + nx - ww, y0, Z + nz, X + nx + ww * .8, y1, Z + nz, X + nx - ww * .8, y1, Z + nz);
-        for (let j = 0; j < 6; j++) { const cc = k % 2 ? c1 : c2; cols.push(cc.r, cc.g, cc.b); } } }
+        /* (B.4.3) y otra cinta en cruz: así no desaparece de canto al girar la cámara, en observar o en 1ª persona */
+        pos.push(X + nx, y0, Z + nz - ww, X + nx, y0, Z + nz + ww, X + nx, y1, Z + nz + ww * .8, X + nx, y0, Z + nz - ww, X + nx, y1, Z + nz + ww * .8, X + nx, y1, Z + nz - ww * .8);
+        for (let j = 0; j < 12; j++) { const cc = k % 2 ? c1 : c2; cols.push(cc.r, cc.g, cc.b); } } }
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); gg.computeVertexNormals();
     /* el viento de las lianas va al revés: lo de abajo se mueve más (cuelgan) */
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide });
