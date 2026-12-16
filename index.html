@@ -1008,7 +1008,7 @@ function solidify(){scene.updateMatrixWorld(true);const rc=new THREE.Raycaster()
       if(hs.some(h=>h.point.y-gy>10&&h.point.y-gy<46)||hs.filter(h=>h.point.y-gy>=46).length%2)add.push({x,y:z,r:7,solid:1});}
     ms.forEach((m,i)=>m.material.side=sides[i]);}
   OBJ.push(...add);}
-/* ---------- 15.000 años después: de los humanos no queda nada a la vista ----------
+/* ---------- 10 millones de años después: de los humanos no queda nada a la vista ----------
    la senda es de animales; por el prado hay restos de otros animales: un costillar enorme medio enterrado,
    cráneos con cuernas, huesos sueltos, todo blanqueado por el sol y comido por el musgo */
 const ROADP=[];
@@ -1165,7 +1165,7 @@ function lamp(){const g=new THREE.Group(),c=0x6d7478;g.add(M(cyl(2.5,3.5,270,8),
   for(let i=0;i<5;i++)g.add(M(box(7,R(30,90),7),GREENS[i%5],R(-2,2),R(25,200),R(-2,2),{cast:false}));g.add(M(new THREE.IcosahedronGeometry(16,0),GREENS[1],0,R(150,230),0,{flat:1}));return g;}
 const signTex=(()=>{const c=mkc(256,128),q=c.getContext('2d');q.fillStyle='#2d5fa6';q.fillRect(0,0,256,128);q.strokeStyle='#e9eef2';q.lineWidth=6;q.strokeRect(8,8,240,112);
   q.fillStyle='#e9eef2';q.fillRect(30,40,120,12);q.fillRect(30,72,90,12);q.beginPath();q.moveTo(180,40);q.lineTo(225,64);q.lineTo(180,88);q.fill();
-  /* 15.000 años: el azul se ha ido, manchas de liquen y musgo */q.globalAlpha=.45;q.fillStyle='#9aa98a';q.fillRect(0,0,256,128);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<70;i++){q.globalAlpha=.3+r()*.5;q.fillStyle=['#6f9a48','#86a35a','#a99c74','#c9c08a'][i%4];q.beginPath();q.ellipse(r()*256,r()*128,4+r()*26,3+r()*14,r()*3,0,7);q.fill();}q.globalAlpha=1;return ctex(c);})();
+  /* 10 millones de años: el azul se ha ido, manchas de liquen y musgo */q.globalAlpha=.45;q.fillStyle='#9aa98a';q.fillRect(0,0,256,128);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(let i=0;i<70;i++){q.globalAlpha=.3+r()*.5;q.fillStyle=['#6f9a48','#86a35a','#a99c74','#c9c08a'][i%4];q.beginPath();q.ellipse(r()*256,r()*128,4+r()*26,3+r()*14,r()*3,0,7);q.fill();}q.globalAlpha=1;return ctex(c);})();
 function fallenSign(up){const g=new THREE.Group(),blue=tm(0x2d5fa6),s=new THREE.Mesh(box(180,90,4),[blue,blue,blue,blue,new THREE.MeshToonMaterial({map:signTex,gradientMap:GM}),blue]);
   s.castShadow=s.receiveShadow=true;s.position.y=up?SGN.y:34;s.rotation.x=up?-Math.PI/2+SGN.tau:-1.2;g.add(s);
   if(up){/* cartel apoyado en alto: tejadillo bajo el que se pasa agachado */g.userData.slab=s;
@@ -1306,7 +1306,7 @@ function buildCity(){
   // la casa, el coche y la pared también tienen vegetación
   const house=OBJ.find(o=>o.m&&o.m.userData.house);overgrow(house.m,38,20,30,.22,.9);fadeable(house);
   overgrow(OBJ.find(o=>o.car).m,26,12,11,.15,.6);overgrow(OBJ.find(o=>o.id==='mural').m,46,18,4,.22,.8);buryAll();}
-/* 15.000 años de tierra: lo humano queda medio enterrado. Taludes de tierra y hierba contra las paredes, los barriles y las farolas hundidos y torcidos */
+/* 10 millones de años de tierra: lo humano queda medio enterrado. Taludes de tierra y hierba contra las paredes, los barriles y las farolas hundidos y torcidos */
 function buryAll(){let sd=7717;const q=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},QQ=(a,b)=>a+q()*(b-a),pick=a=>a[(q()*a.length)|0];
   const B=bake(),G=new THREE.Group();
   const STS=OBJ.filter(o=>o.st).map(o=>o.st);
