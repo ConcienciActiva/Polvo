@@ -1,0 +1,56 @@
+// ============================================================
+//  EL VALLE COMO MUNDO: lo que necesita para existir, en un solo sitio
+//  Lo usan el juego (juego.js, ?valle) y el Laboratorio (lab.js, ?lab&valle), así nunca se separan.
+//    preparar(g)  → (con await, ANTES de enganchar nada al bucle) trae los módulos y los modelos de Blender
+//    montar()     → (sin await) construye el valle, sus choques, la vida, la cámara y pone al alien en la loma
+//    tick(dt…)    → un paso del valle cada fotograma
+//  El mundo viejo del motor (index.html) aún se construye debajo; aquí se esconde (hideWorld) hasta que se quite del todo.
+// ============================================================
+export async function preparar(g, { gris = false } = {}) {
+  const THREE = g.THREE, v = '?v=' + Date.now();
+  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v);
+  const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
+  const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();
+  /* esconder lo del mundo viejo (lo que no sea del valle, el alien, las luces o los ciervos) */
+  const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
+  /* el bucle de ciervos: cuatro claros de la pradera y la vega */
+  const SPOTS = [[-540, 750], [210, 930], [600, 1050], [-120, 1110]].map(([x, z]) => ({ x, z }));
+  const route = (ax, az, bx, bz) => { const out = [], n = Math.max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / 40));
+    for (let i = 0; i <= n; i++) { let x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
+      for (const o of g.OBJ) { const dx = x - o.x, dz = z - o.y, d = Math.hypot(dx, dz), rr = o.r + 30; if (d < rr) { const k = d > .1 ? rr / d : 1; x = o.x + dx * k; z = o.y + dz * k + (d > .1 ? 0 : rr); } }
+      out.push([x, z]); } return out; };
+  let LEGS = null; const legs = () => LEGS || (LEGS = SPOTS.map((p, i) => { const q = SPOTS[(i + 1) % SPOTS.length]; return route(p.x, p.z, q.x, q.z); }));
+  function herd(kinds = ['doe', 'doe', 'fawn', 'buck'], x = -240, z = 900) { let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } });
+    const h = g.aniSpawn({ path: route(x, z, SPOTS[j].x, SPOTS[j].z), home: { spots: SPOTS, legs: legs(), tgt: j, loop: 1 }, kinds }); if (h) h.toSpot = true; return h; }
+  const BOX = 2500;
+
+  function montar() {
+    /* vaciar lo viejo: ciervos, choques y lo que se ve */
+    for (const h of ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
+    ANI.herds.length = 0; ANI.list.length = 0; ANI.home = []; ANI.cd = 1e9;
+    hideWorld(); g.OBJ.splice(0); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
+    g.camera.far = 26000; g.camera.updateProjectionMatrix();   /* que llegue al cielo y a las cordilleras del fondo */
+    window.__zoomLim = [Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches ? .52 : .45, 1.65];   /* ni tan lejos que se vean los bordes ni tan cerca que se pierda el sitio */
+    const VB = VM.build(THREE, g.scene, { vivo: !gris }); KEEP.add(VB.group);
+    const VIDA = gris ? null : VVIDA.vida(THREE, g, VM, VB.group, MODS);
+    const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;
+    g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
+    window.__labH = (x, z) => VM.h(x, z);   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
+    g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; window.__tallGrass = (x, z) => VM.tall(x, z);
+    [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
+    return { VB, VIDA, VCAM }; }
+
+  /* que nada se salga del valle ni se quede dentro de una pared */
+  function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
+    if (Math.abs(P.x) > BOX || Math.abs(P.y) > BOX) { P.x = c(P.x); P.y = c(P.y); } if (Math.abs(P.tx) > BOX || Math.abs(P.ty) > BOX) { P.tx = c(P.tx); P.ty = c(P.ty); P.path = null; }
+    for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); if (VM.blocked(a.x, a.z)) [a.x, a.z] = VM.fix(a.x, a.z); } }
+
+  let sweep = 0;
+  /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
+  function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); if (M.VCAM) M.VCAM.tick(rdt || dt, !o.spec);
+    if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
+    const f = g.scene.fog; if (f) { f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : 2600; f.far = o.spec ? f.near + 9000 : 5600; }
+    if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
+
+  return { VM, MODS, KEEP, hideWorld, montar, tick, clamp, herd, SPOTS, legs, route, BOX };
+}

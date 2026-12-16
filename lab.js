@@ -15,12 +15,9 @@ const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
 if (new URLSearchParams(location.search).has('valle')) { let c = null; try { c = JSON.parse(localStorage.getItem('polvo-cuenta') || 'null'); } catch (e) {}
   if (!c || c.nivel !== 'admin') { location.replace(location.pathname + '?lab'); throw new Error('valle: solo administradores'); } }
 const ADM = (() => { try { return (JSON.parse(localStorage.getItem('polvo-cuenta') || 'null') || {}).nivel === 'admin'; } catch (e) { return false; } })();
-const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null, VCAMM = VALLE ? await import('./valle-camara.js?v=' + Date.now()) : null;
-/* modelos de Blender del valle (si fallan, el valle sigue con los de código) */
-const VMODS = VALLE && !new URLSearchParams(location.search).has('gris') ? await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; }) : null;
-/* zoom del valle (estudio 4 §3): ni tan lejos que se vean los bordes ni tan cerca que se pierda el sitio */
-if (VALLE) { g.camera.far = 26000; g.camera.updateProjectionMatrix(); }   /* que la cámara del juego llegue al cielo y a las cordilleras del fondo */
-if (VALLE) window.__zoomLim = [Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches ? .52 : .45, 1.65];
+const VALLE = new URLSearchParams(location.search).has('valle'), GRIS = new URLSearchParams(location.search).has('gris');
+/* el valle es el mismo que el del juego (valle-juego.js): módulos, modelos de Blender, choques, vida, cámara y ciervos */
+const VJ = VALLE ? await (await import('./valle-juego.js?v=' + Date.now())).preparar(g, { gris: GRIS }) : null, VM = VJ ? VJ.VM : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -49,22 +46,15 @@ const LAB = window.__lab = {
 /* ---------- vaciar el mundo y montar el gimnasio ---------- */
 for (const h of ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
 ANI.herds.length = 0; ANI.list.length = 0; ANI.home = []; ANI.cd = 1e9;
-const KEEP = new Set();
-const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
+const KEEP = VJ ? VJ.KEEP : new Set();
+const hideWorld = VJ ? VJ.hideWorld : () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
 hideWorld();
 g.OBJ.splice(0); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; window.__labH = labH;
 document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
 const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none'; document.body.classList.add('lab'); /* oculta todo lo de la historia (pensamientos, mochila, cuaderno, diálogos) */
 P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
-const GRIS = new URLSearchParams(location.search).has('gris'), VB = VM ? VM.build(THREE, g.scene, { vivo: !GRIS }) : null;
-/* ?lab&valle → con plantas, musgo, viento y día y noche · ?lab&valle&gris → la maqueta en gris */
-const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group, VMODS) : null; LAB.vida = VIDA;
-/* cámara del valle: sube sola cuando algo tapa al alien (valle-camara.js) */
-const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;   /* (sin await aquí: el bucle del juego ya corre y tick() aún no existiría) */ LAB.vcam = VCAM;
-if (VB) g.OBJ.push(...VB.COL);   /* nave, tocones, troncos tumbados, torre de hormigas */
-if (VIDA) { g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; }
-if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
-  [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }
+const VMT = VJ ? VJ.montar() : null, VB = VMT && VMT.VB, VIDA = VMT && VMT.VIDA, VCAM = VMT && VMT.VCAM; LAB.vida = VIDA; LAB.vcam = VCAM;   /* ?lab&valle&gris → la maqueta en gris */
+if (VJ) window.__labH = labH;   /* las piezas del gimnasio se suman al suelo del valle */
 
 /* ---------- suelo, piezas, plantas y objetos: todo es un "elemento" que se puede elegir, mover, estirar y quitar ---------- */
 const GEO = new THREE.PlaneGeometry(960, 960, 220, 220); GEO.rotateX(-Math.PI / 2); GEO.setAttribute('color', new THREE.BufferAttribute(new Float32Array(GEO.attributes.position.count * 3), 3));
@@ -616,7 +606,7 @@ const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar'
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0, saveT = 3;
-function tick(dt, rdt) { clampBox(); if (VB) { VB.tick(dt); if (VCAM) VCAM.tick(rdt || dt, LAB.cam !== 'spec'); if (VIDA) VIDA.tick(dt, LAB.cam === 'spec' ? { x: SP.fx, z: SP.fz } : { x: P.x, z: P.y }); const f = g.scene.fog; if (f) { const sp = LAB.cam === 'spec'; f.near = sp ? Math.max(2600, SP.dist * .8 + 1500) : 2600; f.far = sp ? f.near + 9000 : 5600; } } ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
+function tick(dt, rdt) { clampBox(); if (VMT) VJ.tick(VMT, dt, rdt, LAB.cam === 'spec' ? { spec: 1, focus: { x: SP.fx, z: SP.fz }, dist: SP.dist } : {}); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); for (const it of LAB.items) if (it.label) it.label.visible = !!LAB.opt.names; }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);

@@ -129,7 +129,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 body:has(#title) #rot{display:none!important}
 body:has(#title.live3d) #game{width:100vw!important;height:100vh!important}
 body:has(#title) #rotb,body:has(#title) #verv,body:has(#title) #savei,body:has(#title) #actb,body:has(#title) #thought,body:has(#title) #tut,body:has(#title) #start,body:has(#title) #ctlp,body:has(#title) #cua,body:has(#title) #bag{opacity:0!important;pointer-events:none!important}
-body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,body.lab #bagb,body.lab #cuab,body.lab #cua,body.lab #tut,body.lab #panel,body.lab #log,body.lab #skip,body.lab #choices,body.lab #start,body.lab #hud{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
+body.valle #thought,body.valle #tag,body.valle #sheet,body.valle #savei,body.valle #bag,body.valle #bagb,body.valle #cuab,body.valle #cua,body.valle #tut,body.valle #panel,body.valle #log,body.valle #skip,body.valle #choices,body.valle #start,body.valle #hud,body.lab #thought,body.lab #tag,body.lab #sheet,body.lab #savei,body.lab #bag,body.lab #bagb,body.lab #cuab,body.lab #cua,body.lab #tut,body.lab #panel,body.lab #log,body.lab #skip,body.lab #choices,body.lab #start,body.lab #hud{display:none!important} /* el menú se usa en vertical; al entrar se gira solo */
 @media(prefers-reduced-motion:reduce){.ch,#skip.on,#rot i{animation:none}}
 #panel,#hud,#sheet,#tag,#rotb span{display:none!important}
 </style>
@@ -513,6 +513,7 @@ const TT=window.__TT={ready:false,
 window.__tload=()=>{TT.ready=true;};
 const q=new URLSearchParams(location.search);
 if(q.has('taller'))TT.load(['Abriendo el taller','Encendiendo los focos','Poniendo al modelo en su sitio','Listo'],()=>TT.afterLoad&&TT.afterLoad());
+else if(q.has('valle')&&!q.has('lab'))TT.load(['Llegando al valle','Despertando a los bichos','Soltando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.classList.add('menu');}});
 })();</script>
@@ -564,7 +565,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* =================== TEXTO QUE SE ESCRIBE =================== */
 const Q=[];let typing=null,gap=0,afterQ=null;
-const busy=()=>!!typing||gap>0||Q.length>0;
+const busy=()=>!SINH()&&(!!typing||gap>0||Q.length>0);   /* sin historia, nada de diálogos que esperen */
 function line(text,o={}){Q.push({text,...o});pump();}
 const nar=t=>line(t,{cps:52});
 const you=t=>line('— '+t,{cls:'you',cps:90});
@@ -579,7 +580,9 @@ function pump(){if(typing||gap>0)return;
   typing={body,chars:[...it.text],i:0,acc:0,cps:it.cps||50,text:it.text};$('skip').classList.add('on');scrollLog();}
 function scrollLog(){logEl.scrollTop=logEl.scrollHeight;}
 function finishLine(){typing.body.textContent=typing.text;typing=null;scrollLog();}
-function typeTick(dt){if(window.__lab)return;
+/* sin historia: en el Laboratorio y, por ahora, en el valle (la historia se irá pasando allí poco a poco) */
+function SINH(){return !!(window.__lab||window.__valle);}
+function typeTick(dt){if(SINH())return;
   if(typing){const t=typing;t.acc+=dt*t.cps;
     while(t.acc>=1&&t.i<t.chars.length){const ch=t.chars[t.i++];t.acc-=1;const s=document.createElement('span');s.className='ch';s.textContent=ch;t.body.appendChild(s);
       if('.!?…'.includes(ch))t.acc-=7;else if(',;:'.includes(ch))t.acc-=3;}
@@ -2096,7 +2099,8 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
 
 /* ---------- humo de la nave ---------- */
 const smoke=[],pgeo=new THREE.IcosahedronGeometry(1,0),pmat=tm(0x4a4a50,{flatShading:true,transparent:true,opacity:.85});let t=0;
-function smokeStep(dt,ship){const rk=typeof REP==='undefined'?0:REP.n/REP.need;pmat.color.setRGB(.29+.45*rk,.29+.45*rk,.31+.45*rk);if(Math.random()<dt*3*(1-rk)*(1-rk*.3)){let p=smoke.find(p=>!p.m.visible);if(!p&&smoke.length<40){p={m:new THREE.Mesh(pgeo,pmat)};scene.add(p.m);smoke.push(p);}
+function smokeStep(dt,ship){if(SINH())return;   /* el humo de la nave vieja: no en el valle ni en el Laboratorio */
+const rk=typeof REP==='undefined'?0:REP.n/REP.need;pmat.color.setRGB(.29+.45*rk,.29+.45*rk,.31+.45*rk);if(Math.random()<dt*3*(1-rk)*(1-rk*.3)){let p=smoke.find(p=>!p.m.visible);if(!p&&smoke.length<40){p={m:new THREE.Mesh(pgeo,pmat)};scene.add(p.m);smoke.push(p);}
     if(p){Object.assign(p,{x:ship.x-18,y:ship.y-27,h:70,r:8,life:3.5});p.m.visible=true;p.m.rotation.set(R(0,3),R(0,3),0);}}
   for(const p of smoke){if(!p.m.visible)continue;p.h+=55*dt;p.x+=13*dt;p.r=Math.min(30,p.r+6*dt);p.life-=dt*.8;if(p.life<=0){p.m.visible=false;continue;}
     p.m.position.set(p.x,p.h+shipO.m.position.y,p.y);p.m.scale.setScalar(p.r*Math.min(1,p.life));}}
@@ -2329,7 +2333,7 @@ function lifeInit(){LIFE.on=1;
     const p=V(hx,hgt(hx,hz)+R(8,22),hz);LIFE.bf.push(Object.assign(m,{home:V(hx,0,hz),p,v:V(0,0,0),tg:p.clone(),tm:0,ph:R(0,6.28),st:'fly',x:p.x,y:p.z,h:p.y,lt:0}));}}
 function wings(W,a){W[0].rotation.z=a;W[1].rotation.z=-a;}
 const KNOB=V(0,0,0);
-function lifeStep(dt){if(window.__lab){animalStep(dt);return;}/* laboratorio: solo los animales, nada de la historia */if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;animalStep(dt);
+function lifeStep(dt){if(SINH()){animalStep(dt);return;}/* laboratorio: solo los animales, nada de la historia */if(!LIFE.on){if(!carO)return;lifeInit();}LIFE.tcd-=dt;animalStep(dt);
   /* --- cuervo --- */
   const C=LIFE.crow,g=C.g,dA=Math.hypot(P.x-C.px,P.y-C.pz),flee=()=>{const ax=C.pos.x-P.x,az=C.pos.z-P.y,n=Math.hypot(ax,az)||1;C.dir=[ax/n,az/n];C.st='fly';C.t=0;C.v.set(ax/n*50,80,az/n*50);
       if(Math.hypot(P.x-C.pos.x,P.y-C.pos.z)<230){P.stl=1;P.bv=(P.bv||0)+30;antennaKick();P.cur={tgt:C,t:2.6};if(LIFE.tcd<3){think('cuervo','huye');LIFE.tcd=14;}}};
@@ -2470,7 +2474,7 @@ function tickle(){const n=P.tkN=(performance.now()-(P.tkL||0)<4000?(P.tkN||0)+1:
 function examineHot(h,pt){const lp=h.m.worldToLocal(pt.clone()),part=PARTS[h.id]?PARTS[h.id](lp):null,fa=Math.atan2(-(pt.x-P.x),pt.z-P.y);
   if(!P.joy){P.tx=P.x;P.ty=P.y;P.then=null;P.tyaw=fa;}P.glance={a:fa,t:2.4};P.gest={t:0,d:1.5,hi:pt.y-hgt(P.x,P.y)};antennaKick();
   if(!(part&&think(h.id,part)))think(h.id,'near');cuaVisit(h,part);}
-function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}const ta=P.noTouch>0?0:tapAlien(e);const h=pickHot(e);if(ta&&(!h||ta<.55)){tickle();return;}
+function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();return;}const ta=P.noTouch>0?0:tapAlien(e);const h=SINH()?null:pickHot(e);   /* los sitios para examinar del mundo viejo no existen en el valle */if(ta&&(!h||ta<.55)){tickle();return;}
   if(!h){if(CTL.mode==='tap')tapGround(e);return;}
   const d=Math.min(Math.hypot(h.st[0]-P.x,h.st[1]-P.y),Math.hypot(h.x-P.x,h.y-P.y)-(h.rad||45)*.6),face=Math.atan2(-(h.x-P.x),h.y-P.y);
   if(d<160)examineHot(h,pickHot.pt);
@@ -2639,9 +2643,9 @@ Object.assign(THINK,{
             antena:['Se ha posado en mi antena… No me muevo. No respiro.','Una mariposa en mi antena. Creo que me ha confundido con una flor.','Qué cosquillas. Quieto, quieto…'],
             adios:['Se ha ido. Me ha dejado la antena oliendo a flores.','Adiós, pequeña. Vuelve cuando quieras.']}});
 const TH={el:null,t:0,idx:{}};
-function think(id,kind){if(window.__lab)return false;const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
+function think(id,kind){if(SINH())return false;const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
   TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
-function thoughtStep(dt){if(window.__lab)return;if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
+function thoughtStep(dt){if(SINH())return;if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
   const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(camera),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
 /* el navegador no hace zoom con doble toque ni pellizco */
 for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -2697,7 +2701,7 @@ function bez(a,c,b,u,out){const v=1-u;return out.set(a.x*v*v+2*c.x*v*u+b.x*u*u,a
 function handW(){return A_UB_to(AL.hdL||new THREE.Vector3(8,40,10));}
 function A_UB_to(v){return AL.UB.localToWorld(_tw.copy(v));}
 function packW(out){return out.copy(AL.pack.localToWorld(_tv.set(0,54,-12.6)));}
-function itemsStep(dt){if(window.__lab){/* en el laboratorio solo se mueve la tapa (botón 🎒 Abrir) */ITEMS.pb=(ITEMS.pb||0)*Math.exp(-dt*7);lidStep(Math.min(dt,.05),!!window.__lab.lidOpen);return;}let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
+function itemsStep(dt){if(SINH()){/* en el laboratorio solo se mueve la tapa (botón 🎒 Abrir) */ITEMS.pb=(ITEMS.pb||0)*Math.exp(-dt*7);lidStep(Math.min(dt,.05),!!(window.__lab||{}).lidOpen);return;}let best=null,bd=TKR;for(const o of ITEMS.list){if(!o.on||o===(ITEMS.tk&&ITEMS.tk.o))continue;const d=itemDist(o);
     if(d<520){o.sp.visible=true;const tw=.5+.5*Math.sin(t*3+o.ph);o.sp.scale.setScalar(.55+.6*tw);o.sp.material.opacity=.35+.6*tw;o.sp.rotation.y+=dt*2;o.sp.position.y=(o.k==='semilla'?1.2:.7)+3+Math.sin(t*1.7+o.ph)*.6;}else o.sp.visible=false;
     if(d<bd){bd=d;best=o;}}
   {const o=ITEMS.pend;if(o){const fT=P.path?P.path.pts[P.path.pts.length-1]:[P.tx,P.ty];if(!o.on||P.joy||Math.hypot(fT[0]-o.x,fT[1]-o.z)>TKR)ITEMS.pend=null;else if(itemDist(o)<TKR-8||((ITEMS.pt=(ITEMS.pt||0)+dt)>.8&&P.speed<2&&itemDist(o)<TKR)){ITEMS.pend=null;P.tx=P.x;P.ty=P.y;P.then=null;tkStart(o);}}}
@@ -2803,7 +2807,7 @@ function repStart(){const S=repShip();if(!S)return;repInit();const n=Math.min(IT
   P.tx=P.x;P.ty=P.y;P.then=null;P.path=null;P.tyaw=Math.atan2(-(S.x-P.x),S.y-P.y);P.sit=0;const d=.7+n*.42+.6;P.act={k:'rep',t:0,d};P.actCd=Math.max(P.actCd||0,4);antennaKick();
   const it=ITEMS.list.find(o=>o.k==='tornillo');REP.run={t:0,n,sent:0,fly:[],mesh:it.g.children[0]};if(SFX.tk)SFX.tk(0);}
 const _rv=new THREE.Vector3(),_rw=new THREE.Vector3();
-function repStep(dt){if(window.__lab)return;const R=REP.run,S=repShip();
+function repStep(dt){if(SINH())return;const R=REP.run,S=repShip();
   if(R){if(!(P.act&&P.act.k==='rep')){/* interrumpido: los que van por el aire vuelven a la mochila */for(const f of R.fly){scene.remove(f.m);}REP.run=null;P.tkArm=0;}
     else{R.t+=dt;P.tkArm=Math.min(1,R.t/.4)*(.75+.25*Math.sin(R.t*5));
       /* lanza un tornillo cada 0,42 s */
@@ -2823,7 +2827,7 @@ function repDone(){repLights();setTimeout(()=>{think('nave','arreglada');LIFE.tc
 function cuaRep(){CUA.lastNew.rep=1;}
 function bagOpen(on){const ba=P.act&&P.act.k==='bag'?P.act:null;
   /* abrir: si está quieto, primero se quita la mochila y la abre; la ventana sale cuando la tapa ya está abierta. Cerrar: cierra y se la vuelve a colgar */
-  if(on&&!window.__lab&&!$('bag').classList.contains('on')&&!ba&&bagStart(true)){P.act.show=1;return;}
+  if(on&&!SINH()&&!$('bag').classList.contains('on')&&!ba&&bagStart(true)){P.act.show=1;return;}
   if(ba){if(on)ba.show=0;else{ba.hold=0;ba.show=0;}}
   $('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
@@ -2832,7 +2836,7 @@ window.__game={setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,G
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
  if(q.has('taller'))import('./taller.js?v='+v);
- else{if(q.has('lab'))import('./lab.js?v='+v);
+ else{if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle'))import('./juego.js?v='+v);   /* el juego: el valle */
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
   try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
 const shipO=OBJ.find(o=>o.ship),carO=OBJ.find(o=>o.car),light=new THREE.PointLight(0xbfeeff,1.4,130,0);light.position.set(vm.x,30+vm.m.position.y,vm.y+22);scene.add(light);
@@ -2980,7 +2984,7 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);localStorage.setItem('polvo-save-reset',String(Date.now()));}catch(e){}location.reload();}
-function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
+function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller|valle)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
   const enter=()=>TT.open(()=>startClose()),go=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');
   /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
   let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
@@ -3217,15 +3221,15 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller)\b/.
   let d=saveInfo();
   /* resumen de la partida guardada (se repite si llega una más nueva de la nube) */
   const info=()=>{d=saveInfo();if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;$('tcont').style.display='';$('tnew').textContent='Nueva partida';$('tnew').classList.remove('pri');}
-    else{$('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}};info();infoF=info;
+    else{$('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
+    /* el juego ahora es el valle: un solo botón, sin partidas del mundo viejo */
+    $('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Jugar';$('tnew').classList.add('pri');};info();infoF=info;
   /* en móvil: pantalla completa y giro a horizontal automático (donde el navegador lo permite; si no, queda el aviso de girar) */
   const land=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;Promise.resolve(f&&f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');const q=$('tsndq');if(q){q.textContent=SND.on?'🔊':'🔇';q.setAttribute('aria-pressed',SND.on?'true':'false');}};sl();
   $('tcont').onpointerenter=$('tcont').onfocus=()=>MENU3D.act('wave',2.1);
   $('tnew').onpointerenter=$('tnew').onfocus=()=>MENU3D.act('wave',2.1);
-  $('tcont').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();const sAz=cam.az,sZ=cam.z;loadGame();const tAz=cam.taz,tZ=cam.tz;cam.az=sAz;cam.z=sZ;if(!MENU3D.enterGame(()=>startClose(),tAz,tZ,true)){cam.az=tAz;cam.z=tZ;TT.load(['Recuperando tu partida','Volviendo a donde lo dejaste','Despertando a los ciervos','Listo'],enter);}};
-  $('tnew').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();const b=e.currentTarget;if(!d){MENU3D.chime(740,.14);land();if(!MENU3D.enterGame(()=>startClose()))TT.load(['Preparando el mundo','Esparciendo el polvo','Despertando a los ciervos','Listo'],enter);return;}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');MENU3D.chime(420,.1);setTimeout(()=>{delete b.dataset.sure;b.textContent='Nueva partida';b.classList.remove('warn');},3000);return;}
-    MENU3D.stop();TT.ready=false;TT.load(['Borrando la partida anterior','Preparando un mundo nuevo'],()=>{});setTimeout(()=>{sessionStorage.setItem('polvo-go','1');newGame();},900);};
+  $('tnew').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();TT.ready=false;TT.load(['Entrando en el valle'],()=>{});setTimeout(()=>location.href='?valle',600);};
   /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
   $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
   $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
@@ -3240,7 +3244,7 @@ $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarge
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
+function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab||window.__valle;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
