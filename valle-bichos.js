@@ -284,5 +284,7 @@ export function bichos(C) {
       line(3, '#8fd16a', 1); line(1, '#e6c35a', Math.max(1, ...H.map(r => r[1]))); line(2, '#5fc4e8', Math.max(1, ...H.map(r => r[2]))); }
     setInterval(draw, 1000); }
 
-  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN };
+  /* al cargar una partida la hora salta: que el ecosistema no lo cuente como horas vividas */
+  const syncHour = () => { lastH = DAY.h; };
+  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour };
 }

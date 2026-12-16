@@ -2848,16 +2848,22 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller|vall
   window.__MENU3D=MENU3D;
   let d=saveInfo();
   /* resumen de la partida guardada (se repite si llega una más nueva de la nube) */
-  const info=()=>{d=saveInfo();if(d){const n=Object.values(d.inv||{}).reduce((a,b)=>a+(+b||0),0),min=Math.round((+d.play||0)/60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>📓 ${d.pc|0}%</span><span>🎒 ${n}</span>${min?`<span>⏱ ${min} min</span>`:''}`;$('tcont').style.display='';$('tnew').textContent='Nueva partida';$('tnew').classList.remove('pri');}
-    else{$('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Empezar';$('tnew').classList.add('pri');}
-    /* el juego ahora es el valle: un solo botón, sin partidas del mundo viejo */
-    $('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Jugar';$('tnew').classList.add('pri');};info();infoF=info;
+  /* partida del valle (valle-partida.js): si hay, ▶ Continuar + Nueva partida; si no, ▶ Jugar */
+  let VP=null;const info=()=>{const d=VP&&VP.leer();
+    if(d){const min=Math.round((+d.play||0)/60),hh=Math.floor(d.h),mm=Math.floor((d.h-hh)*60);$('tinfo').innerHTML=`<span>🕒 ${ago(d.when)}</span><span>${d.h>6.5&&d.h<19.5?'☀':'🌙'} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</span>${min?`<span>⏱ ${min} min</span>`:''}`;
+      $('tcont').style.display='';$('tnew').textContent='Nueva partida';$('tnew').classList.remove('pri');}
+    else{$('tinfo').innerHTML='';$('tcont').style.display='none';$('tnew').textContent='▶ Jugar';$('tnew').classList.add('pri');}};
+  info();infoF=info;import('./valle-partida.js?v='+(($('verv')||{}).textContent||'')).then(m=>{VP=m;info();}).catch(e=>console.warn('[partida]',e));
   /* en móvil: pantalla completa y giro a horizontal automático (donde el navegador lo permite; si no, queda el aviso de girar) */
   const land=()=>{if(!matchMedia('(pointer:coarse)').matches)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;Promise.resolve(f&&f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
   const sl=()=>{$('tsnd').textContent=(SND.on?'🔊':'🔇')+' Sonido: '+(SND.on?'sí':'no');$('tmus').textContent=(SND.mus?'🎵':'🔕')+' Música: '+(SND.mus?'sí':'no');const q=$('tsndq');if(q){q.textContent=SND.on?'🔊':'🔇';q.setAttribute('aria-pressed',SND.on?'true':'false');}};sl();
   $('tcont').onpointerenter=$('tcont').onfocus=()=>MENU3D.act('wave',2.1);
   $('tnew').onpointerenter=$('tnew').onfocus=()=>MENU3D.act('wave',2.1);
-  $('tnew').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();TT.ready=false;TT.load(['Entrando en el valle'],()=>{});setTimeout(()=>location.href='?valle',600);};
+  const entrar=()=>{MENU3D.onFirstGesture();MENU3D.chime(740,.14);land();TT.ready=false;TT.load(['Entrando en el valle'],()=>{});setTimeout(()=>location.href='?valle',600);};
+  $('tcont').onclick=e=>{e.stopPropagation();entrar();};
+  /* nueva partida: si ya hay una, pide confirmación (segundo toque) y la borra con su ecosistema */
+  $('tnew').onclick=e=>{e.stopPropagation();const b=e.currentTarget;if(VP&&VP.leer()&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra la partida';b.classList.add('warn');MENU3D.chime(420,.1);setTimeout(()=>{delete b.dataset.sure;b.classList.remove('warn');info();},3000);return;}
+    if(VP)VP.borrar();entrar();};
   /* Laboratorio: dos opciones, probar escenarios o el taller para modelar */
   $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
   $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
