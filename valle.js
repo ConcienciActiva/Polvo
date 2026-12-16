@@ -212,7 +212,8 @@ function natCol(c, x, y, hh) {
   for (const m of MOG) { const q = mogQ(m, x, y); if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b); if (d < 4) c.lerp(new THREE_C().setHex(0xb9b19c), (1 - d / 4) * .55 * (.6 + .4 * n)); } }   // talud de piedras
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r + .6) c.lerp(new THREE_C().setHex(0x3c4a36), 1 - r / (SINK.r + .6)); }
   for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xe2d7c0, 0x5d626e, st * .8);   /* caliza crema-rosada con vetas pizarra azulada (no gris cemento) */
-        if (m.n === 'grande') { const gd = Math.min(...GULLY.map(gx => Math.abs(x - gx))); if (gd < 5.5) c.lerp(new THREE_C().setHex(gd < 2.6 ? 0x46603a : 0x6d6f5c), (1 - gd / 5.5) * .75); } }   // la cañada: piedra mojada y musgo donde corre el agua
+        if (m.n === 'grande') { const gd = Math.min(...GULLY.map(gx => Math.abs(x - gx))); if (gd < 5.5) c.lerp(new THREE_C().setHex(gd < 2.6 ? 0x46603a : 0x6d6f5c), (1 - gd / 5.5) * .75);
+          if (x >= 38 && x <= 58 && y > m.y) { const fd = Math.abs(hh - (6.8 + .6 * Math.sin(x * .5))); if (fd < 1.6) c.lerp(new THREE_C().setHex(Math.sin(x * 3.1 + hh * 2.3) > .35 ? 0x7c463e : 0xa15d52), (1 - fd / 1.6) * .92); } } }   // cañada + franja fósil pintada en la roca (ESTUDIO-19)
       else mix(0x4c7f3d, 0x5d8f45, n); } else if (q < 1.06) c.lerp(new THREE_C().setHex(0x55803f), .6); }      // caliza con rayas; cima de bosque; musgo al pie
   { const R = riverD(x, y), rw = riverW(R.x); if (R.d < rw + 2.2 && R.d >= rw - .3) mix(0xcbb994, 0xb9a882, n); if (hh < WL + .05 && R.d < rw + 1.5) mix(0x5f8578, 0x6e9284, n); }
   if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y) || inBaj(x, y)) mix(0xd2c7ae, 0xbfb398, n);
@@ -409,7 +410,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   /* cueva y franja de roca: en la cara sur del mogote grande */
   const wallY = x => { for (let y = 40; y > 0; y -= .1) if (hM(x, y) > 8) return y; return 20; };
   { const cave = new THREE.Mesh(new THREE.CircleGeometry(2.2 * U, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x111111 })); const y = wallY(70); const [X, Z] = W(70, y + .15); cave.position.set(X, hM(70, y + 1.2) * U, Z); cave.scale.y = 1.4; G.add(cave); }
-  for (let x = 38; x < 58; x += 1) { const y = wallY(x); const b = new THREE.Mesh(new THREE.BoxGeometry(1.05 * U, .45 * U, .2 * U), LM(0x9a5a52)); const [X, Z] = W(x, y + .1); b.position.set(X, (hM(x, y + 2) + 4.5 + .6 * Math.sin(x * .5)) * U, Z); G.add(b); }
+  if (!VIVO) for (let x = 38; x < 58; x += 1) { const y = wallY(x); const b = new THREE.Mesh(new THREE.BoxGeometry(1.05 * U, .45 * U, .2 * U), LM(0x9a5a52)); const [X, Z] = W(x, y + .1); b.position.set(X, (hM(x, y + 2) + 4.5 + .6 * Math.sin(x * .5)) * U, Z); G.add(b); }
   /* cascadita del manantial (pared norte de la dolina) */
   { const sk = new THREE.Mesh(new THREE.CircleGeometry(.9 * U, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x141a16 })); const [sx, sz] = W(SINK.x, SINK.y + .4); sk.position.set(sx, (hM(SINK.x, SINK.y + .4) + .08) * U, sz); G.add(sk); }   /* boca del sumidero */
   if (!VIVO) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * U, 3.2 * U), new THREE.MeshLambertMaterial({ color: 0x9fe3f0, transparent: true, opacity: .75, side: THREE.DoubleSide })); const [X, Z] = W(27, 66.2); f.position.set(X, (hM(27, 67) + 1.6) * U, Z); G.add(f); }
@@ -430,9 +431,9 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   let t = 0;
   const _smC = new THREE.Color(), _smE = new THREE.Color(), _smDay = new THREE.Color(0xece7dc), _smNgt = new THREE.Color(0x4e6478), _smED = new THREE.Color(0x3a3630), _smEN = new THREE.Color(0x283444), _smWarm = new THREE.Color(0x7c5c3e);
   const tick = (dt, env) => { t += dt; WATER_T.value = t;
-    const night = env ? env.night : 0, ga = env ? env.ga : 0, wx = env ? env.gdx : .854, wz = env ? env.gdz : -.52, sunC = env && env.sunC ? env.sunC : null;
+    const night = env ? env.night : 0, gold = env ? env.gold || 0 : 0, ga = env ? env.ga : 0, wx = env ? env.gdx : .854, wz = env ? env.gdz : -.52, sunC = env && env.sunC ? env.sunC : null;
     _uAntN.value = night;
-    domeM.emissiveIntensity = .02 + night * (.14 + .1 * (.5 + .5 * Math.sin(t * 2.513)));   /* 0.4 Hz, mismo pulso tenue que SND.shg */
+    domeM.emissiveIntensity = .04 + gold * .09 + night * (.14 + .1 * (.5 + .5 * Math.sin(t * 2.513)));   /* 0.4 Hz, pulso tenue de hogar + brillo cálido en ocaso */
     screwM.emissiveIntensity = .12 + night * .22 + .08 * (.5 + .5 * Math.sin(t * 3.1));
     FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); });
     screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; const sc = 1 + .04 * Math.sin(t * 3.1 + m.userData.i); m.scale.setScalar(sc); });

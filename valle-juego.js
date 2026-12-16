@@ -99,10 +99,10 @@ export async function preparar(g, { gris = false } = {}) {
     if (quieto > 1.5) for (let i = 0; i < BALC.length; i++) { const [bx, by, r, lx, ly] = BALC[i], [X, Z] = VM.W(bx, by); if (Math.hypot(X - P.x, Z - P.y) < r * 30) {
       const [LX, LZ] = VM.W(lx, ly); if (!P.glance) P.glance = { a: Math.atan2(-(LX - P.x), LZ - P.y), t: 3 }; break; } }
   }
-  const ENV = { night: 0, sunC: new THREE.Color(0xfff4d2), ga: 0, gdx: .917, gdz: .4 }, _ss = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); }; let sunL = null;
+  const ENV = { night: 0, gold: 0, sunC: new THREE.Color(0xfff4d2), ga: 0, gdx: .917, gdz: .4 }, _ss = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); }; let sunL = null;
   function tick(M, dt, rdt, o = {}) { clamp();
     let env = null; if (M.VIDA) { if (!sunL) g.scene.traverse(q => { if (q.isDirectionalLight && q.castShadow && !sunL) sunL = q; });
-      const h = M.VIDA.DAY.h; ENV.night = Math.max(_ss(19.3, 20.5, h), 1 - _ss(4.8, 6, h)); if (sunL) ENV.sunC.copy(sunL.color);
+      const h = M.VIDA.DAY.h; ENV.night = Math.max(_ss(19.3, 20.5, h), 1 - _ss(4.8, 6, h)); ENV.gold = Math.min(1, Math.max(0, 1 - Math.abs(h - 18.25) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.1)); if (sunL) ENV.sunC.copy(sunL.color);
       const gu = g.GRASS && g.GRASS.u; ENV.ga = gu ? gu.uGA.value : 0; ENV.gdx = ENV.ga > .05 ? gu.uGD.value.x : .917; ENV.gdz = ENV.ga > .05 ? gu.uGD.value.y : .4; env = ENV; }
     M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
