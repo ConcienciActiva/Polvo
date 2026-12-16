@@ -22,7 +22,7 @@ export function cielo({ THREE, g, VM, parent }) {
     g.camera.getWorldDirection(cd); const hl = Math.hypot(cd.x, cd.z) || 1, el = Math.atan2(-cd.y, hl), k = H / Math.max(.3, Math.tan(el));
     const dx = Math.cos(a), dz = Math.sin(a), cx = P.x - cd.x / hl * k - dz * side, cz = P.y - cd.z / hl * k + dx * side;
     fly = { x: cx - dx * D, z: cz - dz * D, a, w: R(-.018, .018), sp: pair ? 270 : 300, t: 0, T: 2 * D / (pair ? 270 : 300), n, y: VM.hM(...VM.Mm(P.x, P.y)) * U + H };
-    birds.forEach((b, i) => { b.visible = i < n; b.userData.off = [-(i % 2 ? 1 : -1) * Math.ceil(i / 2) * R(40, 60), R(-25, 25), -Math.ceil(i / 2) * R(45, 70)]; b.userData.gp = R(0, 2.2); });
+    birds.forEach((b, i) => { b.visible = i < n; b.userData.off = [-(i % 2 ? 1 : -1) * Math.ceil(i / 2) * R(40, 60), R(-25, 25), -Math.ceil(i / 2) * R(45, 70)]; b.userData.gp = R(0, 2.2); b.userData.g = 0; b.userData.y = null; });
     /* llamada y respuesta entre cotorras (ESTUDIO-9 B.7) */
     if (g.squawk) { g.squawk(); setTimeout(() => g.squawk && g.squawk(), R(400, 750)); if (!pair) setTimeout(() => g.squawk && g.squawk(), R(1800, 3200)); } }
   function tick(dt, h) {
@@ -31,11 +31,14 @@ export function cielo({ THREE, g, VM, parent }) {
     fly.x += dx * fly.sp * dt; fly.z += dz * fly.sp * dt; const yaw = Math.atan2(dx, dz), bank = -fly.w * 11;
     birds.forEach((b, i) => { if (!b.visible) return; const o = b.userData.off, sx = Math.cos(yaw), sz = -Math.sin(yaw);
       const bx = fly.x + o[0] * sx + o[2] * dx + Math.sin(fly.t * 1.3 + i) * 6, bz = fly.z + o[0] * sz + o[2] * dz;
-      const gy = VM.hM(...VM.Mm(bx, bz)) * U + 120, by = Math.max(gy, fly.y + o[1] + Math.sin(fly.t * 2 + i) * 8);
-      /* alterna aleteo rápido (1,3 s) y planeo suave en V (0,7 s), desfasado por pájaro */
+      const gy = VM.hM(...VM.Mm(bx, bz)) * U + 120, tgtY = Math.max(gy, fly.y + o[1] + Math.sin(fly.t * 2 + i) * 8);
+      const py = b.userData.y ?? tgtY, by = py + (tgtY - py) * Math.min(1, dt * 3), vy = dt > 1e-4 ? (by - py) / dt : 0; b.userData.y = by;
+      /* alterna aleteo rápido (1,3 s) y planeo suave en V (0,7 s), desfasado y suavizado por pájaro (ESTUDIO-18 §5) */
       const cyc = (fly.t + b.userData.gp) % 2, glide = cyc > 1.3;
-      const f = glide ? .18 + Math.sin(fly.t * 3 + i) * .04 : Math.sin(fly.t * 14 + b.userData.ph) * .9;
-      b.position.set(bx, by, bz); b.rotation.set(glide ? -.05 : .04, yaw, bank + Math.sin(fly.t * 1.1 + i) * .1); b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f; });
+      const gK = (b.userData.g = (b.userData.g || 0) + ((glide ? 1 : 0) - (b.userData.g || 0)) * Math.min(1, dt * 8));
+      const f = Math.sin(fly.t * 14 + b.userData.ph) * .9 * (1 - gK) + (.18 + Math.sin(fly.t * 3 + i) * .04) * gK;
+      const pitch = .05 * (1 - gK) - .04 * gK + Math.max(-.25, Math.min(.25, vy * .0025));
+      b.position.set(bx, by, bz); b.rotation.set(pitch, yaw, bank + Math.sin(fly.t * 1.1 + i) * .1); b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f; });
     if (fly.t > fly.T) { fly = null; birds.forEach(b => b.visible = false); } }
   return { tick, start, get volando() { return !!fly; } };
 }
