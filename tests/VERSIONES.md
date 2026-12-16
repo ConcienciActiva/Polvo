@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v164 | 3df0a31 | v164: copas del bosque en racimos con ramas y sombra propia |
+| v163 | 4385676 | Copas del bosque en racimos (pasada 1/5): ramas, 7–9 matas abolladas con sombra propia abajo y luz arriba, en vez de 4 bolas lisas |
+| v163 | b4a4cf7 | Registro de versiones |
 | v163 | 416386d | v163: tres alturas de cámara (lejana, normal, cercana), palmas enteras delante, sin silueta detrás de rocas y lomas |
 | v162 | 3154456 | Vistas: tres alturas con − y + (lejana, normal, cercana para investigar) |
 | v162 | 901f863 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v103 | c86e577 | Ciervos: despegue sin escalón (rampa continua), suavizado en vuelo según la marcha (trote y galope siguen mejor la pezuña), hocico que se ajusta a la pendiente al pastar, trasera menos recogida al galope |
 | v102 | ca77157 | Ciervos: la mano recorta la recogida al instante y vuela más baja si no llega, despegue suave (sin golpe de caña), caña más suave al final del vuelo al trote, hocico siempre sobre la hierba, codo nunca por delante del hombro, húmero del pisotón limitado |
 | v101 | f5265aa | Ciervos: la recogida de la mano se recorta si el codo no puede quedar detrás (sin pataleo al final del vuelo), hocico sobre la hierba al pastar, pecho que baja al pastar y cede visible con cada apoyo, guía al galope franco al huir, seguidoras solo aceleran de más en la huida, balanceo más amortiguado |
-| v100 | dbc4f5e | Ciervos: paso lateral real, codo siempre detrás del hombro y recogida que termina antes de apoyar (sin latigazo), marchas según velocidad relativa al tamaño (las crías ya no trotan sin parar) con margen, manada más unida al huir, pecho que cede con cada apoyo, columna que ondula al paso, cabeza que anticipa el giro, alerta con cabeceo de engaño y pisotón |
-| v99 | 0fea1c7 | Ciervos: escápula que rota y se desliza, proporciones de la mano según estudio, frecuencia real por marcha (1,05/2/2,45 Hz), menudillo que cede al apoyar, progreso de apoyo por pata (sin chasquidos), como mucho dos patas en el aire al paso, empujes de obstáculos y separación graduales (sin saltos), hocico al suelo al pastar, orejas con muelle, más inclinación en curvas |
-| v98 | 5a7a73a | Ciervos: esqueleto nuevo (columna en dos piezas, patas de tres huesos con cuartilla y pezuña, masas musculares), pezuñas clavadas al suelo sin patinar con pasos de recolocación, cinemática inversa de tres huesos, músculos con muelles de inercia, cabeza estabilizada, columna que se flexiona al galope y se curva al girar, respiración que se acelera tras correr |
