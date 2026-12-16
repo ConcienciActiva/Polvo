@@ -4,6 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v183 | 45c7d0b | v183: la pared de los mogotes se abre alrededor del alien al girar |
+| v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
+| v182 | 702069c | Cámara (mediciones en todo el valle): la pared de los mogotes se abre con tramado alrededor del alien cuando lo tapa al girar |
+| v182 | 34ab51d | Reubicación de spots existentes para los 5 recorridos y líneas de vista (ESTUDIO-11 §3) |
+| v182 | 4243d22 | Registro de versiones |
 | v182 | f9fe4d3 | v182: vida pequeña con vida propia (Antigravity: mariposas, cocuyos, libélulas, chipojos, cotorras) y ciervos que dejan anillos al beber |
 | v181 | 0dfdaa1 | Merge branch 'antigravity' into valle-blender |
 | v181 | 38489fa | Ciervos (ESTUDIO-9 B.7.1): al beber en el vado, con el hocico en el agua, cada poco un anillo pequeño |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v144 | 08386f3 | Registro de versiones |
 | v144 | 98a8f83 | v144: invitar desde dentro, sin cartel en medio |
 | v143 | 804996d | Registro de versiones |
-| v143 | cb04e1c | v143: Laboratorio solo o compartido, elegido antes de entrar |
-| v142 | d2a35b7 | Registro de versiones |
-| v142 | 0c2b9e3 | v142: cuentas con código de recuperación, niveles (jugador/equipo/admin), partida en la nube y espacios compartidos en vivo en el Taller |
-| v140 | 7b621de | Registro de versiones |
-| v140 | 87a33ec | v140: correas de la mochila rehechas desde las cuatro marcas (arriba -> hombro -> esquina de abajo) |
