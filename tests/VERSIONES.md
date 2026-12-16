@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v191 | f1b7be9 | v191: vista lejana: la cámara no se asoma al borde del mapa (Antigravity) |
+| v190 | 19816c2 | Soft clamp en vista lejana en camFollow a 14 m de los bordes (ESTUDIO-14 1.3) |
+| v190 | bd7b202 | Registro de versiones |
 | v190 | 4c573c0 | v190: dolina y cueva con su propio encuadre |
 | v189 | 58e727f | Cámara: tope general de 52° (paredes y cimas ya se abren) |
 | v189 | c8ef821 | Prototipo de elevación mínima por zona (dolina 42° y boca de cueva 40°, ESTUDIO-14 2.1) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v151 | 8fc8c26 | Junta main (v151) en mochila-wip |
 | v151 | 0e4d8e5 | Registro de versiones |
 | v151 | 29d5b42 | v151: menú con fondo 2D ilustrado «El valle de los mogotes» (ilustración de Antigravity, versión vertical para móvil), movimiento suave, luciérnagas y paralaje |
-| v150 | 5d51541 | Registro de versiones |
-| v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
-| v149 | 187ca29 | Registro de versiones |
