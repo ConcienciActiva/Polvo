@@ -19,8 +19,9 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     for (const q of TALL) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 8 || a > (q.top - q.Y > 4 * U ? 1400 : 900)) continue;   /* los altos se miran más lejos: en vista lejana también tapan (ESTUDIO-12 P1.3) */ const lat = Math.abs(vx * dz - vz * dx); if (lat > q.r + 14) continue;
       const h = ay + a * t, tr = q.r * .16 + 10;   /* el tronco tapa a cualquier altura; la copa solo hasta la cabeza +70 (más arriba sus hojas se abren solas) */
       if (h > q.low - 10 && ((lat < tr && h < q.top * .7 + q.Y * .3) || (!q.palm && h < Math.min(q.top, ay + 70)))) o += 1 - lat / (q.r + 14); }   /* de la palma solo cuenta el tronco: su copa se queda delante y no hace subir la cámara */
-    for (let a = 30; a <= 700; a += 30) { const X = ax + dx * a, Z = az + dz * a, [x, y] = V.Mm(X, Z); if (V.hM(x, y) * U > ay + a * t + 6) { o += 2; break; } }
+    occT = 0; for (let a = 30; a <= 700; a += 30) { const X = ax + dx * a, Z = az + dz * a, [x, y] = V.Mm(X, Z); if (V.hM(x, y) * U > ay + a * t + 6) { o += 2; occT = 1; break; } }
     return o; }
+  let occT = 0;
   /* lo SÓLIDO (relieve, rocas, troncos tumbados, la nave): si el alien queda detrás de eso, NO se pinta su silueta —
      te puedes perder un poco, como detrás de una piedra de verdad. La silueta queda solo para la vegetación (árboles, palmas, hierba). */
   const ROCK = [];
@@ -40,6 +41,7 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
     if (!girando && (T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
       let best = EL0; if (occ(EL0, P.x, P.y, ay) > .15) { best = ELMAX; for (let e = EL0 + .09; e <= ELMAX; e += .09) if (occ(e, P.x, P.y, ay) <= .15) { best = e; break; } }
+      if (best > .91) { occ(.91, P.x, P.y, ay); if (!occT) best = .91; }   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; }
   return { tick, TALL, occ, solido, get el() { return el; } };

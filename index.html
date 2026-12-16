@@ -1535,13 +1535,14 @@ function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.r
 /* 0 con la cámara lejos, 1 muy cerca */
 /* de cerca la cámara sigue al personaje casi sin retraso, para que no se salga del centro al moverse */
 /* (ESTUDIO-11 §2.5) la cámara se adelanta ~1–1,4 m hacia donde caminas, despacio (sin mareo): abre aire delante y anticipa lo que viene */
-function camFollow(dt){if(window.__lab&&window.__lab.free)return;const kc=Math.min(1,dt*(3+24*camNear())),on=P.speed>10&&!P.clm&&!window.__vistaCam,L=on?Math.min(42,28+P.speed*.12):0,kl=Math.min(1,dt*1.6);
+function camFollow(dt){if(window.__lab&&window.__lab.free)return;cam.dt=dt;const kc=Math.min(1,dt*(3+24*camNear())),on=P.speed>10&&!P.clm&&!window.__vistaCam,L=on?Math.min(42,28+P.speed*.12)*(1-.55*camNear()):0,kl=Math.min(1,dt*(on||window.__camLead?2.4:.95));   /* (ESTUDIO-14 1.1) el adelanto entra ágil al andar y se recoge despacio al parar; de cerca, menos */
   const CL=window.__camLead;P.ldx=(P.ldx||0)+((CL?CL[0]:-Math.sin(P.yaw)*L)-(P.ldx||0))*kl;P.ldy=(P.ldy||0)+((CL?CL[1]:Math.cos(P.yaw)*L)-(P.ldy||0))*kl;
   cam.x+=(P.x+P.ldx-cam.x)*kc;cam.y+=(P.y+P.ldy-cam.y)*kc;}
 function camNear(){return Math.max(0,Math.min(1,(cam.z-1)/1.4));}
 function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(P.sitK||0));{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};
   /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
-  /* altura de mira: la del cuerpo del alien si la cámara lo sigue (escalando o cayendo no da saltos), suavizada */const hT=(Math.hypot(tx-P.x,tz-P.y)<90||window.__camLead)&&AL&&AL.ry!=null?AL.ry-(AL.sh||0):hgt(tx,tz);cam.hy=cam.hy==null||Math.abs(cam.hy-hT)>200?hT:cam.hy+(hT-cam.hy)*.12;
+  /* altura de mira: la del cuerpo del alien si la cámara lo sigue (escalando o cayendo no da saltos), suavizada */const hT=(Math.hypot(tx-P.x,tz-P.y)<90||window.__camLead)&&AL&&AL.ry!=null?AL.ry-(AL.sh||0):hgt(tx,tz);let hA=hT;if(P.speed>10&&!P.clm&&!window.__camLead&&!window.__vistaCam){const ha=hgt(P.x-Math.sin(P.yaw)*45,P.y+Math.cos(P.yaw)*45);hA+=Math.max(-35,Math.min(35,ha-hT))*.25;}   /* (ESTUDIO-14 1.2) al subir o bajar, la mira se adelanta un poco al suelo que viene */
+  cam.hy=cam.hy==null||Math.abs(cam.hy-hA)>200?hA:cam.hy+(hA-cam.hy)*(1-Math.exp(-7*(cam.dt||.016)));
   camera.position.y+=cam.hy+L;camera.lookAt(tx,cam.hy+L,tz);frust(camera);
   /* la sombra se mueve a saltos de un texel del mapa de sombras: así sus bordes no tiemblan cuando la cámara sigue al personaje */
   {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(-380,700,300).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:1300/sun.shadow.mapSize.x};})());
