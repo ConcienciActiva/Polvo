@@ -289,5 +289,11 @@ export function bichos(C) {
 
   /* al cargar una partida la hora salta: que el ecosistema no lo cuente como horas vividas */
   const syncHour = () => { lastH = DAY.h; };
-  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour };
+  /* lo que el alien puede mirar con curiosidad (ESTUDIO-6 §5.2): bichos visibles cerca, con su peso (lo que se mueve llama más) */
+  function curiosos(x, z, r) { const out = [], add = (K2, w, ok) => { if (!K2) return; for (const b of K2.a) { if (b.st === 'off' || (b.vis !== undefined && b.vis < .3) || (ok && !ok(b))) continue;
+        const d = Math.hypot(b.x - x, b.z - z); if (d < 25 || d > r) continue; out.push({ w: w * (1.2 - d / r), t: { get x() { return b.x; }, get y() { return b.z; }, get h() { return b.y; } } }); } };
+    for (const K2 of BUT) add(K2, 2.4, b => b.st !== 'ant');
+    add(COC, 2.2); add(LIB, 2.6); add(LAG, 2, b => b.st === 'dash' || b.st === 'run' || b.st === 'eat' || Math.random() < .3); add(GRI, 1.6, b => b.st !== 'gone' && (b.st === 'hop' || Math.random() < .25));
+    return out; }
+  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour, curiosos };
 }

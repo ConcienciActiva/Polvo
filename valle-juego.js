@@ -21,7 +21,16 @@ export async function preparar(g, { gris = false } = {}) {
       out.push([x, z]); } return out; };
   let LEGS = null; const legs = () => LEGS || (LEGS = SPOTS.map((p, i) => { const q = SPOTS[(i + 1) % SPOTS.length]; return route(p.x, p.z, q.x, q.z); }));
   function herd(kinds = ['doe', 'doe', 'fawn', 'buck'], x = -240, z = 900) { let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } });
-    const h = g.aniSpawn({ path: route(x, z, SPOTS[j].x, SPOTS[j].z), home: { spots: SPOTS, legs: legs(), tgt: j, loop: 1 }, kinds }); if (h) h.toSpot = true; return h; }
+    const h = g.aniSpawn({ path: route(x, z, SPOTS[j].x, SPOTS[j].z), home: { spots: SPOTS, legs: legs(), tgt: j, loop: 1, next: rutina }, kinds }); if (h) h.toSpot = true; return h; }
+  /* rutina de la manada (ESTUDIO-6 §6.1, Alba / BotW): al alba y al atardecer bajan al vado a beber; a mediodía se echan a la sombra
+     de la ceiba; el resto del día pasean el bucle de la pradera. index.html llama a next() cada vez que la guía acaba su camino */
+  const AGUA = VM.W(103, 95), SOMBRA = VM.W(43, 73.5);
+  const goal = () => { const H = g.__dayH ? g.__dayH() : 9; if ((H >= 6 && H < 9) || (H >= 17.5 && H < 19.5)) return { x: AGUA[0], z: AGUA[1], stay: 'drink' };
+    if (H >= 11.5 && H < 15.5) return { x: SOMBRA[0], z: SOMBRA[1], stay: 'rest' }; return null; };
+  function rutina(x, z, H) { const G = goal();
+    if (G) { if (Math.hypot(G.x - x, G.z - z) < 140) return { path: [[x, z], [x + 4, z + 4]], stay: G.stay }; return { path: route(x, z, G.x, G.z) }; }
+    const s = SPOTS[H.tgt]; if (Math.hypot(s.x - x, s.z - z) < 140) { const p = legs()[H.tgt]; H.tgt = (H.tgt + 1) % SPOTS.length; return { path: p }; }
+    let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } }); H.tgt = j; return { path: route(x, z, SPOTS[j].x, SPOTS[j].z) }; }
   const BOX = 2500;
 
   function montar() {
@@ -33,6 +42,8 @@ export async function preparar(g, { gris = false } = {}) {
     window.__zoomLim = [Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches ? .52 : .45, 1.65];   /* ni tan lejos que se vean los bordes ni tan cerca que se pierda el sitio */
     const VB = VM.build(THREE, g.scene, { vivo: !gris }); KEEP.add(VB.group);
     const VIDA = gris ? null : VVIDA.vida(THREE, g, VM, VB.group, MODS);
+    window.__curiosos = VIDA && VIDA.BUGS && VIDA.BUGS.curiosos;
+    g.__dayH = () => VIDA ? VIDA.DAY.h : 9;   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);

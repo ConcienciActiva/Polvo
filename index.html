@@ -1766,6 +1766,7 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
   if(P.cur){P.cur.t-=dt;if(P.cur.t<=0){P.cur=null;P.curCd=1.2+Math.random()*3.5;}}
   if(!P.cur&&P.curCd<=0){const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),C=[];
     for(const o of OBJ){const ox=o.x-P.x,oy=o.y-P.y,dd=Math.hypot(ox,oy);if(dd<45||dd>280)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.1)continue;C.push([o.x,o.y,(1.2-dd/280)*(cs+.4)]);}
+    if(window.__curiosos)for(const c of window.__curiosos(P.x,P.y,260)){const ox=c.t.x-P.x,oy=c.t.y-P.y,dd=Math.hypot(ox,oy)||1,cs=(ox*fx+oy*fy)/dd;if(cs<-.3&&P.speed>3)continue;C.push([c.t.x,c.t.y,c.w,c.t]);}   /* bichos del escenario */
     if(LIFE.on){for(const b of LIFE.bf){if(b.st!=='fly')continue;const ox=b.x-P.x,oy=b.y-P.y,dd=Math.hypot(ox,oy);if(dd<20||dd>220)continue;const cs=(ox*fx+oy*fy)/dd;if(cs<-.3&&P.speed>3)continue;C.push([b.x,b.y,2.4*(1.2-dd/220),b]);}
       const K=LIFE.crow;if(K.g.visible){const dd=Math.hypot(K.x-P.x,K.y-P.y);if(dd<380)C.push([K.x,K.y,1.6,K]);}}
     /* los animales le llaman mucho la atención: los mira (más aún si se mueven), con la cabeza siguiéndolos */
@@ -1982,7 +1983,9 @@ function herdStep(h,dt){susDraw(h,dt);h.t+=dt;h.stT-=dt;const L=h.list[0];let dA
   const vMax=(h.fv!=null&&h.st!=='graze'&&h.st!=='alert'?h.fv:(h.st==='flee'?DTUNE.vFlee:h.st==='calm'?DTUNE.vCalm:DTUNE.vWalk)*wait),still=h.st==='graze'||h.st==='alert';
   /* la guía: sigue su ruta; al acabarla, si aún se la ve, sigue alejándose de la cámara */
   if(!h.ctrl&&h.pi>=h.path.length&&h.home&&h.st!=='flee'&&h.st!=='alert'&&h.st!=='graze'){const H=h.home;
-    if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */const sp=H.spots[H.tgt];if(!H.loop){h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));}h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}
+    if(h.toSpot){/* llegó: pasta (o descansa en la querencia) y luego sigue su trocha al siguiente sitio */
+      if(H.next){/* el escenario decide (rutina por hora: valle-juego.js) */const n=H.next(L.x,L.z,H);if(n.stay){h.rest=n.stay==='rest'?1:0;grazeStart(h,n.stay==='rest'?AQ(35,70):AQ(18,34));}h.path=n.path;h.pi=1;}
+      else{const sp=H.spots[H.tgt];if(!H.loop){h.rest=sp.bed?1:0;grazeStart(h,sp.bed?AQ(35,70):AQ(18,34));}h.path=H.legs[H.tgt];h.pi=1;H.tgt=(H.tgt+1)%H.spots.length;}}
     else{/* tras huir vuelve a su zona, al sitio más cercano */let j=0,bd=1e9;H.spots.forEach((p,k)=>{const d=Math.hypot(p.x-L.x,p.z-L.z);if(d<bd){bd=d;j=k;}});const q=dPath(L.x,L.z,H.spots[j].x,H.spots[j].z);if(q&&q.length>1){h.path=q;h.pi=1;H.tgt=j;h.toSpot=true;}else{h.path=[[L.x,L.z],[H.spots[j].x,H.spots[j].z]];h.pi=1;H.tgt=j;h.toSpot=true;}}}
   if(!h.ctrl&&h.pi>=h.path.length){const ax=L.x-cam.x,az=L.z-cam.y,l=Math.hypot(ax,az)||1;let tx=L.x+ax/l*500,tz=L.z+az/l*500;const r=Math.hypot(tx,tz);if(r>1200){tx*=1200/r;tz*=1200/r;}const p=dPath(L.x,L.z,tx,tz);if(p&&p.length>1){h.path=p;h.pi=1;}else{h.path=[[L.x,L.z],[L.x+ax/l*40,L.z+az/l*40]];h.pi=1;}}
   if(h.ctrl){/* laboratorio: la guía la maneja el jugador */const c=h.ctrl;moveDeer(L,L.x+c.x*80,L.z+c.z*80,c.m*(c.run?DTUNE.vFlee:h.fv??42),h,dt);}
@@ -2055,6 +2058,13 @@ function shieldStep(dt){if(P.noTouch>0)P.noTouch-=dt;if(!SHD.on)return;SHD.t+=dt
 const DUST={p:[],i:0};{const g=new THREE.IcosahedronGeometry(1,1);for(let k=0;k<48;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8c9a2,transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData.keep=1;scene.add(m);DUST.p.push({m,t:9,d:1,v:new THREE.Vector3(),r:1});}}
 /* ondas en el agua al pisar: anillos planos que se abren y se apagan (la altura del agua la da el escenario: window.__aguaY) */
 const RIP={p:[],i:0};{const g=new THREE.RingGeometry(.78,1,28).rotateX(-Math.PI/2);for(let k=0;k<10;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xeefaf8,transparent:true,opacity:0,depthWrite:false,fog:false}));m.visible=false;m.userData.keep=1;scene.add(m);RIP.p.push({m,t:9,d:1});}}
+/* sombra de contacto (ESTUDIO-6 §2.2, A Short Hike / Tunic): un disco suave y oscuro pegado al suelo bajo el alien y cada ciervo.
+   ancla los pies aunque la sombra del sol caiga lejos; se encoge y aclara cuando el alien se despega del suelo */
+const BLOB={list:[],tex:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})()};
+function blobMesh(){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:BLOB.tex,color:0x1c2d38,transparent:true,opacity:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.userData.keep=1;m.renderOrder=1;scene.add(m);BLOB.list.push(m);return m;}
+function blobStep(){if(!BLOB.al)BLOB.al=blobMesh();{const m=BLOB.al,g=hgt(P.x,P.y),lift=Math.max(0,AL.root.position.y-g),k=Math.max(.45,Math.min(1,1-lift/45));m.position.set(P.x,g+.8,P.y);m.scale.set(30*k,1,26*k);m.rotation.y=P.yaw;m.material.opacity=.4*k;m.visible=AL.root.visible;}
+  let i=0;for(const a of ANI.list){if(!a.m||!a.m.visible)continue;const m=(a._blob||(a._blob=blobMesh()));m.visible=true;m.position.set(a.x,hgt(a.x,a.z)+.8,a.z);m.rotation.y=a.yaw;m.scale.set(a.s*13,1,a.s*30);m.material.opacity=.34;i++;}
+  for(const a of ANI.list)if(a._blob&&(!a.m||!a.m.visible))a._blob.visible=false;}
 function ripple(x,z,big){if(!window.__aguaY)return;const q=RIP.p[RIP.i++%RIP.p.length];q.m.position.set(x,window.__aguaY(x,z)+.4,z);q.t=0;q.d=big?1.1:.85;q.big=big?1.5:1;q.m.visible=true;}
 function ripStep(dt){for(const q of RIP.p){if(q.t>=q.d){if(q.m.visible)q.m.visible=false;continue;}q.t+=dt;const u=Math.min(1,q.t/q.d);q.m.scale.setScalar((3+16*Math.sqrt(u))*q.big);q.m.material.opacity=.75*(1-u)*(1-u);}}
 /* saltamontes: saltan de la hierba al pisarla */
@@ -2470,7 +2480,7 @@ function bagOpen(on){const ba=P.act&&P.act.k==='bag'?P.act:null;
   if(ba){if(on)ba.show=0;else{ba.hold=0;ba.show=0;}}
   $('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGrass();buildFernAsset();gustInit();buildAlien();   /* el mundo viejo (suelo, ciudad, piedras, objetos) ya no se construye: el juego es el valle */
-window.__game={puff:(x,y,z,n,str)=>puff(x,y,z,n,str),ripple:(x,z,big)=>ripple(x,z,big),setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);dustStep(dt);ripStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
+window.__game={puff:(x,y,z,n,str)=>puff(x,y,z,n,str),ripple:(x,z,big)=>ripple(x,z,big),setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);dustStep(dt);ripStep(dt);blobStep();hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
@@ -2894,7 +2904,7 @@ function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}
-  move(dt);animalStep(dt);dustStep(dt);ripStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
+  move(dt);animalStep(dt);dustStep(dt);ripStep(dt);blobStep();hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
   if(rot&&rot.done&&!rot.spun&&performance.now()-rot.ts>=SPIN.HOLD*1000)rot.spun=1;SPIN.touch=rot&&rot.spun?(rot.sd||0):0;
   {const sd=spinDir();if(sd){cam.taz+=sd*SPIN.speed*Math.min(dt,.05);cam.az+=(cam.taz-cam.az)*Math.min(1,dt*14);}}
   if(window.__zoomLim)cam.tz=Math.max(window.__zoomLim[0],Math.min(window.__zoomLim[1],cam.tz));   /* el valle pone sus propios límites de zoom */
