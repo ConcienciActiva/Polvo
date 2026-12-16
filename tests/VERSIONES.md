@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v206 | 0518432 | v206: limpieza visual del valle: sin restos de maqueta, río despejado, troncos apoyados, surco orgánico, franja fósil en la roca (Antigravity) |
+| v205 | 7303377 | Franja fósil pintada en roca, exclusiones ceiba/Mirador y cúpula cálida al ocaso (ESTUDIO-19 Tanda 2) |
+| v205 | e6edf14 | Limpieza visual del valle: selva sur, maqueta gris, troncos y surco (ESTUDIO-19 Tanda 1) |
+| v205 | 0dffcd5 | Registro de versiones |
 | v205 | a62364f | v205: mochila nueva del alien: roja, con bolsillo delantero, bolsillos laterales y hebillas |
 | v204 | 7e7a14a | Mochila nueva del alien (pedida por Conciencia, con fotos de referencia): roja, bolsillo delantero grande de arriba redondeada con cremallera en arco y tirador, bolsillos laterales con la boca abierta, tapa sin U negra ni botón (costura de cremallera), hebillas grises abajo donde se cosen las correas |
 | v204 | 1a40725 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v163 | 4385676 | Copas del bosque en racimos (pasada 1/5): ramas, 7–9 matas abolladas con sombra propia abajo y luz arriba, en vez de 4 bolas lisas |
 | v163 | b4a4cf7 | Registro de versiones |
 | v163 | 416386d | v163: tres alturas de cámara (lejana, normal, cercana), palmas enteras delante, sin silueta detrás de rocas y lomas |
-| v162 | 3154456 | Vistas: tres alturas con − y + (lejana, normal, cercana para investigar) |
-| v162 | 901f863 | Registro de versiones |
-| v162 | 8489c61 | v162: vistas observar y primera persona (👁), yagruma verde plateada, sin halo blanco en las hojas |
-| v161 | 3850f10 | Bordes blancos de las hojas (ESTUDIO-7 A.0 #1 y #3): el hueco de la copa ya no se aclara en halo (se funde en sombra) y la banda de luz de la vegetación no llega a blanco puro |
