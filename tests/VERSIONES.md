@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v215 | 2c0dc33 | v215: Taller: 🧍 Quieto se queda de pie y 🪑 Sentarse es un botón aparte (nota de Jancel) |
+| v214 | 014f46d | Registro de versiones |
 | v214 | f58335e | v214: Taller: tercer calzado — calcetín con cuello alto, presilla y suela ondulada de dos capas (de la imagen de Conciencia) |
 | v213 | e5c034d | Registro de versiones |
 | v213 | c316fbe | v213: Taller en el teléfono: ya no se queda en verde al cargar despacio |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v171 | 938ede2 | Agua pulida (ESTUDIO-9 B.2): cáusticas de día en lo somero, toque dorado al atardecer, azul hondo con brillo de luna de noche, espuma crema |
 | v171 | 9bca7d8 | Registro de versiones |
 | v171 | 3ac9fa4 | v171: suelo pulido (caliza en las paredes, luz pintada, sombra suave, orilla mojada) |
-| v170 | 295307f | Suelo pulido (ESTUDIO-9 B.1): paredes de mogotes y dolina en caliza crema con regueros de pizarra y repisas de musgo (por la inclinación, en el sombreador), luz pintada en el suelo, AO falso al pie de los mogotes, dolina, surco y ceiba, orilla mojada en el río |
-| v170 | 5d7898d | Registro de versiones |
