@@ -13,7 +13,7 @@ PT.cargar();   /* si hay partida, el alien sale donde lo dejaste; si no, en la l
 VJ.herd();     /* la manada de la pradera */
 document.body.classList.add('valle');
 window.__valle = {
-  vida: M.VIDA, vcam: M.VCAM, partida: PT,
+  vida: M.VIDA, vcam: M.VCAM, cielo: M.CIELO, partida: PT,
   time: dt => dt,
   tick(dt, rdt) { VJ.tick(M, dt, rdt); PT.tick(dt); }
 };

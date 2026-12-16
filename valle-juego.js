@@ -8,7 +8,7 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + Date.now();
-  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v);
+  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v);
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
   const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();
   /* esconder lo del mundo viejo (lo que no sea del valle, el alien, las luces o los ciervos) */
@@ -42,19 +42,20 @@ export async function preparar(g, { gris = false } = {}) {
     window.__zoomLim = [Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches ? .52 : .45, 1.65];   /* ni tan lejos que se vean los bordes ni tan cerca que se pierda el sitio */
     const VB = VM.build(THREE, g.scene, { vivo: !gris }); KEEP.add(VB.group);
     const VIDA = gris ? null : VVIDA.vida(THREE, g, VM, VB.group, MODS);
-    window.__curiosos = VIDA && VIDA.BUGS && VIDA.BUGS.curiosos;
+    window.__curiosos = VIDA && VIDA.BUGS && VIDA.BUGS.curiosos;   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
     g.__dayH = () => VIDA ? VIDA.DAY.h : 9;
     /* para el sonido de fondo (index.html sndStep): cuánto se oye el río y cuánto es de noche */
     window.__ambiente = (X, Z) => { const [x, y] = VM.Mm(X, Z), R = VM._.riverD(x, y), d = Math.max(0, R.d - VM._.riverW(R.x)), H = VIDA ? VIDA.DAY.h : 12;
       const s = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-      return { agua: 1 - s(1.5, 16, d), noche: Math.max(s(19.3, 20.5, H), 1 - s(4.8, 6, H)) }; };   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
+      return { agua: 1 - s(1.5, 16, d), noche: Math.max(s(19.3, 20.5, H), 1 - s(4.8, 6, H)) }; };
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);
     window.__suelo = VM.suelo; window.__aguaY = () => VM._.WL * 30;   /* la lámina de agua (ríos y charcas) está a WL metros */   /* qué se pisa (polvo, salpicaduras, sonido, velocidad): valle.js soilAt */   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
     g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; window.__tallGrass = (x, z) => VM.tall(x, z);
     [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
-    return { VB, VIDA, VCAM }; }
+    const CIELO = VIDA ? VCIELO.cielo({ THREE, g, VM, parent: VB.group }) : null;   /* cotorras de paso */
+    return { VB, VIDA, VCAM, CIELO }; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
   function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
@@ -78,6 +79,7 @@ export async function preparar(g, { gris = false } = {}) {
   function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); if (M.VCAM) M.VCAM.tick(rdt || dt, !o.spec);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
     peces(dt);
+    if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);
     const f = g.scene.fog; if (f) { f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : 2600; f.far = o.spec ? f.near + 9000 : 5600; }
     if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
 
