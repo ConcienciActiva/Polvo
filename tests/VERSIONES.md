@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v153 | fb45cf3 | v153: entrada al valle para administradores (botón 🏞️ en el menú del Laboratorio y en su barra, 🧪 para volver al gimnasio) |
+| v152 | dd41e68 | Registro de versiones |
 | v152 | 06ad9d9 | v152: el valle del surco en el Laboratorio (solo administradores) con plantas evolucionadas, hierba, musgo, viento y día y noche |
 | v151 | cf7848b | Valle: solo para administradores (el resto del equipo vuelve al gimnasio) |
 | v151 | 549a354 | Valle vivo: troncos y rocas chocan, se ve al alien bajo las copas, modo ligero para móvil, marabú de arbusto, luciérnagas redondas, tierra menos roja |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v58 | 2217412 | Joystick invisible otra vez |
 | v57 | e8f1c84 | Dos modos de control a elegir (se recuerda): Tocar y ir (toca el suelo y va, lejos corre |
 | v56 | 8ea0cda | Guardado desactivado de momento (borra la partida vieja, cada apertura empieza de cero) |
-|  | cf9f42b | Recoger con telequinesis: la antena brilla y lanza chispas, el objeto flota |
-|  | 726dfca | Botón de acción y mochila: 54 objetos para recoger (piedritas, semillas, tornillos, plumas) con destello, botón Recoger (o tecla E/espacio), animación, panel de mochila (botón o tecla I) y guardado de lo recogido |
