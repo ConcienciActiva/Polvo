@@ -4,6 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v154 | 4d015c8 | v154: el valle vivo en el Laboratorio (fondo real, bichos con cabeza, ecosistema que se regula solo) |
+| v153 | e557067 | Ecosistema: hora correcta en pasos largos y carga a prueba de datos rotos (revisión de Antigravity) |
+| v153 | 9ca5493 | Valle: ecosistema que se regula solo (ficha de vida del escenario, poblaciones por zonas, crías, chipojos que cazan grillos, panel 🌿) + 7 arreglos de la revisión de Antigravity |
+| v153 | 5edf978 | Valle: fondo lejano en capas con cielo por hora, ver a través sin aro, límites de zoom, vida pequeña con cabeza (chipojos, grillos, libélulas, bibijaguas de Blender) |
+| v153 | adba4de | Valle: cañadas en V con musgo, árbol partido de Blender, ceiba con copa redonda como las del juego, mariposas que se posan |
+| v153 | 5217459 | Valle: terreno con sentido (cañadas, abanicos, talud, sumidero, arroyo de la resurgencia, veredas de la manada, humedad que decide la hierba, restos del choque) y modelos de Blender (palma real, ceiba, yagruma, mariposas cebra/azufre/naranja, cocuyos) |
+| v153 | 73b54ed | Registro de versiones |
 | v153 | fb45cf3 | v153: entrada al valle para administradores (botón 🏞️ en el menú del Laboratorio y en su barra, 🧪 para volver al gimnasio) |
 | v152 | dd41e68 | Registro de versiones |
 | v152 | 06ad9d9 | v152: el valle del surco en el Laboratorio (solo administradores) con plantas evolucionadas, hierba, musgo, viento y día y noche |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v65 | 179ad15 | Hierba: matas en abanico con hojas anchas que se afinan |
 | v64 | 73ed3dd | Fuera el botón de música y la música generada: solo suenan el ambiente y la canción «Polvo» (al llegar a la nave y luego al azar cada 4-10 min) |
 | v63 | 8d78fab | Canción «Polvo»: empieza la primera vez que el alien llega a la nave y vuelve sola cada 4-10 min |
-| v62 | 81f81dc | Objetivo: reparar la nave con 10 tornillos. Junto a la nave aparece 🔧 Reparar |
-| v61 | 2e8053a | Guardado otra vez activo (incluye el cuaderno): al abrir, pantalla con Continuar o Nueva partida (con tiempo, % explorado y cosas en la mochila) |
-| v60 | 2340226 | Cuaderno de campo 📓: apunta los lugares vistos y visitados, cada detalle tocado con la frase que dijo, y los objetos encontrados |
-| v59 | ec5e189 | Rutas inteligentes: busca el camino más corto rodeando casas, rocas y postes (A* + suavizado), corre sin frenar en las esquinas y recalcula si se atasca |
-| v58 | 2217412 | Joystick invisible otra vez |
-| v57 | e8f1c84 | Dos modos de control a elegir (se recuerda): Tocar y ir (toca el suelo y va, lejos corre |
-| v56 | 8ea0cda | Guardado desactivado de momento (borra la partida vieja, cada apertura empieza de cero) |
