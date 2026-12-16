@@ -194,8 +194,18 @@ export function crear({ THREE, g }) {
     for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.2 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
     /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
        Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
+    /* proporción con el cuerpo: más estrecha que el torso, algo más gruesa, un poco más arriba (entre los hombros)
+       y con los lados curvados hacia la espalda para que se apoye en ella (el centro, con el dial, no se dobla) */
+    const SC = .84, SZ = 1.22, UP = 1.6, TF = new THREE.Matrix4().makeTranslation(0, DY + UP, ZB).multiply(new THREE.Matrix4().makeScale(SC, SC, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -DY, -ZB));
+    const curva = x => .075 * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
+    const piv = [T.ring, ...T.eyes];
+    R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry)) return; hechas.add(m.geometry); const G = m.geometry;
+      if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SC, SC, SZ); G.computeBoundingSphere(); return; }
+      m.updateMatrix(); G.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.updateMatrix(); G.applyMatrix4(TF);
+      const q = G.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + curva(q.getX(i))); q.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); });
+    /* lo que se anima (aro, luces, flechas) ya está en su sitio dentro de la geometría */
     T.hooks = new THREE.Group();
-    (A.strapPts || []).forEach((sp, si) => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9, DY + DH * .6, ZB + .3)];
+    (A.strapPts || []).forEach((sp, si) => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9 * SC, DY + UP + DH * .6 * SC, ZB + .3 + curva(3.9 * SC))];
       for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
       const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
       const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
