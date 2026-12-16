@@ -50,14 +50,14 @@ export function eco({ V, SPOTS, F }) {
     cells.forEach((c, ci) => { c.C = Math.max(0, c.C + dC[ci]); c.L = Math.max(0, c.L + dL[ci]); c.Cn = Math.min(c.Cn, c.C); c.Ln = Math.min(c.Ln, c.L); }); }
   const hist = []; let clock = 0, lastRec = -1;
   function tot() { const t = { C: 0, Cn: 0, Ce: 0, L: 0, Ln: 0, Le: 0, G: 0, gw: 0 }; for (const c of cells) { t.C += c.C; t.Cn += c.Cn; t.Ce += c.Ce; t.L += c.L; t.Ln += c.Ln; t.Le += c.Le; t.G += c.G * c.gras; t.gw += c.gras; } t.G /= t.gw || 1; return t; }
-  function step(h, hour) { let left = Math.min(h, 24 * 30); while (left > 1e-6) { const dt = Math.min(.25, left); sub(dt, (hour + (h - left)) % 24); left -= dt; clock += dt;
+  function step(h, hour) { let left = Math.min(h, 24 * 30), el = 0; while (left > 1e-6) { const dt = Math.min(.25, left); sub(dt, (hour + el) % 24); left -= dt; el += dt; clock += dt;
       if (Math.floor(clock) !== lastRec) { lastRec = Math.floor(clock); const t = tot(); hist.push([clock, t.C, t.L, t.G]); if (hist.length > 24 * 20) hist.shift(); } } }
   /* un bicho de verdad se come / se lleva uno de la cuenta */
   function take(c, k, n = 1) { if (!c) return; c[k] = Math.max(0, c[k] - n); if (k === 'C') c.Cn = Math.min(c.Cn, c.C); if (k === 'L') c.Ln = Math.min(c.Ln, c.L); }
   /* guardar y seguir donde se dejó */
   const KEY = 'valleEco:' + F.nombre + ':' + cells.length;
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ clock, c: cells.map(c => [c.G, c.C, c.Cn, c.Ce, c.L, c.Ln, c.Le, c.food].map(v => Math.round(v * 1000) / 1000)) })); } catch (e) {} }
-  function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || d.c.length !== cells.length) return false; clock = d.clock || 0;
+  function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d || !Array.isArray(d.c) || d.c.length !== cells.length || !d.c.every(a => Array.isArray(a) && a.length === 8 && a.every(Number.isFinite))) return false; clock = d.clock || 0;
       d.c.forEach((a, i) => { const c = cells[i]; [c.G, c.C, c.Cn, c.Ce, c.L, c.Ln, c.Le, c.food] = a; }); return true; } catch (e) { return false; } }
   function reset() { fresh(); hist.length = 0; clock = 0; lastRec = -1; save(); }
   if (!load()) fresh();
