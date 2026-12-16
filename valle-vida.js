@@ -41,7 +41,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       gm.onBeforeCompile = (sh, r) => { prev(sh, r); sh.uniforms.uAl = uAl;
         sh.fragmentShader = 'uniform vec3 uAl;\n' + SEE + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {float wl=1.-smoothstep(.38,.62,normalize(vGn).y);
-   if((wl>.3&&vGw.y>uAl.y+18.)||vGw.y>uAl.y+60.){   /* también la cima plana de un mogote que queda muy por encima (el mirador bajo la cumbre) */vec3 dv=normalize(cameraPosition-uAl);vec3 v=vGw-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+   if(uAl.y>-1e4&&((wl>.3&&vGw.y>uAl.y+18.)||vGw.y>uAl.y+60.)){   /* también la cima plana de un mogote que queda muy por encima (el mirador bajo la cumbre) */vec3 dv=normalize(cameraPosition-uAl);vec3 v=vGw-uAl;float a=dot(v,dv);float r=length(v-dv*a);
     if(a>40.&&r<210.){float n=vn3(vGw*.02)*.6+vn3(vGw*.07)*.4;float R=90.*smoothstep(40.,130.,a);float e=r-R+(n-.5)*90.;
      if(e<0.)discard;float f=1.-smoothstep(0.,55.,e);if(f>0.&&h31(floor(vGw*.11))<f*.8)discard;
      diffuseColor.rgb*=1.-f*.15;}}}`); };
@@ -78,7 +78,7 @@ export function vida(THREE, g, V, G, MODS = null) {
    vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
    /* (ESTUDIO-12 P1.1) además de lo que está sobre su cabeza, se abren las hojas que están entre él y la cámara aunque estén a su altura
       (hondonadas, surco, dolina, al pie de una loma); las de los lados de la pantalla quedan intactas como primer plano */
-   if(leaf&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.))){
+   if(leaf&&uAl.y>-1e4&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.))){
     if(a>25.&&r<190.){float n=vn3(vWp*.022+vec3(0.,uTime*.12,0.))*.6+vn3(vWp*.075)*.4;
       float R=78.*smoothstep(25.,90.,a);float e=r-R+(n-.5)*95.;
       if(e<0.)discard;
@@ -91,7 +91,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
   outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);
   #include <opaque_fragment>`);
-      if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.)))', 'if(leaf&&a>35.&&vWp.y>uAl.y-10.&&r<70.)').replace('float R=78.*smoothstep(25.,90.,a)', 'float R=40.*smoothstep(25.,90.,a)');   /* (ESTUDIO-12 P1.2) palmas: enteras delante y a los lados (decisión de Conciencia), salvo un hueco pequeño si la copa cae justo sobre el alien */
+      if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&uAl.y>-1e4&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.)))', 'if(leaf&&uAl.y>-1e4&&a>35.&&vWp.y>uAl.y-10.&&r<70.)').replace('float R=78.*smoothstep(25.,90.,a)', 'float R=40.*smoothstep(25.,90.,a)');   /* (ESTUDIO-12 P1.2) palmas: enteras delante y a los lados (decisión de Conciencia), salvo un hueco pequeño si la copa cae justo sobre el alien */
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '');   /* stiff va escrito en el sombreador */
     return m; }
