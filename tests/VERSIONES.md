@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v159 | 4d134d1 | v159: río con hondura, espuma de orilla y corriente |
+| v158 | 88ddda8 | ESTUDIO-6 §1.1–1.2 y §6.3: el río pinta su hondura en tres bandas, espuma en las orillas y hebras de corriente |
+| v158 | 699a7e5 | Registro de versiones |
 | v158 | d7bb763 | v158: sombra de contacto, el alien mira a los bichos, rutina diaria de la manada |
 | v157 | c9d941f | ESTUDIO-6 §2.2, §5.2 y §6.1: sombra de contacto bajo el alien y los ciervos |
 | v157 | 7e8200a | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v86 | 775f546 | Tanda 1 (dibujo y simetría): línea fina en la base del cuerpo entre las piernas |
 | v85 | ad77193 | Cámara cercana: sigue al personaje sin retraso y apunta a la mitad del cuerpo, así queda centrado al moverse. Zapatillas: sin cordones ni ojales, talón liso sin pestaña ni etiqueta, puntera más baja y discreta |
 | v84 | 95ae897 | Coherencia de animación (informe del probador): los gestos se desvanecen en ~0,2 s al interrumpirlos (antes la mano saltaba 42-54 u en un fotograma) |
-| v83 | 1b79894 | Rascarse: la mano se apoya en el lado de la cabeza (antes flotaba a 2 u con el brazo casi recto), el codo se dobla, el hombro se encoge y la cabeza se inclina hacia la mano. Los brazos ya nunca se alargan: tras cada pose se recoloca el codo con las longitudes reales. Estirarse: objetivo al alcance y la cabeza mira al frente para que el brazo no la roce. Test de contacto mano-piel en tests/mano.js |
-| v82 | 5f85d6d | Correas como al principio: lazo corto que sale de la mochila, pasa por encima del hombro, baja por el pecho, rodea el brazo por la axila y vuelve a la mochila |
-| v81 | ae0d89f | Correas como el dibujo: asas anchas y planas que salen de la mochila, pasan por encima del hombro entre el cuello y el brazo y bajan por el pecho hasta media altura. La cinta se orienta con la normal real del cuerpo (antes quedaba de canto) y se separa del brazo |
