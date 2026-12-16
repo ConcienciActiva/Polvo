@@ -103,8 +103,13 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* ---------- especies (unidades del juego; 1 m = 30) ---------- */
   const SP = {};
   /* palma real: columna gris cemento, cuello verde liso, penacho de ~14 hojas arqueadas */
+  /* RAÍCES (pasada 2 de 5 de los árboles): conos que salen del pie del tronco hacia fuera y se hunden en la tierra, para que ningún árbol
+     parezca un palo clavado. n raíces, rT = radio del tronco abajo, len = largo, y0 = altura donde nacen, drop = cuánto bajan (rad, >1.57 = se hunden) */
+  function raices(L, n, rT, len, col, y0 = .35 * U, drop = 1.9) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(-.35, .35), l = len * R(.7, 1.2), w = rT * R(.35, .55);
+      L.push(part(new THREE.CylinderGeometry(w * .15, w, l, 5).translate(0, l / 2, 0), mt(Math.cos(a) * rT * .6, y0 * R(.8, 1.2), -Math.sin(a) * rT * .6, 0, a, -drop * R(.92, 1.06)), col)); } }
   SP.real = () => { const H = R(17, 22) * U, L = [];
     L.push(part(lathe([[.42 * U, 0], [.46 * U, .06 * H], [.36 * U, .25 * H], [.4 * U, .55 * H], [.3 * U, .92 * H], [.28 * U, H]], 9), M4(), 0xbab6ad));
+    raices(L, 9, .46 * U, .55 * U, 0x9a8f7c, .18 * U, 2.05);   /* la palma real tiene un mazo de raíces finas que asoman en el pie */
     L.push(part(new THREE.CylinderGeometry(.27 * U, .3 * U, 1.8 * U, 9), mt(0, H + .9 * U, 0), 0x6fae4c));
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + R(-.2, .2); L.push(part(frond(R(4, 5) * U, .7 * U, R(.55, .9)), mt(0, H + 1.7 * U, 0, 0, a, 0), pick([0x4f8f3a, 0x5b9a40, 0x478434]))); }
     for (let i = 0; i < 3; i++) L.push(part(frond(2.4 * U, .5 * U, 1.4, 4), mt(0, H - .1 * U, 0, 0, i * 2.1, 0), 0xc9b76a));   // hojas secas colgando
@@ -121,6 +126,8 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* yagruma-paraguas: tronco claro, ramas en candelabro, hojas-mano de envés blanco */
   SP.yag = () => { const H = R(8, 11) * U, L = [];
     L.push(part(new THREE.CylinderGeometry(.18 * U, .3 * U, H, 8).translate(0, H / 2, 0), M4(), 0xcfc8b8));
+    raices(L, 5, .3 * U, 1.3 * U, 0xbdb6a5, .9 * U, 2.35);   /* raíces zancudas de la Cecropia: salen altas y bajan en diagonal */
+    for (let y = .7 * U; y < H - .5 * U; y += R(.6, .8) * U) { const r = .3 * U - (.12 * U) * (y / H); L.push(part(new THREE.CylinderGeometry(r * 1.06, r * 1.06, .06 * U, 8), mt(0, y, 0), 0x9d9686)); }   /* anillos de los nudos */
     const tips = [[0, H + .2 * U, 0]];
     for (let k = 0; k < 4; k++) { const a = k * 1.57 + R(-.3, .3), bl = R(2, 3) * U, y0 = H - R(1, 2.5) * U, tilt = R(.5, .8);
       L.push(part(new THREE.CylinderGeometry(.08 * U, .13 * U, bl, 6).translate(0, bl / 2, 0), mt(0, y0, 0, 0, a, -tilt), 0xcfc8b8));
@@ -128,7 +135,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     for (const [x, y, z] of tips) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + R(0, .5), r = R(.9, 1.3) * U, tl = R(.25, .6);
       const lx = x + Math.cos(a) * r * .6, lz = z - Math.sin(a) * r * .6, ly = y - .2 * U;
       L.push(part(fan(r, 7, 5.6), mt(lx, ly, lz, tl, a, 0), pick([0x3f7a3a, 0x4a8740])));
-      L.push(part(fan(r * .97, 7, 5.6), mt(lx, ly - .05 * U, lz, tl, a, 0), 0xe6ede6)); }      // envés blanco: se ve cuando sopla
+    }   /* sin la copia blanca pegada debajo: hacía z-fighting y bordes blancos (ESTUDIO-7 A.0 #2) */
     return merge(L); };
   /* ceiba: contrafuertes enormes, ramas maestras y copa en parasol */
   SP.ceiba = () => { const H = 14 * U, L = [];
@@ -141,6 +148,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* ceibón-odre: botella verde que guarda agua; ramitas con pocas hojas */
   SP.odre = () => { const H = R(5, 7) * U, L = [];
     L.push(part(lathe([[.4 * U, 0], [1.3 * U, .25 * H], [1.2 * U, .5 * H], [.45 * U, .82 * H], [.25 * U, H]], 10), M4(), 0x8fae6c));
+    raices(L, 5, .7 * U, .9 * U, 0x7f9a62, .25 * U, 1.95);
     for (let i = 0; i < 4; i++) { const a = i * 1.6 + R(0, .5); L.push(part(new THREE.CylinderGeometry(.05 * U, .1 * U, 2 * U, 5).translate(0, U, 0), mt(0, H, 0, 0, a, -.7), 0x8a8a70));
       L.push(part(blob(0), mt(Math.cos(a) * 1.3 * U, H + 1.7 * U, -Math.sin(a) * 1.3 * U, 0, 0, 0, .8 * U, .45 * U, .8 * U), 0x7dbb56)); }
     return merge(L); };
@@ -186,6 +194,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* copa de bosque (cimas de los mogotes y selva del fondo): masas como nubes */
   SP.bosque = () => { const L = [], H = R(4, 7) * U;
     L.push(part(new THREE.CylinderGeometry(.2 * U, .35 * U, H, 6).translate(0, H / 2, 0), M4(), 0x7d7464));
+    raices(L, 4, .35 * U, .9 * U, 0x6e6656, .3 * U, 1.95);
     /* copa en racimos (pasada 1 de 5): 2–3 ramas que salen del tronco y 7–9 matas de hoja más pequeñas, abolladas, con la cara de abajo
        más oscura (sombra propia) y la de arriba más clara (luz del cielo) — en vez de 4 bolas lisas que tapaban media pantalla */
     const nb = 2 + (R(0, 1) < .5 ? 1 : 0), tips = [[0, H + .6 * U, 0]];
@@ -249,6 +258,10 @@ export function vida(THREE, g, V, G, MODS = null) {
   if (MODS) { const use = (key, name) => { const L = MODS[name]; if (!L || !L.length) return; let k = 0;
       SP[key] = () => { const gg = L[k++ % L.length].clone(); gg.scale(U, U, U); gg.deleteAttribute('aW'); gg.deleteAttribute('aD'); return gg; }; };
     use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); use('roto', 'arbol_partido');
+    /* raíces también en los modelos de Blender (pasada 2): mazo de raíces finas en la palma real, raíces zancudas en la yagruma */
+    const conRaiz = (key, fn) => { const y0 = SP[key]; if (!y0) return; SP[key] = () => { let gg = y0(); if (gg.index) gg = gg.toNonIndexed(); if (!gg.getAttribute('color')) return gg; const L = [gg]; fn(L); return merge(L); }; };
+    conRaiz('real', L => raices(L, 10, .5 * U, .85 * U, 0xa39985, .2 * U, 2.0));
+    conRaiz('yag', L => raices(L, 5, .28 * U, 1.3 * U, 0xbdb6a5, .9 * U, 2.35));
     /* la yagruma de Blender pinta el envés casi blanco y desde arriba se ve como hojas grises sueltas: lo pasamos a verde plateado,
        que es como es de verdad (claro, pero verde) */
     if (SP.yag) { const y0 = SP.yag; SP.yag = () => { const gg = y0(), C = gg.getAttribute('color'); if (!C) return gg;
