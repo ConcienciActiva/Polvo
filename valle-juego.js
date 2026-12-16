@@ -43,7 +43,11 @@ export async function preparar(g, { gris = false } = {}) {
     const VB = VM.build(THREE, g.scene, { vivo: !gris }); KEEP.add(VB.group);
     const VIDA = gris ? null : VVIDA.vida(THREE, g, VM, VB.group, MODS);
     window.__curiosos = VIDA && VIDA.BUGS && VIDA.BUGS.curiosos;
-    g.__dayH = () => VIDA ? VIDA.DAY.h : 9;   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
+    g.__dayH = () => VIDA ? VIDA.DAY.h : 9;
+    /* para el sonido de fondo (index.html sndStep): cuánto se oye el río y cuánto es de noche */
+    window.__ambiente = (X, Z) => { const [x, y] = VM.Mm(X, Z), R = VM._.riverD(x, y), d = Math.max(0, R.d - VM._.riverW(R.x)), H = VIDA ? VIDA.DAY.h : 12;
+      const s = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+      return { agua: 1 - s(1.5, 16, d), noche: Math.max(s(19.3, 20.5, H), 1 - s(4.8, 6, H)) }; };   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);

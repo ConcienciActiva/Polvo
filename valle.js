@@ -141,6 +141,7 @@ export const HERD = [W(62, 84), W(75, 90), W(52, 88)];
 export const NAMES = [ ['Empieza aquí', 20, 44], ['Surco', 55, 48], ['Nave', 95, 62], ['Cráter pequeño', 112, 70], ['Cueva', 70, 25], ['Franja de roca extraña', 47, 22],
   ['Dolina', 29, 76], ['Manantial', 27, 64.5], ['Pradera', 66, 76], ['Torre de hormigas', 127.5, 80], ['Mirador', 137, 47], ['Vado', 107, 97], ['Islote', 120, 103], ['Poza honda', 57, 104], ['El río entra en la roca', 156, 98], ['Marabú', 4, 55] ];
 
+const WATER_T = { value: 0 };   /* reloj del agua (lo avanza el tick de la maqueta) */
 /* ---------- construir la maqueta ---------- */
 /* colores de verdad (modo vivo): suelo rojo cubano, caliza con rayas negras de escurrimiento y musgo al pie, hierba con manchas */
 const nz2 = (x, y) => .5 + .25 * Math.sin(x * .37 + Math.sin(y * .23) * 2) + .25 * Math.sin(y * .41 - Math.cos(x * .19) * 2);
@@ -199,10 +200,25 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   /* agua: una cinta a lo largo del río (y una charca en la dolina) */
   { const P = [], I = []; const pts = []; for (let i = 0; i < RIVER.length - 1; i++) for (let k = 0; k < 20; k++) { const u = k / 20; pts.push([lerp(RIVER[i][0], RIVER[i + 1][0], u), lerp(RIVER[i][1], RIVER[i + 1][1], u)]); }
     pts.push(RIVER[RIVER.length - 1]);
+    /* la cinta lleva 9 puntos a lo ancho, cada uno con la hondura del agua (aD, m) y lo recorrido río abajo (aS, m):
+       el sombreador pinta tres bandas de color por hondura, espuma donde se hace somero y hebras de corriente (ESTUDIO-6 §1.1–1.2) */
+    const CW = 9, D = [], S = []; let run = 0;
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx2 = -dy / L, ny2 = dx / L, w = riverW(pts[i][0]) + 1.2;
-      for (const sg of [-1, 1]) { const [X, Z] = W(pts[i][0] + nx2 * w * sg, pts[i][1] + ny2 * w * sg); P.push(X, WL * U, Z); } if (i) { const o = (i - 1) * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wg.setIndex(I); wg.computeVertexNormals();
-    const wm = new THREE.MeshLambertMaterial({ color: 0x4fb3d1, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }); const water = new THREE.Mesh(wg, wm); water.renderOrder = 2; G.add(water);
+      if (i) run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      for (let c = 0; c < CW; c++) { const sg = -1 + 2 * c / (CW - 1), qx = pts[i][0] + nx2 * w * sg, qy = pts[i][1] + ny2 * w * sg, [X, Z] = W(qx, qy); P.push(X, WL * U, Z); D.push(WL - hM(qx, qy)); S.push(run); }
+      if (i) for (let c = 0; c < CW - 1; c++) { const o = (i - 1) * CW + c; I.push(o, o + 1, o + CW, o + 1, o + CW + 1, o + CW); } }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wg.setAttribute('aD', new THREE.Float32BufferAttribute(D, 1)); wg.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1)); wg.setIndex(I); wg.computeVertexNormals();
+    const wm = new THREE.MeshLambertMaterial({ color: 0x4fb3d1, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false });
+    const rm = wm.clone(); rm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T;
+      sh.vertexShader = 'attribute float aD;attribute float aS;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=aD;vS=aS;vWw=(modelMatrix*vec4(position,1.)).xyz;');
+      sh.fragmentShader = 'uniform float uT;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float wob=sin(uT*2.4+vWw.x*.09+vWw.z*.07)*.06+sin(uT*1.3-vWw.x*.05)*.04;
+        vec3 deep=vec3(.13,.42,.53),mid=vec3(.27,.64,.76),shal=vec3(.52,.82,.84);
+        diffuseColor.rgb=vD>.62+wob?deep:vD>.3+wob?mid:shal;
+        float st=fract(vS*.42-uT*.32+sin(vWw.z*.013)*.6);diffuseColor.rgb+=vec3(.12,.14,.12)*step(.94,st)*step(.3,vD);
+        float fo=step(vD,.13+wob)+step(abs(vD-.24-wob*.5),.018)*.85;fo=min(fo,1.);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.97,.93),fo);diffuseColor.a=mix(.74,.95,fo);`); };
+    const water = new THREE.Mesh(wg, rm); water.renderOrder = 2; G.add(water);
     const pond = new THREE.Mesh(new THREE.CircleGeometry(3.4 * U, 24).rotateX(-Math.PI / 2), wm); const [px, pz] = W(SINK.x, SINK.y - .6); pond.position.set(px, (hM(SINK.x, SINK.y - 3.4) + .1) * U, pz); pond.scale.set(1, 1, .8); G.add(pond);   /* charca del fondo: se va por el sumidero */
     /* hilos de agua: del manantial a la charca, y de la resurgencia al río */
     const ribbon = (pts, w) => { const P2 = [], I2 = [], N = 40, sp = []; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < N; k++) sp.push([lerp(pts[i][0], pts[i + 1][0], k / N), lerp(pts[i][1], pts[i + 1][1], k / N)]); sp.push(pts[pts.length - 1]);
@@ -267,7 +283,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false })); const [X, Z] = W(x, y); sp.position.set(X, (Math.min(12, Math.max(hM(x, y), 0)) + 4) * U, Z); sp.scale.set(.16, .03, 1); sp.renderOrder = 40; G.add(sp); labels.push(sp); }
   scene.add(G);
   let t = 0;
-  const tick = dt => { t += dt; screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
+  const tick = dt => { t += dt; WATER_T.value = t; screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
     smoke.forEach(s => { s.userData.k = (s.userData.k + dt * .09) % 1; const k = s.userData.k, r = (.8 + 2.6 * k) * U; s.scale.setScalar(r); s.material.opacity = .55 * (1 - k); s.position.set(SHIPW[0] - 40 + k * 260, hM(SHIP.x, SHIP.y) * U + 60 + k * 1300, SHIPW[1] - k * 120); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
