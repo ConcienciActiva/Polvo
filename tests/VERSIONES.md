@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v181 | f1fbf5c | v181: luz de borde del alien según la hora |
+| v180 | 8a3e7da | Alien (ESTUDIO-9 B.6.2): luz de borde cálida en la hora dorada y azulada de noche, para que su silueta se recorte tierna a cualquier hora |
+| v180 | d7b2604 | Registro de versiones |
 | v180 | c2cd5b5 | v180: cielo por horas estilo Sable y bruma en las cordilleras (Antigravity) |
 | v179 | 34f5aa9 | Merge branch 'antigravity' into prueba-ag |
 | v178 | 115b1d4 | Cielo y reloj estilo Sable + bruma vertical en cordilleras y 0 GC (ESTUDIO-9 B.5) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v138 | ba8febd | Registro de versiones |
 | v138 | 82a0b0e | v138: Taller de modelos: esculpir, pintar, color, contorno y piezas movidas, con menú Laboratorio de dos opciones |
 | v137 | 9ebe08e | Registro de versiones |
-| v137 | 3255731 | v137: Mochila revisada: tapa ajustada y sin estallar, correas lisas con lengüeta cosida, peso con muelle |
-| v136 | 9f42fa6 | Registro de versiones |
-| v136 | 63eb1cb | v136: Hoja de revisión en el laboratorio (poses × ángulos + primeros planos) |
