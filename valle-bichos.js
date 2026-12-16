@@ -324,7 +324,7 @@ export function bichos(C) {
   /* ---------- panel del ecosistema (botón 🌿 junto al reloj): cuentas, gráfica de los últimos días y adelantar el tiempo ---------- */
   function panel(ui) { if (!ECO) return; const bt = document.createElement('button'); bt.textContent = '🌿'; bt.title = 'Ecosistema'; bt.dataset.a = 'eco'; ui.appendChild(bt);
     const pn = document.createElement('div'); pn.id = 'veco'; const isLab = document.body.classList.contains('lab');
-    pn.style.cssText = `position:absolute;left:${isLab ? '12px;bottom:140px' : '1em;top:4.1em'};z-index:40;background:rgba(30,40,30,.86);color:#eef5e0;border-radius:12px;padding:8px 10px;font:600 12px/1.45 Fredoka,sans-serif;display:none;width:260px`;
+    pn.style.cssText = `position:absolute;left:${isLab ? '12px;bottom:140px' : '1em;top:4.1em'};z-index:40;background:rgba(24,30,24,.86);color:#fff7ea;border:1.5px solid rgba(255,247,234,.22);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 10px;font:600 12px/1.45 Fredoka,system-ui,sans-serif;display:none;width:260px`;
     const B = 'style="background:rgba(255,255,255,.14);color:#eef5e0;border:0;border-radius:8px;min-height:36px;padding:6px 10px;font:inherit;cursor:pointer"';
     pn.innerHTML = `<div data-t></div><canvas width="520" height="150" style="width:260px;height:75px;display:block;margin:6px 0;background:rgba(0,0,0,.18);border-radius:6px"></canvas>
       <div style="font-size:11px;opacity:.85;margin-bottom:5px"><span style="color:#e6c35a">━ grillos</span> · <span style="color:#5fc4e8">━ chipojos</span> · <span style="color:#8fd16a">━ hierba</span></div>

@@ -20,7 +20,7 @@ export function vista({ THREE, g, VM, VCAM }) {
   const bar = document.getElementById('rotb'), b = document.createElement('button');
   b.id = 'vistab'; b.setAttribute('aria-label', 'Cambiar vista'); b.title = 'Vista: normal · observar · primera persona'; b.textContent = '👁';
   if (bar) bar.insertBefore(b, document.getElementById('bagb') || null);
-  const aviso = document.createElement('div'); aviso.style.cssText = 'position:absolute;left:50%;top:.85em;z-index:42;transform:translateX(-50%);padding:.42em 1em;border-radius:999px;background:rgba(20,30,40,.55);color:#fff;font:600 1.05em "Barlow Condensed",sans-serif;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis';
+  const aviso = document.createElement('div'); aviso.style.cssText = 'position:absolute;left:50%;top:.85em;z-index:42;transform:translateX(-50%);padding:.45em 1.05em;border-radius:999px;background:rgba(24,30,24,.78);color:#fff7ea;border:1.5px solid rgba(255,247,234,.24);box-shadow:0 2px 10px rgba(0,0,0,.25);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font:600 .95em Fredoka,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;max-width:86%;overflow:hidden;text-overflow:ellipsis';
   (document.getElementById('game') || document.body).appendChild(aviso); let avT = 0;
   const decir = t => { aviso.textContent = t; aviso.style.opacity = 1; avT = 2.2; };
   const facing = () => Math.atan2(-Math.sin(P.yaw), Math.cos(P.yaw));   /* rumbo del alien como ángulo de (dx, dz) */
