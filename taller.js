@@ -7,6 +7,7 @@
 //   - Pieza: color, contorno (sí/no y grosor), mover, girar, tamaño y estirar
 //   - Animación: quieto, andar, correr, sigilo, abrir la tapa, pausa; vistas de frente, lado, atrás y arriba
 //   - Deshacer/rehacer, guardado automático, exportar/importar, "Usar en el juego"
+//   - Variantes (taller-variantes.js): 👟 calzado y 🎒 mochila para probar otros diseños puestos (slip-on, cápsula magnética con ojos)
 //   - Piezas del valle (taller-valle.js): plantas, rocas, nave, torre de hormigas y ciervos, tal como están en el juego,
 //     para mirarlas sueltas y dejar notas a Claude (no se esculpen: se cambian en el código del valle)
 // ============================================================
@@ -15,8 +16,10 @@ const NUBE = await import('./nube.js?v=' + ((document.getElementById('verv') || 
 const g = window.__game, THREE = g.THREE, P = g.P, A = g.AL, cam = g.cam, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* ---------- el juego en modo taller: sin historia, sin ciervos, sin mundo ---------- */
+/* el juego llama a tick desde el primer fotograma: hasta que el taller termina de cargar (lleva varias esperas) no se anima nada */
+let LISTO = false;
 const LAB = window.__lab = { paused: false, ts: 1, free: false, lidOpen: false,
-  time(dt) { return this.paused ? 0 : dt * this.ts; }, tick(dt, rdt) { tick(dt, rdt); } };
+  time(dt) { return this.paused ? 0 : dt * this.ts; }, tick(dt, rdt) { if (LISTO) tick(dt, rdt); } };
 document.body.classList.add('lab', 'taller');
 for (const h of g.ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
 g.ANI.herds.length = 0; g.ANI.list.length = 0; g.ANI.home = []; g.ANI.cd = 1e9;
@@ -57,6 +60,8 @@ const MODEL = 'alien';
 /* ---------- piezas del valle (taller-valle.js): cada una suelta en el estudio, tal como está en el juego; se mira y se le dejan notas ---------- */
 const VALLE = await import('./taller-valle.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), GALL = VALLE.LISTA;
 const GAL = { k: null, obj: null, name: '', V: null };
+/* ---------- variantes (taller-variantes.js): otros calzados y mochilas para probar puestos; los de antes se quedan en la lista ---------- */
+const VARM = await import('./taller-variantes.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), VAR = VARM.crear({ THREE, g });
 const inGal = o => { for (let p = o; p; p = p.parent) if (p === GAL.obj) return true; return false; };
 async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(null); galSacar(); document.body.classList.add('tlgal');
   A.root.visible = false; setAnim('idle'); OR.follow = false; if (!['pick', 'nota'].includes(BR.tool)) { BR.tool = 'pick'; renderTools(); }
@@ -205,14 +210,14 @@ function animTick() { if (ANIM.mode === 'idle') { P.tx = P.x; P.ty = P.y; P.path
 const css = document.createElement('style'); css.textContent = `
 body.taller #game{width:100vw!important;height:100vh!important;height:100dvh!important}
 body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.taller #joy,body.taller #tapm{display:none!important}
-body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top [data-a=undo],body.tlgal #tl .top [data-a=redo],body.tlgal #tl .top .chk,body.tlgal #tl .top [data-a=exp],body.tlgal #tl .top [data-a=imp],body.tlgal #tl .top [data-a=wipe],body.tlgal #tl .top [data-a=refs],body.tlgal #tl .top [data-a=cloud]{display:none!important}
+body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top .tlv,body.tlgal #tl .top [data-a=undo],body.tlgal #tl .top [data-a=redo],body.tlgal #tl .top .chk,body.tlgal #tl .top [data-a=exp],body.tlgal #tl .top [data-a=imp],body.tlgal #tl .top [data-a=wipe],body.tlgal #tl .top [data-a=refs],body.tlgal #tl .top [data-a=cloud]{display:none!important}
 #tl{position:fixed;inset:0;pointer-events:none;z-index:40;font:500 13px 'Fredoka',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #tl .pn{pointer-events:auto;background:rgba(32,40,34,.84);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 #tl button{font:inherit;color:#fff;background:rgba(255,255,255,.09);border:0;border-radius:9px;padding:6px 9px;cursor:pointer;white-space:nowrap}
 #tl button:hover{background:rgba(255,255,255,.18)}#tl button.on{background:#f0973a;color:#2a1a0e}#tl button:disabled{opacity:.35}
 #tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
 #tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
-#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}
+#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl select.tlv{max-width:12em;text-overflow:ellipsis}
 #tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
 #tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
 #tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
@@ -245,7 +250,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select>${VARM.TIPOS.map(([t, ic, L]) => `<select class="tlv" data-t="${t}" title="Probar otro diseño (solo en el Taller)">${L.map(([k, n]) => `<option value="${k}"${VAR.estado()[t] === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>`).join('')}
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -262,7 +267,7 @@ UI.innerHTML = `
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
-$('tlm').onchange = e => elegirModelo(e.target.value); $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
+$('tlm').onchange = e => elegirModelo(e.target.value); for (const se of UI.querySelectorAll('.tlv')) se.onchange = e => { VAR.elegir(se.dataset.t, e.target.value); toast(e.target.selectedOptions[0].textContent); }; $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
 
 function renderTools() { const t = BR.tool, brush = isBrush();
   $('tlt').innerHTML = TOOLS.map(([k, i, n]) => `<button data-t="${k}" class="${t === k ? 'on' : ''}">${i} ${n}</button>`).join('') +
@@ -496,7 +501,7 @@ addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(
 
 /* ---------- cada fotograma ---------- */
 let lastT = performance.now();
-function tick(dt, rdt) { animTick(); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
+function tick(dt, rdt) { animTick(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
 /* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
 window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
@@ -516,4 +521,5 @@ stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded 
       .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
 import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textContent || '')).then(m => { window.__tplus = m.montar({ THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP,
   ESP: () => ESP, notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
-window.__taller = { GAL, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+LISTO = true;
+window.__taller = { GAL, VAR, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
