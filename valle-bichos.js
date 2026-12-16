@@ -51,7 +51,10 @@ export function bichos(C) {
   /* contagio: cuando uno se asusta, los vecinos se asustan también al poco (0,15–0,4 s) */
   const LATER = []; function spread(K2, b, rad, cb) { for (const c of K2.a) if (c !== b && c.st !== 'off' && c.st !== 'flee' && Math.hypot(c.x - b.x, c.z - b.z) < rad) LATER.push([R(.15, .4), cb, c]); }
   function later(dt) { for (let i = LATER.length - 1; i >= 0; i--) if ((LATER[i][0] -= dt) <= 0) { const [, cb, c] = LATER[i]; LATER.splice(i, 1); cb(c); } }
-  const faceTo = (b, vx, vz) => { if (vx * vx + vz * vz > .01) b.yaw = Math.atan2(vx, vz) + Math.PI; };
+  const faceTo = (b, vx, vz, k = 1) => { if (vx * vx + vz * vz > .01) { const t = Math.atan2(vx, vz) + Math.PI; if (k >= 1) b.yaw = t; else { let d = t - b.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); b.yaw += d * k; } } };
+  const angLerp = (a, t, k) => a + Math.atan2(Math.sin(t - a), Math.cos(t - a)) * k;
+  const _kn = new THREE.Vector3();
+  const knobPos = () => { if (g.AL && g.AL.knob) { g.AL.knob.getWorldPosition(_kn); return _kn; } return _kn.set(pl.x, pl.y + 47, pl.z); };
   const near = (fx, fz, test, r0, r1, tries = 30) => { for (let k = 0; k < tries; k++) { const a = R(0, TAU), r = R(r0, r1), X = fx + Math.cos(a) * r, Z = fz + Math.sin(a) * r, [x, y] = Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && !CH.hit(X, Z, 6) && test(x, y, X, Z)) return [X, Z]; } return null; };
 
   /* ================= MARIPOSAS =================
@@ -59,8 +62,8 @@ export function bichos(C) {
      susto: 105 u si el alien corre, 40 u si anda despacio → sube en espiral 35–60 u a favor del viento y se va lejos
      si el alien se queda quieto más de 4 s, alguna se le puede posar en la antena */
   const FLW = (SPOTS.mari || []).map(s => [s.X, s.Z, 30 * s.k]);   // flores de mariposa (altas)
-  const BUT = [['mariposa_azufre', (x, y) => moist(x, y) < .45 && V.trailD(x, y) > 1], ['mariposa_naranja', (x, y) => moist(x, y) > .55], ['mariposa_cebra', (x, y) => MOG.some(m => mogQ(m, x, y) < 1.35) || moist(x, y) > .7]]
-    .map(([k, hab]) => { const K2 = kind(k, LOW ? 4 : 7, 2.4, { rate: 15, a0: .1, a1: 1.25 }); if (K2) K2.hab = hab; return K2; }).filter(Boolean);
+  const BUT = [['mariposa_azufre', (x, y) => moist(x, y) < .45 && V.trailD(x, y) > 1, 1.18], ['mariposa_naranja', (x, y) => moist(x, y) > .55, 1.0], ['mariposa_cebra', (x, y) => MOG.some(m => mogQ(m, x, y) < 1.35) || moist(x, y) > .7, .78]]
+    .map(([k, hab, spd]) => { const K2 = kind(k, LOW ? 4 : 7, 2.4, { rate: 15, a0: .1, a1: 1.25 }); if (K2) { K2.hab = hab; K2.spd = spd; } return K2; }).filter(Boolean);
   let antennaBy = null;
   function flower(K2, fx, fz, r0, r1) { if (FLW.length && Math.random() < .3) { const c = FLW.filter(f => { const d = Math.hypot(f[0] - fx, f[1] - fz); return d > r0 && d < r1; }); if (c.length) return pick(c); }
     const p = near(fx, fz, K2.hab, r0, r1); return p ? [p[0], p[1], 12] : null; }
@@ -75,15 +78,24 @@ export function bichos(C) {
       if (b.st === 'perch') { b.s = lerp(b.s, 1, Math.min(1, dt * 4)); b.pitch = 0; b.roll = 0;
         if (b.tm < 0 && on > .5) { const f = flower(K2, b.x, b.z, 60, 220); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; b.st = 'fly'; } else b.tm = 2; }
         if (on < .5) b.tm = 9; }
-      else if (b.st === 'fly' || b.st === 'toAnt') { b.s = lerp(b.s, 0, Math.min(1, dt * 6));
-        if (b.st === 'toAnt') { b.tx = pl.x; b.tz = pl.z; } const dx = b.tx - b.x, dz = b.tz - b.z, d = Math.hypot(dx, dz), sp = 25 * b.sp, k = Math.min(1, sp * dt / Math.max(d, .01));
-        const zig = Math.sin(uTime.value * 7 * b.sp + b.ph) * 14 * dt; b.x += dx * k - dz / (d || 1) * zig; b.z += dz * k + dx / (d || 1) * zig;
-        const want = b.st === 'toAnt' ? pl.y + 47 : d < 30 ? gy(b.tx, b.tz) + b.ty : gY + 22 + 18 * Math.sin(uTime.value * 1.7 * b.sp + b.ph);
-        b.y = lerp(b.y, want + Math.sin(uTime.value * 5.3 + b.ph) * 4, Math.min(1, dt * 3)); faceTo(b, dx, dz); b.pitch = Math.sin(uTime.value * 5.3 + b.ph) * .2; b.roll = Math.sin(uTime.value * 2.3 + b.ph) * .25;
-        if (d < 4) { if (b.st === 'toAnt') { b.st = 'ant'; } else { b.st = 'perch'; b.tm = R(3, 8); b.y = gy(b.x, b.z) + b.ty; } }
-        if (b.st === 'toAnt' && pl.v > 5) { b.st = 'fly'; const f = flower(K2, b.x, b.z, 150, 300); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; } antennaBy = null; } }
-      else if (b.st === 'ant') { b.s = lerp(b.s, 1, Math.min(1, dt * 4)); b.x = pl.x; b.z = pl.z; b.y = pl.y + 47; b.pitch = 0; b.roll = 0;
-        if (pl.v > 5) { antennaBy = null; b.st = 'flee'; b.tm = 1.4; b.tx = WIND[0]; b.tz = WIND[1]; b.ty = b.y + 50; } }
+      else if (b.st === 'fly' || b.st === 'toAnt' || b.st === 'pair') {
+        /* planeo breve en vuelo y espiral de cortejo entre dos de la misma especie (vida privada Alba) */
+        b.glT = (b.glT ?? R(.9, 1.5)) - dt; if (b.glT < 0) { b.gl = !b.gl; b.glT = b.gl ? R(.25, .45) : R(.9, 1.6); }
+        b.s = lerp(b.s, b.gl && b.st === 'fly' ? .55 : 0, Math.min(1, dt * 6));
+        if (b.st === 'pair') { const a = uTime.value * 3.8 + b.ph; b.x += Math.cos(a) * 26 * dt; b.z += Math.sin(a) * 26 * dt; b.y = lerp(b.y, gY + 34 + (1.8 - b.tm) * 8, Math.min(1, dt * 3)); faceTo(b, -Math.sin(a), Math.cos(a), Math.min(1, dt * 8)); b.roll = .3; b.pitch = -.1; if (b.tm < 0) b.st = 'fly'; }
+        else {
+          let tx = b.tx, tz = b.tz, ty = b.ty;
+          if (b.st === 'toAnt') { const kn = knobPos(); b.lt = (b.lt || 0) + dt; const rr = Math.max(0, 32 * (1 - b.lt / 3.2)), a = (b.oa || 0) + b.lt * 2.2; tx = kn.x + Math.sin(a) * rr; tz = kn.z + Math.cos(a) * rr; ty = kn.y + 1.4 + rr * .28; }
+          const dx = tx - b.x, dz = tz - b.z, d = Math.hypot(dx, dz), sp = 25 * b.sp * (K2.spd || 1), k = Math.min(1, sp * dt / Math.max(d, .01));
+          const zig = b.st === 'toAnt' ? 0 : Math.sin(uTime.value * 7 * b.sp + b.ph) * 14 * dt; b.x += dx * k - dz / (d || 1) * zig; b.z += dz * k + dx / (d || 1) * zig;
+          const want = b.st === 'toAnt' ? ty : d < 30 ? gy(b.tx, b.tz) + b.ty : gY + 22 + 18 * Math.sin(uTime.value * 1.7 * b.sp + b.ph) - (b.gl ? 4 : 0);
+          b.y = lerp(b.y, want + Math.sin(uTime.value * 5.3 + b.ph) * 3.5, Math.min(1, dt * 3)); faceTo(b, dx, dz, Math.min(1, dt * 7)); b.pitch = Math.sin(uTime.value * 5.3 + b.ph) * .18; b.roll = Math.sin(uTime.value * 2.3 + b.ph) * .25;
+          if (b.st === 'fly' && b.tm < 0) { const mate = K2.a.find(c => c !== b && c.st === 'fly' && Math.hypot(c.x - b.x, c.z - b.z) < 35); if (mate) { b.st = mate.st = 'pair'; b.tm = mate.tm = R(1.4, 2.1); } }
+          if (b.st === 'toAnt' && b.lt > 2.9 && Math.hypot(knobPos().x - b.x, knobPos().z - b.z) < 8) { b.st = 'ant'; }
+          else if (b.st === 'fly' && d < 4) { b.st = 'perch'; b.tm = R(3, 8); b.y = gy(b.x, b.z) + b.ty; }
+          if (b.st === 'toAnt' && pl.v > 5) { b.st = 'fly'; const f = flower(K2, b.x, b.z, 150, 300); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; } antennaBy = null; } } }
+      else if (b.st === 'ant') { const kn = knobPos(); b.s = lerp(b.s, 1, Math.min(1, dt * 4)); b.x = kn.x; b.z = kn.z; b.y = kn.y + 1.4; b.pitch = 0; b.roll = 0;
+        if (pl.v > 5) { antennaBy = null; if (pl.v < 25) { const f = flower(K2, b.x, b.z, 120, 240); b.st = 'fly'; if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; } } else { b.st = 'flee'; b.tm = 1.4; b.tx = WIND[0]; b.tz = WIND[1]; b.ty = b.y + 50; } } }
       else if (b.st === 'flee') { b.s = 0; const sp = 60 * b.sp; b.x += b.tx * sp * dt; b.z += b.tz * sp * dt; b.y = lerp(b.y, b.ty, Math.min(1, dt * 2)) + Math.sin(uTime.value * 9) * .8;
         b.yaw += dt * 4; b.roll = .4;
         if (b.tm < 0) { const a = Math.atan2(b.z - pl.z, b.x - pl.x), f = flower(K2, b.x + Math.cos(a) * 250, b.z + Math.sin(a) * 250, 0, 160); if (f) { b.tx = f[0]; b.tz = f[1]; b.ty = f[2]; b.st = 'fly'; } else { b.tm = .5; } } }
@@ -92,7 +104,7 @@ export function bichos(C) {
       put(K2, b); }
     flush(K2); }
   /* curiosa: con el alien quieto más de 4 s, una (de una especie al azar) viene a posarse en su antena */
-    if (on > .8 && pl.still > 4 && !antennaBy && Math.random() < dt * .08) { const K2 = pick(BUT), b = K2.a.find(c => c.st === 'perch' && Math.hypot(c.x - pl.x, c.z - pl.z) < 400); if (b) { b.st = 'toAnt'; antennaBy = b; } }
+    if (on > .8 && pl.still > 4 && !antennaBy && Math.random() < dt * .08) { const K2 = pick(BUT), b = K2.a.find(c => c.st === 'perch' && Math.hypot(c.x - pl.x, c.z - pl.z) < 400); if (b) { b.st = 'toAnt'; b.lt = 0; b.oa = Math.atan2(b.x - pl.x, b.z - pl.z); antennaBy = b; } }
   }
 
   /* ================= COCUYOS =================
@@ -111,15 +123,20 @@ export function bichos(C) {
       b.vis = lerp(b.vis, on, Math.min(1, dt * .25)); b.tm -= dt;
       if (b.st !== 'dim' && fear(b.x, b.z, 66, 0) > 0 && pl.v > 55) { b.st = 'dim'; b.tm = .6; b.ty = b.y + R(20, 40); }
       if (b.st === 'drift') { b.s = lerp(b.s, 0, Math.min(1, dt * 3)); const tt = uTime.value * .45 * b.sp + b.ph, nx = b.hx + Math.sin(tt * .9) * 90 + Math.sin(tt * 2.3) * 25, nz = b.hz + Math.cos(tt * .7) * 90 + Math.sin(tt * 1.9 + 1) * 25;
-        faceTo(b, nx - b.x, nz - b.z); b.x = nx; b.z = nz; b.y = lerp(b.y, gy(b.x, b.z) + 18 + 30 * (.5 + .5 * Math.sin(tt * .8)), Math.min(1, dt));
-        if (pl.still > 4 && orbiting < 3 && Math.hypot(b.x - pl.x, b.z - pl.z) < 400 && Math.random() < dt * .3) { b.st = 'orbit'; b.rr = R(40, 70); b.ry = R(20, 50); orbiting++; } }
+        faceTo(b, nx - b.x, nz - b.z, Math.min(1, dt * 5)); b.x = nx; b.z = nz; b.y = lerp(b.y, gy(b.x, b.z) + 18 + 30 * (.5 + .5 * Math.sin(tt * .8)), Math.min(1, dt));
+        if (b.tm < -16 && Math.random() < dt * .15) { b.st = 'rest'; b.tm = R(2.5, 4.2); }   /* posado breve en la hierba */
+        else if (pl.still > 4 && orbiting < 3 && Math.hypot(b.x - pl.x, b.z - pl.z) < 400 && Math.random() < dt * .3) { b.st = 'orbit'; b.rr = R(40, 70); b.ry = R(20, 50); orbiting++; } }
+      else if (b.st === 'rest') { b.s = lerp(b.s, .65, Math.min(1, dt * 3)); b.y = lerp(b.y, gy(b.x, b.z) + 7, Math.min(1, dt * 2)); if (b.tm < 0) { b.st = 'drift'; b.tm = R(4, 10); } }
       else if (b.st === 'dim') { b.s = lerp(b.s, 1, Math.min(1, dt * 10)); b.y = lerp(b.y, b.ty, Math.min(1, dt * 2)); if (b.tm < 0) { b.st = 'drift'; b.hx = b.x; b.hz = b.z; } }
       else if (b.st === 'orbit') { b.s = lerp(b.s, 0, Math.min(1, dt * 3)); const a = uTime.value * .7 * b.sp + b.ph, nx = pl.x + Math.cos(a) * b.rr, nz = pl.z + Math.sin(a) * b.rr;
-        b.x = lerp(b.x, nx, Math.min(1, dt * 1.5)); b.z = lerp(b.z, nz, Math.min(1, dt * 1.5)); b.y = lerp(b.y, pl.y + b.ry + Math.sin(a * 2) * 8, Math.min(1, dt * 1.5)); faceTo(b, -Math.sin(a), Math.cos(a));
+        b.x = lerp(b.x, nx, Math.min(1, dt * 1.5)); b.z = lerp(b.z, nz, Math.min(1, dt * 1.5)); b.y = lerp(b.y, pl.y + b.ry + Math.sin(a * 2) * 8, Math.min(1, dt * 1.5)); faceTo(b, -Math.sin(a), Math.cos(a), Math.min(1, dt * 6));
         if (pl.v > 5) { b.st = 'drift'; b.hx = b.x; b.hz = b.z; } }
       if (on < .02) b.st = 'off';
-      if (CH && b.st !== 'orbit') [b.x, b.z] = CH.out(b.x, b.z, 3);   /* flotan alrededor de los troncos, no a través */
-      put(COC, b); const gl = (1 - b.s) * b.vis * NIGHT.value; cgPos[b.i * 3] = b.x; cgPos[b.i * 3 + 1] = b.y + 1; cgPos[b.i * 3 + 2] = b.z; cgCol[b.i * 3] = .72 * gl; cgCol[b.i * 3 + 1] = gl; cgCol[b.i * 3 + 2] = .35 * gl; }
+      if (CH) [b.x, b.z] = CH.out(b.x, b.z, 3.5);   /* rodean troncos también al orbitar */
+      /* parpadeo orgánico de faroles + destello de saludo si hay otro cocuyo cerca */
+      const mate = COC.a.some(c => c !== b && c.st !== 'off' && Math.hypot(c.x - b.x, c.z - b.z) < 55);
+      const pulse = (.68 + .32 * Math.sin(uTime.value * 1.9 * b.sp + b.ph)) * (mate ? 1.25 : 1);
+      put(COC, b); const gl = Math.min(1.2, (1 - b.s) * b.vis * NIGHT.value * pulse); cgPos[b.i * 3] = b.x; cgPos[b.i * 3 + 1] = b.y + 1; cgPos[b.i * 3 + 2] = b.z; cgCol[b.i * 3] = .72 * gl; cgCol[b.i * 3 + 1] = gl; cgCol[b.i * 3 + 2] = .35 * gl; }
     flush(COC); cgGeo.attributes.position.needsUpdate = true; cgGeo.attributes.color.needsUpdate = true; cgMat.size = 30 + 4 * Math.sin(uTime.value * 2.1); }
 
   /* ================= LIBÉLULAS =================
@@ -133,11 +150,18 @@ export function bichos(C) {
       if (b.st === 'off') { if (on < .05) { b.vis = 0; put(LIB, b); continue; } const c = WATER.filter(w => Math.hypot(w[0] - pl.x, w[1] - pl.z) < 1300); if (!c.length) { b.vis = 0; put(LIB, b); continue; } const w = pick(c); b.x = w[0] + R(-40, 40); b.z = w[1] + R(-40, 40); b.fh = R(22, 38); b.y = waterY(b.x, b.z) + b.fh; b.st = 'hover'; b.tm = R(1.2, 3); }
       if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500 || on < .02) { b.st = 'off'; continue; }
       b.vis = lerp(b.vis, on, Math.min(1, dt * .5)); b.tm -= dt; b.s = 0;
-      if (b.st !== 'jump' && fear(b.x, b.z, 120, 60) > 0) { let a = Math.atan2(b.z - pl.z, b.x - pl.x) + (Math.random() < .5 ? 1.57 : -1.57); const d = R(60, 110); if (CH && !CH.linea(b.x, b.z, b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, 4)) a += Math.PI; b.tx = b.x + Math.cos(a) * d; b.tz = b.z + Math.sin(a) * d; b.st = 'jump'; b.tm = .35; }
-      if (b.st === 'hover') { b.y += Math.sin(uTime.value * 3 + b.ph) * .15; b.pitch = 0; if (b.tm < 0) { const c = WATER.filter(w => { const d = Math.hypot(w[0] - b.x, w[1] - b.z); return d > 60 && d < 260 && (!CH || CH.linea(b.x, b.z, w[0], w[1], 6)); }); const w = c.length ? pick(c) : [b.x + R(-80, 80), b.z + R(-80, 80)]; b.tx = w[0] + R(-30, 30); b.tz = w[1] + R(-30, 30); b.st = 'dash'; b.tm = R(.8, 1.5); faceTo(b, b.tx - b.x, b.tz - b.z); } }
-      else { const k = Math.min(1, dt / Math.max(b.tm, .05)); b.x = lerp(b.x, b.tx, k); b.z = lerp(b.z, b.tz, k); b.y = lerp(b.y, waterY(b.x, b.z) + b.fh, Math.min(1, dt * 3)); b.pitch = .15;
+      if (b.st !== 'jump' && fear(b.x, b.z, 120, 60) > 0) { let a = Math.atan2(b.z - pl.z, b.x - pl.x) + (Math.random() < .5 ? 1.57 : -1.57); const d = R(60, 110);
+        const ok = an => { const tx = b.x + Math.cos(an) * d, tz = b.z + Math.sin(an) * d, [mx, my] = Mm(tx, tz); return inRect(mx, my) && !V.marabu?.(mx, my) && (!CH || CH.linea(b.x, b.z, tx, tz, 4)); };
+        if (!ok(a)) a += Math.PI; b.tx = b.x + Math.cos(a) * d; b.tz = b.z + Math.sin(a) * d; b.st = 'jump'; b.tm = .35; }
+      if (b.st === 'hover') { b.y += Math.sin(uTime.value * 3 + b.ph) * .15; b.pitch = lerp(b.pitch, 0, Math.min(1, dt * 10));
+        /* giros secos de escaneo en hover + persecución territorial breve si se cruza otra */
+        b.scT = (b.scT ?? R(.6, 1.1)) - dt; if (b.scT < 0) { b.scT = R(.7, 1.3); b.yaw += (Math.random() < .5 ? 1 : -1) * R(.55, 1.05); }
+        const rival = LIB.a.find(c => c !== b && c.st === 'hover' && Math.hypot(c.x - b.x, c.z - b.z) < 55);
+        if (rival) { b.tx = rival.x + R(-20, 20); b.tz = rival.z + R(-20, 20); b.st = 'dash'; b.tm = .65; faceTo(b, b.tx - b.x, b.tz - b.z); }
+        else if (b.tm < 0) { const c = WATER.filter(w => { const d = Math.hypot(w[0] - b.x, w[1] - b.z); return d > 60 && d < 260 && (!CH || CH.linea(b.x, b.z, w[0], w[1], 6)); }); const w = c.length ? pick(c) : [b.x + R(-80, 80), b.z + R(-80, 80)]; b.tx = w[0] + R(-30, 30); b.tz = w[1] + R(-30, 30); b.st = 'dash'; b.tm = R(.8, 1.5); faceTo(b, b.tx - b.x, b.tz - b.z); } }
+      else { const k = Math.min(1, dt / Math.max(b.tm, .05)); b.x = lerp(b.x, b.tx, k); b.z = lerp(b.z, b.tz, k); b.y = lerp(b.y, waterY(b.x, b.z) + b.fh, Math.min(1, dt * 3)); b.pitch = lerp(b.pitch, .2, Math.min(1, dt * 8));
         if (CH) [b.x, b.z] = CH.out(b.x, b.z, 4);
-        if (b.tm < 0) { b.st = 'hover'; b.tm = R(1.2, 3); } }
+        if (b.tm < 0) { b.st = 'hover'; b.tm = R(1.2, 3); b.pitch = -.16; } }
       put(LIB, b); } flush(LIB); }
 
   /* ================= CHIPOJOS (lagartijas) =================
@@ -191,7 +215,9 @@ export function bichos(C) {
         /* ¿hay un grillo a tiro? (con hambre, de pleno día, y con el alien lejos) */
         if (b.hun > 1 && on > .8 && GRI && Math.random() < dt * 2) { const q = GRI.a.find(c => c.st === 'sit' && c.vis > .6 && !c.hunted && Math.hypot(c.x - p.X, c.z - p.Z) < 160 && Math.hypot(c.x - pl.x, c.z - pl.z) > 70);
           if (q && CH.linea(p.X, p.Z, q.x, q.z, 2, (p.r || 14) + 8) && spot(b, Math.atan2(q.z - p.Z, q.x - p.X), 9 * b.k)) {   /* camino despejado hasta el grillo */ b.prey = q; q.hunted = b; q.warned = 0; b.st = 'down'; b.tm = 2.5; } }
-        if (b.st === 'idle' && b.tm < 0) { const r = Math.random(); if (r < .45) { b.st = 'show'; b.tm = 1.6; }
+        if (b.st === 'idle' && b.tm < 0) { const rival = LAG.a.find(c => c !== b && c.st === 'idle' && !c.ground && c.p && Math.hypot(c.p.X - p.X, c.p.Z - p.Z) < 220);
+          if (rival) { b.st = rival.st = 'show'; b.tm = rival.tm = 1.6; }   /* duelo territorial de papada entre troncos */
+          else if (Math.random() < .45) { b.st = 'show'; b.tm = 1.6; }
           else { b.st = 'move'; b.tm = R(.3, .7); const want = morning ? sunAz() : noon ? sunAz() + Math.PI : b.th + R(-1.2, 1.2); spot(b, want + R(-.6, .6), Math.max(p.h0, Math.min(p.h1, (morning ? lerp(p.h0, p.h1, .75) : noon ? lerp(p.h0, p.h1, .25) : b.hh) + R(-15, 15)))); b.ttilt = R(-.35, .35); } } }
       else if (b.st === 'show') { const k = 1 - b.tm / 1.6; b.lift = Math.sin(Math.min(1, k * 1.15) * Math.PI); b.e = Math.sin(Math.min(1, k * 1.4) * Math.PI); b.bob = Math.max(0, Math.sin(k * Math.PI * 6)) * 3; if (b.tm < 0) { b.st = 'idle'; b.tm = R(3, 9); b.e = 0; b.bob = 0; b.lift = 0; } }
       else if (b.st === 'move' || b.st === 'run' || b.st === 'up' || b.st === 'down') { b.s = 1; const k = Math.min(1, dt * (b.st === 'run' ? 9 : b.st === 'down' ? 4 : 5)); b.th += (b.tth - b.th) * k; b.hh += (b.thh - b.hh) * k; b.rr += (b.trr - b.rr) * k; b.tilt += ((b.ttilt || 0) - b.tilt) * k;
@@ -199,15 +225,16 @@ export function bichos(C) {
         else if (b.tm < 0 && b.st !== 'down') { b.st = b.st === 'run' ? 'hide' : 'idle'; b.tm = b.st === 'hide' ? R(10, 20) : R(2, 6); } }
       else if (b.st === 'dash') { b.s = 1; const q = b.prey;
         if (!q || q.st === 'off' || q.st === 'gone') { dropPrey(b); b.st = 'back'; }
-        else { const dx = q.x - b.gx, dz = q.z - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = Math.atan2(dz, dx);
+        else { const dx = q.x - b.gx, dz = q.z - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = angLerp(b.ga, Math.atan2(dz, dx), Math.min(1, dt * 12));
           if (d < 25 && !q.warned) { q.warned = 1; if (Math.random() < .3) hopFrom(q, b.gx, b.gz); }   /* el grillo lo ve venir… o no */
           if (d < 4 && q.st === 'sit') { q.st = 'off'; q.vis = 0; put(GRI, q); q.hunted = null; b.prey = null; if (ECO) ECO.take(ECO.cellAt(...Mm(q.x, q.z)), 'C'); b.hun = 0; b.st = 'eat'; b.tm = .9; b.eaten = (b.eaten || 0) + 1; EATEN.n++; }
-          else { const st = Math.min(85 * dt, d); b.gx += dx / d * st; b.gz += dz / d * st; if (b.tm < 0) { dropPrey(b); b.st = 'back'; } } } }
+          else { const st = Math.min(85 * dt, d); b.gx += dx / d * st; b.gz += dz / d * st; if (CH) [b.gx, b.gz] = CH.out(b.gx, b.gz, 3); if (b.tm < 0) { dropPrey(b); b.st = 'back'; } } } }
       else if (b.st === 'eat') { b.s = 0; if (b.tm < 0) b.st = 'back'; }
-      else if (b.st === 'back') { b.s = 1; const [fx, fz] = foot(b), dx = fx - b.gx, dz = fz - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = Math.atan2(dz, dx); const st = Math.min((b.fast ? 120 : 60) * dt, d); b.gx += dx / d * st; b.gz += dz / d * st;
-        if (d < 3) { b.ground = 0; b.hh = 9 * b.k; spot(b, b.th, b.fast ? Math.min(p.h1 * 1.3, p.h1) : R(p.h0, p.h1)); b.st = b.fast ? 'run' : 'up'; b.tm = b.fast ? .6 : 1.2; b.fast = 0; } }
-      else if (b.st === 'freeze') { b.s = 0; if (b.tm < 0) { b.st = 'run'; b.tm = .5; spot(b, dA + Math.PI, Math.min(p.h1 * 1.3, b.hh + R(15, 30))); b.ttilt = 0; spread(LAG, b, 200, c => { if (c.st === 'idle' || c.st === 'show') { c.st = 'freeze'; c.tm = .2; } }); } }
-      else if (b.st === 'hide') { b.s = 0; if (b.tm < 0 && fear(p.X, p.Z, 150, 80) === 0) { b.st = 'idle'; b.tm = R(1, 3); if (spot(b, dA + Math.PI + R(-.8, .8), b.hh)) { b.th = b.tth; b.rr = b.trr; } } else if (b.tm < 0) b.tm = 2; }
+      else if (b.st === 'back') { b.s = 1; const [fx, fz] = foot(b), dx = fx - b.gx, dz = fz - b.gz, d = Math.hypot(dx, dz) || 1; b.ga = angLerp(b.ga, Math.atan2(dz, dx), Math.min(1, dt * 12)); const st = Math.min((b.fast ? 120 : 60) * dt, d); b.gx += dx / d * st; b.gz += dz / d * st; if (CH) [b.gx, b.gz] = CH.out(b.gx, b.gz, 3);
+        if (d < 3) { b.ground = 0; b.hh = 9 * b.k; spot(b, b.th, b.fast ? p.h1 : R(p.h0, p.h1)); b.st = b.fast ? 'run' : 'up'; b.tm = b.fast ? .6 : 1.2; b.fast = 0; } }
+      else if (b.st === 'freeze') { b.s = 0; if (b.tm < 0) { b.st = 'run'; b.tm = .5; spot(b, dA + Math.PI, Math.min(p.h1, b.hh + R(15, 30))); b.ttilt = 0; spread(LAG, b, 200, c => { if (c.st === 'idle' || c.st === 'show') { c.st = 'freeze'; c.tm = .2; } }); } }
+      else if (b.st === 'hide') { b.s = 0; if (b.tm < 0 && fear(p.X, p.Z, 150, 80) === 0) { b.st = 'peek'; b.tm = 1.2; spot(b, dA + Math.PI + (Math.random() < .5 ? .55 : -.55), b.hh); } else if (b.tm < 0) b.tm = 2; }
+      else if (b.st === 'peek') { b.s = 0; b.th += (b.tth - b.th) * Math.min(1, dt * 4); b.rr += (b.trr - b.rr) * Math.min(1, dt * 4); if (b.tm < 0) { b.st = 'idle'; b.tm = R(1.5, 4); } }
       put(LAG, b, lizPose(b)); }
     flush(LAG); }
   const EATEN = { n: 0 };
@@ -219,9 +246,9 @@ export function bichos(C) {
   const GRI = kind('grillo', LOW ? 10 : 20, 4, { rate: 0, a0: 0, a1: 0 });
   const grassy = ECO ? ECO.grassy : (x, y) => !V.blockedM(x, y) && V.trailD(x, y) > 1.2 && riverD(x, y).d > riverW(riverD(x, y).x) + 1.5 && !MOG.some(m => mogQ(m, x, y) < 1.05);
   function hopFrom(c, fx, fz) { if (c.st !== 'sit') return; const a0 = Math.atan2(c.z - fz, c.x - fx), L = R(20, 36) * (c.k || 1); let a = null;
-    for (const da of [R(-.5, .5), .9, -.9, 1.6, -1.6]) { const t = a0 + da, X = c.x + Math.cos(t) * L, Z = c.z + Math.sin(t) * L; if (free(X, Z) && CH.linea(c.x, c.z, X, Z, 2)) { a = t; break; } }
-    if (a === null) return;   /* sin salida libre: se queda quieto (nunca salta dentro de una roca o un tronco) */
-    c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'hop'; c.tm = .4; c.hp = R(12, 20) * (c.k || 1); faceTo(c, c.tx - c.x, c.tz - c.z); }
+    for (const da of [R(-.5, .5), .9, -.9, 1.6, -1.6]) { const t = a0 + da, X = c.x + Math.cos(t) * L, Z = c.z + Math.sin(t) * L; if (free(X, Z) && V.waterDepth(...Mm(X, Z)) < .05 && CH.linea(c.x, c.z, X, Z, 2)) { a = t; break; } }
+    if (a === null) return;   /* sin salida libre ni agua: se queda quieto */
+    c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'prep'; c.tm = .09; c.hp = R(12, 20) * (c.k || 1); faceTo(c, c.tx - c.x, c.tz - c.z); }
   let wantG = GRI ? GRI.n : 0, wantT = 0;
   function crickets(dt) { if (!GRI) return; const night = NIGHT.value;
     if (ECO && (wantT -= dt) < 0) { wantT = 1; let sum = 0; const [mx, my] = Mm(pl.x, pl.z), r = 420 / U; for (const c of ECO.cells) if (Math.hypot(c.x - mx, c.y - my) < r) sum += c.C; wantG = Math.min(GRI.n, Math.round(sum / 8)); }
@@ -238,9 +265,11 @@ export function bichos(C) {
       b.vis = lerp(b.vis, b.st === 'gone' ? 0 : 1, Math.min(1, dt * 2)); if (b.st === 'gone') { if (b.vis < .02) b.st = 'off'; put(GRI, b); continue; }
       b.tm -= dt;
       if (b.st === 'sit' && d < (pl.v > 4 ? 45 : 22)) { hopFrom(b, pl.x, pl.z); spread(GRI, b, 70, c => hopFrom(c, pl.x, pl.z)); }
+      else if (b.st === 'sit' && !b.hunted && (b.wlk = (b.wlk ?? R(6, 14)) - dt) < 0) { b.wlk = R(8, 16); const a = b.yaw + R(-1.2, 1.2), nx = b.x + Math.sin(a) * 5, nz = b.z + Math.cos(a) * 5; if (free(nx, nz) && V.waterDepth(...Mm(nx, nz)) < .05) { b.x = nx; b.z = nz; b.y = gy(nx, nz) + 2; b.yaw = a; } }
+      if (b.st === 'prep') { b.y = gy(b.x, b.z) + 1.2; b.pitch = -.35; if (b.tm < 0) { b.st = 'hop'; b.tm = .4; } }   /* anticipación Kirby antes de despegar */
       if (b.st === 'hop') { const k = 1 - Math.max(0, b.tm) / .4; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * b.hp; b.pitch = -.4 + .8 * k;
         if (b.tm < 0) { b.st = 'sit'; b.pitch = 0; b.y = gy(b.x, b.z) + 2; if (!grassy(...Mm(b.x, b.z)) && !b.hunted) b.st = 'gone'; } }
-      if (d < 90) b.quiet = R(3, 6); else b.quiet -= dt;
+      if (d < 90) { if (b.quiet <= 0) spread(GRI, b, 140, c => { c.quiet = Math.max(c.quiet || 0, R(2.5, 5)); }); b.quiet = R(3, 6); } else b.quiet -= dt;
       if (night > .5 && b.st === 'sit' && b.quiet <= 0 && (b.next -= dt) < 0) { b.next = R(.9, 1.6); chirp(b, d); }
       put(GRI, b); }
     flush(GRI); }
@@ -260,10 +289,16 @@ export function bichos(C) {
   function along(s) { s = ((s % AL) + AL) % AL; for (let i = 0; i < segL.length; i++) { if (s <= segL[i]) { const k = s / segL[i], x = lerp(AP[i][0], AP[i + 1][0], k), z = lerp(AP[i][1], AP[i + 1][1], k); return [x, z, AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]]; } s -= segL[i]; } return [...AP[AP.length - 1], 1, 0]; }
   if (ANT) ANT.a.forEach((b, i) => { b.lane = i % 2; b.s0 = (i >> 1) * R(12, 22) * 2.2; b.pos = b.s0; });
   function ants(dt) { if (!ANT || !AL) return; const mid = along(AL / 2), far = Math.hypot(mid[0] - pl.x, mid[1] - pl.z) > 1100, spd = NIGHT.value > .5 ? .5 : 1;
-    for (const b of ANT.a) { if (far) { b.vis = 0; put(ANT, b); continue; } b.vis = 1;
-      b.pos += (b.lane ? -1 : 1) * R(8, 12) * spd * dt; const [x, z, dx, dz] = along(b.pos), L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
-      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; if (CH.hit(x + nx * off, z + nz * off, 2)) off = (b.lane ? 1 : -1) * 3; }   /* si al rodear se metería en una roca, sigue por su carril */   /* rodean las zapatillas por el otro lado */
-      b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1)); b.pitch = 0; put(ANT, b); }
+    for (const b of ANT.a) { if (far) { b.vis = 0; put(ANT, b); continue; }
+      if ((b.pause = (b.pause || 0) - dt) <= 0) {
+        const prev = ((b.pos % AL) + AL) % AL, step = (b.lane ? -1 : 1) * (9 + 2 * Math.sin(uTime.value * 3 + b.ph)) * spd * dt;
+        b.pos += step; const cur = ((b.pos % AL) + AL) % AL;
+        if ((step > 0 && cur < prev) || (step < 0 && cur > prev)) b.pause = R(1, 1.5);   /* pausa al recoger en el cráter o entregar en la torre */
+        else if (Math.random() < dt * .25 && ANT.a.some(c => c !== b && c.lane !== b.lane && Math.hypot(c.x - b.x, c.z - b.z) < 5)) b.pause = .22; }   /* saludo de antenas */
+      const [x, z, dx, dz] = along(b.pos), L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, sMod = ((b.pos % AL) + AL) % AL;
+      b.vis = Math.min(1, sMod / 14);   /* entran suavemente al agujero de la torre */
+      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; if (CH.hit(x + nx * off, z + nz * off, 2)) off = (b.lane ? 1 : -1) * 3; }   /* si al rodear se metería en una roca, sigue por su carril */
+      b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1), Math.min(1, dt * 10)); b.pitch = 0; b.roll = b.pause > 0 ? 0 : Math.sin(uTime.value * 16 + b.ph) * .12; put(ANT, b); }
     flush(ANT); }
 
   let lastH = DAY.h, saveT = 0;
