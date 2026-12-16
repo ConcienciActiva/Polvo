@@ -7,6 +7,8 @@
 //   - Pieza: color, contorno (sí/no y grosor), mover, girar, tamaño y estirar
 //   - Animación: quieto, andar, correr, sigilo, abrir la tapa, pausa; vistas de frente, lado, atrás y arriba
 //   - Deshacer/rehacer, guardado automático, exportar/importar, "Usar en el juego"
+//   - Piezas del valle (taller-valle.js): plantas, rocas, nave, torre de hormigas y ciervos, tal como están en el juego,
+//     para mirarlas sueltas y dejar notas a Claude (no se esculpen: se cambian en el código del valle)
 // ============================================================
 const CORE = await import('./taller-core.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
 const NUBE = await import('./nube.js?v=' + ((document.getElementById('verv') || {}).textContent || ''));
@@ -42,16 +44,32 @@ function camTick(dt) {
     if (OR.t.yaw != null) { let d = OR.t.yaw - OR.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); OR.yaw += d * k; }
     if (['tx', 'ty', 'tz', 'dist', 'pitch'].every(q => OR.t[q] == null || Math.abs(OR.t[q] - OR[q]) < .05) && (OR.t.yaw == null || Math.abs(Math.atan2(Math.sin(OR.t.yaw - OR.yaw), Math.cos(OR.t.yaw - OR.yaw))) < .002)) OR.t = null; }
   if (OR.follow && ANIM.mode !== 'idle') { const k = Math.min(1, dt * 4), ay = (A.ry ?? 0); OR.tx += (P.x - OR.tx) * k; OR.tz += (P.y - OR.tz) * k; OR.ty += (ay + 18 - OR.ty) * k; }
-  OR.dist = Math.max(8, Math.min(600, OR.dist)); OR.pitch = Math.max(-1.2, Math.min(1.5, OR.pitch));
+  OR.dist = Math.max(8, Math.min(GAL.obj ? 3000 : 600, OR.dist)); OR.pitch = Math.max(-1.2, Math.min(1.5, OR.pitch));
   const cp = Math.cos(OR.pitch); TC.position.set(OR.tx + OR.dist * cp * Math.sin(OR.yaw), OR.ty + OR.dist * Math.sin(OR.pitch), OR.tz + OR.dist * cp * Math.cos(OR.yaw));
-  TC.lookAt(OR.tx, OR.ty, OR.tz); const r = cv.getBoundingClientRect(); TC.aspect = r.width / Math.max(1, r.height); TC.near = Math.max(.3, OR.dist / 300); TC.updateProjectionMatrix(); TC.updateMatrixWorld(); }
+  TC.lookAt(OR.tx, OR.ty, OR.tz); const r = cv.getBoundingClientRect(); TC.aspect = r.width / Math.max(1, r.height); TC.near = Math.max(.3, OR.dist / 300); TC.far = Math.max(4000, OR.dist * 8); TC.updateProjectionMatrix(); TC.updateMatrixWorld(); }
 const frontYaw = () => A.root.rotation.y;
 function view(k) { const y = frontYaw(), T = { front: [y, .12], left: [y + Math.PI / 2, .12], right: [y - Math.PI / 2, .12], back: [y + Math.PI, .15], top: [OR.yaw, 1.45], low: [OR.yaw, -.45] }[k]; OR.t = { yaw: T[0], pitch: T[1] }; }
-function frameSel() { const o = SEL.o || A.root; const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return; const c = b.getCenter(V()), s = b.getSize(V()).length();
-  OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(10, s * (o === A.root ? 1.6 : 2.4)) }; }
+function frameSel() { const o = SEL.o || GAL.obj || A.root; const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return; const c = b.getCenter(V()), s = b.getSize(V()).length();
+  OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(10, s * (o === A.root ? 1.6 : o === GAL.obj ? 1.2 : 2.4)) }; }
 
 /* ---------- piezas del modelo: lista estable y nombres ---------- */
 const MODEL = 'alien';
+/* ---------- piezas del valle (taller-valle.js): cada una suelta en el estudio, tal como está en el juego; se mira y se le dejan notas ---------- */
+const VALLE = await import('./taller-valle.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), GALL = VALLE.LISTA;
+const GAL = { k: null, obj: null, name: '', V: null };
+const inGal = o => { for (let p = o; p; p = p.parent) if (p === GAL.obj) return true; return false; };
+async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(null); galSacar(); document.body.classList.add('tlgal');
+  A.root.visible = false; setAnim('idle'); OR.follow = false; if (!['pick', 'nota'].includes(BR.tool)) { BR.tool = 'pick'; renderTools(); }
+  for (const id of ['tlr', 'tlc']) $(id).classList.add('hide'); renderList(); renderPart(); syncBottom();
+  if (!GAL.V) GAL.V = VALLE.valle({ THREE, g }); if (!GAL.V.listo()) toast('⏳ Cargando el valle…');
+  try { await GAL.V.cargar(); } catch (e) { console.warn('taller: valle', e); toast('⚠ No se pudo cargar el valle'); return; }
+  if (GAL.k !== k) return; let o = null; try { o = GAL.V.copia(k); } catch (e) { console.warn('taller: pieza', k, e); }
+  if (!o) { toast('⚠ Esa pieza no se encontró en el valle'); return; }
+  galSacar(); GAL.obj = o; g.scene.add(o); const b = new THREE.Box3().setFromObject(o, true), c = b.getCenter(V()), sz = b.getSize(V());
+  OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(25, Math.max(sz.x, sz.y, sz.z) * 2.4), pitch: .2, yaw: OR.yaw + .6 }; renderPart(); HOOK.galeria && HOOK.galeria(); toast(GAL.name); }
+function galSacar() { const o = GAL.obj; if (!o) return; g.scene.remove(o); if (['buck', 'doe', 'fawn'].includes(o.userData.galeria)) o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); GAL.obj = null; }
+function galQuitar() { if (!GAL.k) return; galSacar(); GAL.k = null; document.body.classList.remove('tlgal'); A.root.visible = true; OR.follow = true; renderList(); renderPart(); syncBottom(); HOOK.galeria && HOOK.galeria(); }
+function elegirModelo(v) { $('tlm').value = v; if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
 let L = CORE.objList(A.root);
 const NAME = new Map();
 function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => { const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return 0; const c = b.getCenter(V()); A.root.updateMatrixWorld(true); A.root.worldToLocal(c); return c.x; },
@@ -63,17 +81,29 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
     ['párpado', 'raya'].forEach((n, i) => set(E.closed.children[i], `Ojo ${s} cerrado · ${n}`)); }
   for (const o of A.head.children) if (o.isMesh && !NAME.has(o) && o.material.color && o.material.color.getHex() === g.C.blue) set(o, 'Raya azul de la cabeza');
   { const ch = A.pack.children; set(ch[0], 'Bolsa de la mochila'); const m = ch.find(o => o.isMesh && o !== ch[0]); if (m) { set(m, 'Boca de la mochila'); set(m.children.find(o => !CORE.isHull(o)), 'Fondo de la boca'); } }
-  { const ch = A.lid.children; ['Tapa (lámina)', 'U de la tapa', 'Aro del botón', 'Botón'].forEach((n, i) => set(ch[i], n)); }
+  { const ch = A.lid.children.filter(o => !CORE.isHull(o)); ['Tapa (lámina)', 'Cremallera de la tapa', 'Tirador de la tapa'].forEach((n, i) => set(ch[i], n)); }
+  /* mochila nueva (v205): bolsillos, cremallera, asa, base y hebillas; el lado se mide en la propia mochila (en reposo va algo ladeada) */
+  { const LRp = o => { const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return ''; const c = b.getCenter(V()); A.pack.updateMatrixWorld(true); A.pack.worldToLocal(c); return c.x > .5 ? ' izq.' : c.x < -.5 ? ' der.' : ''; },
+      yP = o => { o.geometry.computeBoundingBox(); return o.geometry.boundingBox.getCenter(V()); }, hx = o => o.material && o.material.color ? o.material.color.getHex() : -1;
+    if (A.bagIt) { set(A.bagIt, 'Cosas dentro de la mochila'); const it = A.bagIt.children.filter(o => o.isMesh && !CORE.isHull(o)); set(it[0], 'Cosa azul (dentro)'); set(it[1], 'Cosa naranja (dentro)'); }
+    for (const o of A.pack.children) { if (!o.isMesh || NAME.has(o) || o === A.mouth) continue; const c = hx(o), q = yP(o), s = LRp(o);
+      if (c === 0xa8403b) set(o, o.geometry.type === 'BufferGeometry' ? 'Asa de arriba' : 'Remate del asa' + s);
+      else if (c === g.C.redD) set(o, 'Base reforzada');
+      else if (c === g.C.red) set(o, Math.abs(q.x) > 5 ? 'Bolsillo lateral' + s : 'Bolsillo de delante');
+      else if (c === 0x8e302b) set(o, 'Cremallera del bolsillo');
+      else if (c === 0x5a1c19) set(o, 'Boca del bolsillo lateral' + s);
+      else if (c === 0x3b3f46) set(o, q.y > 38 ? 'Tirador del bolsillo' : 'Hebilla de abajo' + s); } }
+  for (const o of A.UB.children) if (o.isMesh && A.strapG && A.strapG.includes(o.geometry)) set(o, 'Hebilla del pecho' + LR(o));
   for (const o of A.UB.children) if (o.isMesh && o.material.color && o.material.color.getHex() === g.C.red) set(o, 'Correa' + LR(o));
   for (const o of L) { if (o.isMesh && A.arms.includes(o.geometry)) set(o, 'Brazo' + LR(o)); if (o.isMesh && A.legs.includes(o.geometry)) set(o, 'Pierna' + LR(o)); }
   const SH = ['Lona', 'Puntera', 'Suela', 'Goma de la suela', 'Raya de la puntera', 'Costuras', 'Lengüeta', 'Ribete'];
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : NAME.get(o) || '—';
+const nm = o => GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
 const ALL = () => L.concat(CORE.addList(A.root));
-const shown = o => visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
+const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
 /* pareja del otro lado (para la simetría con "solo esta pieza") */
 const twin = o => { if (CORE.isAdd(o)) return null; const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
 const depth = o => { let d = 0; for (let p = o.parent; p && p !== A.root; p = p.parent) d++; return d; };
@@ -120,6 +150,7 @@ const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '�
 const RC = new THREE.Raycaster(); RC.layers.enableAll();
 const cv = g.renderer.domElement, NDC = new THREE.Vector2();
 function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
+  if (GAL.obj) { const h = RC.intersectObject(GAL.obj, true)[0]; return h ? Object.assign(h, { object: GAL.obj }) : null; }
   const ms = only || ALL().filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
 /* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
 const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
@@ -174,6 +205,7 @@ function animTick() { if (ANIM.mode === 'idle') { P.tx = P.x; P.ty = P.y; P.path
 const css = document.createElement('style'); css.textContent = `
 body.taller #game{width:100vw!important;height:100vh!important;height:100dvh!important}
 body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.taller #joy,body.taller #tapm{display:none!important}
+body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top [data-a=undo],body.tlgal #tl .top [data-a=redo],body.tlgal #tl .top .chk,body.tlgal #tl .top [data-a=exp],body.tlgal #tl .top [data-a=imp],body.tlgal #tl .top [data-a=wipe],body.tlgal #tl .top [data-a=refs],body.tlgal #tl .top [data-a=cloud]{display:none!important}
 #tl{position:fixed;inset:0;pointer-events:none;z-index:40;font:500 13px 'Fredoka',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #tl .pn{pointer-events:auto;background:rgba(32,40,34,.84);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 #tl button{font:inherit;color:#fff;background:rgba(255,255,255,.09);border:0;border-radius:9px;padding:6px 9px;cursor:pointer;white-space:nowrap}
@@ -213,7 +245,7 @@ body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option disabled>Ciervo (pronto)</option></select>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -230,7 +262,7 @@ UI.innerHTML = `
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
-$('tlm').onchange = e => setView(e.target.value); $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
+$('tlm').onchange = e => elegirModelo(e.target.value); $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
 
 function renderTools() { const t = BR.tool, brush = isBrush();
   $('tlt').innerHTML = TOOLS.map(([k, i, n]) => `<button data-t="${k}" class="${t === k ? 'on' : ''}">${i} ${n}</button>`).join('') +
@@ -252,6 +284,8 @@ function renderTools() { const t = BR.tool, brush = isBrush();
   const on = (id, f) => { const e = $(id); if (e) e.oninput = e.onchange = () => { f(e); saveUI(); }; };
   on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); on('tsr', e => BR.r = +e.value); on('tsc', e => BR.scol = e.value); on('tsy', e => BR.sym = e.checked); }
 function renderList() { const box = $('tll'), st = box.scrollTop;
+  if (GAL.k) { box.innerHTML = GALL.map(([t, L2]) => `<div style="opacity:.7;cursor:default;margin-top:4px">${t}</div>` + L2.map(([k, n]) => `<div data-g="${k}" class="${GAL.k === k ? 'on' : ''}" style="padding-left:16px">${n}</div>`).join('')).join('');
+    box.querySelectorAll('[data-g]').forEach(d => d.onclick = () => elegirModelo('v:' + d.dataset.g)); box.scrollTop = st; return; }
   const all = ALL(), adds = CORE.addList(A.root), row = o => `<div data-i="${all.indexOf(o)}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + (CORE.isAdd(o) ? 1 : depth(o)) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`;
   box.innerHTML = (VIEW.k === 'acc' ? `<div style="opacity:.7;cursor:default">🎒 Accesorio: ${VIEW.acc.name}</div>` : '') + L.filter(inView).map(row).join('') +
     (adds.some(inView) ? `<div style="opacity:.7;cursor:default;margin-top:4px">➕ Formas nuevas</div>` + adds.filter(inView).map(row).join('') : '');
@@ -269,6 +303,7 @@ function editE(o, f) { if (!editUndo) { pushUndo(); editUndo = true; } const E =
   CORE.applyE(o, E); if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderListSoon(); }
 let rlT = 0; const renderListSoon = () => { clearTimeout(rlT); rlT = setTimeout(renderList, 300); };
 function renderPart() { const box = $('tlp'), o = SEL.o;
+  if (GAL.k) { box.innerHTML = `<h4>${GAL.name}</h4><div style="opacity:.85;font-size:12px;line-height:1.45">${GAL.obj ? 'Pieza del valle, tal como está ahora en el juego. Gírala, acércate y mírala desde todos los lados.<br><br>Aquí no se esculpe: para pedir un cambio usa <b>📝 Nota para Claude</b> y toca el sitio exacto (o 📝 Notas → nota general). Claude lo arregla en el valle y te contesta en la nota.' : '⏳ Cargando el valle…'}</div>`; return; }
   if (!o) { box.innerHTML = `<h4>Ninguna pieza elegida</h4><div style="opacity:.75;font-size:12px">Toca el modelo con 👆 Elegir, o una pieza de la lista. Los pinceles funcionan sin elegir nada.</div>`; return; }
   const E = o.userData.tlE || {}, p = E.p || [0, 0, 0], r = (E.r || [0, 0, 0]).map(v => Math.round(v * 180 / Math.PI)), su = E.su ?? 1, sa = E.sa || [1, 1, 1];
   const sl = (id, lab, min, max, st, v) => `<div class="row"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><output id="${id}o">${(+v).toFixed(st < 1 ? 2 : 0)}</output></div>`;
@@ -293,6 +328,8 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
     else if (a === 'reset') { pushUndo(); CORE.applyE(o, {}); delete o.userData.tlE; if (o.isMesh) { const G = o.geometry, S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } if (G.attributes.pc) { G.attributes.pc.array.fill(0); G.attributes.pc.needsUpdate = true; } }
       if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderPart(); renderList(); toast('Pieza restaurada'); } }); }
 function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<button data-b="${a}" class="${on ? 'on' : ''}">${t}</button>`;
+  if (GAL.k) { B.innerHTML = b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯');
+    B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b; if (a.startsWith('v:')) view(a.slice(2)); else frameSel(); }); return; }
   B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
    '<span class="sep"></span>' + b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯') +
    '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
@@ -409,7 +446,7 @@ function delShape(m) { pushUndo(); if (SEL.o === m || (SEL.o && CORE.isAdd(SEL.o
 /* ---------- accesorios: lo que el personaje lleva puesto se puede trabajar suelto ----------
    la mochila (bolsa, tapa, boca y correas) se ve sola para esculpirla, pintarla o añadirle formas; lo que se hace se guarda con el alien
    y se ve puesto, enganchado en su sitio. "Alien sin accesorios" enseña el cuerpo sin la mochila */
-const ACC = [{ id: 'mochila', name: 'Mochila', roots: () => [A.pack, ...A.UB.children.filter(o => o.isMesh && o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === g.C.red)], holder: () => A.pack }];
+const ACC = [{ id: 'mochila', name: 'Mochila', roots: () => [A.pack, ...A.UB.children.filter(o => o.isMesh && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === g.C.red) || (A.strapG && A.strapG.includes(o.geometry))))], holder: () => A.pack }];
 const VIEW = { k: 'full', acc: null };
 const inAcc = (o, acc) => { const R = acc.roots(); for (let p = o; p && p !== A.root; p = p.parent) if (R.includes(p)) return true; return false; };
 const inView = o => VIEW.k === 'full' ? true : VIEW.k === 'bare' ? !ACC.some(a => inAcc(o, a)) : inAcc(o, VIEW.acc);
@@ -441,7 +478,7 @@ const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.g
 cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove(ev); }, { capture: true });
 const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
   if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
-  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); select(h ? h.object : null); }
+  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); if (GAL.obj) { if (h) toast(GAL.name + ' · para pedir un cambio: 📝 Nota para Claude'); } else select(h ? h.object : null); }
   else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
   else if (!q.moved && q.b === 0 && BR.tool === 'nota') { const h = pick(ev.clientX, ev.clientY); HOOK.tap && HOOK.tap(h); }
   else if (!q.moved && q.b === 0 && BR.tool === 'erase') { const h = pick(ev.clientX, ev.clientY); if (h && CORE.isAdd(h.object)) delShape(h.object); else if (h) toast('Esa pieza es del modelo: solo se borran las formas añadidas'); } };
@@ -478,5 +515,5 @@ stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded 
     (c ? NUBE.yo() : Promise.reject(new Error('sin cuenta'))).then(y => { const e = (y.espacios || []).find(x => x.id === id); if (!e) { if (ESP) cerrarEspacio(); else urlEsp(''); toast('Ese espacio ya no está: estás en tu taller'); } else if (!ESP) abrirEspacio(e); })
       .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
 import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textContent || '')).then(m => { window.__tplus = m.montar({ THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP,
-  ESP: () => ESP, vista: () => VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: v => { setView(v); $('tlm').value = v; }, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
-window.__taller = { NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+  ESP: () => ESP, notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
+window.__taller = { GAL, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

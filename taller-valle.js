@@ -1,0 +1,48 @@
+// ============================================================
+//  TALLER · PIEZAS DEL VALLE — cada pieza del Escenario 1 suelta en el estudio, tal como está en el juego ahora
+//  (plantas y árboles, rocas y restos, la nave, la torre de hormigas y los ciervos).
+//   - Se gira alrededor, se mira de frente, lado, atrás, arriba y abajo, como el alien.
+//   - No se esculpen aquí (salen del código del valle): para cambiar algo se deja una 📝 nota para Claude
+//     sobre la pieza, con su foto, y Claude la arregla en el valle y contesta.
+//   - El valle se carga una sola vez y por dentro (no se dibuja): de él se copia la pieza que se elige.
+// ============================================================
+export const LISTA = [
+  ['🌳 Plantas y árboles', [['ceiba', 'Ceiba'], ['real', 'Palma real'], ['yag', 'Yagruma'], ['bosque', 'Copa del bosque'], ['cand', 'Palma candelabro'], ['odre', 'Ceibón-odre'],
+    ['corcho', 'Corcho-colmena'], ['guano', 'Guano-erizo'], ['bambu', 'Bambú-órgano'], ['mari', 'Mariposa (caña de flor blanca)'], ['brom', 'Bromelia'], ['flor', 'Florecitas'], ['mara', 'Marabú']]],
+  ['🪨 Rocas y restos', [['roca', 'Roca con musgo'], ['roto', 'Árbol partido por la nave'], ['quemado', 'Tocón quemado'], ['chapa', 'Chapa de la nave'], ['terron', 'Terrones de tierra roja']]],
+  ['📍 Lugares', [['nave', 'Nave'], ['hormigas', 'Torre de hormigas']]],
+  ['🦌 Animales', [['buck', 'Ciervo'], ['doe', 'Cierva'], ['fawn', 'Cervatillo']]],
+];
+export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L) if (id === k) return n; return k; };
+
+export function valle({ THREE, g }) {
+  let VAL = null, cargando = null;
+  /* el valle entero, por dentro: se monta en una escena que no se dibuja */
+  async function cargar() {
+    if (VAL) return VAL; if (cargando) return cargando;
+    cargando = (async () => { const v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
+      const VM = await import('./valle.js' + v), VV = await import('./valle-vida.js' + v), MODS = await VV.cargar(THREE).catch(() => null);
+      /* el valle pone su cielo, su niebla, sus luces y su reloj: el estudio se queda como estaba */
+      const sc = g.scene, sv = { bg: sc.background, bgC: sc.background && sc.background.isColor ? sc.background.clone() : null, fog: sc.fog, fogC: sc.fog ? sc.fog.color.clone() : null,
+        fn: sc.fog ? [sc.fog.near, sc.fog.far] : null, cl: g.renderer.getClearColor(new THREE.Color()), ca: g.renderer.getClearAlpha(), L: [] };
+      sc.traverse(o => { if (o.isLight) sv.L.push([o, o.color.clone(), o.intensity, o.groundColor ? o.groundColor.clone() : null, o.position.clone(), o.visible]); });
+      const kids = new Set(sc.children), S = new THREE.Scene(), VB = VM.build(THREE, S, { vivo: true }), VIDA = VV.vida(THREE, g, VM, VB.group, MODS);
+      for (const o of [...sc.children]) if (!kids.has(o)) sc.remove(o);
+      sc.background = sv.bg; if (sv.bgC) sc.background.copy(sv.bgC); sc.fog = sv.fog; if (sv.fog) { sv.fog.color.copy(sv.fogC); [sv.fog.near, sv.fog.far] = sv.fn; }
+      g.renderer.setClearColor(sv.cl, sv.ca); for (const [o, c, i, gc, p, v] of sv.L) { o.color.copy(c); o.intensity = i; if (gc) o.groundColor.copy(gc); o.position.copy(p); o.visible = v; }
+      const ck = document.getElementById('vclock'); if (ck) ck.remove();
+      return (VAL = { VM, VB, VIDA }); })();
+    return cargando; }
+  /* una copia de la pieza, con su base en el suelo del estudio (y = 0) y en el centro */
+  function copia(k) { const { VM, VB, VIDA } = VAL; let o = null;
+    if (['buck', 'doe', 'fawn'].includes(k)) { o = g.deer(k).g; }
+    else if (k === 'nave' || k === 'hormigas') { const [X, Z] = k === 'nave' ? VM.W(VM._.SHIP.x, VM._.SHIP.y) : VM.W(127.5, 84);
+      const src = VB.group.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (!src) return null;
+      o = src.clone(true); o.position.set(0, 0, 0); }   /* entera: en el valle la nave está medio enterrada, aquí se ve también lo de abajo */
+    else { const s = (VIDA.SPOTS[k] || []).find(q => q.im); if (!s) return null; const im = s.im;
+      o = new THREE.InstancedMesh(im.geometry, im.material, 1); o.setMatrixAt(0, new THREE.Matrix4()); o.instanceMatrix.needsUpdate = true;
+      o.castShadow = true; o.receiveShadow = true; o.computeBoundingSphere(); }
+    o.userData.galeria = k; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
+    { const b = new THREE.Box3().setFromObject(o, true); if (!b.isEmpty()) o.position.y -= b.min.y; }
+    return o; }
+  return { cargar, copia, listo: () => !!VAL }; }

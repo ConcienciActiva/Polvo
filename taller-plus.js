@@ -10,6 +10,8 @@
 export function montar(X) {
   const { THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP } = X;
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  /* qué modelo se está mirando: el alien o una pieza del valle (las notas van con él) */
+  const MM = () => X.notaModelo ? X.notaModelo() : MODEL, GAL = () => X.gal ? X.gal() : null;
   const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const css = document.createElement('style'); css.textContent = `
 #tl .top .nb{background:#e05a50;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}#tl .top .nb:empty{display:none}
@@ -131,19 +133,19 @@ export function montar(X) {
   let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {};
   const PINS = new THREE.Group(); PINS.name = 'chinchetas'; g.scene.add(PINS); KEEP.add(PINS);
   /* la pieza se guarda por su lugar en la lista del modelo (o el número de la forma añadida), y el punto en su propio espacio */
-  const claveDe = o => { if (!o) return ''; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : ''; };
-  const objDe = c => { if (!c) return null; const [t, v] = c.split(':'); if (t === 'p') return L[+v] || null; if (t === 'a') return ALL().find(o => o.userData.tlAdd && String(o.userData.tlAdd.id) === v) || null; return null; };
+  const claveDe = o => { if (!o) return ''; if (GAL() && o === GAL()) return 'v:0'; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : ''; };
+  const objDe = c => { if (!c) return null; const [t, v] = c.split(':'); if (t === 'v') return GAL(); if (t === 'p') return L[+v] || null; if (t === 'a') return ALL().find(o => o.userData.tlAdd && String(o.userData.tlAdd.id) === v) || null; return null; };
   function sprite(txt, col) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = col; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.scale.setScalar(.042); s.renderOrder = 95; return s; }
   function pinta() { for (const s of [...PINS.children]) { PINS.remove(s); s.material.map.dispose(); s.material.dispose(); }
-    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.pos && n.modelo === MODEL);
+    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.pos && n.modelo === MM());
     vis.forEach(n => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n }; PINS.add(s); });
     if (NUEVA && NUEVA.pos) { const s = sprite('+', '#f0973a'); s.userData = { n: NUEVA }; PINS.add(s); } }
-  const numero = n => { const ab = NOTAS.filter(x => x.modelo === MODEL).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
+  const numero = n => { const ab = NOTAS.filter(x => x.modelo === MM()).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
   const _w = V();
   function cadaFotoPins() { for (const s of PINS.children) { const n = s.userData.n, o = objDe(n.pieza); if (!o || !shown(o)) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(n.pos)).applyMatrix4(o.matrixWorld); } }
-  async function cargaNotas() { try { NOTAS = await NUBE.notas(MODEL); } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length; $('tlnb').textContent = ab ? String(ab) : ''; pinta(); panelNotas(); }
+  async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length; $('tlnb').textContent = ab ? String(ab) : ''; pinta(); panelNotas(); }
   setInterval(() => { if (!document.hidden) cargaNotas(); }, 45000); cargaNotas();
 
   /* foto de lo que se ve ahora (sin los paneles): se dibuja y se copia en el mismo momento */
@@ -155,7 +157,7 @@ export function montar(X) {
     o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()); NUEVA = { pieza: c, pn: nm(o), pos: lp.toArray().map(v => +v.toFixed(3)), tipo: 'forma', texto: '' }; pinta(); abrir(); };
   HOOK.frame = () => { cadaFoto(); cadaFotoPins(); };
   /* después de dibujar el juego: se borra la profundidad, se vuelve a marcar solo la del modelo y encima van las referencias */
-  HOOK.post = (scene, R0r) => { if (!G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
+  HOOK.post = (scene, R0r) => { if (GAL() || !G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
     r.autoClear = false; r.shadowMap.autoUpdate = false; r.clearDepth(); TC.layers.set(g.L_ALIEN); scene.overrideMaterial = SOLOZ; scene.background = null; R0r(scene, TC);
     scene.overrideMaterial = null; scene.background = bg; TC.layers.mask = mask; R0r(RS, TC); r.autoClear = ac; r.shadowMap.autoUpdate = sa; };
   function abrir() { const b = $('tln'); b.classList.remove('hide'); $('tlr').classList.add('hide'); $('tlc').classList.add('hide'); panelNotas(); }
@@ -172,10 +174,10 @@ export function montar(X) {
       $('ntc').onclick = () => { NUEVA = null; pinta(); panelNotas(); };
       $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
         const img = $('ntf').checked ? foto() : '', E = X.ESP();
-        try { await NUBE.crearNota({ modelo: MODEL, esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: camAhora(), texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
+        try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: camAhora(), texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
         catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
       return; }
-    const L2 = NOTAS.filter(n => n.modelo === MODEL), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
+    const L2 = NOTAS.filter(n => n.modelo === MM()), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
     box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
       <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
       <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})</button></div>
@@ -196,6 +198,8 @@ export function montar(X) {
       else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Borrar?'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('warn'); }, 2500); return; }
         try { await NUBE.borrarNota(n.id); await cargaNotas(); } catch (e) { toast('⚠ ' + e.message); } } }); }); }
 
+  /* al cambiar de modelo (alien ↔ pieza del valle): sus notas y sus chinchetas */
+  HOOK.galeria = () => { NUEVA = null; NOTAS = []; $('tlnb').textContent = ''; pinta(); panelNotas(); cargaNotas(); };
   HOOK.panel = k => { const r = $('tlr'), n = $('tln'), c = $('tlc');
     if (k === 'refs') { r.classList.toggle('hide'); n.classList.add('hide'); c.classList.add('hide'); panelRefs(); }
     if (k === 'notas') { n.classList.toggle('hide'); r.classList.add('hide'); c.classList.add('hide'); if (!n.classList.contains('hide')) { panelNotas(); cargaNotas(); } } };
