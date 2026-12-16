@@ -1823,12 +1823,16 @@ function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(
    sun.target.position.copy(p);sun.position.set(p.x-380,p.y+700,p.z+300);}}
 let SUNB=null;
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
-const SIL=new THREE.MeshBasicMaterial({color:0x8fe08a,transparent:true,opacity:.55,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
+const SIL=new THREE.MeshBasicMaterial({color:0xc4fff0,transparent:true,opacity:.72,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
   stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});
 function markAlien(){const A=AL;if(A.stencil||!A.root.children.length)return;A.stencil=1;A.root.traverse(m=>{if(!m.isMesh)return;m.renderOrder=10;for(const mt of(Array.isArray(m.material)?m.material:[m.material]))Object.assign(mt,{stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});});}
 function render(){placeCam();if(window.__menuSun)window.__menuSun();renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.shadowMap.needsUpdate=true;
   const rc=window.__menuCam||camera;
-  rc.layers.set(L_OCC);rc.layers.enable(L_FLOOR);rc.layers.enable(L_ALIEN);renderer.render(scene,rc);}
+  rc.layers.set(L_OCC);rc.layers.enable(L_FLOOR);rc.layers.enable(L_ALIEN);renderer.render(scene,rc);
+  /* silueta: segunda pasada solo con el alien, donde está tapado (más lejos que lo que hay delante) y fuera de sus propios píxeles visibles */
+  if(!window.__menuCam&&AL.root.children.length){markAlien();const ac=renderer.autoClear,su=renderer.shadowMap.autoUpdate,bg=scene.background;
+    renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;scene.background=null;scene.overrideMaterial=SIL;rc.layers.set(L_ALIEN);
+    renderer.render(scene,rc);scene.overrideMaterial=null;scene.background=bg;renderer.autoClear=ac;renderer.shadowMap.autoUpdate=su;}}
 
 /* ---------- movimiento y colisiones ---------- */
 const RS=.41,L1=11.3,L2=10.4,ANK=6.6,LsW=v=>Math.max(5,-1.9+.285*v);

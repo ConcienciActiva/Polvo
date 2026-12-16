@@ -57,17 +57,18 @@ export function vida(THREE, g, V, G, MODS = null) {
   vec2 d=WD*(w*.75+.2)+vec2(-.4,.92)*(sin(uTime*1.6+ph+position.y*.004)*.22+sin(uTime*2.7+ph*1.7)*.08)+uGD*gs*.9;
   wp.xz+=d*uAmp*hk;wp.y-=length(d)*uAmp*hk*.18;
   vWp=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
-      /* lo que tapa al alien se abre como un claro entre las hojas: el borde sigue un ruido fijo en el mundo (no hay círculo),
-         respira despacio con el viento, se deshace en motitas como hojas sueltas y se aclara un poco donde se abre */
-      sh.fragmentShader = 'uniform vec3 uAl;uniform float uTime;varying vec3 vWp;\n' + SEE + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  float fr=0.;
-  {vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
-   if(a>25.&&r<190.){float n=vn3(vWp*.022+vec3(0.,uTime*.12,0.))*.6+vn3(vWp*.075)*.4;
-     float R=78.*smoothstep(25.,90.,a);float e=r-R+(n-.5)*95.;
-     if(e<0.)discard;
-     float f=1.-smoothstep(0.,60.,e);
-     if(f>0.&&h31(floor(vWp*.11))<f*.8)discard;
-     fr=f;}}`).replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+vec3(.04,.05,.0),fr*.55);');
+      /* lo que tapa al alien: troncos, rocas y paredes NO se abren (se ve la SILUETA del alien, index.html render(), y la cámara sube, valle-camara.js);
+         solo las hojas que quedan por encima de su cabeza (+70 u) se abren como un claro, para que una copa grande no tape la pantalla entera */
+      sh.fragmentShader = 'uniform vec3 uAl;uniform float uTime;varying vec3 vWp;\n' + SEE + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {float fr=0.;bool leaf=diffuseColor.g>diffuseColor.r*1.08&&diffuseColor.g>diffuseColor.b*1.1;   /* solo hojas (verdes), nunca troncos ni piedras */
+   if(leaf&&vWp.y>uAl.y+70.){vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+    if(a>25.&&r<190.){float n=vn3(vWp*.022+vec3(0.,uTime*.12,0.))*.6+vn3(vWp*.075)*.4;
+      float R=78.*smoothstep(25.,90.,a);float e=r-R+(n-.5)*95.;
+      if(e<0.)discard;
+      float f=1.-smoothstep(0.,60.,e);
+      if(f>0.&&h31(floor(vWp*.11))<f*.8)discard;
+      fr=f;}}
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+vec3(.04,.05,.0),fr*.55);}`);
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '');
     return m; }
