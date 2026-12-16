@@ -130,7 +130,7 @@ export function bichos(C) {
       else if (b.st === 'rest') { b.s = lerp(b.s, .92, Math.min(1, dt * 3)); b.pitch = lerp(b.pitch, 0, Math.min(1, dt * 6)); b.y = lerp(b.y, gy(b.x, b.z) + 7, Math.min(1, dt * 2)); if (b.tm < 0) { b.st = 'drift'; b.tm = R(4, 10); } }
       else if (b.st === 'dim') { b.s = lerp(b.s, 1, Math.min(1, dt * 10)); b.y = lerp(b.y, b.ty, Math.min(1, dt * 2)); if (b.tm < 0) { b.st = 'drift'; b.hx = b.x; b.hz = b.z; } }
       else if (b.st === 'orbit') { b.s = lerp(b.s, 0, Math.min(1, dt * 3)); const a = uTime.value * .7 * b.sp + b.ph, nx = pl.x + Math.cos(a) * b.rr, nz = pl.z + Math.sin(a) * b.rr;
-        b.x = lerp(b.x, nx, Math.min(1, dt * 1.5)); b.z = lerp(b.z, nz, Math.min(1, dt * 1.5)); b.y = lerp(b.y, pl.y + b.ry + Math.sin(a * 2) * 8, Math.min(1, dt * 1.5)); faceTo(b, -Math.sin(a), Math.cos(a), Math.min(1, dt * 6));
+        { const ex = (nx - b.x) * Math.min(1, dt * 1.5), ez = (nz - b.z) * Math.min(1, dt * 1.5), el = Math.hypot(ex, ez), cap = 150 * dt; const kc = el > cap ? cap / el : 1; b.x += ex * kc; b.z += ez * kc; }   /* llega flotando (tope 5 m/s), no cruzando el valle de golpe */ b.y = lerp(b.y, pl.y + b.ry + Math.sin(a * 2) * 8, Math.min(1, dt * 1.5)); faceTo(b, -Math.sin(a), Math.cos(a), Math.min(1, dt * 6));
         if (pl.v > 5) { b.st = 'drift'; b.hx = b.x; b.hz = b.z; } }
       if (on < .02) b.st = 'off';
       if (CH) [b.x, b.z] = CH.out(b.x, b.z, 3.5);   /* rodean troncos también al orbitar */
