@@ -41,7 +41,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       gm.onBeforeCompile = (sh, r) => { prev(sh, r); sh.uniforms.uAl = uAl;
         sh.fragmentShader = 'uniform vec3 uAl;\n' + SEE + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {float wl=1.-smoothstep(.38,.62,normalize(vGn).y);
-   if(wl>.3&&vGw.y>uAl.y+18.){vec3 dv=normalize(cameraPosition-uAl);vec3 v=vGw-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+   if((wl>.3&&vGw.y>uAl.y+18.)||vGw.y>uAl.y+60.){   /* también la cima plana de un mogote que queda muy por encima (el mirador bajo la cumbre) */vec3 dv=normalize(cameraPosition-uAl);vec3 v=vGw-uAl;float a=dot(v,dv);float r=length(v-dv*a);
     if(a>40.&&r<210.){float n=vn3(vGw*.02)*.6+vn3(vGw*.07)*.4;float R=90.*smoothstep(40.,130.,a);float e=r-R+(n-.5)*90.;
      if(e<0.)discard;float f=1.-smoothstep(0.,55.,e);if(f>0.&&h31(floor(vGw*.11))<f*.8)discard;
      diffuseColor.rgb*=1.-f*.15;}}}`); };
