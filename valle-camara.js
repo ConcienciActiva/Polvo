@@ -48,7 +48,7 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
     if (!girando && (T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
       let best = elZ; if (occ(elZ, P.x, P.y, ay) > .15) { best = ELMAX; for (let e = elZ + .09; e <= ELMAX; e += .09) if (occ(e, P.x, P.y, ay) <= .15) { best = e; break; } }
-      if (best > .91) { occ(.91, P.x, P.y, ay); if (!occT) best = .91; }   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
+      if (best > .91) best = .91;   /* (ESTUDIO-14 2.2, ampliado) no pasa de 52°: las hojas, las paredes y las cimas ya se abren alrededor del alien (v183/v186), así que subir más solo vuelve el mundo cenital */   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; }
   return { tick, TALL, occ, solido, zoneEl, get el() { return el; } };
