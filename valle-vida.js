@@ -92,8 +92,13 @@ export function vida(THREE, g, V, G, MODS = null) {
   outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);
   #include <opaque_fragment>`);
       if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&uAl.y>-1e4&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.)))', 'if(leaf&&uAl.y>-1e4&&a>35.&&vWp.y>uAl.y-10.&&r<70.)').replace('float R=78.*smoothstep(25.,90.,a)', 'float R=40.*smoothstep(25.,90.,a)');   /* (ESTUDIO-12 P1.2) palmas: enteras delante y a los lados (decisión de Conciencia), salvo un hueco pequeño si la copa cae justo sobre el alien */
+      if (extra.silver) {   /* (ESTUDIO-9 B.4.4) envés plateado-blanquecino de la yagruma solo al verse por detrás o por debajo, sin afectar see-through ni luz pintada */
+        sh.vertexShader = 'varying float vWy;\n' + sh.vertexShader.replace('vWp=wp.xyz;', 'vWp=wp.xyz;vWy=normalize(mat3(MI)*normal).y;');
+        sh.fragmentShader = 'varying float vWy;\n' + sh.fragmentShader
+          .replace('diffuseColor.rgb*=1.-fr*.12;}', 'diffuseColor.rgb*=1.-fr*.12;if(leaf&&(!gl_FrontFacing||vWy<-.15))diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.88,.82),.78);}')
+          .replace('outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);', 'if((!gl_FrontFacing||vWy<-.15)&&diffuseColor.g>diffuseColor.r*.98)outgoingLight=max(outgoingLight,diffuseColor.rgb*.56);outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);'); }
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
-    m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '');   /* stiff va escrito en el sombreador */
+    m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '') + (extra.silver ? 's' : '');   /* stiff va escrito en el sombreador */
     return m; }
 
   /* ---------- piezas: se juntan en una sola geometría por especie (con color por vértice) ---------- */
@@ -269,9 +274,9 @@ export function vida(THREE, g, V, G, MODS = null) {
   const all = [];
   const SPOTS = {};
   const TONO = new Set(['bosque', 'mara', 'guano', 'cand', 'odre', 'yag', 'real']);
-  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0, caps = null, see = true, gk, fq, tr } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
+  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0, caps = null, see = true, silver = false, gk, fq, tr } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
     if (LOW && !['ceiba', 'cand', 'odre'].includes(key)) shadow = false;
-    if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, { ...(glow ? { glow: true } : {}), ...(see ? {} : { noSee: true }) }, { gk, fq, tr });
+    if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, { ...(glow ? { glow: true } : {}), ...(see ? {} : { noSee: true }), ...(silver ? { silver: true } : {}) }, { gk, fq, tr });
     const per = geos.map(() => []); spots.forEach((s, i) => per[i % vars].push(s));
     per.forEach((list, vi) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[vi], mat, list.length), o = new THREE.Object3D();
       list.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.order = 'YXZ'; o.rotation.set(tilt, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); (SPOTS[key] = SPOTS[key] || []).push({ x, y, X, Z, Y: o.position.y, k, vi, i }); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); if (caps) for (const [lx, lz, r] of caps) { const a = o.rotation.y; OBJS.push({ x: X + (Math.cos(a) * lx + Math.sin(a) * lz) * k, y: Z + (-Math.sin(a) * lx + Math.cos(a) * lz) * k, r: r * k, valle: 1 }); } });
@@ -325,7 +330,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* bosque en las cimas (y una franja al pie norte) */
   plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
   /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el cono del balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
-  plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [64, 43.5]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, gk: 1.1 });
+  plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [64, 43.5]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, silver: true, gk: 1.1 });
   /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
     const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
