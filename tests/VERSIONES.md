@@ -4,6 +4,17 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v152 | 06ad9d9 | v152: el valle del surco en el Laboratorio (solo administradores) con plantas evolucionadas, hierba, musgo, viento y día y noche |
+| v151 | cf7848b | Valle: solo para administradores (el resto del equipo vuelve al gimnasio) |
+| v151 | 549a354 | Valle vivo: troncos y rocas chocan, se ve al alien bajo las copas, modo ligero para móvil, marabú de arbusto, luciérnagas redondas, tierra menos roja |
+| v151 | 220ec92 | Valle vivo: plantas evolucionadas, hierba del juego, musgo, lianas, viento único y día y noche con luciérnagas |
+| v151 | 5dbc3d8 | Valle: siempre con nuestro alien (el de Blender solo en el gimnasio) |
+| v151 | 85d0a36 | Maqueta en gris del valle del surco (?lab&valle): relieve, mogotes, surco, río, pedrera y límites |
+| v151 | 7f1bbb1 | Notas internas: el mundo es de muchísimo tiempo después (no 15.000 años) |
+| v151 | 54883ea | Alien de Blender igual que el del juego: piezas exactas del juego (ojos, antena, mochila, correas, zapatillas), sombreado suave, grosor de brazos y piernas y altura de piernas del juego |
+| v151 | 8d7353b | Mochila: asa de cinta arriba, base reforzada y cosas dentro al abrirla (traído del alien de Blender) |
+| v151 | 8fc8c26 | Junta main (v151) en mochila-wip |
+| v151 | 0e4d8e5 | Registro de versiones |
 | v151 | 29d5b42 | v151: menú con fondo 2D ilustrado «El valle de los mogotes» (ilustración de Antigravity, versión vertical para móvil), movimiento suave, luciérnagas y paralaje |
 | v150 | 5d51541 | Registro de versiones |
 | v150 | 92fe5d1 | v150: el menú se queda siempre en 3D (en aparatos lentos baja la calidad en vez de pasar al 2D) |
@@ -14,6 +25,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v148 | 3fd0f5d | Registro de versiones |
 | v148 | 5475733 | v148: menú principal y carga nuevos (atardecer 3D con el alien real, logotipo con planeta, polvo de estrellas, entrada al juego sin cortes) — hecho por Antigravity |
 | v147 | 3a60b93 | Junta el menú nuevo de Antigravity (atardecer 3D, logotipo, polvo de estrellas, entrada sin cortes) |
+| v147 | aa8be21 | WIP: animación abrir mochila, bolsillo y hebillas, botón 📣 Avisar (sin revisar del todo) |
 | v147 | 402bd02 | Retoques finales menú 3D: ocultar ruinas/tejadillo/farola y añadir luz de contra cálida al alien |
 | v147 | 330a8ec | Pulido menú 3D: alien 3/4 frente con contorno OUTU, horizonte natural despejado y aire en móvil |
 | v147 | e9fdee4 | pedir.html: firma como Conciencia |
@@ -142,15 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v56 | 8ea0cda | Guardado desactivado de momento (borra la partida vieja, cada apertura empieza de cero) |
 |  | cf9f42b | Recoger con telequinesis: la antena brilla y lanza chispas, el objeto flota |
 |  | 726dfca | Botón de acción y mochila: 54 objetos para recoger (piedritas, semillas, tornillos, plumas) con destello, botón Recoger (o tecla E/espacio), animación, panel de mochila (botón o tecla I) y guardado de lo recogido |
-|  | f6250c8 | Partida guardada: se guarda sola cada 30 s y al salir |
-|  | a4b4ac9 | Pupilas en forma de rectángulo horizontal con esquinas redondeadas, siempre dibujadas por encima del ojo |
-|  | 27d194e | Contorno negro completo también en la parte baja del torso, con grosor constante en pantalla (línea fina, sin manchas entre los muslos) |
-|  | 6a02315 | Sin manchas negras bajo el cuerpo: el contorno de la parte baja y del arranque de los muslos queda oculto por dentro, y el cuerpo se ve por ambas caras |
-|  | b2d9435 | Trasero: sin manchas al agacharse (agachado más natural, el pie ya no sube tras el culete), sin estirón al pararse (sigue solo el vaivén del muslo) y parte baja con luz uniforme |
-|  | 5306ef7 | Alien con luz suave (degradado continuo, sombra más clara) y parte baja de la espalda recogida, sin bulto ni bandas marcadas |
-|  | 8111296 | Trasero y pelvis pulidos: curva baja más suave, sombreado sin franja oscura, contorno fino abajo y sin aro en los muslos, sin autosombras |
-|  | 798311b | Trasero liso sin forma de glúteo |
-|  | 581f335 | Glúteos más suaves, piernas algo más largas con rodilla y alcance de pie más naturales |
-|  | 0dacd77 | Unión piernas-trasero sin estirones: cada nalga gira suave con su muslo alrededor de la cadera en vez de arrastrarse |
-|  | e60c4de | Bocadillo blanco con piquito y fuente Chocolate Classical Sans incluida |
-|  | d2c7387 | Culete redondeado: el cuerpo se cierra en cúpula bajo las caderas en vez de colgar como un faldón |
