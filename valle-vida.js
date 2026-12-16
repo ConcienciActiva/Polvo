@@ -173,10 +173,10 @@ export function vida(THREE, g, V, G, MODS = null) {
     return merge(L); };
   /* ceibón-odre: botella verde que guarda agua; ramitas con pocas hojas */
   SP.odre = () => { const H = R(5, 7) * U, L = [];
-    L.push(part(lathe([[.4 * U, 0], [1.3 * U, .25 * H], [1.2 * U, .5 * H], [.45 * U, .82 * H], [.25 * U, H]], 10), M4(), 0x8fae6c));
+    L.push(part(lathe([[.4 * U, 0], [1.3 * U, .25 * H], [1.2 * U, .5 * H], [.45 * U, .82 * H], [.25 * U, H]], 10), M4(), 0x939d6c));
     raices(L, 5, .7 * U, .9 * U, 0x7f9a62, .25 * U, 1.95);
-    for (let i = 0; i < 4; i++) { const a = i * 1.6 + R(0, .5); L.push(part(new THREE.CylinderGeometry(.05 * U, .1 * U, 2 * U, 5).translate(0, U, 0), mt(0, H, 0, 0, a, -.7), 0x8a8a70));
-      L.push(part(blob(0), mt(Math.cos(a) * 1.3 * U, H + 1.7 * U, -Math.sin(a) * 1.3 * U, 0, 0, 0, .8 * U, .45 * U, .8 * U), 0x7dbb56)); }
+    for (let i = 0; i < 4; i++) { const a = i * 1.6 + R(0, .5), cr = R(.65, 1.05) * U; L.push(part(new THREE.CylinderGeometry(.05 * U, .1 * U, 2 * U, 5).translate(0, U, 0), mt(0, H, 0, 0, a, -.7), 0x8a8a70));
+      L.push(part(blob(1), mt(Math.cos(a) * 1.3 * U, H + 1.7 * U, -Math.sin(a) * 1.3 * U, R(-.2, .2), R(0, 6), 0, cr, cr * .58, cr), pick([0x72b04e, 0x82be58, 0x67a446]))); }
     return merge(L); };
   /* corcho-colmena (de la palma corcho): tronco de corcho, hojas rígidas cortadas a tijera, conos naranja que dan calor (brillan de noche) */
   SP.corcho = () => { const H = R(1.6, 2.6) * U, L = [];
@@ -188,12 +188,12 @@ export function vida(THREE, g, V, G, MODS = null) {
   SP.guano = () => { const H = R(2.5, 4) * U, L = [];
     L.push(part(new THREE.CylinderGeometry(.13 * U, .16 * U, H, 6).translate(0, H / 2, 0), M4(), 0x8c7f6c));
     L.push(part(new THREE.ConeGeometry(.45 * U, 1.6 * U, 7), mt(0, H - .7 * U, 0, Math.PI), 0x9a7e5a));
-    for (let i = 0; i < 16; i++) { const a = i * 2.4, e = R(-.6, 1.1); L.push(part(fan(R(.9, 1.2) * U, 9, 2.6), mt(0, H, 0, 0, a, e).multiply(mt(.5 * U, 0, 0, Math.PI / 2, 0, 0)), pick([0x9fb89a, 0x8faa8a, 0xa9c2a0]))); }
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, e = R(-.6, 1.1); L.push(part(fan(R(.9, 1.2) * U, 9, 2.6), mt(0, H, 0, 0, a, e).multiply(mt(.5 * U, 0, 0, Math.PI / 2, 0, 0)), pick([0xa6be96, 0x98b28a, 0xb0c69e]))); }
     return merge(L); };
   /* bambú-órgano: macolla en abanico de cañas arqueadas */
   SP.bambu = () => { const L = [];
     for (let i = 0; i < 11; i++) { const a = R(0, 6.283), lean = R(.1, .45), h = R(8, 12) * U, segs = 5; let x = R(-.4, .4) * U, z = R(-.4, .4) * U, y = 0;
-      for (let k = 0; k < segs; k++) { const l = h / segs, tl = lean * (1 + k * .45); L.push(part(new THREE.CylinderGeometry(.07 * U, .09 * U, l, 5).translate(0, l / 2, 0), mt(x, y, z, 0, a, -tl), pick([0xb9c44c, 0xa9b844])));
+      for (let k = 0; k < segs; k++) { const l = h / segs, tl = lean * (1 + k * .45); L.push(part(new THREE.CylinderGeometry(.07 * U, .09 * U, l * 1.06, 5).translate(0, l / 2, 0), mt(x, y, z, 0, a, -tl), pick([0xb9c44c, 0xa9b844])));
         x += Math.cos(a) * Math.sin(tl) * l; z -= Math.sin(a) * Math.sin(tl) * l; y += Math.cos(tl) * l; }
       for (let j = 0; j < 3; j++) L.push(part(frond(1.6 * U, .25 * U, 1.1, 3), mt(x, y, z, 0, a + R(-1, 1), 0), 0x7fae48)); }
     return merge(L); };
@@ -209,11 +209,12 @@ export function vida(THREE, g, V, G, MODS = null) {
   SP.flor = () => { const L = [], c = pick([0xf5d858, 0xf5d858, 0xfff8e6, 0xf5b6c6]);
     for (let i = 0; i < 3 + (rnd() * 3 | 0); i++) { const a = R(0, 6.28), r = R(0, .3) * U, h = R(.35, .65) * U, x = Math.cos(a) * r, z = Math.sin(a) * r;
       L.push(part(new THREE.CylinderGeometry(.02 * U, .03 * U, h, 4).translate(0, h / 2, 0), mt(x, 0, z, R(-.2, .2), 0, R(-.2, .2)), 0x6ca347));
-      L.push(part(blob(0), mt(x, h, z, 0, R(0, 6), 0, .15 * U, .06 * U, .15 * U), c)); L.push(part(blob(0), mt(x, h + .04 * U, z, 0, 0, 0, .05 * U), 0xe9a83a)); }
+      const fr = R(.1, .16) * U, fh = R(.07, .11) * U;
+      L.push(part(blob(0), mt(x, h, z, R(-.35, .35), R(0, 6), R(-.35, .35), fr, fh, fr), c)); L.push(part(blob(0), mt(x, h + fh * .55, z, 0, 0, 0, .045 * U), 0xe8c458)); }
     L.push(part(blob(0), mt(0, .04 * U, 0, 0, 0, 0, .2 * U, .07 * U, .2 * U), 0x6ca347)); return merge(L); };
   SP.brom = () => { const L = [];
-    for (let i = 0; i < 13; i++) L.push(part(frond(R(1.4, 2) * U, .32 * U, R(.4, .9), 4), mt(0, 0, 0, 0, i / 13 * 6.283 + R(0, .3), 0), i % 3 ? 0x6a9a40 : 0xb04a3a));
-    L.push(part(new THREE.CircleGeometry(.35 * U, 8).rotateX(-Math.PI / 2), mt(0, .2 * U, 0), 0x6fb9c9));
+    for (let i = 0; i < 11; i++) L.push(part(frond(R(.85, 1.25) * U, .26 * U, R(.4, .85), 4), mt(0, 0, 0, 0, i / 11 * 6.283 + R(0, .3), 0), i % 3 ? 0x64943e : 0xa84b3c));
+    L.push(part(new THREE.CircleGeometry(.24 * U, 8).rotateX(-Math.PI / 2), mt(0, .14 * U, 0), 0x5293a0));
     return merge(L); };
   /* marabú-red: maraña oscura y espinosa con espigas lila y amarillo */
   SP.mara = () => { const L = [];
@@ -273,7 +274,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* ---------- colocar: cada especie es un InstancedMesh con su viento ---------- */
   const all = [];
   const SPOTS = {};
-  const TONO = new Set(['bosque', 'mara', 'guano', 'cand', 'odre', 'yag', 'real']);
+  const TONO = new Set(['bosque', 'mara', 'guano', 'cand', 'odre', 'yag', 'real', 'bambu', 'corcho', 'mari', 'brom']);
   function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0, caps = null, see = true, silver = false, gk, fq, tr } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
     if (LOW && !['ceiba', 'cand', 'odre'].includes(key)) shadow = false;
     if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, { ...(glow ? { glow: true } : {}), ...(see ? {} : { noSee: true }), ...(silver ? { silver: true } : {}) }, { gk, fq, tr });
@@ -327,8 +328,8 @@ export function vida(THREE, g, V, G, MODS = null) {
   plant('ceiba', [[40, 70, MODS ? 1.35 : 1, .4]], { amp: 7, H: 600, stiff: 3.5, vars: 1, col: 52, gk: .45, fq: .7 });
   /* palma candelabro en cimas y cornisas de los mogotes (una en el borde norte del Mirador, fuera del eje de la cámara) */
   plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [138.2, 46.2], [101.5, 27], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
-  /* bosque en las cimas (despeja la repisa del Mirador, ESTUDIO-19) */
-  plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => { const p = onMogTop(MOG[1]); return p && Math.hypot(p[0] - MIRA.x, p[1] - MIRA.y) > 5.5 ? p : null; })].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
+  /* bosque en las cimas (despeja la repisa del Mirador, ESTUDIO-19 / ESTUDIO-21) */
+  plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => { const p = onMogTop(MOG[1]); return p && Math.hypot(p[0] - MIRA.x, p[1] - MIRA.y) > 8.5 ? p : null; })].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
   /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el cono del balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
   plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [64, 43.5]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, silver: true, gk: 1.1 });
   /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
@@ -345,7 +346,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     /* la onda del golpe tumbó un poco los árboles cercanos a la nave, hacia fuera */
     plant('bosque', [[103, 57], [106.5, 74.5], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
   /* ceibón-odre al pie de los mogotes (despeja la cañada central y la subida/bajada del mirador; guía hacia la cueva y la pedrera) */
-  plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [79, 22.8]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
+  plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [79, 22.8]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, see: false, gk: .45 });
   /* cono de vista del balcón de la ceiba ([38.5,71.5] → [29,80], ±25°, 3–12 m): aparta cícadas y helechos que tapan la dolina */
   const ceibaCone = (x, y) => { const dx = x - 38.5, dy = y - 71.5, d = Math.hypot(dx, dy);
     if (d < 3 || d > 12) return false; return (dx * -9.5 + dy * 8.5) / (d * 12.7475) > .906; };
@@ -355,10 +356,10 @@ export function vida(THREE, g, V, G, MODS = null) {
   plant('guano', scatter(12, () => { const x = R(112, 140), y = R(70, 94); return free(x, y) && Math.hypot(x - 127.5, y - 84) > 3.5 ? [x, y] : null; }), { amp: 9, H: 130, stiff: 2.2, vars: 3, col: 7, gk: .55, tr: .06 });
   /* bambú-órgano y mariposa en las orillas (repartidos a lo largo de arroyo, poza honda y vado para dar ritmo al paseo junto al río) */
   const bank = (x, side = -1) => { const R0 = riverD(x, 100); let y = 100; for (let k = 0; k < 40; k++) { const r = riverD(x, y); if (Math.abs(r.d - riverW(r.x) - 2) < .4) break; y += side * .3; } return [x, y]; };
-  plant('bambu', [[15, 0], [41, 0], [70, 0], [92, 0], [114, 0], [131, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 38, H: 320, stiff: 2.1, vars: 3, col: 22, gk: 1.3 });
+  plant('bambu', [[15, 0], [41, 0], [70, 0], [92, 0], [114, 0], [131, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 38, H: 320, stiff: 2.1, vars: 3, col: 22, see: false, gk: 1.3 });
   plant('mari', [...scatter(10, () => { const P = rnd() < .5 ? ARROYO : [[SPRING.x, SPRING.y + .6], [28.6, 77.5], [SINK.x, SINK.y - 3.4]], i = Math.floor(rnd() * (P.length - 1)), t = rnd(); const p = [P[i][0] + (P[i + 1][0] - P[i][0]) * t + R(-1.4, 1.4), P[i][1] + (P[i + 1][1] - P[i][1]) * t + R(-1.4, 1.4)]; return polyD(...p, P) > .7 ? p : null; }), ...scatter(26, () => { const x = R(10, 155); const [bx, by] = bank(x); const p = [bx + R(-1, 1), by - R(0, 1.5)]; return free(...p, .3) ? p : null; })], { amp: 12, H: 55, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
   /* bambú también en los abanicos húmedos de las cañadas */
-  plant('bambu', FANS.slice(1).map(F => [F.x + 2.5, F.y + 1.5]), { amp: 38, H: 320, stiff: 2.1, vars: 2, col: 22, gk: 1.3 });
+  plant('bambu', FANS.slice(1).map(F => [F.x + 2.5, F.y + 1.5]), { amp: 38, H: 320, stiff: 2.1, vars: 2, col: 22, see: false, gk: 1.3 });
   /* marabú-red por todo el borde (es el límite) */
   { const list = []; const MS = LOW ? 3.4 : 2.6; for (let x = 1; x < 160; x += MS) for (let y = 1; y < 111; y += MS) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.15) * (.85 + .12 * Math.min(5, V._.maraDepth(jx, jy))) * (LOW ? 1.2 : 1)]); }   /* más alto cuanto más hondo */
     plant('mara', list, { amp: 4, H: 80, stiff: 2.4, vars: 4, gk: .4, tr: .04 }); }
@@ -371,7 +372,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* anillo de flores alrededor de la ceiba (r 7–11 m) y una piedra plana soleada junto a una raíz para sentarse a mirar la manada */
   plant('flor', scatter(LOW ? 40 : 70, () => { const a = R(0, 6.283), r = R(7, 11); const x = 40 + Math.cos(a) * r, y = 70 + Math.sin(a) * r; return free(x, y, .4) ? [x, y, R(.9, 1.4)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 4, shadow: false, gk: .9, fq: 1.15 });
   plant('flor', scatter(LOW ? 30 : 60, () => { const x = R(10, 150), y = R(40, 100); return free(x, y, .4) && !marabu(x, y) ? [x, y, R(.8, 1.2)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
-  plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
+  plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) && Math.hypot(x - MIRA.x, y - MIRA.y) > 6.5 ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
   /* selva del fondo, al otro lado del río (ESTUDIO-19: despeja orilla sur para que el río y el vado respiren) */
   plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 118.5 + R(0, 7.5), R(1.0, 1.45)]), { amp: 6, H: 260, vars: 3 });
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 24, H: 620, stiff: 3.2, vars: 2, see: false, gk: .85, fq: .56 });
