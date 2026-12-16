@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v218 | 80a4ed8 | v218: Taller: mochila del dial a la proporción del alien (más estrecha, entre los hombros, curvada a la espalda) |
+| v217 | 96ea679 | Registro de versiones |
 | v217 | 33328b7 | v217: Taller: mochila roja con dial (modelo de Conciencia, sin correas viejas, ganchos al hombro) y Zapatos aislables con malla y contornos |
 | v216 | 285a461 | Registro de versiones |
 | v216 | 72a6092 | v216: Taller: botón 🔄 Actualizar con pantalla de carga (guarda, trae lo último y recarga sin salir) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v173 | 19986f9 | Relieve tanda 2 (ESTUDIO-10 #2 #3 #7): lomas medianas al norte (tapa a medias la cueva) y al este (tapa la base de la torre) |
 | v173 | dd805b1 | Registro de versiones |
 | v173 | ff1d97c | v173: relieve tanda 1 (llegada con cresta, marabú en ladera, vado en playa, barranco de la poza) |
-| v172 | bf9fd1a | Relieve tanda 1 (ESTUDIO-10 #1 #5 #8): llegada en hondonada con cresta que se corona y abre el valle |
-| v172 | ab365a9 | Registro de versiones |
