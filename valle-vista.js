@@ -64,7 +64,8 @@ export function vista({ THREE, g, VM, VCAM }) {
     else { i = -1; PARADAS.forEach((p, k) => { if (p[1]() < z / 1.04) i = k; }); if (i < 0) i = 0; }
     cam.tz = PARADAS[i][1](); decir(PARADAS[i][0]); }
   for (const [id, dir] of [['zi', 1], ['zo', -1]]) { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { if (modo !== 'normal') return; e.stopImmediatePropagation(); parada(dir); }, true); }
-  let headY = 52;
+  const _oj = Number(new URLSearchParams(location.search).get('ojos'));
+  let headY = _oj > 10 && _oj < 120 ? _oj : 52;
   function tick(dt) {
     if (avT > 0 && (avT -= dt) <= 0) aviso.style.opacity = 0;
     if (modo === 'observar') {
