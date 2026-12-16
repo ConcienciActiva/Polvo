@@ -69,6 +69,7 @@ button:hover,button:focus-visible{border-color:#fff;outline:none}
 #savei{position:absolute;right:1.1em;bottom:1em;font:600 .85em 'Fredoka','Trebuchet MS',sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:0;transition:opacity .6s;pointer-events:none}#savei.on{opacity:.85}
 #rotb{position:absolute;left:1.1em;bottom:1em;display:flex;gap:.4em;align-items:center;font:500 .95em "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #rotb button{min-width:2.6em;font-size:1.1em}
+#rotb button.on{background:rgba(143,247,212,.35);outline:2px solid #8ff7d4}
 #ctlb{font:600 .8em 'Fredoka',sans-serif!important;padding:0 .6em;white-space:nowrap}
 
 .cp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,8,.42);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}.cp.on{opacity:1;pointer-events:auto}
@@ -1542,10 +1543,10 @@ const SIL=new THREE.MeshBasicMaterial({color:0xc4fff0,transparent:true,opacity:.
   stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});
 function markAlien(){const A=AL;if(A.stencil||!A.root.children.length)return;A.stencil=1;A.root.traverse(m=>{if(!m.isMesh)return;m.renderOrder=10;for(const mt of(Array.isArray(m.material)?m.material:[m.material]))Object.assign(mt,{stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});});}
 function render(){placeCam();if(window.__menuSun)window.__menuSun();renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.shadowMap.needsUpdate=true;
-  const rc=window.__menuCam||camera;
+  const rc=window.__menuCam||window.__vistaCam||camera;   /* __vistaCam: la primera persona del valle (valle-vista.js) */
   rc.layers.set(L_OCC);rc.layers.enable(L_FLOOR);rc.layers.enable(L_ALIEN);renderer.render(scene,rc);
   /* silueta: segunda pasada solo con el alien, donde está tapado (más lejos que lo que hay delante) y fuera de sus propios píxeles visibles */
-  if(!window.__menuCam&&AL.root.children.length){markAlien();const ac=renderer.autoClear,su=renderer.shadowMap.autoUpdate,bg=scene.background;
+  if(!window.__menuCam&&!window.__vistaCam&&AL.root.children.length){markAlien();const ac=renderer.autoClear,su=renderer.shadowMap.autoUpdate,bg=scene.background;
     renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;scene.background=null;scene.overrideMaterial=SIL;rc.layers.set(L_ALIEN);
     renderer.render(scene,rc);scene.overrideMaterial=null;scene.background=bg;renderer.autoClear=ac;renderer.shadowMap.autoUpdate=su;}}
 

@@ -232,7 +232,13 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* si hay modelos de Blender, la palma real, la ceiba y la yagruma salen de ahí (en metros → ×U) */
   if (MODS) { const use = (key, name) => { const L = MODS[name]; if (!L || !L.length) return; let k = 0;
       SP[key] = () => { const gg = L[k++ % L.length].clone(); gg.scale(U, U, U); gg.deleteAttribute('aW'); gg.deleteAttribute('aD'); return gg; }; };
-    use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); use('roto', 'arbol_partido'); }
+    use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); use('roto', 'arbol_partido');
+    /* la yagruma de Blender pinta el envés casi blanco y desde arriba se ve como hojas grises sueltas: lo pasamos a verde plateado,
+       que es como es de verdad (claro, pero verde) */
+    if (SP.yag) { const y0 = SP.yag; SP.yag = () => { const gg = y0(), C = gg.getAttribute('color'); if (!C) return gg;
+        for (let i = 0; i < C.count; i++) { const r = C.getX(i), g2 = C.getY(i), b = C.getZ(i), mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
+          if (mx > .62 && mx - mn < .14) { const k = mx; C.setXYZ(i, .52 * k + .08, .66 * k + .08, .5 * k + .06); } }
+        C.needsUpdate = true; return gg; }; } }
   /* palmas reales: los "testigos" sueltos del fondo del valle */
   plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 30, H: 650, stiff: 3, vars: 3, col: 14 });
   /* ceiba sola en la pradera */

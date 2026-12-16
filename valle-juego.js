@@ -8,7 +8,7 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + Date.now();
-  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v);
+  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v);
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
   const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();
   /* esconder lo del mundo viejo (lo que no sea del valle, el alien, las luces o los ciervos) */
@@ -55,7 +55,8 @@ export async function preparar(g, { gris = false } = {}) {
     g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; window.__tallGrass = (x, z) => VM.tall(x, z);
     [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
     const CIELO = VIDA ? VCIELO.cielo({ THREE, g, VM, parent: VB.group }) : null;   /* cotorras de paso */
-    return { VB, VIDA, VCAM, CIELO }; }
+    const VISTA = !gris ? VVISTA.vista({ THREE, g, VM, VCAM }) : null;   /* 👁 normal · observar · primera persona */
+    return { VB, VIDA, VCAM, CIELO, VISTA }; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
   function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
@@ -76,7 +77,7 @@ export async function preparar(g, { gris = false } = {}) {
       if (Math.random() < .35 && g.puff) g.puff(x, VM._.WL * 30, z, 1, .45); }
     if (pez2 > 0 && (pez2 -= dt) <= 0) g.ripple(peces.at[0] + 6, peces.at[1] - 4, false); }
   /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
-  function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); if (M.VCAM) M.VCAM.tick(rdt || dt, !o.spec);
+  function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
     peces(dt);
     if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);

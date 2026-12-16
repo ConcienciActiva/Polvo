@@ -1,0 +1,58 @@
+// ============================================================
+//  VISTAS DEL VALLE: un botón 👁 en la barra de abajo que pasa por tres vistas
+//   · normal     — la cámara de siempre (valle-camara.js sube sola si los árboles tapan al alien)
+//   · observar   — con el alien quieto: la cámara baja (18°), se acerca un poco y gira despacio alrededor. En cuanto el alien
+//                  echa a andar, vuelve sola a la normal (como el modo foto tranquilo de A Short Hike / Alba)
+//   · 1ª persona — los ojos del alien: cámara en perspectiva a la altura de su cabeza; se mira arrastrando en la mitad derecha
+//                  de la pantalla (la izquierda sigue siendo el joystick) o con el ratón; se anda con el joystick o las flechas
+//  index.html: render() usa window.__vistaCam si existe (y entonces no pinta la silueta del alien).
+// ============================================================
+export function vista({ THREE, g, VM, VCAM }) {
+  const P = g.P, cam = g.cam, U = 30;
+  const pc = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 2, 26000);
+  let modo = 'normal', yaw = 0, pitch = -.08, orb = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
+  /* botón */
+  const bar = document.getElementById('rotb'), b = document.createElement('button');
+  b.id = 'vistab'; b.setAttribute('aria-label', 'Cambiar vista'); b.title = 'Vista: normal · observar · primera persona'; b.textContent = '👁';
+  if (bar) bar.insertBefore(b, document.getElementById('bagb') || null);
+  const aviso = document.createElement('div'); aviso.style.cssText = 'position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:.35em .9em;border-radius:1em;background:rgba(20,30,40,.55);color:#fff;font:600 1.05em "Barlow Condensed",sans-serif;pointer-events:none;opacity:0;transition:opacity .4s';
+  document.body.appendChild(aviso); let avT = 0;
+  const decir = t => { aviso.textContent = t; aviso.style.opacity = 1; avT = 2.2; };
+  const facing = () => Math.atan2(-Math.sin(P.yaw), Math.cos(P.yaw));   /* rumbo del alien como ángulo de (dx, dz) */
+  function poner(m) {
+    if (modo === 'primera') { window.__vistaCam = null; g.AL.root.visible = true; }
+    if (modo === 'observar' && el0 !== null) { cam.el = el0 === 'u' ? undefined : el0; cam.tz = tz0; }
+    modo = m; el0 = null;
+    if (m === 'observar') { el0 = cam.el === undefined ? 'u' : cam.el; tz0 = cam.tz; orb = 0; decir('👁 Observar — quieto, mira el valle'); }
+    if (m === 'primera') { yaw = facing(); pitch = -.08; window.__vistaCam = pc; g.AL.root.visible = false; decir('👀 Primera persona — arrastra a la derecha para mirar'); }
+    if (m === 'normal') decir('Vista normal');
+    b.classList.toggle('on', m !== 'normal'); }
+  b.addEventListener('click', e => { e.stopPropagation(); poner(modo === 'normal' ? 'observar' : modo === 'observar' ? 'primera' : 'normal'); });
+  /* mirar en primera persona: arrastrar en la mitad derecha (o el ratón con el botón pulsado) */
+  let drag = null; const cv = g.renderer.domElement;
+  cv.addEventListener('pointerdown', e => { if (modo === 'primera' && (e.clientX > innerWidth * .5 || e.pointerType === 'mouse')) drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; yaw -= (e.clientX - drag.x) * .005; pitch = Math.max(-1.1, Math.min(.9, pitch - (e.clientY - drag.y) * .004)); drag.x = e.clientX; drag.y = e.clientY; });
+  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) drag = null; });
+  addEventListener('resize', () => { pc.aspect = innerWidth / innerHeight; pc.updateProjectionMatrix(); });
+  addEventListener('keydown', e => { if (e.key === 'v' || e.key === 'V') b.click(); });
+  let headY = 52;
+  function tick(dt) {
+    if (avT > 0 && (avT -= dt) <= 0) aviso.style.opacity = 0;
+    if (modo === 'observar') {
+      if (P.speed > 8 || P.joy) { poner('normal'); return; }
+      orb += dt; const k = Math.min(1, orb / 1.6), s = k * k * (3 - 2 * k);
+      /* baja hasta ~18°, pero solo lo que dejen los árboles: busca la elevación más baja sin nada delante (sensor de valle-camara.js) */
+      if (VCAM && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = .31; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
+      cam.el = (el0 === 'u' ? Math.atan(1 / Math.SQRT2) : el0) * (1 - s) + elO * s;
+      cam.tz = tz0 + (Math.min(1.65, tz0 * 1.3) - tz0) * s; cam.taz = (cam.taz ?? cam.az) + dt * .07; cam.az += (cam.taz - cam.az) * Math.min(1, dt * 3);
+      return; }
+    if (modo !== 'primera') return;
+    /* andando, la vista se va alineando sola con el rumbo; quieto, manda lo que mires */
+    if (P.speed > 12 && !drag) { let d = facing() - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw += d * Math.min(1, dt * 1.6); }
+    const dx = Math.sin(yaw), dz = Math.cos(yaw), gy = g.hgt(P.x, P.y), bob = Math.sin((P.ph || 0) * 2) * Math.min(1, P.speed / 60) * 1.6;
+    pc.position.set(P.x + dx * 6, gy + headY + bob, P.y + dz * 6);
+    pc.lookAt(pc.position.x + dx * Math.cos(pitch) * 100, pc.position.y + Math.sin(pitch) * 100, pc.position.z + dz * Math.cos(pitch) * 100);
+    /* el joystick y las flechas empujan hacia donde se mira */
+    cam.az = cam.taz = Math.atan2(-dx, -dz); }
+  return { tick, poner, get modo() { return modo; }, get activa() { return modo !== 'normal'; } };
+}
