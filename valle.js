@@ -143,7 +143,9 @@ export const HERD = [W(62, 84), W(75, 90), W(52, 88)];
 export const NAMES = [ ['Empieza aquí', 20, 44], ['Surco', 55, 48], ['Nave', 95, 62], ['Cráter pequeño', 112, 70], ['Cueva', 70, 25], ['Franja de roca extraña', 47, 22],
   ['Dolina', 29, 76], ['Manantial', 27, 64.5], ['Pradera', 66, 76], ['Torre de hormigas', 127.5, 80], ['Mirador', 137, 47], ['Vado', 107, 97], ['Islote', 120, 103], ['Poza honda', 57, 104], ['El río entra en la roca', 156, 98], ['Marabú', 4, 55] ];
 
-const WATER_T = { value: 0 }; const FOAM = [];   /* espuma al pie de la cascadita */   /* reloj del agua (lo avanza el tick de la maqueta) */
+const WATER_T = { value: 0 }; const FOAM = [];
+/* el agua según la hora (ESTUDIO-9 B.2.2): valle-vida.js applyDay() pone el color del sol y la noche; [r,g,b] sin THREE aquí */
+export const AGUA_U = { uWSun: { value: [1, .95, .83] }, uWN: { value: 0 } };   /* espuma al pie de la cascadita */   /* reloj del agua (lo avanza el tick de la maqueta) */
 /* ---------- construir la maqueta ---------- */
 /* colores de verdad (modo vivo): suelo rojo cubano, caliza con rayas negras de escurrimiento y musgo al pie, hierba con manchas */
 const nz2 = (x, y) => .5 + .25 * Math.sin(x * .37 + Math.sin(y * .23) * 2) + .25 * Math.sin(y * .41 - Math.cos(x * .19) * 2);
@@ -214,7 +216,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   gm.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  {float wall=1.-smoothstep(.38,.62,normalize(vGn).y);
+  {float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*smoothstep(10.,75.,vGw.y);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
    if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
      float band=.5+.5*sin(vGw.y*.05+sin(vGw.x*.02)*2.);
      vec3 cal=mix(vec3(.886,.843,.753),vec3(.80,.76,.68),band*.5);
@@ -238,15 +240,24 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       if (i) for (let c = 0; c < CW - 1; c++) { const o = (i - 1) * CW + c; I.push(o, o + 1, o + CW, o + 1, o + CW + 1, o + CW); } }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wg.setAttribute('aD', new THREE.Float32BufferAttribute(D, 1)); wg.setAttribute('aS', new THREE.Float32BufferAttribute(S, 1)); wg.setIndex(I); wg.computeVertexNormals();
     const wm = new THREE.MeshLambertMaterial({ color: 0x4fb3d1, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false });
-    const rm = wm.clone(); rm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T;
+    const rm = wm.clone(); rm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T; sh.uniforms.uWSun = AGUA_U.uWSun; sh.uniforms.uWN = AGUA_U.uWN;
       sh.vertexShader = 'attribute float aD;attribute float aS;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=aD;vS=aS;vWw=(modelMatrix*vec4(position,1.)).xyz;');
-      sh.fragmentShader = 'uniform float uT;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = 'uniform float uT;uniform vec3 uWSun;uniform float uWN;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float wob=sin(uT*2.4+vWw.x*.09+vWw.z*.07)*.06+sin(uT*1.3-vWw.x*.05)*.04;
         vec3 deep=vec3(.13,.42,.53),mid=vec3(.27,.64,.76),shal=vec3(.52,.82,.84);
         diffuseColor.rgb=vD>.62+wob?deep:vD>.3+wob?mid:shal;
         float st=fract(vS*.42-uT*.32+sin(vWw.z*.013)*.6);diffuseColor.rgb+=vec3(.12,.14,.12)*step(.94,st)*step(.3,vD);
         float fo=step(vD,.13+wob)+step(abs(vD-.24-wob*.5),.018)*.85;fo=min(fo,1.);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.97,.93),fo);diffuseColor.a=mix(.74,.95,fo);`); };
+        /* cáusticas baratas (B.2.3): dos ondas cruzadas que solo brillan en lo somero y de día */
+        float ca=sin(vWw.x*.085+uT*1.25+sin(vWw.z*.06+uT*.7)*1.6)*sin(vWw.z*.08-uT*1.05+sin(vWw.x*.05)*1.4);
+        diffuseColor.rgb+=vec3(.09,.11,.08)*step(.72,ca)*smoothstep(.1,.25,vD)*(1.-smoothstep(.45,.75,vD))*(1.-uWN)*(1.-fo);
+        /* el agua toma la luz de la hora: un toque dorado al atardecer (sin apagar el turquesa), azul hondo de noche con brillo de luna en la corriente */
+        vec3 warm=uWSun/max(max(uWSun.r,uWSun.g),max(uWSun.b,.01));diffuseColor.rgb*=mix(vec3(1.),warm,.16);
+        diffuseColor.rgb+=warm*vec3(.1,.07,.03)*step(.94,st)*step(.3,vD)*(1.-uWN);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.4,.5,.72),uWN*.75);
+        diffuseColor.rgb+=vec3(.16,.2,.28)*uWN*step(.965,st)*step(.3,vD);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.96,.95,.9),vec3(.8,.85,.95),uWN*.6),fo);   /* la espuma se queda crema (azulada de noche) */
+        diffuseColor.a=mix(.74,.95,fo);`); };
     const water = new THREE.Mesh(wg, rm); water.renderOrder = 2; G.add(water);
     const pg = new THREE.CircleGeometry(3.4 * U, 28).rotateX(-Math.PI / 2); { const n = pg.attributes.position.count, D = new Float32Array(n), S = new Float32Array(n);
       for (let i = 0; i < n; i++) { const r = Math.hypot(pg.attributes.position.getX(i), pg.attributes.position.getZ(i)) / (3.4 * U); D[i] = .78 - .7 * r; S[i] = r * 3.4; }

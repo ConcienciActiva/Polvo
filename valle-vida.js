@@ -495,6 +495,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
     hongM.color.setHex(0x4f8f86).lerp(C(0x6ff2d8), k.n); nubM.color.copy(k.sc).lerp(C(0xfffaf0), .55); nubM.emissive.copy(k.sc).lerp(C(0xfff4e4), .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
+    if (V.AGUA_U) { V.AGUA_U.uWSun.value = [k.sc.r, k.sc.g, k.sc.b]; V.AGUA_U.uWN.value = k.n; }
     farDay(k.fog); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
   /* relojito en pantalla: tócalo para adelantar 3 horas; ⏯ para pararlo */
   const ui = document.createElement('div'); ui.id = 'vclock'; ui.innerHTML = '<button data-a="t"></button><button data-a="p">⏸</button><button data-a="f">1×</button>';
