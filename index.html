@@ -1946,9 +1946,9 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
   /* cuello y cabeza: el cuello cabecea con el paso; la cabeza se estabiliza (mira fija aunque el cuerpo rebote), abajo al pastar */
   a.alT=a.al>0?(a.alT||0)+dt:0;const feint=a.alT>.8&&a.alT<1.7?Math.sin(Math.PI*(a.alT-.8)/.9)**2:0,nod=mv*W[0]/ws*.07*Math.sin(P2*ph*2+1),nT=a.al>0?.3:.78+.32*gal*mv+(W[1]/ws)*.08,neckT=nT+(2.5-nT)*Math.max(a.gz,feint*.75)+nod+a.gz*(a.mzc=sm(a.mzc||0,a.mzd||0,5,dt));
   spr(a,'nk',neckT,a.al>0?9:a.gz>.5?4.5:6,.85,dt);u.neck.rotation.x=a.nk;
-  const hT=-neckT*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin(a.t*8.5):0)+gal*mv*.15-(a.pitch-slope)-(-a.fl)-(a.nk-neckT);
+  const hT=-neckT*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin((a.t+a.ph*12)*8.5)*Math.min(1,Math.max(0,1.6*Math.sin(a.t*.7+a.ph*6)+.3)):0)/* (ESTUDIO-18) cada uno mastica a su ritmo y a ratos, no la manada al unísono */+gal*mv*.15-(a.pitch-slope)-(-a.fl)-(a.nk-neckT);
   spr(a,'hpitch',hT,18,.8,dt);u.head.rotation.x=a.hpitch;
-  a.look=sm(a.look,a.al>0?a.lookT:0,a.al>0?6:2.5,dt);a.ant=sm(a.ant||0,Math.max(-.5,Math.min(.5,(a.dyw||0)*.45)),6,dt);u.neck.rotation.y=a.look*.6+a.ant*.6;u.head.rotation.y=a.look*.45+a.ant*.4;u.neck.rotation.z=-a.bd*.8;
+  a.look=sm(a.look,a.al>0?a.lookT:0,a.al>0?6:2.5,dt);a.ant=sm(a.ant||0,Math.max(-.5,Math.min(.5,(a.dyw||0)*.45)),6,dt);a.rlk=sm(a.rlk||0,a.h&&a.h.rest&&a.h.st==='graze'&&a.sp<3&&!a.al&&!a.flee?Math.sin(a.t*.45+a.ph*6)*.28*(1-a.gz):0,1.5,dt);/* descansando, mira tranquilo alrededor */u.neck.rotation.y=a.look*.6+a.ant*.6+a.rlk;u.head.rotation.y=a.look*.45+a.ant*.4;u.neck.rotation.z=-a.bd*.8;
   /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];DV2.set(0,-.05,4.9);u.head.localToWorld(DV2);a.mzd=Math.max(-.35,Math.min(.35,(DV2.y-(hgt(DV2.x,DV2.z)+.3*s))/(7*s)))+(a.mzc||0);a.mzd=Math.max(-.4,Math.min(.35,a.mzd));}
   /* orejas: giran cada una por su cuenta; al frente en alerta, pegadas atrás al huir */
   a.earC-=dt;if(a.earC<0){a.earC=AQ(.8,3.5);a.earI=(aq()*2)|0;a.earK=.3;a.earV=AQ(-.7,.5);}a.earK=Math.max(0,a.earK-dt);
@@ -2032,7 +2032,7 @@ function herdStep(h,dt){susDraw(h,dt);h.t+=dt;h.stT-=dt;const L=h.list[0];let dA
     for(const p of A)for(const q2 of Bc){const dx=q2[0]-p[0],dz=q2[1]-p[1],d=Math.hypot(dx,dz),m=ra+rb+1;if(d<m&&d>.01){const f=(m-d)/2/d,wa=a===L?.25:b===L?.75:.5;a.x-=dx*f*wa*2;a.z-=dz*f*wa*2;b.x+=dx*f*(1-wa)*2;b.z+=dz*f*(1-wa)*2;}}}
   /* la separación también va poco a poco */h.list.forEach((a,i)=>{const dx=a.x-pre[i][0],dz=a.z-pre[i][1],d=Math.hypot(dx,dz),m=.6*a.s+a.sp*dt;if(d>m){a.x=pre[i][0]+dx*m/d;a.z=pre[i][1]+dz*m/d;}});
   /* fuera de cámara siguen viviendo (se mueven), pero no se dibujan ni se anima el esqueleto */
-  for(const a of h.list){a.t+=dt;if(Math.hypot(a.x-cam.x,a.z-cam.y)>880){a.m.visible=false;a.hid=1;continue;}if(a.hid){a.hid=0;a.m.visible=true;a.ft=null;}deerPose(a,dt);}
+  for(const a of h.list){a.t+=dt;if(Math.hypot(a.x-cam.x,a.z-cam.y)>Math.max(1150,900/Math.max(.45,cam.z))){/* (ESTUDIO-18) en la vista lejana y desde los balcones ya no se cortan de golpe en mitad de la pradera */a.m.visible=false;a.hid=1;continue;}if(a.hid){a.hid=0;a.m.visible=true;a.ft=null;}deerPose(a,dt);}
   if(h.home)return false;const far=h.list.every(a=>Math.hypot(a.x-cam.x,a.z-cam.y)>760);return h.t>8&&far&&h.st!=='alert'||h.t>260;}
 /* mover un ciervo hacia un punto: gira con límite, frena para girar cerrado, acelera fuerte al huir; nunca entra en obstáculos ni en el alien */
 function moveDeer(a,tx,tz,vT,h,dt){const ty=Math.atan2(tx-a.x,tz-a.z);let dy=Math.atan2(Math.sin(ty-a.yaw),Math.cos(ty-a.yaw));a.dyw=vT>1?dy:0;if(vT<1&&Math.hypot(tx-a.x,tz-a.z)<4)dy=0;
