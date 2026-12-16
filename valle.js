@@ -263,7 +263,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   gm.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  {float kpz=step(-930.,vGw.x)*step(vGw.x,-390.)*step(1290.,vGw.z)*step(vGw.z,1480.);   /* el barranco de la poza también es caliza */
+  {float kpz=1.-smoothstep(.75,1.08,length((vGw.xz-vec2(-660.,1385.))/vec2(270.,95.)));   /* el barranco de la poza también es caliza, sin esquinas a 90° (ESTUDIO-20) */
    float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*max(smoothstep(10.,75.,vGw.y),kpz);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
    if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
      float band=.5+.5*sin(vGw.y*.05+sin(vGw.x*.02)*2.);
@@ -293,19 +293,22 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       sh.fragmentShader = 'uniform float uT;uniform vec3 uWSun;uniform float uWN;varying float vD;varying float vS;varying vec3 vWw;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         float wob=sin(uT*2.4+vWw.x*.09+vWw.z*.07)*.06+sin(uT*1.3-vWw.x*.05)*.04;
         vec3 deep=vec3(.13,.42,.53),mid=vec3(.27,.64,.76),shal=vec3(.52,.82,.84);
-        diffuseColor.rgb=vD>.62+wob?deep:vD>.3+wob?mid:shal;
-        float st=fract(vS*.42-uT*.32+sin(vWw.z*.013)*.6);diffuseColor.rgb+=vec3(.12,.14,.12)*step(.94,st)*step(.3,vD);
-        float fo=step(vD,.13+wob)+step(abs(vD-.24-wob*.5),.018)*.85;fo=min(fo,1.);
+        diffuseColor.rgb=mix(mix(shal,mid,smoothstep(.27+wob,.33+wob,vD)),deep,smoothstep(.59+wob,.65+wob,vD));
+        float st=fract(vS*.42-uT*.32+sin(vWw.z*.013)*.6+sin(vWw.x*.027+vWw.z*.019)*.85);
+        float stM=step(.935,st)*step(.28,vD)*smoothstep(.15,.75,sin(vWw.x*.038-vWw.z*.032)*.5+.5)*(1.-smoothstep(.85,1.3,vD)*.55);
+        diffuseColor.rgb+=vec3(.12,.14,.12)*stM;
+        float wet=smoothstep(-.01,.045,vD);
+        float fo=min(1.,(step(vD,.13+wob)+step(abs(vD-.24-wob*.5),.018)*.85))*wet;
         /* cáusticas baratas (B.2.3): dos ondas cruzadas que solo brillan en lo somero y de día */
         float ca=sin(vWw.x*.085+uT*1.25+sin(vWw.z*.06+uT*.7)*1.6)*sin(vWw.z*.08-uT*1.05+sin(vWw.x*.05)*1.4);
         diffuseColor.rgb+=vec3(.09,.11,.08)*step(.72,ca)*smoothstep(.1,.25,vD)*(1.-smoothstep(.45,.75,vD))*(1.-uWN)*(1.-fo);
         /* el agua toma la luz de la hora: un toque dorado al atardecer (sin apagar el turquesa), azul hondo de noche con brillo de luna en la corriente */
         vec3 warm=uWSun/max(max(uWSun.r,uWSun.g),max(uWSun.b,.01));diffuseColor.rgb*=mix(vec3(1.),warm,.16);
-        diffuseColor.rgb+=warm*vec3(.1,.07,.03)*step(.94,st)*step(.3,vD)*(1.-uWN);
+        diffuseColor.rgb+=warm*vec3(.1,.07,.03)*stM*(1.-uWN);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.4,.5,.72),uWN*.75);
-        diffuseColor.rgb+=vec3(.16,.2,.28)*uWN*step(.965,st)*step(.3,vD);
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.96,.95,.9),vec3(.8,.85,.95),uWN*.6),fo);   /* la espuma se queda crema (azulada de noche) */
-        diffuseColor.a=mix(.74,.95,fo);`); };
+        diffuseColor.rgb+=vec3(.16,.2,.28)*uWN*step(.96,st)*stM;
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.96,.95,.9),vec3(.72,.78,.9),uWN*.65),fo);   /* la espuma se queda blanca de día y azulada suave de noche */
+        diffuseColor.a=mix(.74,.94,fo)*smoothstep(-.02,.06,vD);`); };
     const water = new THREE.Mesh(wg, rm); water.renderOrder = 2; G.add(water);
     const pg = new THREE.CircleGeometry(3.4 * U, 28).rotateX(-Math.PI / 2); { const n = pg.attributes.position.count, D = new Float32Array(n), S = new Float32Array(n);
       for (let i = 0; i < n; i++) { const r = Math.hypot(pg.attributes.position.getX(i), pg.attributes.position.getZ(i)) / (3.4 * U); D[i] = .78 - .7 * r; S[i] = r * 3.4; }
@@ -329,10 +332,11 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
         if (i) { const o = (i - 1) * 2; I3.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
       const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); cg.setIndex(I3); cg.computeVertexNormals();
       const cm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false });
-      cm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T; sh.vertexShader = 'varying vec2 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=uv;');
-        sh.fragmentShader = 'uniform float uT;varying vec2 vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      cm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T; sh.uniforms.uWSun = AGUA_U.uWSun; sh.uniforms.uWN = AGUA_U.uWN; sh.vertexShader = 'varying vec2 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=uv;');
+        sh.fragmentShader = 'uniform float uT;uniform vec3 uWSun;uniform float uWN;varying vec2 vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
           float b=fract(vU.y*5.-uT*2.2+sin(vU.x*9.)*.15);vec3 c=b<.45?vec3(.94,.98,.97):b<.75?vec3(.55,.86,.88):vec3(.36,.72,.80);
-          float e=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x);diffuseColor=vec4(c,.92*e);`); };
+          vec3 wm=uWSun/max(max(uWSun.r,uWSun.g),max(uWSun.b,.01));c*=mix(vec3(1.),wm,.22);c=mix(c,c*vec3(.32,.42,.62),uWN*.82);
+          float e=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x);diffuseColor=vec4(c,.92*e*(1.-uWN*.2));`); };
       const casc = new THREE.Mesh(cg, cm); casc.renderOrder = 3; G.add(casc);
       for (let k = 0; k < 2; k++) { const f = new THREE.Mesh(new THREE.CircleGeometry(.5 * U, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2f8f4, transparent: true, opacity: .8, depthWrite: false }));
         const [X, Z] = W(SPRING.x + (k ? .35 : -.3), y1 + .15 + k * .2); f.position.set(X, (hM(SPRING.x, y1 + .2) + .15) * U, Z); f.renderOrder = 3; f.userData.k = k; G.add(f); FOAM.push(f); } }
@@ -429,13 +433,13 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false })); const [X, Z] = W(x, y); sp.position.set(X, (Math.min(12, Math.max(hM(x, y), 0)) + 4) * U, Z); sp.scale.set(.16, .03, 1); sp.renderOrder = 40; G.add(sp); labels.push(sp); }
   scene.add(G);
   let t = 0;
-  const _smC = new THREE.Color(), _smE = new THREE.Color(), _smDay = new THREE.Color(0xece7dc), _smNgt = new THREE.Color(0x4e6478), _smED = new THREE.Color(0x3a3630), _smEN = new THREE.Color(0x283444), _smWarm = new THREE.Color(0x7c5c3e);
+  const _smC = new THREE.Color(), _smE = new THREE.Color(), _smDay = new THREE.Color(0xece7dc), _smNgt = new THREE.Color(0x4e6478), _smED = new THREE.Color(0x3a3630), _smEN = new THREE.Color(0x283444), _smWarm = new THREE.Color(0x7c5c3e), _fmDay = new THREE.Color(0xf2f8f4), _fmNgt = new THREE.Color(0x526b82);
   const tick = (dt, env) => { t += dt; WATER_T.value = t;
     const night = env ? env.night : 0, gold = env ? env.gold || 0 : 0, ga = env ? env.ga : 0, wx = env ? env.gdx : .854, wz = env ? env.gdz : -.52, sunC = env && env.sunC ? env.sunC : null;
     _uAntN.value = night;
     domeM.emissiveIntensity = .04 + gold * .09 + night * (.14 + .1 * (.5 + .5 * Math.sin(t * 2.513)));   /* 0.4 Hz, pulso tenue de hogar + brillo cálido en ocaso */
     screwM.emissiveIntensity = .12 + night * .22 + .08 * (.5 + .5 * Math.sin(t * 3.1));
-    FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); });
+    FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.color.copy(_fmDay).lerp(_fmNgt, night * .75); f.material.opacity = (.65 + .2 * Math.sin(t * 5 + f.userData.k)) * (1 - night * .32); });
     screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; const sc = 1 + .04 * Math.sin(t * 3.1 + m.userData.i); m.scale.setScalar(sc); });
     _smC.copy(_smDay); if (sunC) _smC.lerp(sunC, .38 * (1 - night)); _smC.lerp(_smNgt, night * .82);
     const wSp = env ? 210 + ga * 230 : 269, opBase = .7 - .18 * night;
