@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v188 | e7c14ad | v188: miradores con vistas de verdad: plano abierto y bajo hacia el paisaje (ESTUDIO-13) |
+| v187 | 72eddc2 | Miradores (ESTUDIO-13 de Antigravity, ajustado con fotos): en Observar el plano se abre y baja, la mira se adelanta hacia la vista y la altura se fija en la del alien |
+| v187 | 35b1497 | Registro de versiones |
 | v187 | 46476ac | v187: tres árboles que estaban encima de los senderos se apartan del camino |
 | v186 | 8a25831 | Recorridos (informe de oclusión de Antigravity): el ceibón de la cueva, la palma de la vereda de la manada y el árbol tumbado del paso nave→cráter se apartan del camino |
 | v186 | 408ae2a | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v148 | 5475733 | v148: menú principal y carga nuevos (atardecer 3D con el alien real, logotipo con planeta, polvo de estrellas, entrada al juego sin cortes) — hecho por Antigravity |
 | v147 | 3a60b93 | Junta el menú nuevo de Antigravity (atardecer 3D, logotipo, polvo de estrellas, entrada sin cortes) |
 | v147 | aa8be21 | WIP: animación abrir mochila, bolsillo y hebillas, botón 📣 Avisar (sin revisar del todo) |
-| v147 | 402bd02 | Retoques finales menú 3D: ocultar ruinas/tejadillo/farola y añadir luz de contra cálida al alien |
-| v147 | 330a8ec | Pulido menú 3D: alien 3/4 frente con contorno OUTU, horizonte natural despejado y aire en móvil |
-| v147 | e9fdee4 | pedir.html: firma como Conciencia |
