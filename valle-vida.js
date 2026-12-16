@@ -186,7 +186,21 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* copa de bosque (cimas de los mogotes y selva del fondo): masas como nubes */
   SP.bosque = () => { const L = [], H = R(4, 7) * U;
     L.push(part(new THREE.CylinderGeometry(.2 * U, .35 * U, H, 6).translate(0, H / 2, 0), M4(), 0x7d7464));
-    for (let i = 0; i < 4; i++) L.push(part(blob(1), mt(R(-1.6, 1.6) * U, H + R(.5, 2) * U, R(-1.6, 1.6) * U, 0, R(0, 6), 0, R(2, 3) * U, R(1.4, 2) * U, R(2, 3) * U), pick([0x467f3a, 0x4f8a40, 0x3f7535, 0x5a9445])));
+    /* copa en racimos (pasada 1 de 5): 2–3 ramas que salen del tronco y 7–9 matas de hoja más pequeñas, abolladas, con la cara de abajo
+       más oscura (sombra propia) y la de arriba más clara (luz del cielo) — en vez de 4 bolas lisas que tapaban media pantalla */
+    const nb = 2 + (R(0, 1) < .5 ? 1 : 0), tips = [[0, H + .6 * U, 0]];
+    for (let b = 0; b < nb; b++) { const a = b / nb * 6.283 + R(-.4, .4), l = R(1.1, 1.7) * U, y0 = H * R(.62, .8), ex = Math.cos(a) * l, ez = Math.sin(a) * l, ey = y0 + R(.7, 1.1) * U;
+      const br = new THREE.CylinderGeometry(.07 * U, .13 * U, 1, 5); br.translate(0, .5, 0); const len = Math.hypot(ex, ey - y0, ez);
+      L.push(part(br, M4().compose(new THREE.Vector3(0, y0, 0), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ex, ey - y0, ez).normalize()), new THREE.Vector3(1, len, 1)), 0x6e6656)); tips.push([ex, ey, ez]); }
+    const base = pick([0x467f3a, 0x4f8a40, 0x3f7535, 0x4a8a3c]), nc = 7 + (R(0, 1) * 3 | 0);
+    for (let i = 0; i < nc; i++) { const t = tips[i % tips.length], r = R(.95, 1.55) * U;
+      const gg = part(blob(1), mt(t[0] + R(-.9, .9) * U, t[1] + R(-.2, .9) * U, t[2] + R(-.9, .9) * U, R(-.3, .3), R(0, 6), R(-.3, .3), r * R(1, 1.25), r * R(.7, .9), r * R(1, 1.25)), base);
+      const P = gg.attributes.position, C = gg.attributes.color, cy = t[1];
+      for (let v = 0; v < P.count; v++) { const x = P.getX(v), y = P.getY(v), z = P.getZ(v), n = Math.sin(x * .09 + z * .07) * Math.cos(y * .11 - x * .05);
+        P.setXYZ(v, x + n * 6, y + n * 5, z - n * 6);   /* abolladuras: que no sean esferas perfectas */
+        const k = Math.max(.72, Math.min(1.16, .9 + (y - cy) / (r * 2.2) + R(-.04, .04)));   /* abajo oscuro, arriba claro, y un pelín de ruido por cara */
+        C.setXYZ(v, C.getX(v) * k, C.getY(v) * k, C.getZ(v) * k * .97); }
+      gg.deleteAttribute('normal'); L.push(gg); }
     return merge(L); };
   /* árbol partido por la nave: tronco astillado y la copa tirada en el suelo hacia donde iba la nave (+z local) */
   SP.roto = () => { const L = [], H = R(2.5, 4.5) * U;
