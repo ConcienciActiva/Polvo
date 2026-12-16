@@ -10,7 +10,11 @@
 export function vista({ THREE, g, VM, VCAM }) {
   const P = g.P, cam = g.cam, U = 30;
   const pc = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 2, 26000);
-  let modo = 'normal', yaw = 0, pitch = -.08, orb = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
+  let modo = 'normal', yaw = 0, pitch = -.08, orb = 0, orbPause = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
+  /* mismos 5 balcones que valle-juego.js (BALC: [bx, by, r, lx, ly] en metros): en Observar el ángulo inicial encuadra la vista */
+  const BALC = [[26, 47.5, 4, 95, 66], [38.5, 71.5, 4, 29, 80], [58, 100.5, 4, 58, 108], [66, 40, 4, 80, 60], [137, 50, 4.6, 110, 70]];
+  function balcAz() { for (const [bx, by, r, lx, ly] of BALC) { const [X, Z] = VM.W(bx, by);
+      if (Math.hypot(X - P.x, Z - P.y) < (r + 1.5) * U) { const [LX, LZ] = VM.W(lx, ly); return Math.atan2(P.x - LX, P.y - LZ); } } return null; }
   /* botón */
   const bar = document.getElementById('rotb'), b = document.createElement('button');
   b.id = 'vistab'; b.setAttribute('aria-label', 'Cambiar vista'); b.title = 'Vista: normal · observar · primera persona'; b.textContent = '👁';
@@ -23,16 +27,25 @@ export function vista({ THREE, g, VM, VCAM }) {
     if (modo === 'primera') { window.__vistaCam = null; g.AL.root.visible = true; }
     if (modo === 'observar' && el0 !== null) { cam.el = el0 === 'u' ? undefined : el0; cam.tz = tz0; }
     modo = m; el0 = null;
-    if (m === 'observar') { el0 = cam.el === undefined ? 'u' : cam.el; tz0 = cam.tz; orb = 0; decir('👁 Observar — quieto, mira el valle'); }
+    if (m === 'observar') { el0 = cam.el === undefined ? 'u' : cam.el; tz0 = cam.tz; orb = 0; orbPause = 0; elO = .31;
+      const ba = balcAz(); if (ba !== null) { let d = ba - cam.az; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.taz = cam.az + d; orbPause = 2.5; }
+      else cam.taz = cam.az;
+      decir('👁 Observar — arrastra para girar, anda para salir'); }
     if (m === 'primera') { yaw = facing(); pitch = -.08; window.__vistaCam = pc; g.AL.root.visible = false; decir('👀 Primera persona — arrastra a la derecha para mirar'); }
     if (m === 'normal') decir('Vista normal');
     b.classList.toggle('on', m !== 'normal'); }
   b.addEventListener('click', e => { e.stopPropagation(); poner(modo === 'normal' ? 'observar' : modo === 'observar' ? 'primera' : 'normal'); });
-  /* mirar en primera persona: arrastrar en la mitad derecha (o el ratón con el botón pulsado) */
+  /* mirar en primera persona (mitad derecha o ratón) y girar en observar (1 dedo o ratón; pausa la órbita 3 s tras soltar) */
   let drag = null; const cv = g.renderer.domElement;
-  cv.addEventListener('pointerdown', e => { if (modo === 'primera' && (e.clientX > innerWidth * .5 || e.pointerType === 'mouse')) drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
-  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; yaw -= (e.clientX - drag.x) * .005; pitch = Math.max(-1.1, Math.min(.9, pitch - (e.clientY - drag.y) * .004)); drag.x = e.clientX; drag.y = e.clientY; });
-  addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) drag = null; });
+  cv.addEventListener('pointerdown', e => {
+    if (modo === 'primera' && (e.clientX > innerWidth * .5 || e.pointerType === 'mouse')) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 'p' };
+    else if (modo === 'observar') { e.stopImmediatePropagation(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 'o' }; orbPause = 3; } }, true);
+  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if (drag.m === 'p') { yaw -= dx * .005; pitch = Math.max(-1.1, Math.min(.9, pitch - dy * .004)); }
+    else if (drag.m === 'o' && modo === 'observar') { cam.taz = (cam.taz ?? cam.az) - dx * .006; elO = Math.max(.22, Math.min(1.05, elO + dy * .003)); orbPause = 3; } });
+  const endDrag = e => { if (drag && e.pointerId === drag.id) { if (drag.m === 'o') orbPause = 3; drag = null; } };
+  addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
   addEventListener('resize', () => { pc.aspect = innerWidth / innerHeight; pc.updateProjectionMatrix(); });
   addEventListener('keydown', e => { if (e.key === 'v' || e.key === 'V') b.click(); });
   /* tres alturas de cámara con los botones − y + (la rueda y el pellizco siguen siendo continuos entre la primera y la última):
@@ -50,9 +63,12 @@ export function vista({ THREE, g, VM, VCAM }) {
       if (P.speed > 8 || P.joy) { poner('normal'); return; }
       orb += dt; const k = Math.min(1, orb / 1.6), s = k * k * (3 - 2 * k);
       /* baja hasta ~18°, pero solo lo que dejen los árboles: busca la elevación más baja sin nada delante (sensor de valle-camara.js) */
-      if (VCAM && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = .31; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
+      if (VCAM && !drag && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = .31; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
       cam.el = (el0 === 'u' ? Math.atan(1 / Math.SQRT2) : el0) * (1 - s) + elO * s;
-      cam.tz = tz0 + (Math.min(1.65, tz0 * 1.3) - tz0) * s; cam.taz = (cam.taz ?? cam.az) + dt * .07; cam.az += (cam.taz - cam.az) * Math.min(1, dt * 3);
+      cam.tz = tz0 + (Math.min(1.65, tz0 * 1.3) - tz0) * s;
+      if (orbPause > 0) orbPause -= dt;
+      else if (!drag) cam.taz = (cam.taz ?? cam.az) + dt * .07;
+      cam.az += ((cam.taz ?? cam.az) - cam.az) * Math.min(1, dt * (drag ? 12 : 4));
       return; }
     if (modo !== 'primera') return;
     /* andando, la vista se va alineando sola con el rumbo; quieto, manda lo que mires */
