@@ -149,9 +149,9 @@ function select(o) { for (const m of SEL.ov) m.parent && m.parent.remove(m); SEL
 /* malla de alambre para ver los vértices (dónde se puede esculpir con detalle) */
 const WIRE = { on: false, ms: [] }, WM = new THREE.MeshBasicMaterial({ color: 0x24302a, wireframe: true, transparent: true, opacity: .35, depthWrite: false, fog: false });
 function wire(on) { WIRE.on = on; for (const m of WIRE.ms) m.parent && m.parent.remove(m); WIRE.ms = [];
-  if (on) for (const o of ALL()) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
+  if (on) for (const o of [...ALL(), ...VAR.mallas()]) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
 let hullsOn = true;
-function hullsAll(on) { hullsOn = on; for (const o of ALL()) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
+function hullsAll(on) { hullsOn = on; VAR.contornos(on); for (const o of ALL()) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
 
 /* ---------- pinceles ---------- */
 const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0', st: 'bola', scol: '#e05a50' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
@@ -256,7 +256,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option value="acc:zapatos">👟 Zapatos (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -277,7 +277,7 @@ $('tlm').onchange = e => elegirModelo(e.target.value);
 /* ✨ Diseños: panel con botones grandes (en el teléfono los menús desplegables no se veían); los diseños de antes siempre se quedan */
 function disRender() { const E = VAR.estado(); $('tldis').innerHTML = `<b>✨ Diseños para probar</b><button class="x" data-d="x">✕</button>` + VARM.TIPOS.map(([t, ic, L]) => `<p>${ic} ${t === 'calzado' ? 'Calzado' : 'Mochila'}</p>` + L.map(([k, n]) => `<button data-d="${t}:${k}" class="${E[t] === k ? 'on' : ''}">${E[t] === k ? '✔ ' : ''}${n}</button>`).join('')).join('') + `<small>Solo cambia el Taller. Pulsa 🎒 Tapa para abrir la mochila.</small>`; }
 function disAbrir(on) { const P = $('tldis'); P.classList.toggle('on', on); P.classList.toggle('hide', !on); $('tl').querySelector('[data-a=dis]').classList.toggle('on', on); if (on) disRender(); }
-$('tldis').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const d = b.dataset.d; if (d === 'x') return disAbrir(false); const [t, k] = d.split(':'); VAR.elegir(t, k); disRender(); toast(b.textContent.replace('✔ ', '')); };
+$('tldis').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const d = b.dataset.d; if (d === 'x') return disAbrir(false); const [t, k] = d.split(':'); VAR.elegir(t, k); applyView(); if (WIRE.on) wire(true); disRender(); toast(b.textContent.replace('✔ ', '')); };
 if (!localStorage.getItem('polvo-taller-dis-visto')) { setTimeout(() => { disAbrir(true); try { localStorage.setItem('polvo-taller-dis-visto', '1'); } catch (e) {} }, 1200); } $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
 
 function renderTools() { const t = BR.tool, brush = isBrush();
@@ -303,7 +303,7 @@ function renderList() { const box = $('tll'), st = box.scrollTop;
   if (GAL.k) { box.innerHTML = GALL.map(([t, L2]) => `<div style="opacity:.7;cursor:default;margin-top:4px">${t}</div>` + L2.map(([k, n]) => `<div data-g="${k}" class="${GAL.k === k ? 'on' : ''}" style="padding-left:16px">${n}</div>`).join('')).join('');
     box.querySelectorAll('[data-g]').forEach(d => d.onclick = () => elegirModelo('v:' + d.dataset.g)); box.scrollTop = st; return; }
   const all = ALL(), adds = CORE.addList(A.root), row = o => `<div data-i="${all.indexOf(o)}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + (CORE.isAdd(o) ? 1 : depth(o)) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`;
-  box.innerHTML = (VIEW.k === 'acc' ? `<div style="opacity:.7;cursor:default">🎒 Accesorio: ${VIEW.acc.name}</div>` : '') + L.filter(inView).map(row).join('') +
+  box.innerHTML = (VIEW.k === 'acc' ? `<div style="opacity:.7;cursor:default">${VIEW.acc.ico || "🎒"} Accesorio: ${VIEW.acc.name}</div>` : '') + L.filter(inView).map(row).join('') +
     (adds.some(inView) ? `<div style="opacity:.7;cursor:default;margin-top:4px">➕ Formas nuevas</div>` + adds.filter(inView).map(row).join('') : '');
   box.scrollTop = st; box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => select(all[+d.dataset.i])); }
 const edited = o => { const E = o.userData.tlE; if (E && Object.keys(E).length) return true; const G = o.geometry; if (!G) return false; const S = G.userData.tls; if (S && S.sd && S.sd.some(v => v)) return true; const pc = G.attributes.pc; return !!(pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)); };
@@ -464,16 +464,18 @@ function delShape(m) { pushUndo(); if (SEL.o === m || (SEL.o && CORE.isAdd(SEL.o
 /* ---------- accesorios: lo que el personaje lleva puesto se puede trabajar suelto ----------
    la mochila (bolsa, tapa, boca y correas) se ve sola para esculpirla, pintarla o añadirle formas; lo que se hace se guarda con el alien
    y se ve puesto, enganchado en su sitio. "Alien sin accesorios" enseña el cuerpo sin la mochila */
-const ACC = [{ id: 'mochila', name: 'Mochila', roots: () => [A.pack, ...A.UB.children.filter(o => o.isMesh && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === g.C.red) || (A.strapG && A.strapG.includes(o.geometry))))], holder: () => A.pack }];
+const ACC = [{ id: 'mochila', name: 'Mochila', sola: 'sola', roots: () => [A.pack, ...VAR.piezas('mochila'), ...A.UB.children.filter(o => o.isMesh && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === g.C.red) || (A.strapG && A.strapG.includes(o.geometry))))], holder: () => A.pack },
+  /* zapatos: los de ahora y el diseño de calzado que esté puesto (✨ Diseños cambia cuál se ve, también aislados) */
+  { id: 'zapatos', name: 'Zapatos', ico: '👟', sola: 'solos', roots: () => [...A.shoes, ...VAR.piezas('calzado')], holder: () => A.shoes[0] }];
 const VIEW = { k: 'full', acc: null };
 const inAcc = (o, acc) => { const R = acc.roots(); for (let p = o; p && p !== A.root; p = p.parent) if (R.includes(p)) return true; return false; };
 const inView = o => VIEW.k === 'full' ? true : VIEW.k === 'bare' ? !ACC.some(a => inAcc(o, a)) : inAcc(o, VIEW.acc);
 const HIDEL = 7;
-function applyView() { for (const o of ALL()) { if (!o.isMesh) continue; const on = inView(o); o.traverse(c => { if (c === o || CORE.isHull(c) || c.userData.tlOv) { c.layers.set(on ? g.L_ALIEN : HIDEL); /* lo escondido tampoco hace sombra */ if (c.userData.tlCS == null) c.userData.tlCS = c.castShadow; c.castShadow = on ? c.userData.tlCS : false; } }); } }
+function applyView() { for (const o of [...ALL(), ...VAR.mallas()]) { if (!o.isMesh) continue; const on = inView(o); o.traverse(c => { if (c === o || CORE.isHull(c) || c.userData.tlOv) { c.layers.set(on ? g.L_ALIEN : HIDEL); /* lo escondido tampoco hace sombra */ if (c.userData.tlCS == null) c.userData.tlCS = c.castShadow; c.castShadow = on ? c.userData.tlCS : false; } }); } }
 function setView(v) { VIEW.k = v === 'full' || v === 'bare' ? v : 'acc'; VIEW.acc = VIEW.k === 'acc' ? ACC.find(a => a.id === v.slice(4)) : null; applyView();
   if (SEL.o && !inView(SEL.o)) select(null); if (VIEW.k === 'acc') { setAnim('idle'); select(null); const R = VIEW.acc.roots(), b = new THREE.Box3(); for (const o of R) b.union(new THREE.Box3().setFromObject(o, true)); const c = b.getCenter(V()); OR.follow = false; OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: b.getSize(V()).length() * 1.7, yaw: frontYaw() + Math.PI * .8, pitch: .25 }; }
   else { OR.follow = true; OR.t = { tx: P.x, ty: (A.ry ?? 0) + 18, tz: P.y, dist: 105 }; }
-  renderList(); renderPart(); syncBottom(); toast(VIEW.k === 'acc' ? `🎒 ${VIEW.acc.name} sola: lo que hagas se queda puesto en el alien` : VIEW.k === 'bare' ? 'Alien sin accesorios' : 'Alien completo'); }
+  renderList(); renderPart(); syncBottom(); toast(VIEW.k === 'acc' ? `${VIEW.acc.ico || '🎒'} ${VIEW.acc.name} ${VIEW.acc.sola}: lo que hagas se queda puesto en el alien` : VIEW.k === 'bare' ? 'Alien sin accesorios' : 'Alien completo'); }
 
 /* ---------- ratón y dedos ---------- */
 const PTR = new Map(); let gest = null, stroke = null, hover = null;

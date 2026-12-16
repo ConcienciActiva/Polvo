@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dial', 'Roja con dial y cinchas (tu modelo)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -118,10 +118,101 @@ export function crear({ THREE, g }) {
       part(new THREE.CylinderGeometry(.9, .9, .2, 20).rotateX(Math.PI / 2).translate(s * 4.4, CY + 1, -9.15), glow(CYAN), T.back, false); }
     tag(R); tag(T.back); return T; }
 
+  /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
+     panel en U con fibra de carbono, cincha negra con un dial de cristal rojo en el centro, cinchas abajo a los lados,
+     asa arriba y dos luces blancas que parpadean como ojos ---------------- */
+  const DY = 43.2, DW = 9.3, DH = 12.9, ZB = -9.7, DK = 0x26292f, CARB = 0x34383f, PLATA = 0xc9ced6;
+  /* contorno de huevo (más ancho arriba) y "distancia al borde" de un punto: 0 en el centro, 1 en el borde */
+  const tp = v => 1 + .05 * v - .04 * Math.max(0, -v) ** 2;
+  const rho = (L, x, y) => { const v = (y - L.cy) / L.b, xp = (x - L.cx) / (L.tp ? tp(Math.max(-1, Math.min(1, v))) : 1); return (Math.abs(xp / L.a) ** L.n + Math.abs(v) ** L.n) ** (1 / L.n); };
+  /* capa = parche abombado sobre una base: alto L.d en el centro y bordes redondeados que bajan hasta la base */
+  const alto = (L, r) => r >= 1 ? -1 : L.d * (1 - r ** L.k) ** L.e;
+  const CAPAS = [{ cx: 0, cy: DY, a: DW, b: DH, n: 2.5, tp: 1, d: 4.6, k: 2.3, e: .5 }, { cx: 0, cy: DY + 1.2, a: DW * .74, b: DH * .86, n: 2.4, tp: 1, d: 6.6, k: 2.2, e: .5 }];
+  const fuera = (x, y) => { let z = ZB; for (const L of CAPAS) { const h = alto(L, rho(L, x, y)); if (h > 0) z = Math.min(z, ZB - h); } return z; };
+  function capa(L, base, col, par, hull = true) { const NU = 26, NT = 96, P = [], I = [];
+    for (let i = 0; i <= NU; i++) { const u = i < NU ? Math.max(.002, i / (NU - 1)) : 1, sink = i === NU;
+      for (let j = 0; j <= NT; j++) { const t = j / NT * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = (q, n) => Math.sign(q) * Math.abs(q) ** (2 / n);
+        const y = L.cy + u * L.b * f(s, L.n), v = u * f(s, L.n), x = L.cx + u * L.a * f(c, L.n) * (L.tp ? tp(v) : 1);
+        P.push(x, y, base(x, y) - (sink ? -.35 : L.d * (1 - Math.min(1, u) ** L.k) ** L.e)); } }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NT; j++) { const a = i * (NT + 1) + j, b = a + NT + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return part(G, col, par, hull); }
+  /* cincha que da la vuelta por fuera a la altura y, de un lado de la placa al otro (o solo los trozos de los lados) */
+  function cincha(y, hh, th, col, par, tramos, atras = 0) { const out = [];
+    for (const [a0, a1] of tramos) { const C3 = [];
+      for (let i = 0; i <= 60; i++) { const a = a0 + (a1 - a0) * i / 60, wy = DW * tp((y - DY) / DH) * (1 - Math.abs((y - DY) / DH) ** 2.5) ** (1 / 2.5) + .25, x = wy * Math.sin(a);
+        C3.push(V(x, y, Math.min(ZB + .6, fuera(x, y) - .05))); }
+      if (atras) { const e0 = C3[0], e1 = C3[C3.length - 1]; if (a0 < -1.5) C3.unshift(V(e0.x - .2, y, ZB + atras)); if (a1 > 1.5) C3.push(V(e1.x + .2, y, ZB + atras)); }
+      const NP = 20, P = [], I = [], n = V(), tg = V();
+      for (let i = 0; i < C3.length; i++) { tg.copy(C3[Math.min(C3.length - 1, i + 1)]).sub(C3[Math.max(0, i - 1)]).normalize(); n.set(tg.z, 0, -tg.x); if (n.z > 0) n.negate();
+        for (let j = 0; j < NP; j++) { const t = j / NP * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), sx = Math.sign(c) * Math.abs(c) ** .45, sy = Math.sign(s) * Math.abs(s) ** .45;
+          P.push(C3[i].x + n.x * th * (sx + 1) / 2 - n.x * .2, y + sy * hh, C3[i].z + n.z * th * (sx + 1) / 2 - n.z * .2); } }
+      for (let i = 0; i < C3.length - 1; i++) for (let j = 0; j < NP; j++) { const a = i * NP + j, b = i * NP + (j + 1) % NP, c = a + NP, d = b + NP; I.push(a, c, b, b, c, d); }
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); out.push({ m: part(G, col, par), C3 }); }
+    return out; }
+  const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  function dial() { const R = new THREE.Group(), T = { R };
+    /* placa de atrás (toca la espalda) con su borde oscuro, y la concha en dos capas */
+    capa({ ...CAPAS[0], a: DW + .55, b: DH + .5, d: 1.1, k: 8, e: .25 }, () => ZB + 1.1, DK, R);
+    CAPAS.forEach(L => capa(L, () => ZB, C.red, R));
+    /* rayas grises a los lados de la concha */
+    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .72; y <= DY + DH * .1; y += .8) { const v = (y - DY) / DH, x = s * DW * .86 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fuera(x, y) - .12)); }
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .3, 6), PLATA, R, false); }
+    /* panel en U: borde rojo, fibra de carbono dentro y filo plateado */
+    const U = { cx: 0, cy: DY - 4.6, a: 3.9, b: 7.2, n: 2.6, d: 1.5, k: 3, e: .45 };
+    capa(U, fuera, C.red, R);
+    const surfU = (x, y) => fuera(x, y) - alto(U, rho(U, x, y));
+    const Ui = { ...U, a: 2.75, b: 5.9, cy: DY - 5.2, d: .12, k: 6, e: .3 };
+    capa(Ui, (x, y) => surfU(x, y) + .02, CARB, R, false);
+    { const pts = []; for (let j = 0; j <= 80; j++) { const t = j / 80 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = q => Math.sign(q) * Math.abs(q) ** (2 / Ui.n), x = Ui.a * 1.04 * f(c), y = Ui.cy + Ui.b * 1.03 * f(s); pts.push(V(x, y, surfU(x, y) - .18)); }
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 90, .2, 6, true), PLATA, R, false); }
+    /* cincha de arriba con flechas, y las de abajo solo a los lados (por detrás pasan hacia la espalda: ahí se enganchan las correas) */
+    const YB = DY + 1.6; T.band = cincha(YB, 2.05, 1.45, DK, R, [[-Math.PI / 2, Math.PI / 2]]);
+    cincha(DY - 8.6, 1.35, 1.3, DK, R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], 3.2);
+    /* flechas ‹‹‹ ››› que se encienden una tras otra */
+    T.chev = [];
+    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (4.5 + k * .62), y = YB - 1.05, z = fuera(x, YB) - 1.5;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(.55, .62), new THREE.MeshBasicMaterial({ map: lienzo(32, 32, (q, w, h) => { q.strokeStyle = '#fff'; q.lineWidth = 6; q.lineCap = 'round'; q.beginPath(); q.moveTo(10, 5); q.lineTo(24, 16); q.lineTo(10, 27); q.stroke(); }), transparent: true, fog: false, depthWrite: false }));
+      m.layers.set(LA); m.position.set(x, y, z - .06); m.lookAt(x * 1.25, y, z - 6); if (s > 0) m.rotateZ(Math.PI); m.userData.k = k; R.add(m); T.chev.push(m); }
+    /* dial: aro de cromo, hueco oscuro y cristal rojo abombado con rayitas, letras y el logo */
+    const ZD = fuera(0, YB) - 1.6;
+    part(new THREE.CylinderGeometry(3.55, 3.55, 1.1, 40).rotateX(Math.PI / 2).translate(0, YB, ZD + .1), DK, R);
+    T.ring = part(new THREE.TorusGeometry(3.15, .42, 12, 48).translate(0, 0, 0), PLATA, R); T.ring.position.set(0, YB, ZD - .5);
+    { const tx = lienzo(256, 256, (q, w) => { const gr = q.createRadialGradient(110, 100, 10, 128, 128, 128); gr.addColorStop(0, '#ff5a5a'); gr.addColorStop(.55, '#e01515'); gr.addColorStop(1, '#8c0606'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
+        q.strokeStyle = 'rgba(255,235,235,.92)'; q.lineCap = 'round'; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, big = i % 4 === 0; q.lineWidth = big ? 4 : 2.4; q.beginPath(); q.moveTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); q.lineTo(128 + Math.cos(a) * (big ? 90 : 98), 128 + Math.sin(a) * (big ? 90 : 98)); q.stroke(); }
+        q.lineWidth = 2; q.beginPath(); q.arc(128, 128, 84, 0, Math.PI * 2); q.stroke();
+        q.lineWidth = 5; q.beginPath(); q.arc(128, 88, 15, 0, Math.PI * 2); q.stroke(); q.beginPath(); q.moveTo(119, 98); q.lineTo(128, 78); q.lineTo(137, 98); q.stroke();
+        q.fillStyle = '#ffeaea'; q.font = 'bold 13px sans-serif'; q.textAlign = 'center'; q.fillText('SYSTEM', 78, 132); q.fillText('UNLOCK', 78, 148); q.fillText('SECURITY', 178, 132); q.fillText('PRESSURE', 178, 148);
+        for (let i = 0; i < 5; i++) { q.beginPath(); q.arc(108 + i * 10, 186, 3, 0, Math.PI * 2); q.fill(); } });
+      const RS = 2.85 / Math.sin(.5), G = new THREE.SphereGeometry(RS, 40, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position, r0 = 2.85;
+      for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * r0), .5 + ps.getZ(i) / (2 * r0));
+      G.rotateX(-Math.PI / 2).translate(0, YB, ZD + RS * Math.cos(.5) - .3);
+      T.face = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: tx, fog: false })); T.face.layers.set(LA); R.add(T.face);
+      /* brillo del cristal */
+      part(new THREE.SphereGeometry(1, 12, 8).scale(1.1, .45, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .62), glow(0xffffff, .45), R, false); }
+    /* dos luces blancas arriba (parpadean como ojos) y puntitos abajo */
+    T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.42, 12, 8).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); return m; });
+    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.2 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
+    /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
+       Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
+    T.hooks = new THREE.Group();
+    (A.strapPts || []).forEach((sp, si) => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9, DY + DH * .6, ZB + .3)];
+      for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
+      const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
+      const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
+      for (let i = 0; i <= N; i++) { const u = i / N, c = cu.getPointAt(u), r = .6 * (u > .88 ? Math.sqrt(Math.max(.06, 1 - ((u - .88) / .12) ** 2)) : 1), n = fr.normals[i], bn = fr.binormals[i];
+        for (let j = 0; j < NR; j++) { const a = j / NR * Math.PI * 2; P.push(c.x + (Math.cos(a) * n.x + Math.sin(a) * bn.x) * r, c.y + (Math.cos(a) * n.y + Math.sin(a) * bn.y) * r, c.z + (Math.cos(a) * n.z + Math.sin(a) * bn.z) * r); } }
+      for (let i = 0; i < N; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR; I.push(a, a + NR, b, b, a + NR, b + NR); }
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); part(G, DK, T.hooks); });
+    A.UB.add(T.hooks);
+    /* asa arriba */
+    { const pts = []; for (let a = 0; a <= Math.PI; a += Math.PI / 16) pts.push(V(Math.cos(a) * 3.6, DY + DH - .9 + Math.sin(a) * 1.5, ZB - 2.2));
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, .55, 8).scale(1, 1, 1.6).translate(0, 0, (ZB - 2.2) * -.6), DK, R); }
+    tag(R); return T; }
+
   /* ---------------- poner y quitar ---------------- */
   const ST = { calzado: 'lona', mochila: 'roja', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const SH = {}; let MO = null;
+  const SH = {}; let MO = null, MD = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
@@ -129,12 +220,18 @@ export function crear({ THREE, g }) {
     for (const [q, L] of Object.entries(SH)) L.forEach(z => z.visible = q === k); A.shoes.forEach(s => s.visible = !f);
     const cap = ST.mochila === 'capsula';
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
-    if (MO) { MO.R.visible = MO.back.visible = cap; } A.pack.visible = !cap; for (const o of straps()) o.visible = !cap;
+    const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
+    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; A.pack.visible = !cap && !di; for (const o of straps()) o.visible = !cap && !di;
     sync(); }
-  function elegir(tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); }
+  let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
   /* las piezas nuevas copian el sitio de las de antes justo antes de dibujar (pisan igual y la mochila se mece con la misma inercia) */
   function sync() {
     for (const L of Object.values(SH)) if (L[0].visible) L.forEach((z, i) => { const s = A.shoes[i]; z.position.copy(s.position); z.quaternion.copy(s.quaternion); z.scale.copy(s.scale); });
+    if (MD && MD.R.visible) { const T = MD, k = ST.open, t = ST.t; T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion);
+      /* abierta: el aro del dial gira y el cristal brilla más; las flechas se encienden por turnos; las luces de arriba parpadean */
+      T.ring.rotation.z = -t * 2.5 * k; T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
+      for (const m of T.chev) { const f = ((t * (1.6 + 2.5 * k) - m.userData.k * .33) % 1 + 1) % 1; m.material.opacity = .35 + .65 * Math.max(0, 1 - f * 2.2); }
+      const bl = ST.bl > 0 ? Math.max(.08, Math.abs(ST.bl - .07) / .07) : 1; for (const e of T.eyes) e.scale.y = bl; }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
@@ -153,5 +250,12 @@ export function crear({ THREE, g }) {
     if (window.__tpost !== hook) { prev = window.__tpost; window.__tpost = hook; } }
   let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
   aplicar();
-  return { elegir, paso, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila }) };
+  /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
+  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : [];
+  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : [])];
+  let hullOn = true; const esHull = m => m.material === hb;
+  function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
+  const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
+  const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); if (!hullOn) contornos(false); };
+  return { elegir: (t, k) => elegir(t, k), paso, piezas, todos, mallas, contornos, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila }) };
 }
