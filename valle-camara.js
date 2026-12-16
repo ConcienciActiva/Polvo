@@ -33,16 +33,23 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     for (let a = 20; a <= 700; a += 20) { const [x, y] = V.Mm(ax + dx * a, az + dz * a); if (V.hM(x, y) * U > ay + a * t) return 2; }
     return 0; }
   let silT = 0, sil = 1, oculto = 0;
-  let T = 0, want = EL0, el = EL0, clearT = 0;
+  /* (ESTUDIO-14 2.1 prototipo) elevación mínima por zona íntima: dolina (42°) y boca de la cueva (40°), transición suave de ~1 s */
+  const DOL = V._ && V._.DOL, sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function zoneEl(X, Z) { const [x, y] = V.Mm(X, Z); let e = EL0;
+    if (DOL) { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); e = Math.max(e, EL0 + (.733 - EL0) * (1 - sst(.85, 1.05, q))); }
+    const rc = Math.hypot((x - 70) / 14, (y - 26) / 6); e = Math.max(e, EL0 + (.698 - EL0) * (1 - sst(.75, 1.15, rc)));
+    return e; }
+  let T = 0, want = EL0, el = EL0, elZ = EL0, clearT = 0;
   function tick(dt, on) {
     if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; const so = solido(cam.el ?? EL0, P.x, P.y, ay); oculto = so === 1 && P.speed < 8 ? oculto + .2 : 0; sil = so === 2 ? .7 : so === 1 && P.speed >= 8 ? .5 : !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* (ESTUDIO-12 P2.4) andando tras una piedra se ve una silueta suave enseguida; parado detrás, te pierdes (esconderse) */   /* tras una piedra te pierdes un poco; tras el relieve (pared de mogote, loma) la pared se abre alrededor y queda una silueta suave por si acaso */   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
     window.__silK = (window.__silK ?? 1) + (sil - (window.__silK ?? 1)) * Math.min(1, dt * 4);
     if (!on) { if (cam.el !== undefined) { el += (EL0 - el) * Math.min(1, dt * 3); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; } return; }
+    elZ += (zoneEl(P.x, P.y) - elZ) * Math.min(1, dt * 1.1);
     const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
     if (!girando && (T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
-      let best = EL0; if (occ(EL0, P.x, P.y, ay) > .15) { best = ELMAX; for (let e = EL0 + .09; e <= ELMAX; e += .09) if (occ(e, P.x, P.y, ay) <= .15) { best = e; break; } }
+      let best = elZ; if (occ(elZ, P.x, P.y, ay) > .15) { best = ELMAX; for (let e = elZ + .09; e <= ELMAX; e += .09) if (occ(e, P.x, P.y, ay) <= .15) { best = e; break; } }
       if (best > .91) { occ(.91, P.x, P.y, ay); if (!occT) best = .91; }   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; }
-  return { tick, TALL, occ, solido, get el() { return el; } };
+  return { tick, TALL, occ, solido, zoneEl, get el() { return el; } };
 }
