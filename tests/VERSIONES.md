@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v180 | c2cd5b5 | v180: cielo por horas estilo Sable y bruma en las cordilleras (Antigravity) |
+| v179 | 34f5aa9 | Merge branch 'antigravity' into prueba-ag |
+| v178 | 115b1d4 | Cielo y reloj estilo Sable + bruma vertical en cordilleras y 0 GC (ESTUDIO-9 B.5) |
+| v179 | 5b23089 | Registro de versiones |
 | v179 | 1129e31 | v179: copas como masa pintada, lianas en cruz, tono por ejemplar |
 | v178 | 50bddd3 | Árboles (ESTUDIO-9 B.4.2/3/5): copas de ceiba y bosque como una sola masa pintada (normales hacia fuera), lianas en cruz visibles desde cualquier ángulo, tono ±6 % por ejemplar en bosque, marañón, guano, candelabro, odre, yagruma y palma |
 | v178 | 212e8c5 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v137 | 3255731 | v137: Mochila revisada: tapa ajustada y sin estallar, correas lisas con lengüeta cosida, peso con muelle |
 | v136 | 9f42fa6 | Registro de versiones |
 | v136 | 63eb1cb | v136: Hoja de revisión en el laboratorio (poses × ángulos + primeros planos) |
-| v135 | 2946c86 | Registro de versiones |
-| v135 | 2295d2d | v135: manos sin bultitos, correas que acompañan a la mochila, zapatillas con contorno limpio |
-| v134 | dca5afe | Registro de versiones |
-| v134 | 0b608f8 | v134: correas con curva suave y suela unida a puntera y talón, contorno de la suela sin meterse en el suelo |
