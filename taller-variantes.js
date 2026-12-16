@@ -5,7 +5,7 @@
 //  (las piezas nuevas no entran en la lista de piezas, así lo guardado sigue valiendo).
 // ============================================================
 export const TIPOS = [
-  ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda']]],
+  ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
   ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos']]]];
 const KEY = 'polvo-taller-var';
 
@@ -32,9 +32,32 @@ export function crear({ THREE, g }) {
   function sole(yb, ytH, ytT, sc) { const G = new THREE.SphereGeometry(1, 64, 24), q = G.attributes.position;
     for (let k = 0; k < q.count; k++) { let x = q.getX(k), y = q.getY(k), z = q.getZ(k); const rr = Math.sqrt(Math.max(1e-9, 1 - y * y)), nr = Math.abs(y) <= .45 ? 1 : rr / .893;
       if (rr > 1e-4) { x *= nr / rr; z *= nr / rr; }
-      const Z = 3.6 + z * 8.6 * sc, yt = ytH + (ytT - ytH) * Math.max(0, z), t = Math.max(0, Math.min(1, (y + .75) / 1.5));
+      const Z = 3.6 + z * 8.6 * sc, yt = typeof ytH === 'function' ? ytH(z) : ytH + (ytT - ytH) * Math.max(0, z), t = Math.max(0, Math.min(1, (y + .75) / 1.5));
       q.setXYZ(k, x * wdF(z) * 1.08 * sc, yb + (yt - yb) * t + SPR(Z) * (.55 + .45 * t), Z); }
     G.computeVertexNormals(); return G; }
+  /* aro de tela alrededor del tobillo: la altura del borde cambia alrededor (alto delante y detrás, bajo a los lados) */
+  function aro(rx, rz, cz, prof, flip) { const N = 56, M = prof.length, P = [], I = [];
+    for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a);
+      for (const [dr, yf] of prof) P.push(sa * (rx + dr), yf(a), cz + ca * (rz + dr)); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M - 1; j++) { const a = i * M + j, b = a + M; if (flip) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return G; }
+  /* 👟 calcetín (como la imagen de Conciencia): cuello alto de tela que sube delante y detrás, presilla en la lengüeta,
+     suela gorda de dos capas onduladas (más alta en el talón) y puntera de goma que sube por delante */
+  function calcetin() { const sh = new THREE.Group(), CZ0 = -1.1, RX = 2.95, RZ = 3.45;
+    const top = a => { const c = Math.cos(a); return -.25 + 2.5 * Math.max(0, c) ** 2 + 2.3 * Math.max(0, -c) ** 2.4; }, Y0 = () => -2.7;
+    part(upper(), C.blue, sh);
+    part(aro(RX, RZ, CZ0, [[.55, Y0], [.55, a => top(a) - .35], [.42, a => top(a) - .06], [.22, a => top(a) + .04], [.02, a => top(a) - .12], [.02, a => top(a) - .45]], false), C.blue, sh);
+    { const lm = mat(0xf39a3b).clone(); lm.side = THREE.DoubleSide; part(aro(RX, RZ, CZ0, [[.03, a => top(a) - .4], [.03, () => -.9]], false), lm, sh, false); }
+    part(new THREE.SphereGeometry(1, 24, 10).scale(RX, .25, RZ).translate(0, -.75, CZ0), 0xc96a26, sh, false);
+    /* presilla de la lengüeta */
+    part(new THREE.SphereGeometry(1, 14, 10).scale(.85, 1.05, .22).rotateX(.25).translate(0, top(0) - .55, CZ0 + RZ + .72), 0x2f6fb0, sh);
+    /* suela ondulada: capa de arriba (sube en el talón, baja en el centro, vuelve a subir un poco en la punta) y capa de abajo más ancha */
+    const wave = z => { const t = Math.max(0, Math.min(1, (z - .6) / .4)); return -2.7 - 1.35 * Math.exp(-(((z - .05) / .5) ** 2)) + .6 * t * t * (3 - 2 * t); };
+    part(sole(-6.1, wave, 0, 1.035), 0xf7f7f5, sh);
+    part(sole(-6.1, z => wave(z) - 1.15, 0, 1.075), 0xf7f7f5, sh);
+    part(sole(-6.08, () => -5.6, 0, 1.08), 0xd3d8de, sh, false);
+    /* la capa de arriba sube por la punta: hace de puntera de goma */
+    return tag(sh); }
   function zapato() { const sh = new THREE.Group();
     part(upper(), C.blue, sh);
     part(sole(-6.1, -3.6, -4.05, 1.04), 0xf7f7f5, sh);
@@ -98,12 +121,12 @@ export function crear({ THREE, g }) {
   /* ---------------- poner y quitar ---------------- */
   const ST = { calzado: 'lona', mochila: 'roja', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  let SH = null, MO = null;
+  const SH = {}; let MO = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
-    const slip = ST.calzado === 'slipon';
-    if (slip && !SH) SH = A.shoes.map(s => { const z = zapato(); s.parent.add(z); return z; });
-    if (SH) SH.forEach(z => z.visible = slip); A.shoes.forEach(s => s.visible = !slip);
+    const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
+    if (f && !SH[k]) SH[k] = A.shoes.map(s => { const z = f(); s.parent.add(z); return z; });
+    for (const [q, L] of Object.entries(SH)) L.forEach(z => z.visible = q === k); A.shoes.forEach(s => s.visible = !f);
     const cap = ST.mochila === 'capsula';
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
     if (MO) { MO.R.visible = MO.back.visible = cap; } A.pack.visible = !cap; for (const o of straps()) o.visible = !cap;
@@ -111,7 +134,7 @@ export function crear({ THREE, g }) {
   function elegir(tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); }
   /* las piezas nuevas copian el sitio de las de antes justo antes de dibujar (pisan igual y la mochila se mece con la misma inercia) */
   function sync() {
-    if (SH && SH[0].visible) SH.forEach((z, i) => { const s = A.shoes[i]; z.position.copy(s.position); z.quaternion.copy(s.quaternion); z.scale.copy(s.scale); });
+    for (const L of Object.values(SH)) if (L[0].visible) L.forEach((z, i) => { const s = A.shoes[i]; z.position.copy(s.position); z.quaternion.copy(s.quaternion); z.scale.copy(s.scale); });
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
