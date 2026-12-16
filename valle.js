@@ -382,7 +382,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     const tm = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     tm.onBeforeCompile = sh => { sh.uniforms.uAntN = _uAntN;
       sh.vertexShader = 'varying float vLy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLy=position.y;');
-      sh.fragmentShader = 'uniform float uAntN;\nvarying float vLy;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.08,.28,.25)*uAntN*(1.-smoothstep(0.,72.,vLy));\n#include <opaque_fragment>'); };
+      sh.fragmentShader = 'uniform float uAntN;\nvarying float vLy;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.03,.11,.10)*uAntN*(1.-smoothstep(0.,40.,vLy));\n#include <opaque_fragment>'); };
     tm.customProgramCacheKey = () => 'antTw';
     const tw = new THREE.Group(), cBase = new THREE.Color(0x6b4632), cMouth = new THREE.Color(0x2f1e16), cTmp = new THREE.Color();
     for (const [dx, dz, h, r, hex] of [[0, 0, 5 * U, 1.9 * U, 0xb07a58], [1.3 * U, .7 * U, 3.4 * U, 1.1 * U, 0x9a6648], [-1.1 * U, .9 * U, 2.6 * U, .9 * U, 0xb07a58]]) {
