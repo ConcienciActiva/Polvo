@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v208 | 256da87 | v208: taller al día: mochila nueva con nombres y piezas del valle para ver y pedir cambios |
+| v207 | 2c1325b | Taller al día: nombres de la mochila nueva y piezas del valle (plantas, rocas, nave, hormigas, ciervos) para mirarlas y dejar notas a Claude |
+| v207 | 8e0dea8 | Registro de versiones |
 | v207 | 59b9bb6 | v207: agua y luz pulidas: cascadita y espuma de noche, orillas suaves, atardecer y alba sin saltos (Antigravity) |
 | v206 | ca97357 | Yagruma: el envés plateado solo con la cámara por debajo de la hoja (desde arriba, por el hueco de ver a través, salían cristales blancos) |
 | v206 | bdf1234 | Luz 24 h más suave, NIGHT unificado y RIM sin hueco crepuscular (ESTUDIO-20) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v166 | 5ab7c19 | Registro de versiones |
 | v166 | d8d1e3c | v166: raíces en palmas, yagrumas, ceibones y bosque |
 | v165 | f335375 | Raíces (pasada 2 de plantas): mazo de raíces en la palma real, raíces zancudas y anillos en la yagruma, raíces en el ceibón y los árboles del bosque |
-| v165 | 26e2bd7 | Registro de versiones |
-| v165 | 825db0b | v165: charca y arroyos con el agua del río |
-| v164 | 55b00ca | Agua (ESTUDIO-7 C.1): la charca de la dolina y los dos arroyos usan el agua del río (hondura en bandas, espuma en la orilla, corriente) |
