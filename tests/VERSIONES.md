@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v195 | 6983e7d | v195: primera persona a la altura de los ojos del alien |
+| v194 | d42e2ed | Primera persona: ojos a la altura real del alien (36), pequeño entre las plantas — decisión de Conciencia |
+| v194 | d70fc0c | Registro de versiones |
 | v194 | e7e72db | v194: los grillos suenan del lado donde están, también al girar |
 | v193 | 4734813 | Sonido (ESTUDIO-16 §4.1 de Antigravity): los grillos suenan del lado de la pantalla donde están |
 | v193 | 8e13cdd | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v153 | 5217459 | Valle: terreno con sentido (cañadas, abanicos, talud, sumidero, arroyo de la resurgencia, veredas de la manada, humedad que decide la hierba, restos del choque) y modelos de Blender (palma real, ceiba, yagruma, mariposas cebra/azufre/naranja, cocuyos) |
 | v153 | 73b54ed | Registro de versiones |
 | v153 | fb45cf3 | v153: entrada al valle para administradores (botón 🏞️ en el menú del Laboratorio y en su barra, 🧪 para volver al gimnasio) |
-| v152 | dd41e68 | Registro de versiones |
-| v152 | 06ad9d9 | v152: el valle del surco en el Laboratorio (solo administradores) con plantas evolucionadas, hierba, musgo, viento y día y noche |
-| v151 | cf7848b | Valle: solo para administradores (el resto del equipo vuelve al gimnasio) |
