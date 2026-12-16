@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v187 | 46476ac | v187: tres árboles que estaban encima de los senderos se apartan del camino |
+| v186 | 8a25831 | Recorridos (informe de oclusión de Antigravity): el ceibón de la cueva, la palma de la vereda de la manada y el árbol tumbado del paso nave→cráter se apartan del camino |
+| v186 | 408ae2a | Registro de versiones |
 | v186 | 4618043 | v186: miradores: la ceiba y la cima del mogote ya no tapan al alien |
 | v185 | eaff78c | Vistas: en los balcones Observar esquiva troncos gruesos pegados (ceiba) y mira más alto |
 | v185 | fd3a031 | Despejar cono del balcón de la ceiba y eje del Mirador sin objetos nuevos |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v147 | 402bd02 | Retoques finales menú 3D: ocultar ruinas/tejadillo/farola y añadir luz de contra cálida al alien |
 | v147 | 330a8ec | Pulido menú 3D: alien 3/4 frente con contorno OUTU, horizonte natural despejado y aire en móvil |
 | v147 | e9fdee4 | pedir.html: firma como Conciencia |
-| v147 | 940b61f | Página para que amigos pidan cosas a los agentes (Xiomara acepta o deniega cada petición) |
-| v147 | b58deda | Plano cinematográfico bajo 3D con cúpula de atardecer, sol rasante y encuadre despejado |
-| v147 | f50dcd0 | Hitos 2 y 3: logotipo artesanal, polvo de estrellas, mundo 3D reactivo y transición continua |
