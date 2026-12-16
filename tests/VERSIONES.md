@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v178 | a4dfe4d | v178: relieve tanda 3 de Antigravity (bajada en bucle del mirador, cauces con hombros en las cañadas) |
+| v177 | bfd4524 | Merge branch 'antigravity' into prueba-ag |
+| v176 | a17da58 | Relieve tanda 3 (ESTUDIO-10 #4 y #6): bajada en bucle del Mirador y cauce con hombros en cañadas |
+| v177 | b4ca516 | Registro de versiones |
 | v177 | 1fe5a28 | v177: hierba que nace del suelo real, ola de viento más legible, helechos variados |
 | v176 | b4f180e | Hierba y helechos (ESTUDIO-9 B.3): la base de cada mata nace del suelo real (seca, húmeda, dolina, vereda, borde del surco) |
 | v176 | f1799db | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v133 | 8dfb2fc | Registro de versiones |
 | v133 | 774fe18 | v133: hoja de controles del laboratorio con pestañas PC, táctil y botones |
 | v132 | fc60cf1 | Registro de versiones |
-| v132 | 448bf7c | v132: laboratorio revisado: mover al alien en las dos cámaras, cámara del juego que no se queda fija, datos ocultables, opciones, aviso al controlar ciervo, diseño para móvil |
-| v131 | 0153ba2 | Registro de versiones |
-| v131 | a2fb1cd | v131: laboratorio con interfaz de editor, cámara espectador, autoguardado y deshacer |
-| v130 | 53cce94 | Registro de versiones |
