@@ -143,7 +143,7 @@ export const HERD = [W(62, 84), W(75, 90), W(52, 88)];
 export const NAMES = [ ['Empieza aquí', 20, 44], ['Surco', 55, 48], ['Nave', 95, 62], ['Cráter pequeño', 112, 70], ['Cueva', 70, 25], ['Franja de roca extraña', 47, 22],
   ['Dolina', 29, 76], ['Manantial', 27, 64.5], ['Pradera', 66, 76], ['Torre de hormigas', 127.5, 80], ['Mirador', 137, 47], ['Vado', 107, 97], ['Islote', 120, 103], ['Poza honda', 57, 104], ['El río entra en la roca', 156, 98], ['Marabú', 4, 55] ];
 
-const WATER_T = { value: 0 };   /* reloj del agua (lo avanza el tick de la maqueta) */
+const WATER_T = { value: 0 }; const FOAM = [];   /* espuma al pie de la cascadita */   /* reloj del agua (lo avanza el tick de la maqueta) */
 /* ---------- construir la maqueta ---------- */
 /* colores de verdad (modo vivo): suelo rojo cubano, caliza con rayas negras de escurrimiento y musgo al pie, hierba con manchas */
 const nz2 = (x, y) => .5 + .25 * Math.sin(x * .37 + Math.sin(y * .23) * 2) + .25 * Math.sin(y * .41 - Math.cos(x * .19) * 2);
@@ -228,6 +228,21 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
         for (const sg of [-1, 1]) { const qx = p[0] - dy / L * ww * sg, qy = p[1] + dx / L * ww * sg, [X, Z] = W(qx, qy); P2.push(X, (hM(p[0], p[1]) + .06) * U, Z); } if (i) { const o = (i - 1) * 2; I2.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } });
       const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setIndex(I2); g2.computeVertexNormals(); const m2 = new THREE.Mesh(g2, wm); m2.renderOrder = 2; G.add(m2); };
     ribbon([[SPRING.x, SPRING.y + .6], [27.6, 72], [28.6, 77.5], [SINK.x, SINK.y - 3.4]], .35);
+    /* cascadita del manantial (ESTUDIO-6 §1.4): una cinta que baja pegada a la pared de la dolina con franjas blancas y turquesa
+       que corren hacia abajo, y espuma que late al pie */
+    { const N = 14, P3 = [], UV = [], I3 = [], y0 = SPRING.y - 2.3, y1 = SPRING.y - .45, hw = .45;
+      for (let i = 0; i <= N; i++) { const t = i / N, y = y0 + (y1 - y0) * t, h = Math.max(hM(SPRING.x, y), WL - 1) + .12 + .25 * Math.sin(t * Math.PI);
+        for (const sg of [-1, 1]) { const [X, Z] = W(SPRING.x + sg * hw * (1 - .25 * t), y); P3.push(X, h * U, Z); UV.push(sg < 0 ? 0 : 1, t); }
+        if (i) { const o = (i - 1) * 2; I3.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
+      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); cg.setIndex(I3); cg.computeVertexNormals();
+      const cm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+      cm.onBeforeCompile = sh => { sh.uniforms.uT = WATER_T; sh.vertexShader = 'varying vec2 vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=uv;');
+        sh.fragmentShader = 'uniform float uT;varying vec2 vU;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          float b=fract(vU.y*5.-uT*2.2+sin(vU.x*9.)*.15);vec3 c=b<.45?vec3(.94,.98,.97):b<.75?vec3(.55,.86,.88):vec3(.36,.72,.80);
+          float e=smoothstep(0.,.18,vU.x)*smoothstep(1.,.82,vU.x);diffuseColor=vec4(c,.92*e);`); };
+      const casc = new THREE.Mesh(cg, cm); casc.renderOrder = 3; G.add(casc);
+      for (let k = 0; k < 2; k++) { const f = new THREE.Mesh(new THREE.CircleGeometry(.5 * U, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2f8f4, transparent: true, opacity: .8, depthWrite: false }));
+        const [X, Z] = W(SPRING.x + (k ? .35 : -.3), y1 + .15 + k * .2); f.position.set(X, (hM(SPRING.x, y1 + .2) + .15) * U, Z); f.renderOrder = 3; f.userData.k = k; G.add(f); FOAM.push(f); } }
     ribbon(ARROYO, .55); }
   const add = (m, x, y, dy = 0) => { const [X, Z] = W(x, y); m.position.set(X, hM(x, y) * U + dy, Z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; };
   /* nave: medio enterrada, inclinada, con humo */
@@ -285,7 +300,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false })); const [X, Z] = W(x, y); sp.position.set(X, (Math.min(12, Math.max(hM(x, y), 0)) + 4) * U, Z); sp.scale.set(.16, .03, 1); sp.renderOrder = 40; G.add(sp); labels.push(sp); }
   scene.add(G);
   let t = 0;
-  const tick = dt => { t += dt; WATER_T.value = t; screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
+  const tick = dt => { t += dt; WATER_T.value = t; FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); }); screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
     smoke.forEach(s => { s.userData.k = (s.userData.k + dt * .09) % 1; const k = s.userData.k, r = (.8 + 2.6 * k) * U; s.scale.setScalar(r); s.material.opacity = .55 * (1 - k); s.position.set(SHIPW[0] - 40 + k * 260, hM(SHIP.x, SHIP.y) * U + 60 + k * 1300, SHIPW[1] - k * 120); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
