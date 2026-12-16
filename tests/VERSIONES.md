@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v216 | 72a6092 | v216: Taller: botón 🔄 Actualizar con pantalla de carga (guarda, trae lo último y recarga sin salir) |
+| v215 | b77da79 | Registro de versiones |
 | v215 | 2c0dc33 | v215: Taller: 🧍 Quieto se queda de pie y 🪑 Sentarse es un botón aparte (nota de Jancel) |
 | v214 | 014f46d | Registro de versiones |
 | v214 | f58335e | v214: Taller: tercer calzado — calcetín con cuello alto, presilla y suela ondulada de dos capas (de la imagen de Conciencia) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v172 | ab365a9 | Registro de versiones |
 | v172 | eac5e42 | v172: agua pulida (cáusticas, luz por hora, espuma crema) |
 | v171 | 938ede2 | Agua pulida (ESTUDIO-9 B.2): cáusticas de día en lo somero, toque dorado al atardecer, azul hondo con brillo de luna de noche, espuma crema |
-| v171 | 9bca7d8 | Registro de versiones |
-| v171 | 3ac9fa4 | v171: suelo pulido (caliza en las paredes, luz pintada, sombra suave, orilla mojada) |
