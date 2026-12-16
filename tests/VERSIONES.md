@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v168 | 5dab954 | v168: cada planta con su viento, humo cozy de la nave |
+| v167 | eef62d0 | Cada planta con su viento (ESTUDIO-8 tabla A): palma lenta y pesada, ceiba casi quieta, bambú muy expresivo, temblor corto en hojas duras |
+| v167 | c19fd04 | Registro de versiones |
 | v167 | 9ffd237 | v167: viento cozy (hojitas en vez de confeti, ola de luz en la hierba, ráfagas con respiración) |
 | v166 | 42d81a3 | Viento cozy (ESTUDIO-8 A.1–A.4): sin confeti blanco — 40 hojitas de colores que caen meciéndose en vez de 140 papelitos, hojas arrastradas por la ráfaga en vez de tubos blancos, ola de luz en la hierba, ráfagas con respiración por el eje del valle |
 | v166 | 5ab7c19 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v115 | 93d480b | Laboratorio, tanda 3: pruebas automáticas por escena con aprobado/suspenso (tirón, deslizamiento, error de apoyo, choques con obstáculos y salidas de la caja) e informe copiable |
 | v114 | 6a17443 | Laboratorio, tanda 2: aislado de la historia (sin cuervo, pensamientos, objetos, reparación ni diálogos, interfaz de historia oculta) y cámara libre de depuración (arrastrar para moverse, ángulo isométrico/bajo/cenital, ir a centro/rampas/escalones/baches, atajo L) |
 | v113 | eb8b713 | Laboratorio, tanda 1: valla con esquinas marcadas y nadie puede salir de la caja, menú por pestañas (Crear, Probar, Ver, Medir, Escenas) con barra de tiempo fija y ayuda, escenas repetibles (llano, rampas, bosque, troncos, estampida, vacía) y atajos de teclado |
-| v112 | 741ea94 | Menú en móvil horizontal compacto y desplazable si no cabe |
-| v111 | 1a7fb41 | Menú en móvil: ocupa toda la pantalla en vertical (choque de nombres de clase que lo encogía y dejaba ver el juego detrás), sin aviso de girar mientras está el menú |
-| v110 | af5244f | Arranque como juego profesional: logo con la cabeza del alien (flota y parpadea), barra de carga con porcentaje, mensajes y el alien corriendo encima |
