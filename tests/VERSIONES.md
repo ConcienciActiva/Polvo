@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v175 | 2d1e0ab | v175: caminar ligero (cuestas, trote de crucero, cámara por delante, pisadas) |
+| v174 | 12c0cdc | Caminar ligero (ESTUDIO-11 §2.1–2.3, 2.5): impulso cuesta abajo y esfuerzo cuesta arriba con inclinación del cuerpo |
+| v174 | 36d09f9 | Registro de versiones |
 | v174 | 8bd4a54 | v174: relieve tanda 2 (lomas medianas, zócalo de la ceiba, terraza de vega, barranco de caliza) |
 | v173 | 19986f9 | Relieve tanda 2 (ESTUDIO-10 #2 #3 #7): lomas medianas al norte (tapa a medias la cueva) y al este (tapa la base de la torre) |
 | v173 | dd805b1 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v128 | ea34cbf | Registro de versiones |
 | v128 | b888566 | Ciervos: indicador de sospecha sobre la guía (un ? que crece con la sospecha y se vuelve ! al alertarse) |
 | v127 | 6ccf88d | Registro de versiones |
-| v127 | b5275f0 | Sigilo (informe alien 3): sospecha que crece con la distancia percibida y la visión de la guía, huida posible aunque el alien esté muy cerca, alerta sin parpadeos, calibración (sigilo ~100 de alerta), hierba alta del mundo real esconde, tecla Z o Ctrl (Q giraba la cámara), joystick suave = sigilo, pasos de sigilo largos |
-| v126 | 23e35e0 | Registro de versiones |
-| v126 | 6d420f4 | Alien: al borde de una caída alta se echa atrás y abre los brazos un momento (duda) |
