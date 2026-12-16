@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v162 | 8489c61 | v162: vistas observar y primera persona (👁), yagruma verde plateada, sin halo blanco en las hojas |
+| v161 | 3850f10 | Bordes blancos de las hojas (ESTUDIO-7 A.0 #1 y #3): el hueco de la copa ya no se aclara en halo (se funde en sombra) y la banda de luz de la vegetación no llega a blanco puro |
+| v161 | a294ba2 | Vistas del valle (valle-vista.js, botón 👁 o tecla V): observar (cámara baja que gira despacio, solo hasta donde dejan los árboles) y primera persona desde los ojos del alien |
+| v161 | b422751 | Registro de versiones |
 | v161 | 2999e17 | v161: cascadita del manantial |
 | v160 | b12b2b3 | Cascadita del manantial (ESTUDIO-6 §1.4): cinta pegada a la pared de la dolina con franjas que bajan y espuma que late al pie |
 | v160 | 57e8fae | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v97 | 44bf2df | Losas de edificios caídos sólidas (el repaso de colisión ya no deja huecos), ninguna pieza tapa los puntos de mirar, ciervos que no dan media vuelta dentro de la fila, animación con paso de tiempo limitado |
 | v96 | ded6131 | Postes y farolas sólidos donde salen del suelo, cabeza de los ciervos sólida y fila más larga, taludes cubiertos del todo, repaso de colisión de todo lo sólido, piezas colocadas cerca de su sitio, galope sin tirones, alerta más larga, música con reintentos limitados |
 | v95 | 0390800 | Taludes sólidos, ciervos que no se atraviesan (cuerpo de tres círculos), pasto real, casa y postes más sepultados, sin cables ni chimenea, huellas en vez de rodadas, colisiones de cuernas y huesos |
-| v94 | 94d50f4 | 15.000 años después: restos humanos sepultados en montículos, huesos de animales, taludes de tierra sobre casa y muros |
-| v93 | b9e4f5e | Ciervos: sin atascos, orejas y corvejón bien |
-| v92 | 8334ce2 | Carretera apocalíptica (asfalto roto, coches, quitamiedos, señales, conos), ciervos que cruzan y huyen, tres especies de hierba nuevas y viento más suave |
-| v91 | 662fdcd | Ronda QA 8: agachado en cuesta la rodilla se doblaba al revés (salto de 26): la cadera sube lo que sobra del pie de arriba y el tobillo nunca queda por encima de la cadera |
