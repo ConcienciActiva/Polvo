@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v160 | dcd6bbc | v160: cotorras de paso y borde de marabú más espeso y oscuro |
+| v159 | 8bb708b | Borde del valle (ESTUDIO-6 §3.1): el marabú se espesa, crece y oscurece hacia fuera |
+| v159 | e4c85db | Cotorras de paso (ESTUDIO-6 §6.2, valle-cielo.js): una bandada de 5–7 cruza sobre el alien cada 45–80 s de día, con graznidos lejanos |
+| v159 | f378e85 | Registro de versiones |
 | v159 | 4d134d1 | v159: río con hondura, espuma de orilla y corriente |
 | v158 | 88ddda8 | ESTUDIO-6 §1.1–1.2 y §6.3: el río pinta su hondura en tres bandas, espuma en las orillas y hebras de corriente |
 | v158 | 699a7e5 | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v90 | 1ec5ab9 | Tanda 4: la punta, los lados y el talón de la suela no entran en el suelo al despegar o en terreno irregular (de 25-40 % de fotogramas a 0-3 %) |
 | v89 | 4c3cb4d | Ronda QA 7: la inclinación al correr era NaN en partidas cargadas (y con menos ganancia ya no se queda en el tope) |
 | v88 | 1999bfc | Sentado, al reírse sube las manos delante del pecho como de pie (antes los brazos se quedaban en el regazo) |
-| v87 | 2eb90af | Tanda 2 (sombra y rendimiento): en cuesta la suela se inclina con el terreno (antes un pie se hundía 0,8 y el otro flotaba 1,2) |
-| v86 | 775f546 | Tanda 1 (dibujo y simetría): línea fina en la base del cuerpo entre las piernas |
-| v85 | ad77193 | Cámara cercana: sigue al personaje sin retraso y apunta a la mitad del cuerpo, así queda centrado al moverse. Zapatillas: sin cordones ni ojales, talón liso sin pestaña ni etiqueta, puntera más baja y discreta |
-| v84 | 95ae897 | Coherencia de animación (informe del probador): los gestos se desvanecen en ~0,2 s al interrumpirlos (antes la mano saltaba 42-54 u en un fotograma) |
