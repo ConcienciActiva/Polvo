@@ -37,7 +37,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   const OBJS = [];                                              // troncos y rocas que chocan con el alien                                   // 0 de día, 1 de noche (para lo que brilla)
 
   /* ---------- materiales: dos tonos de luz como el resto del juego, y el viento en el vértice ---------- */
-  const GMt = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); GMt.minFilter = GMt.magFilter = THREE.NearestFilter; GMt.needsUpdate = true;
+  const GMt = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 232, 232, 232, 255]), 3, 1);   /* ESTUDIO-7 A.0 #3: techo 232, no 255: las hojas finas de canto ya no destellan en blanco */ GMt.minFilter = GMt.magFilter = THREE.NearestFilter; GMt.needsUpdate = true;
   /* amp: cuánto se mueve la punta (en unidades) · H: altura a la que el movimiento es completo · stiff: exponente (2 = se dobla desde la base) */
   const SEE = 'float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n' +
     'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
@@ -68,7 +68,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       float f=1.-smoothstep(0.,60.,e);
       if(f>0.&&h31(floor(vWp*.11))<f*.8)discard;
       fr=f;}}
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.3+vec3(.04,.05,.0),fr*.55);}`);
+   diffuseColor.rgb*=1.-fr*.12;}`);   /* ESTUDIO-7 A.0 #1: el borde del hueco se oscurece un poco (sombra de copa) en vez de aclararse en halo blanco */
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '');
     return m; }
