@@ -216,7 +216,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   add(new THREE.Mesh(new THREE.ConeGeometry(.5 * U, 1.2 * U, 4).translate(0, 2 * U, 0), LM(0xf2c14e)), MIRA.x + 1.5, MIRA.y + 1.5);
   /* fondo: mogotes lejanos azulados y la selva al otro lado del río */
   { const far = new THREE.MeshLambertMaterial({ color: VIVO ? 0x8fae9c : 0xa8b8c8, flatShading: true });
-    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + Math.sin(i * 5) * .1, R = 4600 + 1400 * Math.abs(Math.sin(i * 3.7)), Hh = 1400 + 1900 * Math.abs(Math.sin(i * 2.3)), rr = 500 + 500 * Math.abs(Math.cos(i * 1.7));
+    for (let i = 0; i < (VIVO ? 0 : 26); i++)   /* en vivo el fondo lo pinta valle-vida (capas con niebla y cielo) */ { const a = i / 26 * Math.PI * 2 + Math.sin(i * 5) * .1, R = 4600 + 1400 * Math.abs(Math.sin(i * 3.7)), Hh = 1400 + 1900 * Math.abs(Math.sin(i * 2.3)), rr = 500 + 500 * Math.abs(Math.cos(i * 1.7));
       const m = new THREE.Mesh(new THREE.CylinderGeometry(rr * .8, rr, Hh, 12), far); m.position.set(Math.cos(a) * R * 1.15, Hh / 2 - 60, Math.sin(a) * R * .95); const cap = new THREE.Mesh(new THREE.SphereGeometry(rr * .8, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), far); cap.position.y = Hh / 2; cap.scale.y = .5; m.add(cap); G.add(m); }
     if (!VIVO) { const jung = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), LM(0x8c9a86), 140), o = new THREE.Object3D();
     for (let i = 0; i < 140; i++) { const x = -10 + i * 1.3 + Math.sin(i) * .6, y = 113 + 4 * Math.abs(Math.sin(i * 1.9)), s = (3 + 2 * Math.abs(Math.sin(i * 2.7))) * U; const [X, Z] = W(x, y); o.position.set(X, hM(x, y) * U + s * .7, Z); o.scale.set(s, s * 1.1, s); o.updateMatrix(); jung.setMatrixAt(i, o.matrix); }

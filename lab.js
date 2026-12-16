@@ -18,6 +18,8 @@ const ADM = (() => { try { return (JSON.parse(localStorage.getItem('polvo-cuenta
 const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null;
 /* modelos de Blender del valle (si fallan, el valle sigue con los de código) */
 const VMODS = VALLE && !new URLSearchParams(location.search).has('gris') ? await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; }) : null;
+/* zoom del valle (estudio 4 §3): ni tan lejos que se vean los bordes ni tan cerca que se pierda el sitio */
+if (VALLE) window.__zoomLim = [Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches ? .52 : .45, 1.65];
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 

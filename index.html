@@ -3243,6 +3243,7 @@ function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/
   move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);
   if(rot&&rot.done&&!rot.spun&&performance.now()-rot.ts>=SPIN.HOLD*1000)rot.spun=1;SPIN.touch=rot&&rot.spun?(rot.sd||0):0;
   {const sd=spinDir();if(sd){cam.taz+=sd*SPIN.speed*Math.min(dt,.05);cam.az+=(cam.taz-cam.az)*Math.min(1,dt*14);}}
+  if(window.__zoomLim)cam.tz=Math.max(window.__zoomLim[0],Math.min(window.__zoomLim[1],cam.tz));   /* el valle pone sus propios límites de zoom */
   cam.az+=(cam.taz-cam.az)*Math.min(1,dt*6);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*8);camFollow(dt);if(LB)LB.tick(dt,rdt);
   smokeStep(dt,shipO);carO.m.userData.led.visible=Math.sin(t*4)>0;
   const fl=.28+.1*Math.sin(t*3)+(Math.random()<.04?-.2:0);vm.m.userData.glow.material.opacity=fl;light.intensity=fl*4.5;
