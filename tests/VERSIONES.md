@@ -4,10 +4,16 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v198 | 40e473a | v198: la yagruma enseña su envés plateado desde abajo (Antigravity) |
+| v197 | 0b7a483 | Envés plateado en hojas de yagruma por !gl_FrontFacing/vWy (ESTUDIO-9 B.4.4) |
+| v197 | c67ca4b | Merge branch 'main' into antigravity |
+| v197 | a2adf24 | Registro de versiones |
 | v197 | 28f0496 | v197: sonidos nuevos: bambú que canta con el viento, la nave que late, la cueva que respira |
 | v196 | d78f44a | Sonido (ESTUDIO-16, pedido por Conciencia): bambú-órgano con las ráfagas (2–3 notas pentatónicas del lado donde está), latido tibio de la nave al acercarse, aire hueco en la boca de la cueva |
+| v196 | 4098dcd | Merge branch 'main' into antigravity |
 | v196 | 5e536f8 | Registro de versiones |
 | v196 | 6bf24ad | v196: el agua, el viento y los pasos cambian de volumen con el zoom y la vista (Antigravity) |
+| v195 | f0bd120 | Merge branch 'main' into antigravity |
 | v195 | 342a485 | Merge branch 'antigravity' into valle-blender |
 | v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
 | v195 | 6002b01 | Registro de versiones |
@@ -148,9 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v155 | 0ffa807 | Registro de versiones |
 | v155 | 8eca662 | v155: el valle es el juego (▶ Jugar), sin el mundo viejo |
 | v154 | a752388 | Borrado el mundo viejo: ciudad, carretera, coche, casa, farolas, nave vieja, piedras, objetos, cuervo y mariposas viejas (−340 líneas) |
-| v154 | d59feb3 | Arranque sin el mundo viejo: no se construyen suelo, ciudad, piedras ni objetos |
-| v154 | 310e01d | El valle es el juego: ▶ Jugar abre ?valle (juego.js) |
-| v154 | 95d8a62 | Valle: choques compartidos (valle-choque.js) |
-| v154 | 5986047 | Silueta del alien detrás de las cosas (en todo el juego) |
-| v154 | 597ce26 | Registro de versiones |
-| v154 | 4d015c8 | v154: el valle vivo en el Laboratorio (fondo real, bichos con cabeza, ecosistema que se regula solo) |
