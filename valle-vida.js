@@ -180,6 +180,12 @@ export function vida(THREE, g, V, G, MODS = null) {
       if (rnd() < .7) L.push(part(new THREE.IcosahedronGeometry(.13 * U, 0), mt(x, h + .08 * U, z), 0xfbfaf2)); }
     return merge(L); };
   /* bromelia-cisterna: roseta grande en las cornisas, rojiza por dentro (con charquita) */
+  /* florecitas (ESTUDIO-8 B, weenie nº2): mata baja de 3–5 tallos con cabezuela amarilla, blanca o rosa — acentos pequeños y saturados */
+  SP.flor = () => { const L = [], c = pick([0xf5d858, 0xf5d858, 0xfff8e6, 0xf5b6c6]);
+    for (let i = 0; i < 3 + (rnd() * 3 | 0); i++) { const a = R(0, 6.28), r = R(0, .3) * U, h = R(.35, .65) * U, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      L.push(part(new THREE.CylinderGeometry(.02 * U, .03 * U, h, 4).translate(0, h / 2, 0), mt(x, 0, z, R(-.2, .2), 0, R(-.2, .2)), 0x6ca347));
+      L.push(part(blob(0), mt(x, h, z, 0, R(0, 6), 0, .15 * U, .06 * U, .15 * U), c)); L.push(part(blob(0), mt(x, h + .04 * U, z, 0, 0, 0, .05 * U), 0xe9a83a)); }
+    L.push(part(blob(0), mt(0, .04 * U, 0, 0, 0, 0, .2 * U, .07 * U, .2 * U), 0x6ca347)); return merge(L); };
   SP.brom = () => { const L = [];
     for (let i = 0; i < 13; i++) L.push(part(frond(R(1.4, 2) * U, .32 * U, R(.4, .9), 4), mt(0, 0, 0, 0, i / 13 * 6.283 + R(0, .3), 0), i % 3 ? 0x6a9a40 : 0xb04a3a));
     L.push(part(new THREE.CircleGeometry(.35 * U, 8).rotateX(-Math.PI / 2), mt(0, .2 * U, 0), 0x6fb9c9));
@@ -313,6 +319,9 @@ export function vida(THREE, g, V, G, MODS = null) {
     const nearPed = (x, y) => { const q = segD(x, y, V._.PED.ax, V._.PED.ay, V._.PED.bx, V._.PED.by); return q.t > -.3 && q.t < 1.2 && q.d < V._.PED.w + 3; };
     plant('roca', rocks.filter(([x, y]) => !inFur(x, y, 1.2) && !nearPed(x, y)), { amp: 0, H: 100, vars: 4, sink: .2, col: 28 }); }
   /* bromelias en las cornisas (pie de las paredes) */
+  /* anillo de flores alrededor de la ceiba (r 7–11 m) y una piedra plana soleada junto a una raíz para sentarse a mirar la manada */
+  plant('flor', scatter(LOW ? 40 : 70, () => { const a = R(0, 6.283), r = R(7, 11); const x = 40 + Math.cos(a) * r, y = 70 + Math.sin(a) * r; return free(x, y, .4) ? [x, y, R(.9, 1.4)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 4, shadow: false, gk: .9, fq: 1.15 });
+  plant('flor', scatter(LOW ? 30 : 60, () => { const x = R(10, 150), y = R(40, 100); return free(x, y, .4) && !marabu(x, y) ? [x, y, R(.8, 1.2)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
   plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
   /* selva del fondo, al otro lado del río */
   plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 113 + R(0, 7), R(1.2, 1.8)]), { amp: 6, H: 260, vars: 3 });
@@ -379,6 +388,17 @@ export function vida(THREE, g, V, G, MODS = null) {
   const SCOL = [0x8cc456, 0x8cc456, 0x9fcf62, 0x7db64c, 0x8cc456, 0xe5c85c, 0xe5c85c, 0xd9b04e, 0xf2a8b8, 0xf7e8a4];
   for (let i = 0; i < SEEDS; i++) { sdat.push({ x: R(-900, 900), y: R(20, 260), z: R(-900, 900), p: R(0, 6.28), s: R(1.3, 2) }); seeds.setColorAt(i, new THREE.Color(SCOL[i % SCOL.length])); }
   seeds.frustumCulled = false; G.add(seeds);
+  /* honguitos de la torre de hormigas: cian apagado de día, se encienden de noche y se ven desde la pradera y el vado */
+  const hongM = new THREE.MeshBasicMaterial({ color: 0x4f8f86 }), hongG = merge([part(new THREE.SphereGeometry(1, 8, 4, 0, 6.283, 0, 1.4), M4(), 0xffffff), part(new THREE.CylinderGeometry(.25, .35, 1.2, 5).translate(0, -.6, 0), M4(), 0xffffff)]);
+  hongG.deleteAttribute('color'); const hong = new THREE.InstancedMesh(hongG, hongM, 14), O3h = new THREE.Object3D();
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + R(-.2, .2), r = R(2.1, 2.9), x = 127.5 + Math.cos(a) * r, y = 84 + Math.sin(a) * r, [X, Z] = Wd(x, y), k = R(4, 8);
+    O3h.position.set(X, hM(x, y) * U + k * 1.1, Z); O3h.rotation.set(R(-.2, .2), 0, R(-.2, .2)); O3h.scale.set(k, k * .7, k); O3h.updateMatrix(); hong.setMatrixAt(i, O3h.matrix); }
+  G.add(hong);
+  /* nubes cozy (ESTUDIO-8 B.2): grupos de bolas aplastadas crema que derivan despacio, teñidas por el sol; de noche se apagan */
+  const nubM = new THREE.MeshLambertMaterial({ color: 0xfffaf0, emissive: 0xfff4e4, emissiveIntensity: .55, flatShading: true, transparent: true, opacity: .92, fog: false }), nubes = new THREE.Group(); nubes.frustumCulled = false;
+  for (let i = 0; i < (LOW ? 7 : 11); i++) { const c = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(blob(1), nubM); b.position.set(R(-300, 300) * (k ? 1 : 0), R(0, 60), R(-120, 120) * (k ? 1 : 0)); b.scale.set(R(260, 420), R(90, 140), R(200, 300)); c.add(b); }
+    c.position.set(R(-9000, 9000), R(4500, 5500), R(-9000, 9000)); c.userData.v = R(14, 22); nubes.add(c); }
+  G.add(nubes);
   /* ---------- luciérnagas (dolina, pradera, orilla) y estrellas ---------- */
   const FF = 260, ffPos = new Float32Array(FF * 3), ffBase = [];
   for (let i = 0; i < FF; i++) { const z = rnd(); let x, y; if (z < .4) { const a = R(0, 6.28), q = R(0, 1); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else if (z < .75) { x = R(40, 95); y = R(72, 96); } else { x = R(10, 150); const b = bank(x); y = b[1] - R(0, 3); }
@@ -460,6 +480,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   const BI = F && CH && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO, CH }) : null;
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
+    hongM.color.setHex(0x4f8f86).lerp(C(0x6ff2d8), k.n); nubM.color.copy(k.sc).lerp(C(0xfffaf0), .55); nubM.emissive.copy(k.sc).lerp(C(0xfff4e4), .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
     farDay(k.fog); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
   /* relojito en pantalla: tócalo para adelantar 3 horas; ⏯ para pararlo */
   const ui = document.createElement('div'); ui.id = 'vclock'; ui.innerHTML = '<button data-a="t"></button><button data-a="p">⏸</button><button data-a="f">1×</button>';
@@ -472,6 +493,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   let t = 0, last = -1; const O3 = new THREE.Object3D();
   function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
+    for (const c of nubes.children) { c.position.x += c.userData.v * dt * .9; c.position.z += c.userData.v * dt * .4; for (const ax of ['x', 'z']) { const d = c.position[ax] - focus[ax]; if (d > 9500) c.position[ax] -= 19000; else if (d < -9500) c.position[ax] += 19000; } }
     /* semillas: van con el viento alrededor de lo que se mira */
     const o = O3, ga = uGA.value, wx = ga > .05 ? uGD.value.x : .917, wz = ga > .05 ? uGD.value.y : .4, ws = 18 + 10 * Math.sin(t * .3) + ga * 110;
     for (let i = 0; i < SEEDS; i++) { const s = sdat[i]; s.x += (wx * ws + Math.sin(t * .9 + s.p) * 14) * dt; s.z += (wz * ws + Math.cos(t * .8 + s.p) * 14) * dt;

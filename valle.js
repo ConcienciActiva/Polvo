@@ -280,7 +280,13 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   for (const [x, y] of [[15, 99], [17, 100.5], [131, 97.5], [134, 97], [70, 99.5]]) for (let k = 0; k < 5; k++) { const b = add(new THREE.Mesh(new THREE.CylinderGeometry(.08 * U, .1 * U, 11 * U, 5).translate(0, 5.5 * U, 0), crownM), x + (Math.random() - .5) * 1.5, y + (Math.random() - .5) * 1.5); b.rotation.set((Math.random() - .5) * .5, 0, (Math.random() - .5) * .5); }
   }
   /* torre de hormigas */
-  add(new THREE.Mesh(new THREE.ConeGeometry(2 * U, 5 * U, 9).translate(0, 2.5 * U, 0), LM(0xa58f80)), 127.5, 84); solid(...W(127.5, 84), 52);
+  /* torre de hormigas (ESTUDIO-8 B, weenie nº4): tres chimeneas de barro abultadas, de terracota cálida, en vez de un cono liso */
+  { const prof = (h, r) => { const p = []; for (let i = 0; i <= 10; i++) { const u = i / 10; p.push(new THREE.Vector2(Math.max(.05 * U, r * (1 - u * .82) * (1 + .1 * Math.sin(u * 19))), u * h)); } return p; };
+    const tm = new THREE.MeshLambertMaterial({ color: 0xb07a58, flatShading: true }), tm2 = new THREE.MeshLambertMaterial({ color: 0x9a6648, flatShading: true });
+    const tw = new THREE.Group(); for (const [dx, dz, h, r, m] of [[0, 0, 5 * U, 1.9 * U, tm], [1.3 * U, .7 * U, 3.4 * U, 1.1 * U, tm2], [-1.1 * U, .9 * U, 2.6 * U, .9 * U, tm]]) {
+      const ms = new THREE.Mesh(new THREE.LatheGeometry(prof(h, r), 9), m); ms.position.set(dx, -.15 * U, dz); ms.rotation.y = dx; ms.castShadow = ms.receiveShadow = true; tw.add(ms); }
+    add(tw, 127.5, 84);
+    solid(...W(127.5, 84), 52); }
   /* marabú: matas grises enmarañadas por todo el borde */
   if (!VIVO) { const geoM = new THREE.DodecahedronGeometry(1, 0), mm = LM(0x7d786a), list = [];
     for (let x = 1; x < 160; x += 2.4) for (let y = 1; y < 111; y += 2.4) { const jx = x + Math.sin(y * 3.1) * .9, jy = y + Math.cos(x * 2.7) * .9; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy]); }
