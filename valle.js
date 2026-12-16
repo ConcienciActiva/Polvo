@@ -1,0 +1,175 @@
+// ============================================================
+//  VALLE DEL SURCO — maqueta en gris (blockout) del Escenario 1
+//  Se abre con ?lab&valle. Diseño: fondo-ia/ESCENARIO-1.md y escenario-1-mapa.svg
+//  Coordenadas del diseño en metros: x de 0 (oeste) a 160 (este), y de 0 (norte) a 110 (sur).
+//  En el mundo: 1 m = 30 unidades, el centro del valle (80, 55) es el origen.
+// ============================================================
+const U = 30, CX = 80, CY = 55;
+export const W = (x, y) => [(x - CX) * U, (y - CY) * U];        // metros del mapa → mundo (x, z)
+export const Mm = (X, Z) => [X / U + CX, Z / U + CY];           // mundo → metros del mapa
+const sst = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- piezas del relieve (en metros) ---------- */
+const FUR = { ax: 28, ay: 42, bx: 88, by: 62 };                 // surco: de la entrada a la nave
+const SHIP = { x: 95, y: 66 };
+const RIVER = [[-20, 104], [0, 106], [20, 101.5], [40, 107], [60, 107.5], [80, 102], [100, 99.5], [120, 103.5], [140, 103], [160, 100], [185, 101]];
+const WL = -0.8;                                                 // nivel del agua (m)
+const ISLET = { x: 120, y: 105.6, rx: 5.5, ry: 1.9 };
+const MOG = [ { n: 'grande', x: 70, y: 4, a: 47, b: 19, p: 4, H: 35, s: 1 },
+              { n: 'pequeño', x: 147, y: 38, a: 16, b: 27, p: 3, H: 20, s: 7 } ];
+const PED = { ax: 122.5, ay: 64.5, bx: 135, by: 52, w: 3.4, n: 6, st: 1.1 };   // pedrera: 6 piedras de 1,1 m talladas en la roca
+const MIRA = { x: 137, y: 50, r: 4.6, h: 1 + 6 * 1.1 };
+const inPed = (x, y) => { const s = segD(x, y, PED.ax, PED.ay, PED.bx, PED.by); return s.t >= 0 && s.t <= 1 && s.d < PED.w ? s : null; };
+const DOL = { x: 29, y: 80, rx: 14, ry: 16, d: 4 };
+const TALL = [ { x: 60, y: 80, rx: 8.75, ry: 3.75 }, { x: 82.5, y: 88.75, rx: 7.5, ry: 3.25 }, { x: 48.75, y: 92.5, rx: 6.25, ry: 2.75 } ];
+
+function segD(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = Math.max(-.2, Math.min(1.2, ((px - ax) * dx + (py - ay) * dy) / L2));
+  const qx = ax + dx * Math.max(0, Math.min(1, t)), qy = ay + dy * Math.max(0, Math.min(1, t)); return { d: Math.hypot(px - qx, py - qy), t }; }
+function riverD(x, y) { let best = 1e9, bx = 0; for (let i = 0; i < RIVER.length - 1; i++) { const [ax, ay] = RIVER[i], [cx, cy] = RIVER[i + 1], s = segD(x, y, ax, ay, cx, cy);
+  if (s.d < best) { best = s.d; bx = lerp(ax, cx, Math.max(0, Math.min(1, s.t))); } } return { d: best, x: bx }; }
+const riverW = x => 4.5 + 3.2 * Math.exp(-(((x - 116) / 9) ** 2));
+const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(113, 118, x))); d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
+function mogQ(m, x, y) { const dx = (x - m.x) / m.a, dy = (y - m.y) / m.b, ang = Math.atan2(dy, dx);
+  return Math.pow(Math.abs(dx) ** m.p + Math.abs(dy) ** m.p, 1 / m.p) * (1 + .035 * Math.sin(ang * 7 + m.s) + .025 * Math.sin(ang * 13 + 1 + m.s)); }
+const inRect = (x, y) => x > 0 && x < 160 && y > 0 && y < 112;
+const marabu = (x, y) => { if (!inRect(x, y)) return 1; const w = 8 + 1.2 * Math.sin(y * .7) + .8 * Math.sin(y * 1.9);
+  if (x < w) return 1; if (x > 160 - w + 1 && y < 98) return 1; if (y < 6 + Math.sin(x * .9) && (x < 22 || x > 116)) return 1; if (x > 116 && x < 133 && y < 15) return 1; return 0; };
+
+/* altura del suelo, en metros, sin el agua */
+export function hM(x, y) {
+  let h = 2 * (1 - x / 160) + .35 * Math.sin(x * .21) * Math.cos(y * .17) + .2 * Math.sin(x * .5 + y * .3);
+  h += 2.6 * Math.exp(-((x - 20) ** 2 + (y - 45) ** 2) / (2 * 11 ** 2));                       // loma del inicio
+  if (marabu(x, y)) h += .5;
+  /* surco: se hunde poco a poco; a los lados, alas de tierra levantada; delante de la nave, el montón que empujó */
+  { const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), t = Math.max(0, Math.min(1, s.t)), w = 2 + 2.2 * t, dep = 1.5 * sst(0, .6, t) + .25;
+    if (s.t > -.05 && s.t < 1.05) { h -= dep * (1 - sst(0, w * 1.9, s.d));                  /* bordes suaves (~23°): se entra y se sale andando */
+      if (s.d > w * 1.5 && s.d < w * 3.2) h += .6 * Math.sin(Math.PI * (s.d - w * 1.5) / (1.7 * w)) * sst(.15, .5, t); } }
+  { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), cx = FUR.bx + dx / L * 9, cy = FUR.by + dy / L * 9; h += 2.2 * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * 3.2 ** 2)); }
+  { const r = Math.hypot(x - 112, y - 74); if (r < 3) h -= 1.5 * (1 - (r / 3) ** 2); h += .5 * Math.exp(-((r - 3.3) ** 2) / .6); }   // cráter pequeño
+  /* dolina: cuenco hundido, pared empinada al oeste y rampa suave al este */
+  { const dx = (x - DOL.x) / DOL.rx, dy = (y - DOL.y) / DOL.ry, q = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), rim = .1 + .5 * Math.max(0, Math.cos(ang - .35)) ** 2;
+    if (q < 1.05) h -= DOL.d * (1 - sst(1 - rim, 1.0, q)); }
+  { const s = segD(x, y, 36, 94, 41, 104.5); if (s.t > 0 && s.t < 1 && s.d < 1.6) h -= .45 * (1 - (s.d / 1.6) ** 2); }   // arroyo
+  /* mogotes: paredes casi verticales y cima redondeada; pedrera al pie del grande, junto a la cueva */
+  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) { const top = m.H * (.82 + .18 * Math.sqrt(Math.max(0, 1 - q * q))); h = lerp(h, top, sst(1.0, .975, q)); }
+    if (m.n === 'grande' && q >= 1 && q < 1.2 && x > 54 && x < 88) h += 1.5 * (1 - (q - 1) / .2) * (.75 + .25 * Math.sin(x * 2.1) * Math.sin(y * 1.7)); }
+  /* pedrera del mirador: repisas que se trepan (cada una ~1,8 m) y la repisa del mirador tallada en el mogote pequeño */
+  { const s = inPed(x, y); if (s) h = 1 + Math.min(PED.n - 1, Math.floor(s.t * PED.n)) * PED.st; }
+  { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (r < MIRA.r) h = MIRA.h; }
+  /* río: cauce con orillas, vado poco hondo, poza muy honda e islote de grava */
+  { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 3.5) { const bed = WL - riverDepth(R.x) * Math.sqrt(Math.max(0, 1 - (R.d / w) ** 2)); h = lerp(Math.min(h, WL + .4), h, sst(w - .4, w + 3.5, R.d)); if (R.d < w) h = Math.min(h, bed); } }
+  { const q = Math.hypot((x - ISLET.x) / ISLET.rx, (y - ISLET.y) / ISLET.ry); if (q < 1) h = Math.max(h, WL + .25 * (1 - q * q) + .05); }
+  if (y > 110) h += sst(110, 118, y) * 1.2;                                                     // otra orilla (selva de fondo)
+  return h;
+}
+export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
+export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
+/* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
+export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
+  for (const m of MOG) if (mogQ(m, x, y) < .985) { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y)))) return true; }
+  const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true; return false; }
+export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
+export const tall = (X, Z) => { const [x, y] = Mm(X, Z); let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
+
+/* ---------- puntos de interés ---------- */
+export const START = W(20, 46), SHIPW = W(SHIP.x, SHIP.y);
+export const SCREWS = [[36.25, 45.5], [53.75, 50.75], [72.5, 56.5], [112.5, 72.5], [82.5, 26.25], [26.25, 67.5], [120, 105], [120, 90], [138.75, 49], [65, 81.5]];
+export const HERD = [W(62, 84), W(75, 90), W(52, 88)];
+export const NAMES = [ ['Empieza aquí', 20, 44], ['Surco', 55, 48], ['Nave', 95, 62], ['Cráter pequeño', 112, 70], ['Cueva', 70, 25], ['Franja de roca extraña', 47, 22],
+  ['Dolina', 29, 76], ['Manantial', 27, 64.5], ['Pradera', 66, 76], ['Torre de hormigas', 127.5, 80], ['Mirador', 137, 47], ['Vado', 107, 97], ['Islote', 120, 103], ['Poza honda', 57, 104], ['El río entra en la roca', 156, 98], ['Marabú', 4, 55] ];
+
+/* ---------- construir la maqueta ---------- */
+export function build(THREE, scene) {
+  const G = new THREE.Group(); G.userData.keep = true; G.name = 'valle';
+  const LM = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+  /* suelo: rejilla de 0,66 m, colores lisos por zona, rayas cada 5 m para medir */
+  const X0 = -3900, X1 = 3900, Z0 = -2900, Z1 = 2900, ST = 20, nx = (X1 - X0) / ST, nz = (Z1 - Z0) / ST;
+  const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) { const X = pos.getX(i), Z = pos.getZ(i), [x, y] = Mm(X, Z), hh = hM(x, y); pos.setY(i, hh * U);
+    let k = 0xb9bdb2;
+    const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), t = Math.max(0, Math.min(1, s.t)), w = 2 + 2.2 * t;
+    if (s.t > -.05 && s.t < 1.05 && s.d < w * 2.6 && s.d >= w) k = 0xc4b0a6;
+    { const ex = x - FUR.ax, ey = y - FUR.ay; const along = s.t, half = 1.5 + 7 * Math.max(0, along - .2); if (along > .2 && along < 1.15 && s.d < half && s.d >= w) k = 0xa29c96; }   // abanico quemado
+    if (s.t > -.05 && s.t < 1.05 && s.d < w) k = 0xb59486;                                                                                        // tierra roja abierta
+    if (Math.hypot(x - 112, y - 74) < 3.3) k = 0xb59486;
+    for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) k = q > .975 ? 0x8a8d94 : 0xa3ab9c; }
+    { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1) k = 0xa6ae9f; }
+    if (tall(X, Z) > 0) k = 0xcac8a4;
+    if (marabu(x, y) && inRect(x, y)) k = 0x8f8b7c;
+    { const R = riverD(x, y); if (hh < WL + .05 && R.d < riverW(R.x) + 1.5) k = 0x93a4a8; }
+    if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) k = 0xa9a49a;
+    c.setHex(k); const grid = (Math.abs(((x % 5) + 5) % 5) < .12 || Math.abs(((y % 5) + 5) % 5) < .12) && inRect(x, y) ? .9 : 1; col[i * 3] = c.r * grid; col[i * 3 + 1] = c.g * grid; col[i * 3 + 2] = c.b * grid; }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); ground.receiveShadow = true; G.add(ground);
+  /* agua: una cinta a lo largo del río (y una charca en la dolina) */
+  { const P = [], I = []; const pts = []; for (let i = 0; i < RIVER.length - 1; i++) for (let k = 0; k < 20; k++) { const u = k / 20; pts.push([lerp(RIVER[i][0], RIVER[i + 1][0], u), lerp(RIVER[i][1], RIVER[i + 1][1], u)]); }
+    pts.push(RIVER[RIVER.length - 1]);
+    for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx2 = -dy / L, ny2 = dx / L, w = riverW(pts[i][0]) + 1.2;
+      for (const sg of [-1, 1]) { const [X, Z] = W(pts[i][0] + nx2 * w * sg, pts[i][1] + ny2 * w * sg); P.push(X, WL * U, Z); } if (i) { const o = (i - 1) * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); wg.setIndex(I); wg.computeVertexNormals();
+    const wm = new THREE.MeshLambertMaterial({ color: 0x4fb3d1, transparent: true, opacity: .72, side: THREE.DoubleSide, depthWrite: false }); const water = new THREE.Mesh(wg, wm); water.renderOrder = 2; G.add(water);
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(2.2 * U, 24).rotateX(-Math.PI / 2), wm); const [px, pz] = W(27, 70); pond.position.set(px, (hM(27, 70) + .15) * U, pz); G.add(pond); }
+  const add = (m, x, y, dy = 0) => { const [X, Z] = W(x, y); m.position.set(X, hM(x, y) * U + dy, Z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; };
+  /* nave: medio enterrada, inclinada, con humo */
+  const ship = new THREE.Group(); { const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), LM(0xe6e9ec)); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), LM(0x9fc9d2)); dome.position.y = .9 * U; ship.add(dome);
+    ship.rotation.set(.18, -.33, -.22); }
+  add(ship, SHIP.x, SHIP.y, -1 * U);                                   /* medio enterrada en el montón que empujó */
+  const smoke = []; for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshLambertMaterial({ color: 0x9a9a9a, transparent: true, opacity: .55, depthWrite: false })); s.userData.k = i / 6; G.add(s); smoke.push(s); }
+  /* tornillos: rombos amarillos que flotan y giran */
+  const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
+  /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
+  const trunkM = LM(0x9b958c), crownM = LM(0x8f9a86);
+  for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
+  for (const [x, y] of [[9, 30], [12, 26], [16, 31], [10.5, 36]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.3 * U, .45 * U, 10 * U, 8).translate(0, 5 * U, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3 * U, 0), crownM); cr.position.y = 10.5 * U; t.add(cr); }
+  const dir = Math.atan2(FUR.by - FUR.ay, FUR.bx - FUR.ax);
+  for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, .4 * U); l.rotation.y = -dir + (Math.random() - .5) * .3;
+    const root = new THREE.Mesh(new THREE.CircleGeometry(1.1 * U, 10), LM(0xb59486)); root.position.set(-3.3 * U, .2 * U, 0); root.rotation.y = Math.PI / 2; l.add(root); }
+  /* palmas reales (columna y penacho), palmas de sierra en los mogotes, yagrumas en la dolina, bambú en la orilla */
+  const palm = (x, y, H, r, crown) => { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(r * .8 * U, r * U, H * U, 8).translate(0, H * U / 2, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.ConeGeometry(crown * U, crown * .7 * U, 7), crownM); cr.position.y = H * U; cr.rotation.x = Math.PI; t.add(cr); return t; };
+  for (const [x, y] of [[52.5, 62.5], [107.5, 85], [130, 72.5]]) palm(x, y, 20, .35, 3.2);
+  for (const [x, y] of [[45, 6], [62, 0], [90, 2], [100, 9], [150, 30], [143, 44]]) { const [X, Z] = W(x, y); palm(x, y, 12, .3, 2.4); }
+  for (const [x, y] of [[24, 84], [33, 88], [28, 76], [36, 79]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.25 * U, .3 * U, 9 * U, 7).translate(0, 4.5 * U, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 * U, 0), crownM); cr.position.y = 9 * U; cr.scale.y = .5; t.add(cr); }
+  for (const [x, y] of [[15, 99], [17, 100.5], [131, 97.5], [134, 97], [70, 99.5]]) for (let k = 0; k < 5; k++) { const b = add(new THREE.Mesh(new THREE.CylinderGeometry(.08 * U, .1 * U, 11 * U, 5).translate(0, 5.5 * U, 0), crownM), x + (Math.random() - .5) * 1.5, y + (Math.random() - .5) * 1.5); b.rotation.set((Math.random() - .5) * .5, 0, (Math.random() - .5) * .5); }
+  /* torre de hormigas */
+  add(new THREE.Mesh(new THREE.ConeGeometry(2 * U, 5 * U, 9).translate(0, 2.5 * U, 0), LM(0xa58f80)), 127.5, 84);
+  /* marabú: matas grises enmarañadas por todo el borde */
+  { const geoM = new THREE.DodecahedronGeometry(1, 0), mm = LM(0x7d786a), list = [];
+    for (let x = 1; x < 160; x += 2.4) for (let y = 1; y < 111; y += 2.4) { const jx = x + Math.sin(y * 3.1) * .9, jy = y + Math.cos(x * 2.7) * .9; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy]); }
+    const im = new THREE.InstancedMesh(geoM, mm, list.length), o = new THREE.Object3D();
+    list.forEach(([x, y], i) => { const [X, Z] = W(x, y), s = (1.3 + .7 * Math.abs(Math.sin(x * 7.3 + y))) * U; o.position.set(X, hM(x, y) * U + s * .5, Z); o.scale.set(s, s * .8, s); o.rotation.set(x, y, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.castShadow = true; G.add(im); }
+  /* cueva y franja de roca: en la cara sur del mogote grande */
+  const wallY = x => { for (let y = 40; y > 0; y -= .1) if (hM(x, y) > 8) return y; return 20; };
+  { const cave = new THREE.Mesh(new THREE.CircleGeometry(2.2 * U, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x111111 })); const y = wallY(70); const [X, Z] = W(70, y + .15); cave.position.set(X, hM(70, y + 1.2) * U, Z); cave.scale.y = 1.4; G.add(cave); }
+  for (let x = 38; x < 58; x += 1) { const y = wallY(x); const b = new THREE.Mesh(new THREE.BoxGeometry(1.05 * U, .45 * U, .2 * U), LM(0x9a5a52)); const [X, Z] = W(x, y + .1); b.position.set(X, (hM(x, y + 2) + 4.5 + .6 * Math.sin(x * .5)) * U, Z); G.add(b); }
+  /* cascadita del manantial (pared norte de la dolina) */
+  { const f = new THREE.Mesh(new THREE.PlaneGeometry(1.2 * U, 3.2 * U), new THREE.MeshLambertMaterial({ color: 0x9fe3f0, transparent: true, opacity: .75, side: THREE.DoubleSide })); const [X, Z] = W(27, 66.2); f.position.set(X, (hM(27, 67) + 1.6) * U, Z); G.add(f); }
+  /* bandera del mirador */
+  add(new THREE.Mesh(new THREE.ConeGeometry(.5 * U, 1.2 * U, 4).translate(0, 2 * U, 0), LM(0xf2c14e)), MIRA.x + 1.5, MIRA.y + 1.5);
+  /* fondo: mogotes lejanos azulados y la selva al otro lado del río */
+  { const far = new THREE.MeshLambertMaterial({ color: 0xa8b8c8, flatShading: true });
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + Math.sin(i * 5) * .1, R = 4600 + 1400 * Math.abs(Math.sin(i * 3.7)), Hh = 1400 + 1900 * Math.abs(Math.sin(i * 2.3)), rr = 500 + 500 * Math.abs(Math.cos(i * 1.7));
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rr * .8, rr, Hh, 12), far); m.position.set(Math.cos(a) * R * 1.15, Hh / 2 - 60, Math.sin(a) * R * .95); const cap = new THREE.Mesh(new THREE.SphereGeometry(rr * .8, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), far); cap.position.y = Hh / 2; cap.scale.y = .5; m.add(cap); G.add(m); }
+    const jung = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), LM(0x8c9a86), 140), o = new THREE.Object3D();
+    for (let i = 0; i < 140; i++) { const x = -10 + i * 1.3 + Math.sin(i) * .6, y = 113 + 4 * Math.abs(Math.sin(i * 1.9)), s = (3 + 2 * Math.abs(Math.sin(i * 2.7))) * U; const [X, Z] = W(x, y); o.position.set(X, hM(x, y) * U + s * .7, Z); o.scale.set(s, s * 1.1, s); o.updateMatrix(); jung.setMatrixAt(i, o.matrix); }
+    jung.castShadow = true; G.add(jung); }
+  /* carteles con los nombres de cada sitio */
+  const labels = []; for (const [txt, x, y] of NAMES) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const q = cv.getContext('2d'); q.font = '600 44px Fredoka, sans-serif'; const w = Math.min(500, q.measureText(txt).width + 40);
+    q.fillStyle = 'rgba(30,30,50,.6)'; q.beginPath(); q.roundRect((512 - w) / 2, 10, w, 76, 24); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.fillText(txt, 256, 64);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true, sizeAttenuation: false })); const [X, Z] = W(x, y); sp.position.set(X, (Math.min(12, Math.max(hM(x, y), 0)) + 4) * U, Z); sp.scale.set(.16, .03, 1); sp.renderOrder = 40; G.add(sp); labels.push(sp); }
+  scene.add(G);
+  let t = 0;
+  const tick = dt => { t += dt; screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
+    smoke.forEach(s => { s.userData.k = (s.userData.k + dt * .09) % 1; const k = s.userData.k, r = (.8 + 2.6 * k) * U; s.scale.setScalar(r); s.material.opacity = .55 * (1 - k); s.position.set(SHIPW[0] - 40 + k * 260, hM(SHIP.x, SHIP.y) * U + 60 + k * 1300, SHIPW[1] - k * 120); }); };
+  return { group: G, ground, labels, screws, tick };
+}
+
+/* ---------- empuje fuera de lo que no se pisa (para el alien y los ciervos) ---------- */
+export function fix(X, Z) { if (!blocked(X, Z)) return [X, Z];
+  for (let r = 6; r <= 120; r += 6) { let best = null, bd = 1e9; for (let a = 0; a < 16; a++) { const x = X + Math.cos(a / 16 * Math.PI * 2) * r, z = Z + Math.sin(a / 16 * Math.PI * 2) * r; if (!blocked(x, z)) { const d = r; if (d < bd) { bd = d; best = [x, z]; } } } if (best) return best; }
+  return [X, Z]; }
+/* sensor: distancia a lo que no se pisa en una dirección */
+export function probe(X, Z, ux, uz, maxD) { for (let d = 4; d <= maxD; d += 4) if (blocked(X + ux * d, Z + uz * d)) return { d: d - 4, nx: -ux, ny: -uz, edge: 1 }; return null; }

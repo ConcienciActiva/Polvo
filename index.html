@@ -699,7 +699,7 @@ function ctex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColor
 
 /* ---------- suelo: hierba oscura, asfalto roto, aceras con musgo ---------- */
 /* escala real: el alien mide lo que un niño de 10 años (1,40 m ≈ 42 unidades, 1 m ≈ 30). El plano original del claro se amplía WS veces */
-const WS=4.5,WALK=760;
+const WS=4.5;let WALK=760;
 const pathZ=x=>57+38*Math.sin(x*.0042)+16*Math.sin(x*.011+1),pathW=x=>62+12*Math.sin(x*.013+.5);
 const sst=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
 function hgt(x,z){if(window.__labH)return window.__labH(x,z);let h=16*Math.sin(x*.0042+1.3)*Math.cos(z*.0051-.4)+9*Math.sin(x*.011+z*.008)+4*Math.sin(x*.027-z*.021+2);
@@ -1851,12 +1851,13 @@ const P={x:-70*WS,y:20*WS,tx:-70*WS,ty:20*WS,yaw:0,tyaw:0,speed:0,ph:0,w:0,then:
 function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;}}
   /* los ciervos son sólidos: tres círculos a lo largo del cuerpo */
   for(const a of ANI.list){for(const[cx,cz]of dC(a)){const rr=a.s*3.1+7,dx=x-cx,dy=y-cz,d=Math.hypot(dx,dy);if(d<rr&&d>1e-4){x=cx+dx/d*rr;y=cz+dy/d*rr;}}}
-  const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}return[x,y];}
+  const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}if(window.__walkFix)[x,y]=window.__walkFix(x,y);return[x,y];}
 /* sensor: ¿qué hay delante? devuelve la distancia al primer obstáculo (o al borde) y su normal */
 function probe(x,y,ux,uy,maxD){let best=null;
   for(const o of OBJ){if(!o.r)continue;const rr=o.r+7,cx=x-o.x,cy=y-o.y,b=cx*ux+cy*uy,c=cx*cx+cy*cy-rr*rr;if(c<0){continue;}const disc=b*b-c;if(disc<0)continue;const tt=-b-Math.sqrt(disc);
     if(tt>=0&&tt<maxD&&(!best||tt<best.d)){const hx=x+ux*tt,hy=y+uy*tt,nx=(hx-o.x)/rr,ny=(hy-o.y)/rr;best={d:tt,nx,ny,o};}}
   {const b=x*ux+y*uy,c=x*x+y*y-WALK*WALK,tt=-b+Math.sqrt(Math.max(0,b*b-c));if(tt<maxD&&(!best||tt<best.d)){const hx=x+ux*tt,hy=y+uy*tt,l=Math.hypot(hx,hy)||1;best={d:tt,nx:-hx/l,ny:-hy/l,edge:1};}}
+  if(window.__walkProbe){const q=window.__walkProbe(x,y,ux,uy,maxD);if(q&&(!best||q.d<best.d))best=q;}
   return best;}
 /* ante un obstáculo: de frente frena y apoya las manos; en ángulo lo rodea rozándolo con la mano de ese lado */
 function wallSense(dx,dy,d,dt){P.wallCap=1e9;P.smallR=0;P.arnd=Math.max(0,(P.arnd||0)-dt);P.steer=null;let brT=0,bsT=0;
@@ -1879,7 +1880,7 @@ function wallSteer(yaw){if(!P.steer)return yaw;const[tx,ty,w]=P.steer,vx=-Math.s
 /* ---------- rutas: el alien busca el camino más corto rodeando lo que estorba ---------- */
 const NAV={C:8,N:0,b:null,ok:0};
 function navBuild(){const C=NAV.C,N=NAV.N=Math.ceil(2*WALK/C)+1,b=NAV.b=new Uint8Array(N*N);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x,y)>WALK-3)b[j*N+i]=1;}
+  const WB=window.__walkBlocked;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x,y)>WALK-3||(WB&&WB(x,y)))b[j*N+i]=1;}
   for(const o of OBJ){if(!o.r)continue;const rr=o.r+7+2,i0=Math.max(0,Math.floor((o.x-rr+WALK)/C)),i1=Math.min(N-1,Math.ceil((o.x+rr+WALK)/C)),j0=Math.max(0,Math.floor((o.y-rr+WALK)/C)),j1=Math.min(N-1,Math.ceil((o.y+rr+WALK)/C));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x-o.x,y-o.y)<rr)b[j*N+i]=1;}}NAV.ok=1;}
 const navI=(x,y)=>[Math.round((x+WALK)/NAV.C),Math.round((y+WALK)/NAV.C)];
@@ -1909,7 +1910,7 @@ function navStep(){const Q=P.path;if(!Q)return;if(P.joy||P.tx!==Q.wx||P.ty!==Q.w
   [P.tx,P.ty]=Q.pts[Q.i];Q.wx=P.tx;Q.wy=P.ty;Q.rem=pathLen(Q);if(Q.i===Q.pts.length-1)P.path=null;
   else if(P.speed<2&&(Q.st=(Q.st||0)+1/60)>2.5){/* se ha atascado: recalcula una vez */const f=Q.pts[Q.pts.length-1];P.path=null;go(f[0],f[1],P.then,P.face);}else if(P.speed>=2)Q.st=0;}
 /* ¿se puede ir ahí? dentro de una cosa o fuera del mapa, no */
-function navBlocked(x,y){if(Math.hypot(x,y)>WALK+25)return'borde';for(const o of OBJ){if(o.r&&Math.hypot(x-o.x,y-o.y)<o.r+1)return'dentro';}return null;}
+function navBlocked(x,y){if(Math.hypot(x,y)>WALK+25||(window.__walkBlocked&&window.__walkBlocked(x,y)))return'borde';for(const o of OBJ){if(o.r&&Math.hypot(x-o.x,y-o.y)<o.r+1)return'dentro';}return null;}
 function go(x,y,then,face,user){
   if(user){const why=navBlocked(x,y);if(why){P.path=null;think('yo',why==='borde'?'borde':'nopuedo');LIFE.tcd=Math.max(LIFE.tcd,6);return false;}}
   const[tx,ty]=collide(x,y);P.path=null;let L=Math.hypot(tx-P.x,ty-P.y);
@@ -2822,7 +2823,7 @@ function bagOpen(on){const ba=P.act&&P.act.k==='bag'?P.act:null;
   if(ba){if(on)ba.show=0;else{ba.hold=0;ba.show=0;}}
   $('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGround();const vm=buildScene();buildStones();buildItems();dirtAll();buildAlien();
-window.__game={bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
+window.__game={setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);lifeStep(dt);dustStep(dt);hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}

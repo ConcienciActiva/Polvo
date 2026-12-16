@@ -10,6 +10,9 @@
 //    6. Telemetría: fps, ms, marcha, fases de pata, ángulos, curvas, métricas y captura JSON
 // ============================================================
 const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
+/* ?lab&valle: en vez del gimnasio, la maqueta en gris del Escenario 1 (valle.js) */
+const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null;
+const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /* ---------- 1. terreno de pruebas: piezas que se ponen, se mueven, se estiran y se quitan ----------
@@ -26,7 +29,7 @@ function pieceH(d, x, z) { const [u, v] = loc(d, x, z), du = d.L / 2 - Math.abs(
   if (d.t === 'steps') return fz > .5 ? Math.floor(du / 30) * d.H : 0;
   if (d.t === 'bumps') return d.H * Math.sin(x * .09) * Math.sin(z * .1) * fz * sst(0, 20, du);
   return 0; }
-function labH(x, z) { let h = 0; for (const d of TERR) h += pieceH(d, x, z); const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6; return h; }
+function labH(x, z) { let h = 0; for (const d of TERR) h += pieceH(d, x, z); if (VM) return h + VM.h(x, z); const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6; return h; }
 const LAB = window.__lab = {
   ts: 1, paused: false, stepN: 0, sel: null, follow: false, side: false, tool: null,
   xr: { bones: true, feet: true, col: false, ghost: false }, objs: [], fps: 60, ms: 16,
@@ -44,10 +47,13 @@ g.OBJ.splice(0); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; window.__labH = l
 document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
 const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none'; document.body.classList.add('lab'); /* oculta todo lo de la historia (pensamientos, mochila, cuaderno, diálogos) */
 P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
+const VB = VM ? VM.build(THREE, g.scene) : null;
+if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
+  [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }
 
 /* ---------- suelo, piezas, plantas y objetos: todo es un "elemento" que se puede elegir, mover, estirar y quitar ---------- */
 const GEO = new THREE.PlaneGeometry(960, 960, 220, 220); GEO.rotateX(-Math.PI / 2); GEO.setAttribute('color', new THREE.BufferAttribute(new Float32Array(GEO.attributes.position.count * 3), 3));
-LAB.ground = new THREE.Mesh(GEO, new THREE.MeshLambertMaterial({ vertexColors: true })); LAB.ground.receiveShadow = true; g.scene.add(LAB.ground); KEEP.add(LAB.ground);
+LAB.ground = new THREE.Mesh(GEO, new THREE.MeshLambertMaterial({ vertexColors: true })); LAB.ground.receiveShadow = true; if (VB) LAB.ground = VB.ground; else g.scene.add(LAB.ground); KEEP.add(LAB.ground);
 LAB.items = [];
 const WALLM = new THREE.MeshLambertMaterial({ color: 0xa49a8a }), WALLT = new THREE.MeshLambertMaterial({ color: 0x8fa070 });
 function mkLabel() { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); sp.scale.set(64, 16, 1); sp.userData.cv = cv; sp.renderOrder = 30; g.scene.add(sp); KEEP.add(sp); return sp; }
@@ -88,7 +94,7 @@ function buildPlant(it) { const d = it.d, K = PLANTS[d.k]; if (it.mesh) { g.scen
     o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.setHex(K.cols[i % K.cols.length])); gr[i * 3] = .55; gr[i * 3 + 1] = .7; gr[i * 3 + 2] = .38; }
   geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); m.computeBoundingSphere(); m.boundingSphere.radius += 40; m.receiveShadow = true; if (GM0) m.layers.mask = GM0.layers.mask; g.scene.add(m); KEEP.add(m); it.mesh = m; }
 /* la hierba alta (y algo la fina) esconde al alien */
-window.__tallGrass = (x, z) => { let best = 0; for (const it of LAB.items) { if (it.type !== 'plant') continue; const K = PLANTS[it.d.k]; if (!K.hide) continue; const d = it.d, [u, v] = loc(d, x, z), e = Math.min(d.L / 2 - Math.abs(u), d.W / 2 - Math.abs(v)); if (e <= 0) continue;
+window.__tallGrass = (x, z) => { let best = VM ? VM.tall(x, z) : 0; for (const it of LAB.items) { if (it.type !== 'plant') continue; const K = PLANTS[it.d.k]; if (!K.hide) continue; const d = it.d, [u, v] = loc(d, x, z), e = Math.min(d.L / 2 - Math.abs(u), d.W / 2 - Math.abs(v)); if (e <= 0) continue;
   best = Math.max(best, Math.min(1, e / 20) * K.hide * Math.min(1, (d.dens ?? 1) * (d.hs ?? 1))); } return best; };
 
 /* objetos: los del laboratorio (roca, tronco, pino) y todos los del mundo del juego */
@@ -159,8 +165,8 @@ function setLayout(L, noHerds, keepHerds) { setEsel(null); while (LAB.items.leng
   rebuildGround(); if (!noHerds && !keepHerds) for (const h of L.herds || []) spawn(h.kinds, h.x, h.z); }
 
 /* ---------- límites de la caja: valla visible, esquinas marcadas, nadie sale ---------- */
-const BOX = 430;
-{ const post = new THREE.CylinderGeometry(2.2, 2.6, 22, 6), tower = new THREE.CylinderGeometry(7, 8, 54, 8), flag = new THREE.ConeGeometry(9, 16, 4), rail = new THREE.BoxGeometry(1, 2, 1);
+const BOX = VALLE ? 2500 : 430;
+if (!VALLE) { const post = new THREE.CylinderGeometry(2.2, 2.6, 22, 6), tower = new THREE.CylinderGeometry(7, 8, 54, 8), flag = new THREE.ConeGeometry(9, 16, 4), rail = new THREE.BoxGeometry(1, 2, 1);
   const wood = new THREE.MeshLambertMaterial({ color: 0x8a6a48 }), stone = new THREE.MeshLambertMaterial({ color: 0xb8b2a6, flatShading: true }), red = new THREE.MeshLambertMaterial({ color: 0xd9605a, flatShading: true });
   const grp = new THREE.Group(), E = BOX + 12;
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = sx * E, z = sz * E, t = new THREE.Mesh(tower, stone); t.position.set(x, labH(x, z) + 27, z); const f = new THREE.Mesh(flag, red); f.position.set(x, labH(x, z) + 62, z); grp.add(t, f); }
@@ -169,7 +175,7 @@ const BOX = 430;
   g.scene.add(grp); KEEP.add(grp); }
 const clampBox = () => { const c = v => Math.max(-BOX, Math.min(BOX, v));
   if (Math.abs(P.x) > BOX || Math.abs(P.y) > BOX) { P.x = c(P.x); P.y = c(P.y); } if (Math.abs(P.tx) > BOX || Math.abs(P.ty) > BOX) { P.tx = c(P.tx); P.ty = c(P.ty); P.path = null; }
-  for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); } };
+  for (const a of ANI.list) { a.x = c(a.x); a.z = c(a.z); if (VM && VM.blocked(a.x, a.z)) [a.x, a.z] = VM.fix(a.x, a.z); } };
 const inBox = p => Math.abs(p.x) <= BOX && Math.abs(p.z) <= BOX;
 /* ---------- 📣 avisos: el Laboratorio manda una nota (o un error) al servidor local de avisos, que la deja en el buzón de Claude ---------- */
 const AVISOS = 'http://127.0.0.1:8770', ERRS = [];
@@ -186,7 +192,7 @@ async function avisar() { const nota = prompt('📣 ¿Qué quieres decirle a Cla
 let toastT = 0; const toast = msg => { let t = document.getElementById('labtoast'); if (!t) { t = document.createElement('div'); t.id = 'labtoast'; document.body.appendChild(t); } t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 1600); };
 
 /* ---------- circuito: los ciervos dan vueltas pasando por rampas, escalones y baches ---------- */
-const SPOTS = [[-400, 245], [400, 245], [400, -245], [-400, -245]].map(([x, z]) => ({ x, z }));
+const SPOTS = (VALLE ? [[-540, 750], [210, 930], [600, 1050], [-120, 1110]] : [[-400, 245], [400, 245], [400, -245], [-400, -245]]).map(([x, z]) => ({ x, z }));
 let LEGS = null;
 const legs = () => { if (!LEGS) LEGS = SPOTS.map((p, i) => { const q = SPOTS[(i + 1) % SPOTS.length]; return straightOrNav(p.x, p.z, q.x, q.z); }); return LEGS; };
 // ruta: la navegación de ciervos del juego no está expuesta como tal; usamos puntos cada 40 u que rodean obstáculos sencillos
@@ -472,8 +478,8 @@ function act(a, b) {
   else if (a === 'undo') undo(); else if (a === 'redo') redo();
   else if (a.startsWith('cam:')) setCam(a.slice(4)); else if (a.startsWith('v:')) viewPreset(a.slice(2));
   else if (a === 'clear') { pushUndo(); setLayout({}); toast('Caja vacía (Ctrl+Z para deshacer)'); }
-  else if (a === 'lay:save') { localStorage.setItem('labLayout', JSON.stringify(getLayout())); toast('Copia guardada'); }
-  else if (a === 'lay:load') { let L = null; try { L = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} if (L) { pushUndo(); setLayout(L); toast('Copia cargada'); } else toast('No hay copia guardada'); }
+  else if (a === 'lay:save') { localStorage.setItem(LK, JSON.stringify(getLayout())); toast('Copia guardada'); }
+  else if (a === 'lay:load') { let L = null; try { L = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) {} if (L) { pushUndo(); setLayout(L); toast('Copia cargada'); } else toast('No hay copia guardada'); }
   else if (a === 'lay:def') { pushUndo(); setLayout(DEFAULT()); toast('Diseño por defecto'); }
   else if (a === 'ed:del' && LAB.esel) { pushUndo(); delItem(LAB.esel); } else if (a === 'ed:none') setEsel(null); else if (a === 'sel:none') { LAB.sel = null; if (LAB.ctrl) setCtrl(null); }
   else if (a === 'ed:frame') { const e = LAB.esel; if (e) frameOn(e.d.x, e.d.z, e.type === 'obj' ? 60 : Math.max(e.d.L, e.d.W)); else if (LAB.sel) frameOn(LAB.sel.x, LAB.sel.z, 90); }
@@ -497,8 +503,8 @@ function undo() { if (!UNDO.length) return toast('Nada que deshacer'); REDO.push
 function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(JSON.stringify(getLayout())); setLayout(JSON.parse(REDO.pop())); toast('Rehecho'); syncButtons(); }
 
 /* ---------- cámara espectador: órbita libre alrededor de un punto, desde cualquier ángulo, y vuelo ---------- */
-const SPC = new THREE.PerspectiveCamera(45, 1, 1, 8000); SPC.layers.mask = g.camera.layers.mask;
-const SP = { fx: 0, fy: 0, fz: 0, yaw: .6, pitch: .55, dist: 520, t: null, follow: false };
+const SPC = new THREE.PerspectiveCamera(45, 1, 1, VALLE ? 22000 : 8000); SPC.layers.mask = g.camera.layers.mask;
+const SP = { fx: 0, fy: 0, fz: 0, yaw: .6, pitch: .55, dist: 520, t: null, follow: false }; LAB.SP = SP;
 const R0r = g.renderer.render.bind(g.renderer); g.renderer.render = (s, c) => { if (LAB.cam === 'spec' && c === g.camera) { SPC.layers.mask = c.layers.mask; c = SPC; } const out = R0r(s, c); if (LAB.grab && c === SPC) { const f = LAB.grab; LAB.grab = null; f(); } return out; };
 LAB.SP = SP; LAB.SPC = SPC; const activeCam = () => LAB.cam === 'spec' ? SPC : g.camera;
 function setCam(m) { if (m === 'spec' && LAB.cam !== 'spec') LAB.gaz = [cam.az, cam.taz]; if (m === 'game' && LAB.cam === 'spec' && LAB.gaz) [cam.az, cam.taz] = LAB.gaz; SP.follow = m === 'spec' && SP.follow;
@@ -516,7 +522,7 @@ function specTick(rdt) { if (LAB.cam !== 'spec') return; const dt = Math.min(.05
   if (rmb && KF.size) { const sp = Math.max(80, SP.dist * 1.4) * (KF.has('shift') ? 3 : 1) * dt, f = (KF.has('w') ? 1 : 0) - (KF.has('s') ? 1 : 0), r = (KF.has('d') ? 1 : 0) - (KF.has('a') ? 1 : 0), u = (KF.has('e') ? 1 : 0) - (KF.has('q') ? 1 : 0);
     SP.fx += (dir.x * f + right.x * r) * sp; SP.fy += (dir.y * f + u) * sp; SP.fz += (dir.z * f + right.z * r) * sp; SP.t = null; }
   if (SP.follow) { const a = LAB.sel && ANI.list.includes(LAB.sel) ? LAB.sel : null, tx = a ? a.x : P.x, tz = a ? a.z : P.y, ty = labH(tx, tz) + 12, k = Math.min(1, dt * 6); SP.fx += (tx - SP.fx) * k; SP.fz += (tz - SP.fz) * k; SP.fy += (ty - SP.fy) * k; }
-  SP.fx = Math.max(-520, Math.min(520, SP.fx)); SP.fz = Math.max(-520, Math.min(520, SP.fz)); SP.dist = Math.max(12, Math.min(2200, SP.dist)); SP.pitch = Math.max(-.35, Math.min(1.55, SP.pitch));
+  const SPB = VALLE ? 3200 : 520; SP.fx = Math.max(-SPB, Math.min(SPB, SP.fx)); SP.fz = Math.max(-SPB, Math.min(SPB, SP.fz)); SP.dist = Math.max(12, Math.min(VALLE ? 7000 : 2200, SP.dist)); SP.pitch = Math.max(-.35, Math.min(1.55, SP.pitch));
   SPC.position.set(SP.fx - dir.x * SP.dist, SP.fy - dir.y * SP.dist, SP.fz - dir.z * SP.dist); const gy = labH(SPC.position.x, SPC.position.z) + 4; if (SPC.position.y < gy) SPC.position.y = gy;
   SPC.lookAt(SP.fx, SP.fy, SP.fz); const r = cv.getBoundingClientRect(); SPC.aspect = r.width / Math.max(1, r.height); SPC.near = SP.nearMin ? Math.max(SP.nearMin, SP.dist / 400) : Math.max(.5, SP.dist / 400); SPC.updateProjectionMatrix(); SPC.updateMatrixWorld();
   cam.x = SP.fx; cam.y = SP.fz; cam.az = cam.taz = SP.yaw; }
@@ -563,7 +569,7 @@ const LESP = { id: new URLSearchParams(location.search).get('esp'), mio: null };
 function saveState() { if (LAB.testing) return; const st = { v: 1, layout: LESP.mio || getLayout(), al: { x: +P.x.toFixed(1), z: +P.y.toFixed(1), yaw: +(P.yaw || 0).toFixed(3), sneak: !!P.sneak },
   cam: LAB.cam, sp: { fx: SP.fx, fy: SP.fy, fz: SP.fz, yaw: SP.yaw, pitch: SP.pitch, dist: SP.dist }, ts: LAB.ts, paused: LAB.paused, xr: LAB.xr, tune: g.DTUNE, cat: LAB.cat, pane: LAB.pane,
   opt: LAB.opt, lib: !document.body.classList.contains('lab-nolib'), ins: !document.body.classList.contains('lab-noins') };
-  const s = JSON.stringify(st); if (s === lastSave) return; lastSave = s; try { localStorage.setItem('labState', s); } catch (e) {} }
+  const s = JSON.stringify(st); if (s === lastSave) return; lastSave = s; try { localStorage.setItem(SK, s); } catch (e) {} }
 addEventListener('pagehide', saveState); document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
 
 /* tocar el suelo: colocar, borrar o elegir; si no, el alien camina como siempre */
@@ -594,7 +600,7 @@ const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar'
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0, saveT = 3;
-function tick(dt, rdt) { clampBox(); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
+function tick(dt, rdt) { clampBox(); if (VB) { VB.tick(dt); const f = g.scene.fog; if (f) { const sp = LAB.cam === 'spec'; f.near = sp ? Math.max(2600, SP.dist * .8 + 1500) : 2600; f.far = sp ? f.near + 9000 : 5600; } } ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); for (const it of LAB.items) if (it.label) it.label.visible = !!LAB.opt.names; }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
@@ -629,7 +635,7 @@ function tick(dt, rdt) { clampBox(); ctrlInput(); if (edPend && performance.now(
 /* ---------- escenas preparadas (se pueden repetir igual) ---------- */
 let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 function wipe() { while (ANI.herds.length) delHerd(ANI.herds[0]); for (const it of LAB.items.filter(i => i.tmp)) delItem(it); LAB.sel = null; resetMet(); }
-function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; rs = 12345; wipe(); P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; LAB.paused = false; LAB.ts = 1;
+function scene(k) { if (k === 'again') k = LAB.scene || 'llano'; LAB.scene = k; rs = 12345; wipe(); P.x = P.tx = VM ? VM.START[0] : 0; P.y = P.ty = VM ? VM.START[1] : -80; P.path = null; LAB.paused = false; LAB.ts = 1;
   if (k === 'llano') spawn(['doe', 'doe', 'fawn', 'buck'], -300, 0);
   if (k === 'rampas') { const h = spawn(['doe'], -400, 245); if (h) h.fv = 95; P.x = P.tx = 0; P.y = P.ty = -380; }
   if (k === 'bosque') { for (let i = 0; i < 16; i++) addObj('tree', -320 + rnd() * 640, -130 + rnd() * 260); spawn(['doe', 'fawn', 'doe'], -400, 0); }
@@ -764,10 +770,10 @@ function ctrlInput() { const a = LAB.ctrl; if (!a) return; if (!ANI.list.include
   const az = cam.az, fx = -Math.sin(az), fz = -Math.cos(az), rx = Math.cos(az), rz = -Math.sin(az); let wx = rx * ix + fx * iy, wz = rz * ix + fz * iy; const l = Math.hypot(wx, wz) || 1;
   a.h.ctrl = { x: wx / l, z: wz / l, m, run: JOY.run || K('shift') }; }
 /* al entrar: lo que dejaste (diseño, manadas, alien, cámara, paneles y ajustes); si no hay nada, el diseño por defecto */
-{ let st = null; try { st = JSON.parse(localStorage.getItem('labState') || 'null'); } catch (e) {}
-  let L0 = st && st.layout; if (!L0) { try { L0 = JSON.parse(localStorage.getItem('labLayout') || 'null'); } catch (e) {} }
+{ let st = null; try { st = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) {}
+  let L0 = st && st.layout; if (!L0) { try { L0 = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) {} }
   if (st && st.tune) { Object.assign(g.DTUNE, st.tune); buildTune(); }
-  setLayout(L0 || DEFAULT());
+  setLayout(L0 || (VALLE ? { terr: [], plant: [], obj: [], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -240, z: 900 }] } : DEFAULT()));
   if (st) { if (st.al) { P.x = P.tx = st.al.x; P.y = P.ty = st.al.z; P.yaw = P.tyaw = st.al.yaw; P.sneak = !!st.al.sneak; } if (st.sp) Object.assign(SP, st.sp); LAB.ts = st.ts || 1; /* siempre arranca en marcha: en pausa los pies no se colocan y las piernas se estiran */ if (st.xr) Object.assign(LAB.xr, st.xr);
     if (st.opt) Object.assign(LAB.opt, st.opt); if (st.cat) LAB.cat = st.cat; document.body.classList.toggle('lab-nolib', st.lib === false); document.body.classList.toggle('lab-noins', st.ins === false || (compact() && st.lib !== false)); }
   setCam(st && st.cam === 'game' ? 'game' : 'spec'); if (st && st.sp) Object.assign(SP, st.sp); else SP.t = { fx: 0, fy: 0, fz: 0, dist: 820, pitch: .7, yaw: .6 };
