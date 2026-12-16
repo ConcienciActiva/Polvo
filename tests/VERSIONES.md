@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v165 | 825db0b | v165: charca y arroyos con el agua del río |
+| v164 | 55b00ca | Agua (ESTUDIO-7 C.1): la charca de la dolina y los dos arroyos usan el agua del río (hondura en bandas, espuma en la orilla, corriente) |
+| v164 | a7d1144 | Registro de versiones |
 | v164 | 3df0a31 | v164: copas del bosque en racimos con ramas y sombra propia |
 | v163 | 4385676 | Copas del bosque en racimos (pasada 1/5): ramas, 7–9 matas abolladas con sombra propia abajo y luz arriba, en vez de 4 bolas lisas |
 | v163 | b4a4cf7 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v106 | 1e0291c | Ciervos que viven en el mundo: tres manadas fijas con territorio propio (querencia de descanso y comederos unidos por trochas que rodean los obstáculos y cruzan la senda) |
 | v105 | cb85474 | Ciervos: articulaciones con masa e inercia en el vuelo (muelle implícito con anticipación de velocidad: sin latigazos ni temblores), apoyo sin pulso al aterrizar, topes blandos del hombro, mano menos lanzada al galope, crías con recogida más amplia y huida limitada, hocico con más margen |
 | v104 | 9c89957 | Ciervos: mano al galope con más recorrido de hombro y carpo plegado, curva de recogida suave al despegar y al aterrizar, cuartilla sin rebote al apoyar, crías con zancada proporcionada a su tamaño, hocico con más margen sobre la hierba |
-| v103 | c86e577 | Ciervos: despegue sin escalón (rampa continua), suavizado en vuelo según la marcha (trote y galope siguen mejor la pezuña), hocico que se ajusta a la pendiente al pastar, trasera menos recogida al galope |
-| v102 | ca77157 | Ciervos: la mano recorta la recogida al instante y vuela más baja si no llega, despegue suave (sin golpe de caña), caña más suave al final del vuelo al trote, hocico siempre sobre la hierba, codo nunca por delante del hombro, húmero del pisotón limitado |
-| v101 | f5265aa | Ciervos: la recogida de la mano se recorta si el codo no puede quedar detrás (sin pataleo al final del vuelo), hocico sobre la hierba al pastar, pecho que baja al pastar y cede visible con cada apoyo, guía al galope franco al huir, seguidoras solo aceleran de más en la huida, balanceo más amortiguado |
