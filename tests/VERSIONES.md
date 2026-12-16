@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v194 | e7e72db | v194: los grillos suenan del lado donde están, también al girar |
+| v193 | 4734813 | Sonido (ESTUDIO-16 §4.1 de Antigravity): los grillos suenan del lado de la pantalla donde están |
+| v193 | 8e13cdd | Registro de versiones |
 | v193 | f9507e2 | v193: arreglo: suelo agujereado en primera persona |
 | v192 | dbeee91 | Arreglo: en 1ª persona el suelo cercano se abría en blanco (el punto del alien apagado quedaba muy abajo y el cono de apertura pasaba junto a la cámara) |
 | v192 | 546ae5c | Parámetro ?ojos=N para probar headY en 1ª persona (sin cambiar 52 por defecto) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v152 | dd41e68 | Registro de versiones |
 | v152 | 06ad9d9 | v152: el valle del surco en el Laboratorio (solo administradores) con plantas evolucionadas, hierba, musgo, viento y día y noche |
 | v151 | cf7848b | Valle: solo para administradores (el resto del equipo vuelve al gimnasio) |
-| v151 | 549a354 | Valle vivo: troncos y rocas chocan, se ve al alien bajo las copas, modo ligero para móvil, marabú de arbusto, luciérnagas redondas, tierra menos roja |
-| v151 | 220ec92 | Valle vivo: plantas evolucionadas, hierba del juego, musgo, lianas, viento único y día y noche con luciérnagas |
-| v151 | 5dbc3d8 | Valle: siempre con nuestro alien (el de Blender solo en el gimnasio) |
