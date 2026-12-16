@@ -41,7 +41,7 @@ g.scene.background = new THREE.Color(0xdfe6dc);
 const TC = new THREE.PerspectiveCamera(35, 1, .5, 4000);
 const OR = { yaw: .5, pitch: .18, dist: 105, tx: 0, ty: 21, tz: 0, t: null, follow: true };
 const R0r = g.renderer.render.bind(g.renderer);
-g.renderer.render = (s, c) => { if (c === g.camera) { TC.layers.mask = c.layers.mask; const r = R0r(s, TC); HOOK.post && HOOK.post(s, R0r); return r; } return R0r(s, c); };
+g.renderer.render = (s, c) => { if (c === g.camera && LISTO) { TC.layers.mask = c.layers.mask; const r = R0r(s, TC); HOOK.post && HOOK.post(s, R0r); return r; } return R0r(s, c); };
 function camTick(dt) {
   if (OR.t) { const k = Math.min(1, dt * 8); for (const q of ['tx', 'ty', 'tz', 'dist', 'pitch']) if (OR.t[q] != null) OR[q] += (OR.t[q] - OR[q]) * k;
     if (OR.t.yaw != null) { let d = OR.t.yaw - OR.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); OR.yaw += d * k; }
@@ -210,14 +210,14 @@ function animTick() { if (ANIM.mode === 'idle') { P.tx = P.x; P.ty = P.y; P.path
 const css = document.createElement('style'); css.textContent = `
 body.taller #game{width:100vw!important;height:100vh!important;height:100dvh!important}
 body.taller #rotb,body.taller #actb,body.taller #ctlt,body.taller #thought,body.taller #joy,body.taller #tapm{display:none!important}
-body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top .tlv,body.tlgal #tl .top [data-a=undo],body.tlgal #tl .top [data-a=redo],body.tlgal #tl .top .chk,body.tlgal #tl .top [data-a=exp],body.tlgal #tl .top [data-a=imp],body.tlgal #tl .top [data-a=wipe],body.tlgal #tl .top [data-a=refs],body.tlgal #tl .top [data-a=cloud]{display:none!important}
+body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top .dis,body.tlgal #tl .top [data-a=undo],body.tlgal #tl .top [data-a=redo],body.tlgal #tl .top .chk,body.tlgal #tl .top [data-a=exp],body.tlgal #tl .top [data-a=imp],body.tlgal #tl .top [data-a=wipe],body.tlgal #tl .top [data-a=refs],body.tlgal #tl .top [data-a=cloud]{display:none!important}
 #tl{position:fixed;inset:0;pointer-events:none;z-index:40;font:500 13px 'Fredoka',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #tl .pn{pointer-events:auto;background:rgba(32,40,34,.84);backdrop-filter:blur(6px);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 #tl button{font:inherit;color:#fff;background:rgba(255,255,255,.09);border:0;border-radius:9px;padding:6px 9px;cursor:pointer;white-space:nowrap}
 #tl button:hover{background:rgba(255,255,255,.18)}#tl button.on{background:#f0973a;color:#2a1a0e}#tl button:disabled{opacity:.35}
 #tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
 #tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
-#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl select.tlv{max-width:12em;text-overflow:ellipsis}
+#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}
 #tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
 #tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
 #tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
@@ -250,7 +250,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select>${VARM.TIPOS.map(([t, ic, L]) => `<select class="tlv" data-t="${t}" title="Probar otro diseño (solo en el Taller)">${L.map(([k, n]) => `<option value="${k}"${VAR.estado()[t] === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>`).join('')}
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -263,11 +263,16 @@ UI.innerHTML = `
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
 <div class="pn cloud hide" id="tlc"></div><div class="pn cloud hide" id="tlr"></div><div class="pn cloud hide" id="tln"></div><div class="pn viewing hide" id="tlv"></div>
-<div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
+<div class="pn hide" id="tldis"></div><div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
-$('tlm').onchange = e => elegirModelo(e.target.value); for (const se of UI.querySelectorAll('.tlv')) se.onchange = e => { VAR.elegir(se.dataset.t, e.target.value); toast(e.target.selectedOptions[0].textContent); }; $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
+$('tlm').onchange = e => elegirModelo(e.target.value);
+/* ✨ Diseños: panel con botones grandes (en el teléfono los menús desplegables no se veían); los diseños de antes siempre se quedan */
+function disRender() { const E = VAR.estado(); $('tldis').innerHTML = `<b>✨ Diseños para probar</b><button class="x" data-d="x">✕</button>` + VARM.TIPOS.map(([t, ic, L]) => `<p>${ic} ${t === 'calzado' ? 'Calzado' : 'Mochila'}</p>` + L.map(([k, n]) => `<button data-d="${t}:${k}" class="${E[t] === k ? 'on' : ''}">${E[t] === k ? '✔ ' : ''}${n}</button>`).join('')).join('') + `<small>Solo cambia el Taller. Pulsa 🎒 Tapa para abrir la mochila.</small>`; }
+function disAbrir(on) { const P = $('tldis'); P.classList.toggle('on', on); P.classList.toggle('hide', !on); $('tl').querySelector('[data-a=dis]').classList.toggle('on', on); if (on) disRender(); }
+$('tldis').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const d = b.dataset.d; if (d === 'x') return disAbrir(false); const [t, k] = d.split(':'); VAR.elegir(t, k); disRender(); toast(b.textContent.replace('✔ ', '')); };
+if (!localStorage.getItem('polvo-taller-dis-visto')) { setTimeout(() => { disAbrir(true); try { localStorage.setItem('polvo-taller-dis-visto', '1'); } catch (e) {} }, 1200); } $('tlon').checked = !!DATA.on; $('tlon').onchange = e => { DATA.on = e.target.checked; save(); toast(DATA.on ? 'Se verá en el juego' : 'El juego usa el modelo original'); };
 
 function renderTools() { const t = BR.tool, brush = isBrush();
   $('tlt').innerHTML = TOOLS.map(([k, i, n]) => `<button data-t="${k}" class="${t === k ? 'on' : ''}">${i} ${n}</button>`).join('') +
@@ -344,6 +349,7 @@ function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<b
     syncBottom(); }); }
 function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
 UI.querySelector('.top').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (a === 'dis') { disAbrir(!$('tldis').classList.contains('on')); return; }
   if (a === 'undo') undo(); else if (a === 'redo') redo();
   else if (a === 'exp') { DATA.m[MODEL] = CORE.serialize(L, A.root); const bl = new Blob([JSON.stringify(DATA)], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = 'polvo-taller.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('Archivo descargado'); }
   else if (a === 'imp') $('tlf').click();
