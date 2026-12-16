@@ -4,6 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v157 | d1b873d | v157: tipos de suelo (agua con ondas, barro, polvo de color), choques de ciervos y bichos voladores, paleta por hora y peces en la poza |
+| v156 | 5e094ed | Luz y vida lejana (ESTUDIO-6 §4 y §6.2): paleta por hora con tarde cálida, hora dorada y crepúsculo (sombra fría, luz cálida) |
+| v156 | b3600e2 | Choques (ESTUDIO-5 §7–9): los ciervos se deslizan por los bordes sin tirones |
+| v156 | 959172f | Tipos de suelo del valle (soilAt, ESTUDIO-5): polvo del color del suelo, salpicaduras y ondas en el agua, chapoteo y barro en los pasos, el agua y el barro frenan, la vereda anima |
+| v156 | 1549507 | Registro de versiones |
 | v156 | d032878 | v156: el valle guarda la partida |
 | v155 | 0dedc36 | El valle guarda la partida (valle-partida.js): sitio, mirada, cámara y hora cada 10 s y al salir |
 | v155 | 0ffa807 | Registro de versiones |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v80 | bc1f219 | Zapatillas detalladas: malla mucho más densa, lengüeta negra acolchada que asoma, ojales metálicos, cordones cruzados con lazo, ribetes del ojalillo, costuras laterales y del talón, puntera con raya, suela de dos capas y etiqueta en el talón. Banco: muestreo más ligero de la distancia entre zapatillas |
 | v79 | aac3339 | Según el probador: correas en arco vertical sobre el hombro que bajan por el pecho |
 | v78 | 616e280 | Proporciones como los dibujos: hombros más bajos y brazos más largos (la mano llega a medio muslo), IK con las nuevas longitudes |
-| v77 | 228069e | Zapatillas como el dibujo: lona azul, lengüeta negra arriba, puntera blanca grande, suela blanca y pestaña azul en el talón. Correas sin picos en el contorno (la cinta ya no se retuerce y pasa por debajo del brazo). Sin barbilla ni pulgares |
-| v76 | bc94360 | Párpados de verdad: el ojo ya no se aplasta al parpadear o entornar (se despegaba de la cabeza y el borde se rompía) |
-| v75 | 7c49c69 | Contorno más fino al alejar la cámara (mínimo en pantalla reducido a la mitad) |
-| v74 | 2bc1824 | Personaje fiel a los dibujos de referencia: colores claros y planos (verde, rojo coral, naranja), contorno casi negro que ya no se pierde con la niebla y con grosor mínimo en pantalla |
-| v73 | 80f0a52 | Cámara: giro continuo manteniendo Q/E o manteniendo el dedo y arrastrando a un lado |
