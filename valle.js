@@ -434,10 +434,16 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; const sc = 1 + .04 * Math.sin(t * 3.1 + m.userData.i); m.scale.setScalar(sc); });
     _smC.copy(_smDay); if (sunC) _smC.lerp(sunC, .38 * (1 - night)); _smC.lerp(_smNgt, night * .82);
     const wSp = env ? 210 + ga * 230 : 269, opBase = .7 - .18 * night;
-    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * (.055 + ga * .032)) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = opBase * Math.min(1, k * 8) * (1 - k * k);
+    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * (.055 + ga * .032)) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = opBase * Math.min(1, k * 8) * (1 - k * k) * (s.userData.fc ?? 1);
       _smE.copy(_smED).lerp(_smEN, night); if (night > .05 && k < .28) _smE.lerp(_smWarm, night * (1 - k / .28) * .55);
       s.material.color.copy(_smC); s.material.emissive.copy(_smE);
-      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * wx * wSp + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
+      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * wx * wSp + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0);
+      /* (pulido) humo entre la cámara y el alien: se desvanece para no tapar el juego con manchas blancas, como las hojas que se abren */
+      const gm = window.__game, cm = window.__vistaCam || (gm && gm.camera), pl = gm && gm.P; let fc = 1;
+      if (cm && pl) { const c = cm.position, ax = pl.x - c.x, ay = (gm.hgt ? gm.hgt(pl.x, pl.y) : 0) + 30 - c.y, az = pl.y - c.z,
+          bx = s.position.x - c.x, by = s.position.y - c.y, bz = s.position.z - c.z, dA = Math.sqrt(ax * ax + ay * ay + az * az) || 1, q = (bx * ax + by * ay + bz * az) / dA / dA;
+        if (q > 0) { const k2 = Math.max(0, Math.min(1, (q - .5) / .3)); fc = Math.max(.04, k2 * k2 * (3 - 2 * k2)); } }   /* más cerca de la cámara que el alien (en su dirección de mirada): se aparta */
+      u.fc = u.fc == null ? fc : u.fc + (fc - u.fc) * Math.min(1, dt * 4); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
 }
