@@ -52,9 +52,17 @@ export async function preparar(g, { gris = false } = {}) {
       a._fx = a.x; a._fz = a.z; } }
 
   let sweep = 0;
+  /* vida lejana (ESTUDIO-6 §6.2): un pez sube en la poza honda cada 12–22 s y deja su círculo (y a veces un saltito con gotas) */
+  const POZA = VM.W(57, 104); let pezT = 8, pez2 = -1;
+  function peces(dt) { if (!g.ripple || Math.hypot(P.x - POZA[0], P.y - POZA[1]) > 1800) return;
+    if ((pezT -= dt) < 0) { pezT = 12 + Math.random() * 10; const a = Math.random() * 6.283, r = Math.random() * 70, x = POZA[0] + Math.cos(a) * r, z = POZA[1] + Math.sin(a) * r;
+      if (VM.suelo(x, z).id !== 'agua') return; g.ripple(x, z, false); pez2 = .35; peces.at = [x, z];
+      if (Math.random() < .35 && g.puff) g.puff(x, VM._.WL * 30, z, 1, .45); }
+    if (pez2 > 0 && (pez2 -= dt) <= 0) g.ripple(peces.at[0] + 6, peces.at[1] - 4, false); }
   /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
   function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); if (M.VCAM) M.VCAM.tick(rdt || dt, !o.spec);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
+    peces(dt);
     const f = g.scene.fog; if (f) { f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : 2600; f.far = o.spec ? f.near + 9000 : 5600; }
     if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
 

@@ -354,16 +354,21 @@ export function vida(THREE, g, V, G, MODS = null) {
   const base = { sky: hemi ? hemi.color.clone() : C(0xa9cbf2), gnd: hemi ? hemi.groundColor.clone() : C(0x6f8f62), ai: hemi ? hemi.intensity : 1.05, sc: sun ? sun.color.clone() : C(0xfff0cf), si: sun ? sun.intensity : 1.55,
     fog: g.scene.fog ? g.scene.fog.color.clone() : C(0xc3dcf0), clear: g.renderer.getClearColor(new THREE.Color()) };
   /* hora → [cielo, suelo, intensidad ambiente, color sol, intensidad sol, niebla/fondo, noche 0..1] */
+  /* paleta de ESTUDIO-6 §4 (al alba y al atardecer la luz del cielo, que es la que rellena las sombras, va lavanda fría y el calor lo pone el sol: con la luz de cielo rojiza de la tabla la hierba se volvía gris) (Firewatch, Alba, BotW): nunca negro ni gris; luz cálida ↔ sombra fría; la mañana conserva la luz aprobada (base) */
+  const NIGHTK = [C(0x243261), C(0x141e24), .42, C(0x88a4f5), .36, C(0x131b33), 1];
   const KEYS = [
-    [0, C(0x2b3a6a), C(0x16201f), .42, C(0x8fa8ff), .32, C(0x121a30), 1],
-    [4.8, C(0x2b3a6a), C(0x16201f), .42, C(0x8fa8ff), .32, C(0x141c33), 1],
-    [6.2, C(0xe8a98a), C(0x4a4a3a), .72, C(0xffa060), 1.05, C(0xf0b896), .25],
-    [8, base.sky, base.gnd, base.ai, C(0xffe8bf), base.si * .95, base.fog, 0],
-    [16.5, base.sky, base.gnd, base.ai, base.sc, base.si, base.fog, 0],
-    [18.6, C(0x6e5b96), C(0x4a5238), .72, C(0xffaa55), 1.5, C(0xe89470), .2],
-    [19.8, C(0x3e3f78), C(0x22281f), .52, C(0xb48cff), .55, C(0x3b335e), .75],
-    [21, C(0x2b3a6a), C(0x16201f), .42, C(0x8fa8ff), .32, C(0x121a30), 1],
-    [24, C(0x2b3a6a), C(0x16201f), .42, C(0x8fa8ff), .32, C(0x121a30), 1]];
+    [0, ...NIGHTK],
+    [4.5, C(0x263566), C(0x162228), .42, C(0x8ca8ff), .34, C(0x16203a), 1],                    // madrugada
+    [6.15, C(0xa8a6c4), C(0x585a44), .72, C(0xff9d5c), 1.12, C(0xf2b999), .25],                 // amanecer
+    [8, base.sky, base.gnd, base.ai, C(0xfff2d4), base.si * .95, base.fog, 0],                  // mañana
+    [13, base.sky, base.gnd, base.ai, C(0xfff6e0), base.si, base.fog, 0],                       // mediodía
+    [16.5, C(0xb8cdf0), C(0x758752), base.ai, C(0xffe0a8), base.si * .95, C(0xd8dfc8), 0],      // tarde cálida
+    [18.25, C(0x9c9ab8), C(0x565a40), .74, C(0xffa85a), 1.4, C(0xe89c7e), .2],                  // hora dorada
+    [19.5, C(0x594885), C(0x282a38), .52, C(0xd6789c), .55, C(0x3d3563), .75],                  // crepúsculo
+    [21, ...NIGHTK],
+    [24, ...NIGHTK]];
+  /* el reloj va más despacio en las horas bonitas (amanecer y atardecer) y algo más deprisa al mediodía plano */
+  const clockK = h => (h > 5.75 && h < 7.25) || (h > 17.75 && h < 19.5) ? .65 : (h > 11 && h < 15) ? 1.15 : 1;
   const DAY = { h: 9, speed: 24 / 480 };                         // un día entero en 8 minutos
   const lerpKey = h => { let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / Math.max(1e-6, b[0] - a[0]);
     return { sky: a[1].clone().lerp(b[1], t), gnd: a[2].clone().lerp(b[2], t), ai: a[3] + (b[3] - a[3]) * t, sc: a[4].clone().lerp(b[4], t), si: a[5] + (b[5] - a[5]) * t, fog: a[6].clone().lerp(b[6], t), n: a[7] + (b[7] - a[7]) * t }; };
@@ -423,7 +428,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   applyDay(); paint(); if (BI) BI.panel(ui);
 
   let t = 0, last = -1; const O3 = new THREE.Object3D();
-  function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast) % 24; }
+  function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     /* semillas: van con el viento alrededor de lo que se mira */
     const o = O3, wx = .917, wz = .4, ws = 70 + 40 * Math.sin(t * .3);
