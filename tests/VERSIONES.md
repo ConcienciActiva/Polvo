@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v171 | 3ac9fa4 | v171: suelo pulido (caliza en las paredes, luz pintada, sombra suave, orilla mojada) |
+| v170 | 295307f | Suelo pulido (ESTUDIO-9 B.1): paredes de mogotes y dolina en caliza crema con regueros de pizarra y repisas de musgo (por la inclinación, en el sombreador), luz pintada en el suelo, AO falso al pie de los mogotes, dolina, surco y ceiba, orilla mojada en el río |
+| v170 | 5d7898d | Registro de versiones |
 | v170 | f80d116 | v170: copa de la ceiba, humo suelto, surco terracota, caliza crema, luz pintada en las plantas |
 | v169 | 5361815 | Luz pintada en las plantas (sombra fría azul-lavanda, luz cálida crema, ESTUDIO-8 D.2) |
 | v169 | 46e0b9e | Copa de la ceiba abollada y con sombra propia (pasada 1/5), humo de la nave más suelto, colores cozy: surco terracota y caliza crema con vetas pizarra (ESTUDIO-8 D) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v122 | 1d98479 | Registro de versiones |
 | v122 | 78a2249 | Alien: mira a los ciervos (más si se mueven), aplastar y estirar al aterrizar, frenar y encaramarse, respiración más visible y cambio de peso en reposo antes y más marcado |
 | v121 | 67da720 | Registro de versiones |
-| v121 | 88a10fd | Alien: sigilo (Q o botón 🤫): agachado, manos al pecho, pasos lentos y altos |
-| v120 | a820279 | Alien: escalar (escalón alto, encaramarse a bordes, trepar muros mano sobre mano, caída con gravedad y aterrizaje), pies fijos al suelo mientras apoyan |
-| v119 | 6b1012a | Registro de versiones (tests/VERSIONES.md) y etiquetas git por versión para poder volver atrás |
