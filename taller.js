@@ -118,6 +118,11 @@ const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) ret
 const store = () => { try { return JSON.parse(localStorage.getItem(CORE.KEY) || 'null') || { v: 1, on: true, m: {} }; } catch (e) { return { v: 1, on: true, m: {} }; } };
 let DATA = store(); DATA.m = DATA.m || {}; if (DATA.on == null) DATA.on = true;
 const HOOK = {}; /* lo engancha taller-plus.js (referencias y notas) */
+/* 🔄 Actualizar: pantalla de carga, espera a que se termine de guardar, pide la última versión y recarga el taller sin pasar por el menú */
+function actualizar() { if ($('tlcarga')) return; const ov = document.createElement('div'); ov.id = 'tlcarga';
+  ov.innerHTML = '<div><span class="al">👽</span><b>Actualizando el taller…</b><i><s></s></i><small>Guardando lo tuyo y trayendo lo último</small></div>'; document.body.appendChild(ov);
+  const sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) : null;
+  Promise.all([new Promise(r => setTimeout(r, saveT ? 1100 : 600)), Promise.race([sw, new Promise(r => setTimeout(r, 2500))])]).then(() => location.reload()); }
 let saveT = 0, ESP = null; /* ESP: espacio compartido abierto (lo hecho va al espacio, en vivo, y no a tu taller) */
 function save() { clearTimeout(saveT); if (ESP) { stat('👥 Enviando…'); saveT = setTimeout(() => { saveT = 0; espEnviar(); }, 500); return; }
   stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } subirMio(); }, 350); }
@@ -218,7 +223,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl button:hover{background:rgba(255,255,255,.18)}#tl button.on{background:#f0973a;color:#2a1a0e}#tl button:disabled{opacity:.35}
 #tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
 #tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
-#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}
+#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}#tlcarga{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(22,28,24,.9);backdrop-filter:blur(4px);font:600 15px 'Fredoka',system-ui,sans-serif;color:#fff;animation:tlci .25s ease}#tlcarga>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}#tlcarga .al{font-size:44px;animation:tlcb 1s ease-in-out infinite}#tlcarga i{display:block;width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}#tlcarga s{display:block;height:100%;width:40%;border-radius:6px;background:#f0a040;animation:tlcs 1.1s ease-in-out infinite}#tlcarga small{opacity:.7;font-weight:500}@keyframes tlci{from{opacity:0}}@keyframes tlcb{50%{transform:translateY(-8px)}}@keyframes tlcs{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 #tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
 #tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
 #tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
@@ -258,7 +263,7 @@ UI.innerHTML = `
  <button class="ic" data-a="refs" title="Imágenes de referencia detrás del modelo">🖼<i class="tx"> Referencias</i></button><button class="ic" data-a="notas" title="Notas para Claude: marca lo que hay que arreglar">📝<i class="tx"> Notas</i><b class="nb" id="tlnb"></b></button>
  <button data-a="cloud" title="Equipo: subir tu trabajo y ver el de los demás">☁<i class="tx"> Equipo</i></button>
  <button class="fold" data-a="tfold">🧰</button><button class="fold" data-a="pfold">📋</button>
- <span class="st" id="tlst"></span><button data-a="exit">← Salir</button></div>
+ <span class="st" id="tlst"></span><button data-a="refresh" title="Actualizar a la última versión sin salir (guarda antes)">🔄<i class="tx"> Actualizar</i></button><button data-a="exit">← Salir</button></div>
 <div class="pn tools" id="tlt"></div>
 <div class="pn help" id="tlh"></div>
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
@@ -359,6 +364,7 @@ UI.querySelector('.top').addEventListener('click', e => { const b = e.target.clo
   else if (a === 'refs' || a === 'notas') HOOK.panel && HOOK.panel(a);
   else if (a === 'cloud') { const c = $('tlc'); c.classList.toggle('hide'); $('tlr').classList.add('hide'); $('tln').classList.add('hide'); if (!c.classList.contains('hide')) { c.innerHTML = '<p>Cargando…</p>'; renderCloud(); } }
   else if (a === 'exit') { location.href = location.pathname; }
+  else if (a === 'refresh') actualizar();
   else if (a === 'tfold') UI.classList.toggle('tfold'); else if (a === 'pfold') UI.classList.toggle('pfold'); });
 $('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const D = JSON.parse(await f.text()); if (!D || D.v !== 1 || !D.m) throw 0; pushUndo(); clearAll(); const r = CORE.load(L, D.m[MODEL], A.root); applyView(); DATA = D; if (DATA.on == null) DATA.on = true; $('tlon').checked = !!DATA.on; save(); renderPart(); renderList(); toast(r === -1 ? '⚠ El archivo es de otra versión del modelo' : 'Importado'); } catch (err) { toast('⚠ Ese archivo no es del Taller'); } e.target.value = ''; };
 
