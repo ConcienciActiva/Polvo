@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v170 | f80d116 | v170: copa de la ceiba, humo suelto, surco terracota, caliza crema, luz pintada en las plantas |
+| v169 | 5361815 | Luz pintada en las plantas (sombra fría azul-lavanda, luz cálida crema, ESTUDIO-8 D.2) |
+| v169 | 46e0b9e | Copa de la ceiba abollada y con sombra propia (pasada 1/5), humo de la nave más suelto, colores cozy: surco terracota y caliza crema con vetas pizarra (ESTUDIO-8 D) |
+| v169 | 2c40311 | Registro de versiones |
 | v169 | c483a23 | v169: flores en la ceiba y el prado, torre de hormigas con honguitos, nubes cozy |
 | v168 | 42ba203 | Hitos cozy (ESTUDIO-8 B): anillo de flores en la ceiba y florecitas por el prado, torre de hormigas en tres chimeneas de terracota con honguitos que brillan de noche, nubes cozy que derivan y se tiñen con el sol |
 | v168 | be43b7b | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v121 | 88a10fd | Alien: sigilo (Q o botón 🤫): agachado, manos al pecho, pasos lentos y altos |
 | v120 | a820279 | Alien: escalar (escalón alto, encaramarse a bordes, trepar muros mano sobre mano, caída con gravedad y aterrizaje), pies fijos al suelo mientras apoyan |
 | v119 | 6b1012a | Registro de versiones (tests/VERSIONES.md) y etiquetas git por versión para poder volver atrás |
-| v119 | 2bab42f | Alien, tanda 1 (informe alien 1): freno con peso (deceleración gradual ~0,4 s y el cuerpo se echa atrás), altura del cuerpo suavizada en escalones y bordes (máx. 1,2 por fotograma), pie que se inclina hasta 0,55 rad y sube hasta 5 en pendientes fuertes, cadera limitada para que la rodilla no se invierta en bajadas |
-| v118 | 8154361 | Laboratorio, tanda 5: tomar el control de un ciervo (teclado WASD/flechas relativo a la cámara, Mayús para huir, joystick y botón Correr en pantalla) |
-| v117 | ba22db0 | Laboratorio, tanda 4: ajustes en vivo de los ciervos (distancias de alerta y huida, velocidades, giro, cadencia, altura de pata, rapidez de articulaciones y suavidad del aterrizaje) con restablecer, copiar valores y pasar pruebas |
-| v116 | 8913ac8 | Ciervos: aterrizaje sin tirones (cierre suave al final del vuelo y límite de aceleración al empezar el apoyo) |
