@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v167 | 9ffd237 | v167: viento cozy (hojitas en vez de confeti, ola de luz en la hierba, ráfagas con respiración) |
+| v166 | 42d81a3 | Viento cozy (ESTUDIO-8 A.1–A.4): sin confeti blanco — 40 hojitas de colores que caen meciéndose en vez de 140 papelitos, hojas arrastradas por la ráfaga en vez de tubos blancos, ola de luz en la hierba, ráfagas con respiración por el eje del valle |
+| v166 | 5ab7c19 | Registro de versiones |
 | v166 | d8d1e3c | v166: raíces en palmas, yagrumas, ceibones y bosque |
 | v165 | f335375 | Raíces (pasada 2 de plantas): mazo de raíces en la palma real, raíces zancudas y anillos en la yagruma, raíces en el ceibón y los árboles del bosque |
 | v165 | 26e2bd7 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v112 | 741ea94 | Menú en móvil horizontal compacto y desplazable si no cabe |
 | v111 | 1a7fb41 | Menú en móvil: ocupa toda la pantalla en vertical (choque de nombres de clase que lo encogía y dejaba ver el juego detrás), sin aviso de girar mientras está el menú |
 | v110 | af5244f | Arranque como juego profesional: logo con la cabeza del alien (flota y parpadea), barra de carga con porcentaje, mensajes y el alien corriendo encima |
-| v109 | 85a47b8 | Pantalla de título con intro y barra de carga, y menú principal: Continuar, Nueva partida, Laboratorio y Ajustes (sonido y música) |
-| v108 | 2ab0372 | Laboratorio (?lab o desde el menú): mapa de pruebas con rampas 10/20/30°, escalones y baches |
-| v107 | 10748d1 | Ciervos: la pata cierra sobre su objetivo al final del vuelo (aterriza en su sitio), anticipación reiniciada en cada despegue, hombro con tope más blando, recogida de la mano más amplia al empezar, hocico pegado a la hierba al pastar |
