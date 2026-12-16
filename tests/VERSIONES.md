@@ -4,6 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v204 | d128231 | v204: bichos sin teletransportes: hormigas que dan la vuelta, grillos que caminan, cocuyos y libélulas más suaves (Antigravity) |
+| v203 | 1cd19de | Cocuyos: al ponerse a rondar al alien llegan flotando (tope 5 m/s), no cruzando el valle de golpe |
+| v203 | 7ae75f2 | Merge branch 'antigravity' into valle-blender |
+| v202 | b23d795 | Pulido de animación de fauna pequeña y cotorras sin teletransportes (ESTUDIO-18 Bloque A) |
+| v203 | 38c7d74 | Registro de versiones |
 | v203 | 5f7a44b | v203: ciervos más naturales: no desaparecen de lejos, mastican a su ritmo y miran alrededor al descansar |
 | v202 | c8da93d | Ciervos (ESTUDIO-18 bloque B): no se cortan de golpe en la vista lejana ni desde los balcones |
 | v202 | 4cc203d | Registro de versiones |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v161 | a294ba2 | Vistas del valle (valle-vista.js, botón 👁 o tecla V): observar (cámara baja que gira despacio, solo hasta donde dejan los árboles) y primera persona desde los ojos del alien |
 | v161 | b422751 | Registro de versiones |
 | v161 | 2999e17 | v161: cascadita del manantial |
-| v160 | b12b2b3 | Cascadita del manantial (ESTUDIO-6 §1.4): cinta pegada a la pared de la dolina con franjas que bajan y espuma que late al pie |
-| v160 | 57e8fae | Registro de versiones |
-| v160 | dcd6bbc | v160: cotorras de paso y borde de marabú más espeso y oscuro |
-| v159 | 8bb708b | Borde del valle (ESTUDIO-6 §3.1): el marabú se espesa, crece y oscurece hacia fuera |
-| v159 | e4c85db | Cotorras de paso (ESTUDIO-6 §6.2, valle-cielo.js): una bandada de 5–7 cruza sobre el alien cada 45–80 s de día, con graznidos lejanos |
