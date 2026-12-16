@@ -77,9 +77,24 @@ export async function preparar(g, { gris = false } = {}) {
       if (Math.random() < .35 && g.puff) g.puff(x, VM._.WL * 30, z, 1, .45); }
     if (pez2 > 0 && (pez2 -= dt) <= 0) g.ripple(peces.at[0] + 6, peces.at[1] - 4, false); }
   /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
+  /* (ESTUDIO-11 §2.4 y §2.6) el paseo tiene ritmo: bajo las copas el alien se refresca (un -10 % más frío; sol → sombra → sol),
+     y en los 5 balcones del valle, si se para un momento, se vuelve a mirar el paisaje (en el valle el alien no habla: lo dice con la mirada) */
+  const BALC = [[26, 47.5, 4, 95, 66], [38.5, 71.5, 4, 29, 80], [58, 100.5, 4, 58, 108], [66, 40, 4, 80, 60], [137, 50, 4.6, 110, 70]];
+  let shT = 0, shK = 0, mats = null; const TINT = new THREE.Color(); let quieto = 0;
+  function paseo(M, dt) {
+    const T = M.VCAM && M.VCAM.TALL, AL = g.AL; if (!T || !AL) return;
+    if (!mats) { mats = []; AL.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.type === 'MeshToonMaterial' && m.color) mats.push([m, m.color.clone()]); }); }
+    shT -= dt; if (shT <= 0) { shT = .2; let k = 0; for (const t of T) { const d = Math.hypot(t.X - P.x, t.Z - P.y); if (d < t.r * .85) k = Math.max(k, 1 - d / (t.r * .85)); } shK = (shK * .5) + Math.min(1, k * 1.6) * .5; }
+    const day = M.VIDA ? Math.max(0, Math.min(1, (M.VIDA.DAY.h - 6.5) / 1.5)) * Math.max(0, Math.min(1, (19 - M.VIDA.DAY.h) / 1.5)) : 1, kk = shK * day;
+    for (const [m, c] of mats) { m.color.copy(c); if (kk > .01) m.color.multiply(TINT.setRGB(1 - .12 * kk, 1 - .07 * kk, 1 - .01 * kk)); }
+    /* balcones */
+    quieto = P.speed < 2 ? quieto + dt : 0;
+    if (quieto > 1.5) for (let i = 0; i < BALC.length; i++) { const [bx, by, r, lx, ly] = BALC[i], [X, Z] = VM.W(bx, by); if (Math.hypot(X - P.x, Z - P.y) < r * 30) {
+      const [LX, LZ] = VM.W(lx, ly); if (!P.glance) P.glance = { a: Math.atan2(-(LX - P.x), LZ - P.y), t: 3 }; break; } }
+  }
   function tick(M, dt, rdt, o = {}) { clamp(); M.VB.tick(dt); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
-    peces(dt);
+    peces(dt); if (!o.spec) paseo(M, dt);
     if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);
     const f = g.scene.fog; if (f) { f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : 2600; f.far = o.spec ? f.near + 9000 : 5600; }
     if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
