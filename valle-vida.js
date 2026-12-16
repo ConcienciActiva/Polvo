@@ -75,7 +75,10 @@ export function vida(THREE, g, V, G, MODS = null) {
          solo las hojas que quedan por encima de su cabeza (+70 u) se abren como un claro, para que una copa grande no tape la pantalla entera */
       sh.fragmentShader = 'uniform vec3 uAl;uniform float uTime;varying vec3 vWp;\n' + SEE + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {float fr=0.;bool leaf=diffuseColor.g>diffuseColor.r*1.08&&diffuseColor.g>diffuseColor.b*1.1;   /* solo hojas (verdes), nunca troncos ni piedras */
-   if(leaf&&vWp.y>uAl.y+70.){vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+   vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+   /* (ESTUDIO-12 P1.1) además de lo que está sobre su cabeza, se abren las hojas que están entre él y la cámara aunque estén a su altura
+      (hondonadas, surco, dolina, al pie de una loma); las de los lados de la pantalla quedan intactas como primer plano */
+   if(leaf&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.))){
     if(a>25.&&r<190.){float n=vn3(vWp*.022+vec3(0.,uTime*.12,0.))*.6+vn3(vWp*.075)*.4;
       float R=78.*smoothstep(25.,90.,a);float e=r-R+(n-.5)*95.;
       if(e<0.)discard;
@@ -88,7 +91,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
   outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);
   #include <opaque_fragment>`);
-      if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&vWp.y>uAl.y+70.)', 'if(false)');
+      if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.)))', 'if(leaf&&a>35.&&vWp.y>uAl.y-10.&&r<70.)').replace('float R=78.*smoothstep(25.,90.,a)', 'float R=40.*smoothstep(25.,90.,a)');   /* (ESTUDIO-12 P1.2) palmas: enteras delante y a los lados (decisión de Conciencia), salvo un hueco pequeño si la copa cae justo sobre el alien */
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '');   /* stiff va escrito en el sombreador */
     return m; }
@@ -552,7 +555,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   applyDay(); paint(); if (BI) BI.panel(ui);
 
   let t = 0, last = -1; const O3 = new THREE.Object3D();
-  function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
+  function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); if (window.__vistaCam) uAl.value.set(0, -1e5, 0); else uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y);   /* en 1ª persona no se abre nada: estás dentro */ if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     for (const c of nubes.children) { c.position.x += c.userData.v * dt * .9; c.position.z += c.userData.v * dt * .4; for (const ax of ['x', 'z']) { const d = c.position[ax] - focus[ax]; if (d > 9500) c.position[ax] -= 19000; else if (d < -9500) c.position[ax] += 19000; } }
     /* semillas: van con el viento alrededor de lo que se mira */

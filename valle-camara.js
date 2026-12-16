@@ -16,7 +16,7 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     TALL.push({ key, palm: key === 'real' || key === 'cand', X: s.X, Z: s.Z, Y: s.Y, top: s.Y + top, low: s.Y + Math.max(0, b.min.y * s.k), r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k * .8 }); }
   /* ¿cuánto tapa la línea de vista con esta elevación? 0 = nada */
   function occ(el, ax, az, ay) { const dx = Math.sin(cam.az), dz = Math.cos(cam.az), t = Math.tan(el); let o = 0;
-    for (const q of TALL) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 8 || a > 900) continue; const lat = Math.abs(vx * dz - vz * dx); if (lat > q.r + 14) continue;
+    for (const q of TALL) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 8 || a > (q.top - q.Y > 4 * U ? 1400 : 900)) continue;   /* los altos se miran más lejos: en vista lejana también tapan (ESTUDIO-12 P1.3) */ const lat = Math.abs(vx * dz - vz * dx); if (lat > q.r + 14) continue;
       const h = ay + a * t, tr = q.r * .16 + 10;   /* el tronco tapa a cualquier altura; la copa solo hasta la cabeza +70 (más arriba sus hojas se abren solas) */
       if (h > q.low - 10 && ((lat < tr && h < q.top * .7 + q.Y * .3) || (!q.palm && h < Math.min(q.top, ay + 70)))) o += 1 - lat / (q.r + 14); }   /* de la palma solo cuenta el tronco: su copa se queda delante y no hace subir la cámara */
     for (let a = 30; a <= 700; a += 30) { const X = ax + dx * a, Z = az + dz * a, [x, y] = V.Mm(X, Z); if (V.hM(x, y) * U > ay + a * t + 6) { o += 2; break; } }
@@ -34,10 +34,11 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
   let silT = 0, sil = 1, oculto = 0;
   let T = 0, want = EL0, el = EL0, clearT = 0;
   function tick(dt, on) {
-    if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; const so = solido(cam.el ?? EL0, P.x, P.y, ay); oculto = so === 1 ? oculto + .2 : 0; sil = so === 2 ? .7 : !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* tras una piedra te pierdes un poco; tras el relieve (pared de mogote, loma) la pared se abre alrededor y queda una silueta suave por si acaso */   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
+    if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; const so = solido(cam.el ?? EL0, P.x, P.y, ay); oculto = so === 1 && P.speed < 8 ? oculto + .2 : 0; sil = so === 2 ? .7 : so === 1 && P.speed >= 8 ? .5 : !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* (ESTUDIO-12 P2.4) andando tras una piedra se ve una silueta suave enseguida; parado detrás, te pierdes (esconderse) */   /* tras una piedra te pierdes un poco; tras el relieve (pared de mogote, loma) la pared se abre alrededor y queda una silueta suave por si acaso */   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
     window.__silK = (window.__silK ?? 1) + (sil - (window.__silK ?? 1)) * Math.min(1, dt * 4);
     if (!on) { if (cam.el !== undefined) { el += (EL0 - el) * Math.min(1, dt * 3); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; } return; }
-    if ((T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
+    const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
+    if (!girando && (T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
       let best = EL0; if (occ(EL0, P.x, P.y, ay) > .15) { best = ELMAX; for (let e = EL0 + .09; e <= ELMAX; e += .09) if (occ(e, P.x, P.y, ay) <= .15) { best = e; break; } }
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; }
