@@ -776,7 +776,7 @@ function buildGrass(){const pos=[],nrm=[];
   #include <opaque_fragment>`).replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=mix(vec3(1.07,1.02,.78),vec3(.9,1.03,.96),vTint);
    diffuseColor.rgb=mix(vGr*.8,diffuseColor.rgb,smoothstep(.0,.42,vH));
-   diffuseColor.rgb*=mix(.66,1.05,vH);diffuseColor.rgb+=vec3(.1,.1,.02)*smoothstep(.55,1.,vH);
+   diffuseColor.rgb*=mix(.62,1.05,vH);   /* base algo más honda: la ola de viento en las puntas se lee como terciopelo (ESTUDIO-9 B.3.2) */diffuseColor.rgb+=vec3(.1,.1,.02)*smoothstep(.55,1.,vH);
    diffuseColor.rgb+=vec3(.07,.09,.03)*smoothstep(.75,1.15,vWv)*vH*vH;
    diffuseColor.rgb+=vec3(.13,.17,.03)*uBack*vH*vH*vH;
    diffuseColor.rgb+=vec3(.12,.12,.05)*vGs*vH*vH;   /* la ola de la ráfaga: las puntas dobladas enseñan su lado claro */

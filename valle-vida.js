@@ -356,6 +356,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   wp.xz+=(WD*(w*.6+.2)+vec2(.3,-.6)*sw*.3)*14.*(.4+k);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`); };
     const li = new THREE.Mesh(gg, m); li.receiveShadow = true; G.add(li); all.push(li); }
 
+  const GC = [new THREE.Color(0xa9b45e), new THREE.Color(0x6aa846), new THREE.Color(0x9fc761), new THREE.Color(0x86b552), new THREE.Color(0x4f7d46), new THREE.Color(0x9c8a55), new THREE.Color(0xa8673f), new THREE.Color(0x3c7d63), new THREE.Color(0x86a43c)];
   /* ---------- hierba: la del juego (viento, ráfagas, se aparta al pasar el alien y deja rastro) ---------- */
   const GM0 = (GR.chunks && GR.chunks[0]) || GR.stalks   /* para copiar la capa del suelo (L_FLOOR) */;
   { const CH = 600, X0 = -2400, Z0 = -1650, cells = new Map(), key = (X, Z) => Math.floor((X - X0) / CH) + ',' + Math.floor((Z - Z0) / CH);
@@ -382,7 +383,8 @@ export function vida(THREE, g, V, G, MODS = null) {
     /* flores y espigas por la pradera, helechos en la dolina y al pie de las paredes */
     for (let i = 0; i < (LOW ? 900 : 2200); i++) { const x = R(30, 130), y = R(60, 98); if (!free(x, y, 1)) continue; if (inFur(x, y, 2.4)) continue; const [X, Z] = Wd(x, y); add('flw', X, Z, R(1.6, 2.6), 0, pick([0xf2efe0, 0xf3d35a, 0xe9e2ff, 0xf6b8c8]), 0); }
     for (let i = 0; i < 1300; i++) { let x, y; const z0 = rnd(); if (z0 < .25) { const F = pick(FANS); const a = R(0, 6.28), r = R(0, F.r * 1.3); x = F.x + Math.cos(a) * r; y = F.y + Math.sin(a) * r; } else if (rnd() < .6) { const a = R(0, 6.28), q = R(0, 1.05); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else { const m = pick(MOG), a = R(0, 6.283); x = m.x + Math.cos(a) * m.a * R(1.0, 1.08); y = m.y + Math.sin(a) * m.b * R(1.0, 1.08); }
-      if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1)) continue; const [X, Z] = Wd(x, y); add('helecho', X, Z, R(12, 19), R(11, 17), pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046]), 0); }
+      if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1)) continue; const [X, Z] = Wd(x, y), k = R(.72, 1.35), dq = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry);   /* (B.3.3) tallas variadas; frescos y azulados en la umbría de la dolina, cálidos al pie soleado de las paredes */
+      const fc = gC.setHex(pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046])).lerp(GC[dq < 1.1 ? 7 : 8], .3).getHex(); add('helecho', X, Z, R(12, 19) * k, R(11, 17) * k, fc, 0); }
     const GEO = { mata: GR.geos.mata, fina: GR.geos.fina, trebol: GR.geos.trebol, flw: GR.flw.geo, helecho: GR.ferns.geometry }, MAT = k => k === 'flw' ? GR.flw.mat : k === 'helecho' ? (GR.ferns.material || GR.mat) : GR.mat;
     const o = new THREE.Object3D(); let total = 0;
     for (const { kind, list } of cells.values()) { const geo = GEO[kind].clone(), im = new THREE.InstancedMesh(geo, MAT(kind), list.length), gr = new Float32Array(list.length * 3);
@@ -391,7 +393,14 @@ export function vida(THREE, g, V, G, MODS = null) {
         cc.setHex(gcol || 0x8cb650); gr[i * 3] = cc.r; gr[i * 3 + 1] = cc.g; gr[i * 3 + 2] = cc.b; });
       geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); im.computeBoundingSphere(); im.boundingSphere.radius += 40; im.receiveShadow = true; if (GM0) im.layers.mask = GM0.layers.mask; G.add(im); all.push(im); total += list.length; }
     G.userData.grass = total; }
-  function natG(c, x, y) { const n = nz2(x, y); return c.setHex(0x86b552).lerp(new THREE.Color(0x9fc761), n); }
+  /* la base de cada mata nace del suelo real (ESTUDIO-9 B.3.1): seca al este, jugosa junto al agua, oscura y fresca en la dolina,
+     terrosa junto a la vereda y rojiza al borde del surco; antes todas salían del mismo verde aunque el suelo fuera rojo o pisado */
+  function natG(c, x, y) { const n = nz2(x, y);
+    c.copy(GC[0]).lerp(GC[1], moist(x, y)).lerp(n > .5 ? GC[2] : GC[3], .35);
+    const dq = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (dq < 1.1) c.lerp(GC[4], .45 * (1 - sst(.6, 1.1, dq)));
+    const td = V.trailD(x, y); if (td < 1.6) c.lerp(GC[5], .4 * (1 - td / 1.6));
+    const f = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by); if (f.t > -.05 && f.t < 1.05) { const w = 2 + 2.2 * Math.max(0, Math.min(1, f.t)); if (f.d < w * 2.2) c.lerp(GC[6], .35 * (1 - sst(w * 1.2, w * 2.2, f.d))); }
+    return c; }
 
   /* ---------- semillas y hojitas que lleva el viento (alrededor de la cámara) ---------- */
   /* hojitas y semillas en el aire (ESTUDIO-8 A.2): antes eran 140 papelitos blancos (confeti); ahora pocas hojas en rombo curvado de colores
