@@ -35,6 +35,14 @@ export function vista({ THREE, g, VM, VCAM }) {
   addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) drag = null; });
   addEventListener('resize', () => { pc.aspect = innerWidth / innerHeight; pc.updateProjectionMatrix(); });
   addEventListener('keydown', e => { if (e.key === 'v' || e.key === 'V') b.click(); });
+  /* tres alturas de cámara con los botones − y + (la rueda y el pellizco siguen siendo continuos entre la primera y la última):
+     lejana = lo más lejos que deja el valle (ver por dónde ir) · normal = explorar · cercana = investigar de cerca */
+  const PARADAS = [['Vista lejana', () => (window.__zoomLim || [.45])[0]], ['Vista normal', () => .75], ['Vista cercana — investigar', () => 1.35]];
+  function parada(dir) { const z = cam.tz; let i;
+    if (dir > 0) { i = PARADAS.findIndex(p => p[1]() > z * 1.04); if (i < 0) i = PARADAS.length - 1; }
+    else { i = -1; PARADAS.forEach((p, k) => { if (p[1]() < z / 1.04) i = k; }); if (i < 0) i = 0; }
+    cam.tz = PARADAS[i][1](); decir(PARADAS[i][0]); }
+  for (const [id, dir] of [['zi', 1], ['zo', -1]]) { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { if (modo !== 'normal') return; e.stopImmediatePropagation(); parada(dir); }, true); }
   let headY = 52;
   function tick(dt) {
     if (avT > 0 && (avT -= dt) <= 0) aviso.style.opacity = 0;
@@ -54,5 +62,5 @@ export function vista({ THREE, g, VM, VCAM }) {
     pc.lookAt(pc.position.x + dx * Math.cos(pitch) * 100, pc.position.y + Math.sin(pitch) * 100, pc.position.z + dz * Math.cos(pitch) * 100);
     /* el joystick y las flechas empujan hacia donde se mira */
     cam.az = cam.taz = Math.atan2(-dx, -dz); }
-  return { tick, poner, get modo() { return modo; }, get activa() { return modo !== 'normal'; } };
+  return { tick, poner, parada, get modo() { return modo; }, get activa() { return modo !== 'normal'; } };
 }

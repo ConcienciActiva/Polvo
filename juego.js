@@ -9,7 +9,7 @@ const VJ = await (await import('./valle-juego.js' + v)).preparar(g);
 const { partida } = await import('./valle-partida.js' + v);
 const M = VJ.montar();
 const PT = partida({ g, VM: VJ.VM, M });
-PT.cargar();   /* si hay partida, el alien sale donde lo dejaste; si no, en la loma */
+if (!PT.cargar()) g.cam.z = g.cam.tz = .75;   /* partida nueva: vista normal */   /* si hay partida, el alien sale donde lo dejaste; si no, en la loma */
 VJ.herd();     /* la manada de la pradera */
 document.body.classList.add('valle');
 window.__valle = {
