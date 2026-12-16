@@ -169,6 +169,15 @@ function natCol(c, x, y, hh) {
   { const R = riverD(x, y), rw = riverW(R.x); if (R.d < rw + 2.2 && R.d >= rw - .3) mix(0xcbb994, 0xb9a882, n); if (hh < WL + .05 && R.d < rw + 1.5) mix(0x5f8578, 0x6e9284, n); }
   if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) mix(0xd2c7ae, 0xbfb398, n);
   if (!inRect(x, y)) mix(0x6f9f4c, 0x7aa852, n);
+  /* AO falso horneado (ESTUDIO-9 B.1.1): oscurece hacia verde-azulado donde la luz del cielo llega menos — pie de los mogotes,
+     fondo de la dolina, fondo del surco y bajo la ceiba. Da volumen de estudio sin coste */
+  { let ao = 0; for (const m of MOG) { const q = mogQ(m, x, y); if (q >= 1 && q < 1.07) ao = Math.max(ao, (1 - (q - 1) / .07) * .2); }
+    const qd = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (qd < .75) ao = Math.max(ao, (1 - qd / .75) * .16);
+    if (inF && s.d < w * .7) ao = Math.max(ao, (1 - s.d / (w * .7)) * .14);
+    const rc = Math.hypot(x - 40, y - 70); if (rc < 9) ao = Math.max(ao, (1 - rc / 9) * .18);
+    if (ao > 0) c.lerp(new THREE_C().setHex(0x2c4a3e), ao); }
+  /* orilla mojada (B.1.2): una franja oscura justo por encima del agua, para que el agua no parezca pegada encima del suelo */
+  { const R = riverD(x, y), rw = riverW(R.x); if (hh > WL - .05 && hh < WL + .32 && R.d < rw + 2) c.lerp(new THREE_C().setHex(0x3e5752), .3 * (1 - (hh - WL) / .32)); }
   return c; }
 let THREE_C = null;
 export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
@@ -198,7 +207,25 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) k = 0xa9a49a;
     c.setHex(k); const grid = (Math.abs(((x % 5) + 5) % 5) < .12 || Math.abs(((y % 5) + 5) % 5) < .12) && inRect(x, y) ? .9 : 1; col[i * 3] = c.r * grid; col[i * 3 + 1] = c.g * grid; col[i * 3 + 2] = c.b * grid; }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); ground.receiveShadow = true; G.add(ground);
+  /* SUELO PULIDO (ESTUDIO-9 B.1): (a) las paredes casi verticales de los mogotes y la dolina se pintan de caliza crema con regueros
+     de pizarra azulada que bajan (antes mezclaban el verde de arriba y el de abajo y salían grises-verdosas); (b) luz pintada: sombra
+     fría, luz cálida, como las plantas y la hierba */
+  const gm = new THREE.MeshLambertMaterial({ vertexColors: true });
+  gm.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  {float wall=1.-smoothstep(.38,.62,normalize(vGn).y);
+   if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
+     float band=.5+.5*sin(vGw.y*.05+sin(vGw.x*.02)*2.);
+     vec3 cal=mix(vec3(.886,.843,.753),vec3(.80,.76,.68),band*.5);
+     cal=mix(cal,vec3(.365,.384,.431),reg*.75);
+     float mus=smoothstep(.55,.95,sin(vGw.x*.021+vGw.z*.017)*.5+.5)*smoothstep(60.,0.,mod(vGw.y,240.))*.5;   /* musgo en algunas repisas */
+     cal=mix(cal,vec3(.35,.5,.27),mus);
+     diffuseColor.rgb=mix(diffuseColor.rgb,cal,wall);}}`).replace('#include <opaque_fragment>', `{float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
+  outgoingLight*=mix(vec3(.86,.91,1.05),vec3(1.04,1.01,.95),lk);}
+  #include <opaque_fragment>`); };
+  gm.customProgramCacheKey = () => 'sueloValle';
+  const ground = new THREE.Mesh(geo, gm); ground.receiveShadow = true; G.add(ground);
   /* agua: una cinta a lo largo del río (y una charca en la dolina) */
   { const P = [], I = []; const pts = []; for (let i = 0; i < RIVER.length - 1; i++) for (let k = 0; k < 20; k++) { const u = k / 20; pts.push([lerp(RIVER[i][0], RIVER[i + 1][0], u), lerp(RIVER[i][1], RIVER[i + 1][1], u)]); }
     pts.push(RIVER[RIVER.length - 1]);
