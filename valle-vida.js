@@ -309,7 +309,7 @@ export function vida(THREE, g, V, G, MODS = null) {
           if (mx > .62 && mx - mn < .14) { const k = mx; C.setXYZ(i, .52 * k + .08, .66 * k + .08, .5 * k + .06); } }
         C.needsUpdate = true; return gg; }; } }
   /* palmas reales: los "testigos" sueltos del fondo del valle (reubicadas ESTUDIO-11 §3: abren vista desde ceiba/loma este y enmarcan vado, bajada del mirador y loma de inicio) */
-  plant('real', [[61, 67], [103, 93], [136, 80], [44, 92], [88, 94], [33, 55]].map(p => [...p, 1]), { amp: 24, H: 620, stiff: 3.2, vars: 3, col: 14, see: false, gk: .85, fq: .56 });   /* las palmas delante se ven enteras (decisión de Conciencia) */
+  plant('real', [[61, 67], [103, 93], [136, 80], [44, 92], [86.5, 90.5], [33, 55]].map(p => [...p, 1]), { amp: 24, H: 620, stiff: 3.2, vars: 3, col: 14, see: false, gk: .85, fq: .56 });   /* las palmas delante se ven enteras (decisión de Conciencia) */
   /* ceiba sola en la pradera */
   /* (ESTUDIO-9 B.4.2) copas como una sola masa pintada (Ghibli/Ori): las normales de las hojas apuntan sobre todo hacia fuera desde el
      centro de la copa, así la luz la modela como un volumen y no como bolas facetadas pegadas */
@@ -338,9 +338,9 @@ export function vida(THREE, g, V, G, MODS = null) {
     /* terrones en las alas del surco */
     plant('terron', scatter(40, () => { const t = R(.15, 1), sd = rnd() < .5 ? 1 : -1, w = 2 + 2.2 * t; const p = [FUR.ax + dx * t - uy * sd * w * R(1.6, 3.4), FUR.ay + dy * t + ux * sd * w * R(1.6, 3.4)]; return free(...p, 1) ? p : null; }), { amp: 0, H: 50, vars: 3, shadow: false });
     /* la onda del golpe tumbó un poco los árboles cercanos a la nave, hacia fuera */
-    plant('bosque', [[103, 57], [104.5, 72], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
+    plant('bosque', [[103, 57], [106.5, 74.5], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
   /* ceibón-odre al pie de los mogotes (despeja la cañada central y la subida/bajada del mirador; guía hacia la cueva y la pedrera) */
-  plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [76, 29]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
+  plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [79, 22.8]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
   /* cono de vista del balcón de la ceiba ([38.5,71.5] → [29,80], ±25°, 3–12 m): aparta cícadas y helechos que tapan la dolina */
   const ceibaCone = (x, y) => { const dx = x - 38.5, dy = y - 71.5, d = Math.hypot(dx, dy);
     if (d < 3 || d > 12) return false; return (dx * -9.5 + dy * 8.5) / (d * 12.7475) > .906; };
