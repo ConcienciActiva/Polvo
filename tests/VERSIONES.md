@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v201 | b349a52 | v201: nuevo encuadre del mirador de la ceiba (Antigravity) |
+| v200 | 035ee8c | Mejor encuadre del balcón de la ceiba en Observar (ceiba + surco + pradera) |
+| v200 | 3f57f6a | Registro de versiones |
 | v200 | 4a3e72a | v200: hongos que respiran de noche, esporas sobre la torre y hormigas de ida y vuelta (ESTUDIO-17, Antigravity) |
 | v199 | 52d1cdb | Torre de hormigas: halo cian nocturno más tenue y solo en la base, para que se siga leyendo el barro |
 | v199 | 81613c2 | Hongos vivos, esporas en torre y bibijaguas expresivas (ESTUDIO-17 Paso 2) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v158 | 699a7e5 | Registro de versiones |
 | v158 | d7bb763 | v158: sombra de contacto, el alien mira a los bichos, rutina diaria de la manada |
 | v157 | c9d941f | ESTUDIO-6 §2.2, §5.2 y §6.1: sombra de contacto bajo el alien y los ciervos |
-| v157 | 7e8200a | Registro de versiones |
-| v157 | d1b873d | v157: tipos de suelo (agua con ondas, barro, polvo de color), choques de ciervos y bichos voladores, paleta por hora y peces en la poza |
-| v156 | 5e094ed | Luz y vida lejana (ESTUDIO-6 §4 y §6.2): paleta por hora con tarde cálida, hora dorada y crepúsculo (sombra fría, luz cálida) |
