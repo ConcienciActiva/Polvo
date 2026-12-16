@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v169 | c483a23 | v169: flores en la ceiba y el prado, torre de hormigas con honguitos, nubes cozy |
+| v168 | 42ba203 | Hitos cozy (ESTUDIO-8 B): anillo de flores en la ceiba y florecitas por el prado, torre de hormigas en tres chimeneas de terracota con honguitos que brillan de noche, nubes cozy que derivan y se tiñen con el sol |
+| v168 | be43b7b | Registro de versiones |
 | v168 | 5dab954 | v168: cada planta con su viento, humo cozy de la nave |
 | v167 | eef62d0 | Cada planta con su viento (ESTUDIO-8 tabla A): palma lenta y pesada, ceiba casi quieta, bambú muy expresivo, temblor corto en hojas duras |
 | v167 | c19fd04 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v118 | 8154361 | Laboratorio, tanda 5: tomar el control de un ciervo (teclado WASD/flechas relativo a la cámara, Mayús para huir, joystick y botón Correr en pantalla) |
 | v117 | ba22db0 | Laboratorio, tanda 4: ajustes en vivo de los ciervos (distancias de alerta y huida, velocidades, giro, cadencia, altura de pata, rapidez de articulaciones y suavidad del aterrizaje) con restablecer, copiar valores y pasar pruebas |
 | v116 | 8913ac8 | Ciervos: aterrizaje sin tirones (cierre suave al final del vuelo y límite de aceleración al empezar el apoyo) |
-| v115 | 93d480b | Laboratorio, tanda 3: pruebas automáticas por escena con aprobado/suspenso (tirón, deslizamiento, error de apoyo, choques con obstáculos y salidas de la caja) e informe copiable |
-| v114 | 6a17443 | Laboratorio, tanda 2: aislado de la historia (sin cuervo, pensamientos, objetos, reparación ni diálogos, interfaz de historia oculta) y cámara libre de depuración (arrastrar para moverse, ángulo isométrico/bajo/cenital, ir a centro/rampas/escalones/baches, atajo L) |
-| v113 | eb8b713 | Laboratorio, tanda 1: valla con esquinas marcadas y nadie puede salir de la caja, menú por pestañas (Crear, Probar, Ver, Medir, Escenas) con barra de tiempo fija y ayuda, escenas repetibles (llano, rampas, bosque, troncos, estampida, vacía) y atajos de teclado |
