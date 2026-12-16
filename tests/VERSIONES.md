@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v177 | 1fe5a28 | v177: hierba que nace del suelo real, ola de viento más legible, helechos variados |
+| v176 | b4f180e | Hierba y helechos (ESTUDIO-9 B.3): la base de cada mata nace del suelo real (seca, húmeda, dolina, vereda, borde del surco) |
+| v176 | f1799db | Registro de versiones |
 | v176 | eabc6c1 | v176: paseo con ritmo (sombra fresca bajo las copas, mirar desde los balcones) |
 | v175 | 639d70c | Paseo con ritmo (ESTUDIO-11 §2.4, §2.6): bajo las copas el alien se refresca un poco más frío de día |
 | v175 | c6037c7 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v131 | 0153ba2 | Registro de versiones |
 | v131 | a2fb1cd | v131: laboratorio con interfaz de editor, cámara espectador, autoguardado y deshacer |
 | v130 | 53cce94 | Registro de versiones |
-| v130 | 057d12d | Laboratorio libre: terreno editable (rampas, muros, escalones, baches que se ponen, arrastran, estiran y giran), todas las plantas del juego y los objetos del mundo, guardar/cargar diseño |
-| v129 | 4e3e8dc | Registro de versiones |
-| v129 | 2e2edc1 | Alien: piel sin ondas (interpolación cúbica monótona del perfil), cuello más largo (+3,2), correas con orientación suavizada y más redondas, puntera más baja y corta que apoya dentro de una suela plana |
