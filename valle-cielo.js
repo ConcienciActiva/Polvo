@@ -16,20 +16,26 @@ export function cielo({ THREE, g, VM, parent }) {
   let next = R(12, 25), fly = null;
   const day = h => h > 6.5 && h < 18.5;
   const cd = new THREE.Vector3();
-  function start() { const n = 5 + (Math.random() * 3 | 0), a = Math.random() * Math.PI * 2, D = 4200, side = R(-250, 250), H = R(380, 520);
+  function start() { const pair = Math.random() < .33, n = pair ? 2 : 5 + (Math.random() * 3 | 0), a = Math.random() * Math.PI * 2, D = 4200, side = R(-250, 250), H = pair ? R(260, 340) : R(380, 520);
     /* lo alto se ve corrido hacia arriba en la pantalla: para que la bandada pase *por encima* del alien, su camino va adelantado
        hacia la cámara lo que sube (H / tan de la elevación de la cámara) */
     g.camera.getWorldDirection(cd); const hl = Math.hypot(cd.x, cd.z) || 1, el = Math.atan2(-cd.y, hl), k = H / Math.max(.3, Math.tan(el));
     const dx = Math.cos(a), dz = Math.sin(a), cx = P.x - cd.x / hl * k - dz * side, cz = P.y - cd.z / hl * k + dx * side;
-    fly = { x: cx - dx * D, z: cz - dz * D, dx, dz, t: 0, T: 2 * D / 300, n, y: VM.hM(...VM.Mm(P.x, P.y)) * U + H };
-    birds.forEach((b, i) => { b.visible = i < n; b.userData.off = [-(i % 2 ? 1 : -1) * Math.ceil(i / 2) * R(40, 60), R(-25, 25), -Math.ceil(i / 2) * R(45, 70)]; });
-    if (g.squawk) { g.squawk(); setTimeout(() => g.squawk && g.squawk(), R(1500, 3200)); } }
+    fly = { x: cx - dx * D, z: cz - dz * D, a, w: R(-.018, .018), sp: pair ? 270 : 300, t: 0, T: 2 * D / (pair ? 270 : 300), n, y: VM.hM(...VM.Mm(P.x, P.y)) * U + H };
+    birds.forEach((b, i) => { b.visible = i < n; b.userData.off = [-(i % 2 ? 1 : -1) * Math.ceil(i / 2) * R(40, 60), R(-25, 25), -Math.ceil(i / 2) * R(45, 70)]; b.userData.gp = R(0, 2.2); });
+    /* llamada y respuesta entre cotorras (ESTUDIO-9 B.7) */
+    if (g.squawk) { g.squawk(); setTimeout(() => g.squawk && g.squawk(), R(400, 750)); if (!pair) setTimeout(() => g.squawk && g.squawk(), R(1800, 3200)); } }
   function tick(dt, h) {
-    if (!fly) { if (day(h) && (next -= dt) < 0) { next = R(45, 80); start(); } return; }
-    fly.t += dt; const s = fly.t * 300, x0 = fly.x + fly.dx * s, z0 = fly.z + fly.dz * s, yaw = Math.atan2(fly.dx, fly.dz);
+    if (!fly) { if (day(h) && (next -= dt) < 0) { const peak = h < 8.5 || h > 16.5; next = peak ? R(34, 55) : R(62, 92); start(); } return; }
+    fly.t += dt; fly.a += fly.w * dt; const dx = Math.cos(fly.a), dz = Math.sin(fly.a);
+    fly.x += dx * fly.sp * dt; fly.z += dz * fly.sp * dt; const yaw = Math.atan2(dx, dz), bank = -fly.w * 11;
     birds.forEach((b, i) => { if (!b.visible) return; const o = b.userData.off, sx = Math.cos(yaw), sz = -Math.sin(yaw);
-      b.position.set(x0 + o[0] * sx + o[2] * fly.dx + Math.sin(fly.t * 1.3 + i) * 6, fly.y + o[1] + Math.sin(fly.t * 2 + i) * 8, z0 + o[0] * sz + o[2] * fly.dz);
-      b.rotation.set(0, yaw, Math.sin(fly.t * 1.1 + i) * .12); const f = Math.sin(fly.t * 14 + b.userData.ph) * .9; b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f; });
+      const bx = fly.x + o[0] * sx + o[2] * dx + Math.sin(fly.t * 1.3 + i) * 6, bz = fly.z + o[0] * sz + o[2] * dz;
+      const gy = VM.hM(...VM.Mm(bx, bz)) * U + 120, by = Math.max(gy, fly.y + o[1] + Math.sin(fly.t * 2 + i) * 8);
+      /* alterna aleteo rápido (1,3 s) y planeo suave en V (0,7 s), desfasado por pájaro */
+      const cyc = (fly.t + b.userData.gp) % 2, glide = cyc > 1.3;
+      const f = glide ? .18 + Math.sin(fly.t * 3 + i) * .04 : Math.sin(fly.t * 14 + b.userData.ph) * .9;
+      b.position.set(bx, by, bz); b.rotation.set(glide ? -.05 : .04, yaw, bank + Math.sin(fly.t * 1.1 + i) * .1); b.userData.L.rotation.z = f; b.userData.R.rotation.z = -f; });
     if (fly.t > fly.T) { fly = null; birds.forEach(b => b.visible = false); } }
   return { tick, start, get volando() { return !!fly; } };
 }
