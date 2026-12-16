@@ -42,7 +42,7 @@ const riverW = x => 4.5 + 3.2 * Math.exp(-(((x - 116) / 9) ** 2));
 const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(113, 118, x))); d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
 function mogQ(m, x, y) { const dx = (x - m.x) / m.a, dy = (y - m.y) / m.b, ang = Math.atan2(dy, dx);
   let q = Math.pow(Math.abs(dx) ** m.p + Math.abs(dy) ** m.p, 1 / m.p) * (1 + .035 * Math.sin(ang * 7 + m.s) + .025 * Math.sin(ang * 13 + 1 + m.s));
-  if (m.n === 'grande' && y > m.y) for (const gx of GULLY) q *= 1 + .13 * Math.exp(-(((x - gx) / 1.7) ** 2));   // cañadas: la pared se abre en V
+  if (m.n === 'grande' && y > m.y) for (const gx of GULLY) q *= 1 + .3 * Math.exp(-(((x - gx) / 2.4) ** 2)) * sst(m.y, m.y + m.b * .55, y);   // cañadas: la pared se abre en V y entra hacia dentro (se puede asomar uno)
   return q; }
 function polyD(x, y, P) { let b = 1e9, tt = 0; for (let i = 0; i < P.length - 1; i++) { const s = segD(x, y, ...P[i], ...P[i + 1]); if (s.d < b) { b = s.d; tt = s.t; } } return b; }
 /* humedad 0..1: cerca del río, del arroyo, en la dolina y en los abanicos de las cañadas; el prado del este es el más seco */
@@ -72,7 +72,8 @@ export function hM(x, y) {
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r) h -= 1.1 * (1 - (r / SINK.r) ** 2); }                     // sumidero
   for (const T of TRAILS) { const d = polyD(x, y, T); if (d < .9) h -= .1 * (1 - d / .9); }                                // veredas pisadas
   /* mogotes: paredes casi verticales y cima redondeada; pedrera al pie del grande, junto a la cueva */
-  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) { const top = m.H * (.82 + .18 * Math.sqrt(Math.max(0, 1 - q * q))); h = lerp(h, top, sst(1.0, .975, q)); }
+  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) { let top = m.H * (.82 + .18 * Math.sqrt(Math.max(0, 1 - q * q)));
+      if (m.n === 'grande' && y > m.y) for (const gx of GULLY) top *= 1 - .45 * Math.exp(-(((x - gx) / 4.5) ** 2)) * sst(m.y - 4, m.y + m.b * .9, y);   /* la cañada baja desde la cima en V */ h = lerp(h, top, sst(1.0, .975, q)); }
     /* talud: la pared se desmorona y al pie queda una rampa de piedras (más grande junto a la cueva) */
     if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b), W0 = m.n === 'grande' && x > 54 && x < 88 ? 6.5 : 4.5, H0 = m.n === 'grande' && x > 54 && x < 88 ? 2.2 : 1.4;
       if (d < W0) h += H0 * (1 - d / W0) ** 1.7 * (.7 + .3 * Math.sin(x * 2.1) * Math.sin(y * 1.7)); } }
@@ -122,7 +123,8 @@ function natCol(c, x, y, hh) {
   for (const F of FANS) { const r = Math.hypot(x - F.x, y - F.y); if (r < F.r * 1.4) c.lerp(new THREE_C().setHex(0x8f8a62), (1 - r / (F.r * 1.4)) * .45); }
   for (const m of MOG) { const q = mogQ(m, x, y); if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b); if (d < 4) c.lerp(new THREE_C().setHex(0xb9b19c), (1 - d / 4) * .55 * (.6 + .4 * n)); } }   // talud de piedras
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r + .6) c.lerp(new THREE_C().setHex(0x3c4a36), 1 - r / (SINK.r + .6)); }
-  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xd9cfb8, 0x5a5650, st * .8); }
+  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xd9cfb8, 0x5a5650, st * .8);
+        if (m.n === 'grande') { const gd = Math.min(...GULLY.map(gx => Math.abs(x - gx))); if (gd < 5.5) c.lerp(new THREE_C().setHex(gd < 2.6 ? 0x46603a : 0x6d6f5c), (1 - gd / 5.5) * .75); } }   // la cañada: piedra mojada y musgo donde corre el agua
       else mix(0x4c7f3d, 0x5d8f45, n); } else if (q < 1.06) c.lerp(new THREE_C().setHex(0x55803f), .6); }      // caliza con rayas; cima de bosque; musgo al pie
   { const R = riverD(x, y), rw = riverW(R.x); if (R.d < rw + 2.2 && R.d >= rw - .3) mix(0xcbb994, 0xb9a882, n); if (hh < WL + .05 && R.d < rw + 1.5) mix(0x5f8578, 0x6e9284, n); }
   if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) mix(0xd2c7ae, 0xbfb398, n);

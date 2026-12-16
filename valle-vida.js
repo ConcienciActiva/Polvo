@@ -221,7 +221,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* si hay modelos de Blender, la palma real, la ceiba y la yagruma salen de ahí (en metros → ×U) */
   if (MODS) { const use = (key, name) => { const L = MODS[name]; if (!L || !L.length) return; let k = 0;
       SP[key] = () => { const gg = L[k++ % L.length].clone(); gg.scale(U, U, U); gg.deleteAttribute('aW'); return gg; }; };
-    use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); }
+    use('real', 'palma_real'); use('ceiba', 'ceiba'); use('yag', 'yagruma'); use('roto', 'arbol_partido'); }
   /* palmas reales: los "testigos" sueltos del fondo del valle */
   plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 30, H: 650, stiff: 3, vars: 3, col: 14 });
   /* ceiba sola en la pradera */
@@ -363,13 +363,13 @@ export function vida(THREE, g, V, G, MODS = null) {
   const BUGS = [];
   function bugMat(rate, a0, a1, glow) { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uNight: NIGHT });
-      sh.vertexShader = 'uniform float uTime;attribute float aW;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-  if(aW>.5){float s=sign(position.x),ax=abs(position.x);float ph=sin(uTime*${rate.toFixed(1)}+float(gl_InstanceID)*2.17);float a=${a0.toFixed(2)}+${a1.toFixed(2)}*(ph*.5+.5);
+      sh.vertexShader = 'uniform float uTime;attribute float aW;attribute float aRest;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  if(aW>.5){float s=sign(position.x),ax=abs(position.x);float ph=sin(uTime*mix(${rate.toFixed(1)},1.6,aRest)+float(gl_InstanceID)*2.17);float a=mix(${a0.toFixed(2)}+${a1.toFixed(2)}*(ph*.5+.5),1.15+.3*ph,aRest);   /* posada: alas casi cerradas arriba, se abren despacio */
     transformed.x=s*ax*cos(a);transformed.y=position.y+ax*sin(a);}`);
       if (glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.8,max(vColor.r,vColor.g))*step(vColor.b,.4)*(.4+uNight*2.6);'); };
     m.customProgramCacheKey = () => 'bug' + rate + a0 + a1 + (glow ? 'g' : ''); return m; }
-  function swarm(geo, n, sc, mat, home) { const im = new THREE.InstancedMesh(geo.clone().scale(U * sc, U * sc, U * sc), mat, n); im.frustumCulled = false; im.castShadow = false;
-    const st = Array.from({ length: n }, () => ({ hx: 0, hz: 0, x: 0, z: 0, y: 0, p: R(0, 6.28), s: R(.7, 1.3), yaw: 0, on: false })); G.add(im); const B = { im, st, home, n, day: false }; BUGS.push(B); return B; }
+  function swarm(geo, n, sc, mat, home) { const gg = geo.clone().scale(U * sc, U * sc, U * sc), rest = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); gg.setAttribute('aRest', rest); const im = new THREE.InstancedMesh(gg, mat, n); im.frustumCulled = false; im.castShadow = false;
+    const st = Array.from({ length: n }, () => ({ hx: 0, hz: 0, x: 0, z: 0, y: 0, p: R(0, 6.28), s: R(.7, 1.3), yaw: 0, on: false, rest: 0, tm: R(4, 10), r: 0 })); G.add(im); const B = { im, st, home, n, day: false, rest }; BUGS.push(B); return B; }
   if (MODS) { const NB = LOW ? 3 : 6;
     const near = (fx, fz, test, r = 900) => { for (let k = 0; k < 40; k++) { const X = fx + R(-r, r), Z = fz + R(-r, r), [x, y] = V.Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && test(x, y)) return [X, Z]; } return null; };
     const day = [['mariposa_azufre', (x, y) => moist(x, y) < .45 && V.trailD(x, y) > 1], ['mariposa_naranja', (x, y) => moist(x, y) > .55], ['mariposa_cebra', (x, y) => MOG.some(m => mogQ(m, x, y) < 1.35) || moist(x, y) > .7]];
@@ -383,11 +383,15 @@ export function vida(THREE, g, V, G, MODS = null) {
       B.st.forEach((s, i) => { if (!s.on || Math.hypot(s.hx - focus.x, s.hz - focus.z) > 1400) { const h = B.home(focus.x, focus.z); if (!h) return; s.hx = h[0]; s.hz = h[1]; s.x = h[0]; s.z = h[1]; s.on = true; }
         const sp = B.day ? 1 : .45, tt = t * s.s * sp + s.p;
         const nx = s.hx + Math.sin(tt * .9) * 90 + Math.sin(tt * 2.3) * 25, nz = s.hz + Math.cos(tt * .7) * 90 + Math.sin(tt * 1.9 + 1) * 25;
-        const vx = nx - s.x, vz = nz - s.z; if (vx * vx + vz * vz > .01) s.yaw = Math.atan2(vx, vz) + Math.PI; s.x = nx; s.z = nz;
-        const [x, y] = V.Mm(s.x, s.z), up = B.day ? 25 + 18 * Math.sin(tt * 1.7) + 8 * Math.sin(tt * 5.3) : 18 + 30 * (.5 + .5 * Math.sin(tt * .8));
-        o.position.set(s.x, hM(x, y) * U + Math.max(8, up), s.z); o.rotation.set(B.day ? Math.sin(tt * 5.3) * .25 : 0, s.yaw, B.day ? Math.sin(tt * 2.3) * .3 : 0); o.updateMatrix(); B.im.setMatrixAt(i, o.matrix);
+        /* las mariposas se posan un rato (en una flor o en la hierba) y luego siguen por donde iban */
+        s.tm -= dt; if (B.day && s.tm < 0) { s.rest = s.rest ? 0 : 1; s.tm = s.rest ? R(3, 7) : R(6, 14); if (!s.rest) { s.hx += s.x - nx; s.hz += s.z - nz; } }
+        s.r += ((s.rest ? 1 : 0) - s.r) * Math.min(1, dt * 3); B.rest.array[i] = s.r;
+        if (!s.rest) { const fx = s.hx + Math.sin(tt * .9) * 90 + Math.sin(tt * 2.3) * 25, fz = s.hz + Math.cos(tt * .7) * 90 + Math.sin(tt * 1.9 + 1) * 25, vx = fx - s.x, vz = fz - s.z;
+          if (vx * vx + vz * vz > .01) s.yaw = Math.atan2(vx, vz) + Math.PI; s.x = fx; s.z = fz; }
+        const [x, y] = V.Mm(s.x, s.z), fly = B.day ? 25 + 18 * Math.sin(tt * 1.7) + 8 * Math.sin(tt * 5.3) : 18 + 30 * (.5 + .5 * Math.sin(tt * .8)), up = fly + (11 - fly) * s.r;
+        o.position.set(s.x, hM(x, y) * U + Math.max(8, up), s.z); o.rotation.set(B.day ? Math.sin(tt * 5.3) * .25 * (1 - s.r) : 0, s.yaw, B.day ? Math.sin(tt * 2.3) * .3 * (1 - s.r) : 0); o.updateMatrix(); B.im.setMatrixAt(i, o.matrix);
         if (!B.day && i < cgN) { cgPos[i * 3] = o.position.x; cgPos[i * 3 + 1] = o.position.y + 2; cgPos[i * 3 + 2] = o.position.z; } });
-      B.im.instanceMatrix.needsUpdate = true; }
+      B.im.instanceMatrix.needsUpdate = true; B.rest.needsUpdate = true; }
     cgMat.opacity = Math.max(0, n - .35) * 1.1; cgMat.size = 30 + 4 * Math.sin(t * 2.1); cgGeo.attributes.position.needsUpdate = true; }
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
