@@ -88,10 +88,10 @@ function natCol(c, x, y, hh) {
   mix(0x86b552, 0x9fc761, n);                                                                                   // hierba
   if (TALL.some(T => Math.hypot((x - T.x) / T.rx, (y - T.y) / T.ry) < 1)) mix(0xa9bf5c, 0xbcc46a, n);
   { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1) mix(0x4f8a45, 0x5f9a4c, n); }  // dolina: sombra y humedad
-  if (inF && s.d < w * 3.2) { const k = 1 - sst(w * 1.2, w * 3.2, s.d); c.lerp(new THREE_C().setHex(0xb06e46), k * .55 * sst(.1, .4, t)); }   // tierra levantada
+  if (inF && s.d < w * 3.2) { const k = 1 - sst(w * 1.2, w * 3.2, s.d); c.lerp(new THREE_C().setHex(0xa0714e), k * .5 * sst(.1, .4, t)); }   // tierra levantada
   if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) c.lerp(new THREE_C().setHex(0x5b5046), .55);              // abanico quemado
-  if (inF && s.d < w * 1.15) mix(0xc0623c, 0xa9532f, n);                                                        // surco: tierra roja abierta
-  if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xb8603c, 0xa35232, n);
+  if (inF && s.d < w * 1.15) mix(0xa9603f, 0x96563a, n);                                                        // surco: tierra roja abierta
+  if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xa45c3c, 0x925234, n);
   if (marabu(x, y) && inRect(x, y)) mix(0x5f6a3c, 0x6f7845, n);
   for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xd9cfb8, 0x5a5650, st * .8); }
       else mix(0x4c7f3d, 0x5d8f45, n); } else if (q < 1.06) c.lerp(new THREE_C().setHex(0x55803f), .6); }      // caliza con rayas; cima de bosque; musgo al pie
@@ -105,7 +105,8 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const G = new THREE.Group(); G.userData.keep = true; G.name = 'valle';
   const LM = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
   /* suelo: rejilla de 0,66 m, colores lisos por zona, rayas cada 5 m para medir */
-  const X0 = -3900, X1 = 3900, Z0 = -2900, Z1 = 2900, ST = 20, nx = (X1 - X0) / ST, nz = (Z1 - Z0) / ST;
+  const LOW = new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  const X0 = -3900, X1 = 3900, Z0 = -2900, Z1 = 2900, ST = LOW ? 30 : 20, nx = (X1 - X0) / ST, nz = (Z1 - Z0) / ST;
   const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) { const X = pos.getX(i), Z = pos.getZ(i), [x, y] = Mm(X, Z), hh = hM(x, y); pos.setY(i, hh * U);
@@ -143,8 +144,9 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   /* tornillos: rombos amarillos que flotan y giran */
   const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
-  const trunkM = LM(0x9b958c), crownM = LM(0x8f9a86);
-  for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
+  const trunkM = LM(VIVO ? 0x8a7660 : 0x9b958c), crownM = LM(0x8f9a86);
+  for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
+    if (VIVO) for (let k = 0; k < 5; k++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.12 * U, (.6 + .5 * Math.abs(Math.sin(k * 3 + x))) * U, 4), LM(0xd8c29a)); const a = k / 5 * 6.283; sp.position.set(Math.cos(a) * .22 * U, hh * U + .25 * U, Math.sin(a) * .22 * U); sp.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); t.add(sp); } }   /* astillas: la nave las partió */
   if (!VIVO) for (const [x, y] of [[9, 30], [12, 26], [16, 31], [10.5, 36]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.3 * U, .45 * U, 10 * U, 8).translate(0, 5 * U, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3 * U, 0), crownM); cr.position.y = 10.5 * U; t.add(cr); }
   const dir = Math.atan2(FUR.by - FUR.ay, FUR.bx - FUR.ax);
   for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, .4 * U); l.rotation.y = -dir + (Math.random() - .5) * .3;

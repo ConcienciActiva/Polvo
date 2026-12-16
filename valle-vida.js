@@ -18,15 +18,17 @@ export function vida(THREE, g, V, G) {
   const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst } = V._;
   const hM = V.hM, Wd = V.W, GR = g.GRASS, uTime = GR.u.uTime, uGD = GR.u.uGD, uGF = GR.u.uGF, uGA = GR.u.uGA;
   let sd = 9137; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
-  const NIGHT = { value: 0 };                                   // 0 de día, 1 de noche (para lo que brilla)
+  const NIGHT = { value: 0 }, uAl = { value: new THREE.Vector3(0, -1e5, 0) };   // noche · dónde está el alien (para ver a través de las copas)
+  const LOW = new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;   // móvil: menos de todo
+  const OBJS = [];                                              // troncos y rocas que chocan con el alien                                   // 0 de día, 1 de noche (para lo que brilla)
 
   /* ---------- materiales: dos tonos de luz como el resto del juego, y el viento en el vértice ---------- */
   const GMt = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); GMt.minFilter = GMt.magFilter = THREE.NearestFilter; GMt.needsUpdate = true;
   /* amp: cuánto se mueve la punta (en unidades) · H: altura a la que el movimiento es completo · stiff: exponente (2 = se dobla desde la base) */
   function windMat(amp, H, stiff = 2, extra = {}) {
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide, ...extra });
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uGD, uGF, uGA, uNight: NIGHT, uAmp: { value: amp }, uH: { value: H } });
-      sh.vertexShader = WIND + 'uniform float uTime;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform float uAmp;uniform float uH;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uGD, uGF, uGA, uNight: NIGHT, uAl, uAmp: { value: amp }, uH: { value: H } });
+      sh.vertexShader = WIND + 'uniform float uTime;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform float uAmp;uniform float uH;varying vec3 vWp;\n' + sh.vertexShader.replace('#include <project_vertex>', `
 #ifdef USE_INSTANCING
   mat4 MI=modelMatrix*instanceMatrix;
 #else
@@ -38,7 +40,11 @@ export function vida(THREE, g, V, G) {
   float w=windAt(b0.xz,uTime);float gf=dot(b0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA;
   vec2 d=WD*(w*.75+.2)+vec2(-.4,.92)*(sin(uTime*1.6+ph+position.y*.004)*.22+sin(uTime*2.7+ph*1.7)*.08)+uGD*gs*.9;
   wp.xz+=d*uAmp*hk;wp.y-=length(d)*uAmp*hk*.18;
-  vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
+  vWp=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
+      /* lo que tapa al alien se vuelve de rejilla (se le ve a través de las hojas) */
+      sh.fragmentShader = 'uniform vec3 uAl;varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  {vec3 dv=normalize(cameraPosition-uAl);vec3 v=vWp-uAl;float a=dot(v,dv);float r=length(v-dv*a);
+   if(a>30.&&r<95.){float k=1.-smoothstep(55.,95.,r);vec2 q=floor(gl_FragCoord.xy*.5);float c=mod(q.x+q.y,2.);if(k>.15&&c<1.)discard;if(k>.7&&mod(q.y,2.)<1.)discard;}}`);
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '');
     return m; }
@@ -145,7 +151,9 @@ export function vida(THREE, g, V, G) {
     return merge(L); };
   /* marabú-red: maraña oscura y espinosa con espigas lila y amarillo */
   SP.mara = () => { const L = [];
-    for (let i = 0; i < 5; i++) L.push(part(blob(0), mt(R(-1, 1) * U, R(.6, 1.6) * U, R(-1, 1) * U, R(0, 3), R(0, 3), 0, R(1, 1.6) * U, R(.8, 1.2) * U, R(1, 1.6) * U), pick([0x55603a, 0x4d5835, 0x5e6a40])));
+    for (let i = 0; i < 6; i++) { const a = R(0, 6.283), tl = R(.3, .9), l = R(1.8, 2.8) * U; L.push(part(new THREE.CylinderGeometry(.03 * U, .07 * U, l, 3, 1, true).translate(0, l / 2, 0), mt(0, 0, 0, 0, a, -tl), 0x5a4632)); }
+    for (let i = 0; i < 5; i++) L.push(part(blob(0), mt(R(-1.3, 1.3) * U, R(1.6, 2.4) * U, R(-1.3, 1.3) * U, 0, R(0, 3), 0, R(1, 1.5) * U, R(.45, .7) * U, R(1, 1.5) * U), pick([0x5d7a3a, 0x67843f, 0x536f34])));
+    for (let i = 0; i < 10; i++) L.push(part(new THREE.ConeGeometry(.04 * U, .35 * U, 3, 1, true), mt(R(-1.8, 1.8) * U, R(1, 2.6) * U, R(-1.8, 1.8) * U, R(-1.4, 1.4), 0, R(-1.4, 1.4)), 0x3e3a2c));
     for (let i = 0; i < 7; i++) { const x = R(-1.6, 1.6) * U, z = R(-1.6, 1.6) * U, y = R(1.4, 2.4) * U;
       L.push(part(new THREE.ConeGeometry(.09 * U, .25 * U, 4), mt(x, y + .12 * U, z), 0xc8a0e6)); L.push(part(new THREE.ConeGeometry(.09 * U, .22 * U, 4), mt(x, y - .1 * U, z, Math.PI), 0xf2d24a)); }
     return merge(L); };
@@ -162,11 +170,12 @@ export function vida(THREE, g, V, G) {
 
   /* ---------- colocar: cada especie es un InstancedMesh con su viento ---------- */
   const all = [];
-  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0 } = {}) {
+  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0 } = {}) {
+    if (LOW && !['real', 'ceiba', 'cand', 'yag', 'odre', 'bambu'].includes(key)) shadow = false;
     if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, glow ? { glow: true } : {});
     const per = geos.map(() => []); spots.forEach((s, i) => per[i % vars].push(s));
     per.forEach((list, vi) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[vi], mat, list.length), o = new THREE.Object3D();
-      list.forEach(([x, y, sc = 1, rot], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.set(0, rot ?? R(0, 6.283), 0); o.scale.setScalar(sc * R(.85, 1.15)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+      list.forEach(([x, y, sc = 1, rot], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.set(0, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); });
       im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); all.push(im); }); }
   const free = (x, y, r = 1.5) => inRect(x, y) && !marabu(x, y) && !V.blockedM(x, y) && !MOG.some(m => mogQ(m, x, y) < 1.04) && !(riverD(x, y).d < riverW(riverD(x, y).x) + r) && !inPed(x, y)
     && Math.hypot(x - SHIP.x, y - SHIP.y) > 8 && Math.hypot(x - MIRA.x, y - MIRA.y) > MIRA.r + 1;
@@ -175,36 +184,37 @@ export function vida(THREE, g, V, G) {
   const onMogTop = m => { const a = R(0, 6.283), q = R(0, .9); return [m.x + Math.cos(a) * m.a * q, m.y + Math.sin(a) * m.b * q]; };
 
   /* palmas reales: los "testigos" sueltos del fondo del valle */
-  plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 30, H: 650, stiff: 3, vars: 3 });
+  plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 30, H: 650, stiff: 3, vars: 3, col: 14 });
   /* ceiba sola en la pradera */
-  plant('ceiba', [[40, 70, 1, .4]], { amp: 10, H: 600, stiff: 3, vars: 1 });
+  plant('ceiba', [[40, 70, 1, .4]], { amp: 10, H: 600, stiff: 3, vars: 1, col: 52 });
   /* palma candelabro en cimas y cornisas de los mogotes */
-  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [118, 30], [100, 26], [40, 28]], { amp: 14, H: 330, stiff: 3, vars: 3 });
+  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [118, 30], [100, 26], [40, 28]], { amp: 14, H: 330, stiff: 3, vars: 3, col: 22 });
   /* bosque en las cimas (y una franja al pie norte) */
-  plant('bosque', [...scatter(46, () => onMogTop(MOG[0])), ...scatter(22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, vars: 4 });
+  plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, vars: 4 });
   /* yagruma-paraguas: la primera que vuelve tras el choque (bordes del surco) y en la dolina */
-  plant('yag', [[24, 84], [33, 88], [28, 76], [36, 79], [47, 38], [70, 66], [79, 49], [60, 44], [102, 74], [118, 78]], { amp: 22, H: 320, stiff: 2, vars: 3 });
+  plant('yag', [[24, 84], [33, 88], [28, 76], [36, 79], [47, 38], [70, 66], [79, 49], [60, 44], [102, 74], [118, 78]], { amp: 22, H: 320, stiff: 2, vars: 3, col: 10 });
   /* ceibón-odre al pie de los mogotes */
-  plant('odre', [[95, 28], [118, 27], [56, 26], [133, 62], [86, 27]], { amp: 4, H: 220, vars: 2 });
+  plant('odre', [[95, 28], [118, 27], [56, 26], [133, 62], [86, 27]], { amp: 4, H: 220, vars: 2, col: 36 });
   /* corcho-colmena: grupo en la dolina y en la ladera de la pedrera */
-  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 ? [x, y] : null; }), [120, 62], [119, 67], [124, 69]], { amp: 6, H: 120, vars: 3, glow: true });
+  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 ? [x, y] : null; }), [118, 60], [117, 70], [126, 71]], { amp: 6, H: 120, vars: 3, glow: true, col: 15 });
   /* guano-erizo en el prado seco de la torre de hormigas */
-  plant('guano', scatter(12, () => { const x = R(112, 140), y = R(70, 94); return free(x, y) && Math.hypot(x - 127.5, y - 84) > 3.5 ? [x, y] : null; }), { amp: 8, H: 140, vars: 3 });
+  plant('guano', scatter(12, () => { const x = R(112, 140), y = R(70, 94); return free(x, y) && Math.hypot(x - 127.5, y - 84) > 3.5 ? [x, y] : null; }), { amp: 8, H: 140, vars: 3, col: 7 });
   /* bambú-órgano y mariposa en las orillas */
   const bank = (x, side = -1) => { const R0 = riverD(x, 100); let y = 100; for (let k = 0; k < 40; k++) { const r = riverD(x, y); if (Math.abs(r.d - riverW(r.x) - 2) < .4) break; y += side * .3; } return [x, y]; };
-  plant('bambu', [[15, 0], [17, 0], [70, 0], [131, 0], [134, 0], [92, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 45, H: 330, stiff: 2.2, vars: 3 });
+  plant('bambu', [[15, 0], [17, 0], [70, 0], [131, 0], [134, 0], [92, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 45, H: 330, stiff: 2.2, vars: 3, col: 22 });
   plant('mari', scatter(26, () => { const x = R(10, 155); const [bx, by] = bank(x); const p = [bx + R(-1, 1), by - R(0, 1.5)]; return free(...p, .3) ? p : null; }), { amp: 10, H: 50, vars: 3, shadow: false });
   /* marabú-red por todo el borde (es el límite) */
-  { const list = []; for (let x = 1; x < 160; x += 2.6) for (let y = 1; y < 111; y += 2.6) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.3)]); }
+  { const list = []; const MS = LOW ? 3.4 : 2.6; for (let x = 1; x < 160; x += MS) for (let y = 1; y < 111; y += MS) { const jx = x + Math.sin(y * 3.1) * 1, jy = y + Math.cos(x * 2.7) * 1; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy, R(.9, 1.3) * (LOW ? 1.2 : 1)]); }
     plant('mara', list, { amp: 5, H: 80, vars: 4 }); }
   /* rocas con musgo: pie de los mogotes, alrededor de la dolina y del manantial, y en la pedrera */
   { const rocks = scatter(60, () => { const m = pick(MOG), a = R(0, 6.283); let q = 1.03; const x = m.x + Math.cos(a) * m.a * q * 1.02, y = m.y + Math.sin(a) * m.b * q * 1.02; return inRect(x, y) && !marabu(x, y) && hM(x, y) < 6 ? [x, y, R(.7, 1.6)] : null; });
     for (let i = 0; i < 14; i++) { const a = R(0, 6.283); rocks.push([DOL.x + Math.cos(a) * DOL.rx * R(.9, 1.1), DOL.y + Math.sin(a) * DOL.ry * R(.9, 1.1), R(.8, 1.8)]); }
-    plant('roca', rocks.filter(([x, y]) => !inFur(x, y, 1.2)), { amp: 0, H: 100, vars: 4, sink: .2 }); }
+    const nearPed = (x, y) => { const q = segD(x, y, V._.PED.ax, V._.PED.ay, V._.PED.bx, V._.PED.by); return q.t > -.3 && q.t < 1.2 && q.d < V._.PED.w + 3; };
+    plant('roca', rocks.filter(([x, y]) => !inFur(x, y, 1.2) && !nearPed(x, y)), { amp: 0, H: 100, vars: 4, sink: .2, col: 28 }); }
   /* bromelias en las cornisas (pie de las paredes) */
   plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false });
   /* selva del fondo, al otro lado del río */
-  plant('bosque', Array.from({ length: 90 }, (_, i) => [-10 + i * 2 + R(-.6, .6), 113 + R(0, 7), R(1.2, 1.8)]), { amp: 6, H: 260, vars: 3 });
+  plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 113 + R(0, 7), R(1.2, 1.8)]), { amp: 6, H: 260, vars: 3 });
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 30, H: 650, stiff: 3, vars: 2 });
 
   /* ---------- lianas que cuelgan de los bordes de los mogotes ---------- */
@@ -227,7 +237,7 @@ export function vida(THREE, g, V, G) {
   { const CH = 600, X0 = -2400, Z0 = -1650, cells = new Map(), key = (X, Z) => Math.floor((X - X0) / CH) + ',' + Math.floor((Z - Z0) / CH);
     const add = (kind, X, Z, sx, sy, col, gcol) => { const k = kind + '|' + key(X, Z); if (!cells.has(k)) cells.set(k, { kind, list: [] }); cells.get(k).list.push([X, Z, sx, sy, col, gcol]); };
     const gC = new THREE.Color(), cc = new THREE.Color();
-    for (let i = 0; i < 260000; i++) { const x = R(0, 160), y = R(0, 112);
+    for (let i = 0, NG = LOW ? 120000 : 260000; i < NG; i++) { const x = R(0, 160), y = R(0, 112);
       if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1.0) || inPed(x, y)) continue;
       const r = riverD(x, y), rw = riverW(r.x); if (r.d < rw + .2) continue;
       const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), ft = Math.max(0, Math.min(1, s.t)), fw = 2 + 2.2 * ft, inF = s.t > -.05 && s.t < 1.05;
@@ -244,7 +254,7 @@ export function vida(THREE, g, V, G) {
       if (rnd() > dens * (near ? 1.4 : 1)) continue;
       const [X, Z] = Wd(x, y); natG(gC, x, y); add(kind, X, Z, sx, sy, col, gC.getHex()); }
     /* flores y espigas por la pradera, helechos en la dolina y al pie de las paredes */
-    for (let i = 0; i < 2200; i++) { const x = R(30, 130), y = R(60, 98); if (!free(x, y, 1)) continue; if (inFur(x, y, 2.4)) continue; const [X, Z] = Wd(x, y); add('flw', X, Z, R(1.6, 2.6), 0, pick([0xf2efe0, 0xf3d35a, 0xe9e2ff, 0xf6b8c8]), 0); }
+    for (let i = 0; i < (LOW ? 900 : 2200); i++) { const x = R(30, 130), y = R(60, 98); if (!free(x, y, 1)) continue; if (inFur(x, y, 2.4)) continue; const [X, Z] = Wd(x, y); add('flw', X, Z, R(1.6, 2.6), 0, pick([0xf2efe0, 0xf3d35a, 0xe9e2ff, 0xf6b8c8]), 0); }
     for (let i = 0; i < 900; i++) { let x, y; if (rnd() < .6) { const a = R(0, 6.28), q = R(0, 1.05); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else { const m = pick(MOG), a = R(0, 6.283); x = m.x + Math.cos(a) * m.a * R(1.0, 1.08); y = m.y + Math.sin(a) * m.b * R(1.0, 1.08); }
       if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1)) continue; const [X, Z] = Wd(x, y); add('helecho', X, Z, R(12, 19), R(11, 17), pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046]), 0); }
     const GEO = { mata: GR.geos.mata, fina: GR.geos.fina, trebol: GR.geos.trebol, flw: GR.flw.geo, helecho: GR.ferns.geometry }, MAT = k => k === 'flw' ? GR.flw.mat : k === 'helecho' ? (GR.ferns.material || GR.mat) : GR.mat;
@@ -265,10 +275,11 @@ export function vida(THREE, g, V, G) {
   for (let i = 0; i < FF; i++) { const z = rnd(); let x, y; if (z < .4) { const a = R(0, 6.28), q = R(0, 1); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else if (z < .75) { x = R(40, 95); y = R(72, 96); } else { x = R(10, 150); const b = bank(x); y = b[1] - R(0, 3); }
     const [X, Z] = Wd(x, y); ffBase.push([X, hM(x, y) * U + R(15, 90), Z, R(0, 6.28), R(.5, 1.5)]); }
   const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
-  const ffMat = new THREE.PointsMaterial({ color: 0xd8ff7a, size: 7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const ff = new THREE.Points(ffGeo, ffMat); ff.frustumCulled = false; G.add(ff);
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const ffMat = new THREE.PointsMaterial({ map: dot, color: 0xd8ff7a, size: 12, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const ff = new THREE.Points(ffGeo, ffMat); ff.frustumCulled = false; G.add(ff);
   const stP = []; for (let i = 0; i < 700; i++) { const a = R(0, 6.283), e = Math.asin(R(.08, 1)), r = 14000; stP.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
   const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute('position', new THREE.Float32BufferAttribute(stP, 3));
-  const stars = new THREE.Points(stGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false })); stars.frustumCulled = false; G.add(stars);
+  const stars = new THREE.Points(stGeo, new THREE.PointsMaterial({ map: dot, color: 0xffffff, size: 3.4, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false })); stars.frustumCulled = false; G.add(stars);
 
   /* ---------- reloj de día y noche ---------- */
   let hemi = null, sun = null; g.scene.traverse(o => { if (o.isHemisphereLight && !hemi) hemi = o; if (o.isDirectionalLight && o.castShadow && !sun) sun = o; });
@@ -301,7 +312,7 @@ export function vida(THREE, g, V, G) {
   applyDay(); paint();
 
   let t = 0, last = -1;
-  function tick(dt, focus) { t += dt; if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast) % 24; }
+  function tick(dt, focus) { t += dt; uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     /* semillas: van con el viento alrededor de lo que se mira */
     const o = new THREE.Object3D(), wx = .917, wz = .4, ws = 70 + 40 * Math.sin(t * .3);
@@ -310,6 +321,6 @@ export function vida(THREE, g, V, G) {
       const X = focus.x + s.x, Z = focus.z + s.z, [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U + s.y, Z); o.rotation.set(t * 2 + s.p, t * 1.3 + s.p, 0); o.scale.setScalar(s.s * (1 - NIGHT.value * .7)); o.updateMatrix(); seeds.setMatrixAt(i, o.matrix); }
     seeds.instanceMatrix.needsUpdate = true;
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
-      ffGeo.attributes.position.needsUpdate = true; ffMat.size = 6 + 3 * Math.sin(t * 6); } }
-  return { tick, DAY, all, ui };
+      ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); } }
+  return { tick, DAY, all, ui, OBJS, LOW };
 }

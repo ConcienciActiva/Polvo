@@ -50,6 +50,7 @@ P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam
 const GRIS = new URLSearchParams(location.search).has('gris'), VB = VM ? VM.build(THREE, g.scene, { vivo: !GRIS }) : null;
 /* ?lab&valle → con plantas, musgo, viento y día y noche · ?lab&valle&gris → la maqueta en gris */
 const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group) : null; LAB.vida = VIDA;
+if (VIDA) { g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; }
 if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
   [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }
 
