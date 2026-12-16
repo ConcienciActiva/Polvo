@@ -13,7 +13,7 @@ export function vista({ THREE, g, VM, VCAM }) {
   let elMin = .31, BB = null, modo = 'normal', yaw = 0, pitch = -.08, orb = 0, orbPause = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
   /* mismos 5 balcones que valle-juego.js (BALC: [bx, by, r, lx, ly] en metros): en Observar el ángulo inicial encuadra la vista */
   /* (ESTUDIO-13) [bx, by, r, lx, ly, elevación, zoom, adelanto de la mira en m]: plano abierto y bajo, el alien en el tercio de abajo y el resto de la pantalla para el paisaje */
-  const BALC = [[26.5, 47.5, 4, 85, 62, .28, .58, 14], [36.5, 73.5, 4, 28, 76, .44, .72, 8], [57.5, 99.5, 4, 57, 105, .34, .68, 8], [66, 39, 4, 70, 25, .26, .58, 12], [134.5, 51.5, 4.6, 102, 72, .28, .52, 22]];
+  const BALC = [[26.5, 47.5, 4, 85, 62, .28, .58, 14], [36.5, 73.5, 4, 58, 70, .34, .45, 9], [57.5, 99.5, 4, 57, 105, .34, .68, 8], [66, 39, 4, 70, 25, .26, .58, 12], [134.5, 51.5, 4.6, 102, 72, .28, .52, 22]];
   function balcAz() { BB = null; for (const B of BALC) { const [bx, by, r, lx, ly] = B, [X, Z] = VM.W(bx, by);
       if (Math.hypot(X - P.x, Z - P.y) < (r + 1.5) * U) { const [LX, LZ] = VM.W(lx, ly); BB = B; return Math.atan2(P.x - LX, P.y - LZ); } } return null; }
   /* botón */
