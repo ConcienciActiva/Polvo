@@ -269,6 +269,16 @@ export function vida(THREE, g, V, G, MODS = null) {
     const conRaiz = (key, fn) => { const y0 = SP[key]; if (!y0) return; SP[key] = () => { let gg = y0(); if (gg.index) gg = gg.toNonIndexed(); if (!gg.getAttribute('color')) return gg; const L = [gg]; fn(L); return merge(L); }; };
     conRaiz('real', L => raices(L, 10, .5 * U, .85 * U, 0xa39985, .2 * U, 2.0));
     conRaiz('yag', L => raices(L, 5, .28 * U, 1.3 * U, 0xbdb6a5, .9 * U, 2.35));
+    /* copa de la ceiba de Blender (pasada 1 de 5): eran bolas grandes y lisas. Sin tocar el modelo, a lo verde se le dan abolladuras
+       (que no sean esferas perfectas) y sombra propia: más oscuro abajo y en el interior, más claro arriba — como las copas del bosque */
+    { const c0 = SP.ceiba; if (c0) SP.ceiba = () => { let gg = c0(); if (gg.index) gg = gg.toNonIndexed(); const P = gg.attributes.position, C = gg.getAttribute('color'); if (!C) return gg;
+        gg.computeBoundingBox(); const b = gg.boundingBox, y0 = b.min.y + (b.max.y - b.min.y) * .55, y1 = b.max.y, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, rr = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+        for (let v = 0; v < P.count; v++) { const r = C.getX(v), gc = C.getY(v), bl = C.getZ(v); if (!(gc > r * 1.08 && gc > bl * 1.1)) continue;   /* solo hojas */
+          const x = P.getX(v), y = P.getY(v), z = P.getZ(v), n = Math.sin(x * .05 + z * .043) * Math.cos(y * .06 - x * .031) + .5 * Math.sin(x * .11 - z * .09 + y * .07);
+          P.setXYZ(v, x + n * 14, y + n * 10, z - n * 14);
+          const hy = Math.max(0, Math.min(1, (y - y0) / (y1 - y0))), edge = Math.min(1, Math.hypot(x - cx, z - cz) / rr), k = .74 + .36 * hy + .1 * edge;
+          C.setXYZ(v, r * k, gc * k, bl * k * .97); }
+        gg.deleteAttribute('normal'); gg.computeVertexNormals(); return gg; }; }
     /* la yagruma de Blender pinta el envés casi blanco y desde arriba se ve como hojas grises sueltas: lo pasamos a verde plateado,
        que es como es de verdad (claro, pero verde) */
     if (SP.yag) { const y0 = SP.yag; SP.yag = () => { const gg = y0(), C = gg.getAttribute('color'); if (!C) return gg;

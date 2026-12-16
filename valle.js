@@ -155,15 +155,15 @@ function natCol(c, x, y, hh) {
   { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1) mix(0x4f8a45, 0x5f9a4c, n); }  // dolina: sombra y humedad
   if (inF && s.d < w * 3.2) { const k = 1 - sst(w * 1.2, w * 3.2, s.d); c.lerp(new THREE_C().setHex(0xa0714e), k * .5 * sst(.1, .4, t)); }   // tierra levantada
   if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) c.lerp(new THREE_C().setHex(0x5b5046), .55);              // abanico quemado
-  if (inF && s.d < w * 1.15) mix(0xa9603f, 0x96563a, n);                                                        // surco: tierra roja abierta
-  if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xa45c3c, 0x925234, n);
+  if (inF && s.d < w * 1.15) mix(0xb86544, 0xa35a3e, n);   /* ESTUDIO-8 D: terracota luminosa, no marrón barro */                                                        // surco: tierra roja abierta
+  if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xb05f40, 0x9a5238, n);
   if (marabu(x, y) && inRect(x, y)) { mix(0x5f6a3c, 0x6f7845, n); c.lerp(new THREE_C().setHex(0x324024), Math.min(1, maraDepth(x, y) / 5) * .8); }   // más hondo, más oscuro
   { const d = trailD(x, y); if (d < 1) c.lerp(new THREE_C().setHex(0x9a8a60), (1 - d) * .65); }                              // veredas
   { const d = polyD(x, y, ANTS); if (d < .3) c.lerp(new THREE_C().setHex(0x6e5236), (1 - d / .3) * .7); }                     // camino de las hormigas
   for (const F of FANS) { const r = Math.hypot(x - F.x, y - F.y); if (r < F.r * 1.4) c.lerp(new THREE_C().setHex(0x8f8a62), (1 - r / (F.r * 1.4)) * .45); }
   for (const m of MOG) { const q = mogQ(m, x, y); if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b); if (d < 4) c.lerp(new THREE_C().setHex(0xb9b19c), (1 - d / 4) * .55 * (.6 + .4 * n)); } }   // talud de piedras
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r + .6) c.lerp(new THREE_C().setHex(0x3c4a36), 1 - r / (SINK.r + .6)); }
-  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xd9cfb8, 0x5a5650, st * .8);
+  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1.0) { if (q > .975) { const st = Math.abs(Math.sin(x * 1.7 + Math.sin(y * 2.3) * 1.5)) ** 6; mix(0xe2d7c0, 0x5d626e, st * .8);   /* caliza crema-rosada con vetas pizarra azulada (no gris cemento) */
         if (m.n === 'grande') { const gd = Math.min(...GULLY.map(gx => Math.abs(x - gx))); if (gd < 5.5) c.lerp(new THREE_C().setHex(gd < 2.6 ? 0x46603a : 0x6d6f5c), (1 - gd / 5.5) * .75); } }   // la cañada: piedra mojada y musgo donde corre el agua
       else mix(0x4c7f3d, 0x5d8f45, n); } else if (q < 1.06) c.lerp(new THREE_C().setHex(0x55803f), .6); }      // caliza con rayas; cima de bosque; musgo al pie
   { const R = riverD(x, y), rw = riverW(R.x); if (R.d < rw + 2.2 && R.d >= rw - .3) mix(0xcbb994, 0xb9a882, n); if (hh < WL + .05 && R.d < rw + 1.5) mix(0x5f8578, 0x6e9284, n); }
@@ -260,7 +260,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 88], [-72, 62], [72, 62]]) solid(X + c * t, Z - s * t, r); }                                   /* medio enterrada en el montón que empujó */
   /* humo cozy (ESTUDIO-8 B, weenie nº1): bolitas crema cálido de pocas caras que suben en una S suave con el viento,
      para que la nave se encuentre desde la loma, el vado y la dolina sin flechas */
-  const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .8 + Math.random() * .4; s.userData.sp = Math.random() * 6.28; G.add(s); smoke.push(s); }
+  const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .55 + Math.random() * .5; s.userData.sp = Math.random() * 6.28; s.userData.ox = (Math.random() - .5) * 90; s.userData.oz = (Math.random() - .5) * 90; G.add(s); smoke.push(s); }
   /* tornillos: rombos amarillos que flotan y giran */
   const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
@@ -316,8 +316,8 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   scene.add(G);
   let t = 0;
   const tick = dt => { t += dt; WATER_T.value = t; FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); }); screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
-    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * .055) % 1; const k = u.k, r = (.7 + 2.2 * Math.sqrt(k)) * U * u.r; s.scale.setScalar(r); s.material.opacity = .82 * Math.min(1, k * 8) * (1 - k * k);
-      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * 230 + sw * .5, hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] - k * 140 + sw); s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
+    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * .055) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = .7 * Math.min(1, k * 8) * (1 - k * k);
+      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * 230 + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] - k * 140 + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
 }
