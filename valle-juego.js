@@ -35,7 +35,8 @@ export async function preparar(g, { gris = false } = {}) {
     const VIDA = gris ? null : VVIDA.vida(THREE, g, VM, VB.group, MODS);
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
-    window.__labH = (x, z) => VM.h(x, z);   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
+    window.__labH = (x, z) => VM.h(x, z);
+    window.__suelo = VM.suelo; window.__aguaY = () => VM._.WL * 30;   /* la lámina de agua (ríos y charcas) está a WL metros */   /* qué se pisa (polvo, salpicaduras, sonido, velocidad): valle.js soilAt */   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
     g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; window.__tallGrass = (x, z) => VM.tall(x, z);
     [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
     return { VB, VIDA, VCAM }; }

@@ -99,6 +99,41 @@ export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
 export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
 export const tall = (X, Z) => { const [x, y] = Mm(X, Z); let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
 
+/* ---------- tipos de suelo (ESTUDIO-5 §1): una sola función que dice qué se pisa en cada punto ----------
+   la usan el polvo y las salpicaduras de las pisadas, el sonido de los pasos y la velocidad del alien (index.html: soil()).
+   snd: sonido del paso · dust: color del polvo que levanta (null = no levanta, salen hojitas) · k: velocidad · wet: salpica */
+export const SOILS = {
+  agua:    { id: 'agua',    snd: 'water', dust: 0xd9f4f2, k: .78, wet: 1 },
+  barro:   { id: 'barro',   snd: 'mud',   dust: 0x6a5540, k: .84, wet: 1, dirt: 1 },
+  arena:   { id: 'arena',   snd: 'dirt',  dust: 0xd2be94, k: .94, dirt: 1 },
+  caliza:  { id: 'caliza',  snd: 'stone', dust: 0xd4cab2, k: 1 },
+  piedras: { id: 'piedras', snd: 'stone', dust: 0xb2ab96, k: .95 },
+  tierra:  { id: 'tierra',  snd: 'dirt',  dust: 0xc47a52, k: .97, dirt: 1 },
+  vereda:  { id: 'vereda',  snd: 'dirt',  dust: 0xb8a37a, k: 1.06, dirt: 1 },
+  ceniza:  { id: 'ceniza',  snd: 'dirt',  dust: 0x7a7268, k: .95, dirt: 1 },
+  musgo:   { id: 'musgo',   snd: 'grass', dust: null,     k: .96 },
+  alta:    { id: 'alta',    snd: 'tall',  dust: null,     k: .9 },
+  hierba:  { id: 'hierba',  snd: 'grass', dust: null,     k: 1 } };
+export function soilAt(x, y) {   /* x, y en metros; el orden es la prioridad (lo de arriba gana) */
+  const hh = hM(x, y), R = riverD(x, y), rw = riverW(R.x);
+  if (WL - hh > .05 && R.d < rw + 2) return SOILS.agua;
+  if (polyD(x, y, ARROYO) < .7) return SOILS.agua;
+  if (Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r || inPed(x, y)) return SOILS.caliza;
+  for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) return q > .975 ? SOILS.caliza : SOILS.musgo; if (q < 1.06) return SOILS.musgo; }
+  if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + 2.2) return SOILS.barro;
+  if (R.d < rw + 2.2 && R.d >= rw - .3) return (x > 96 && x < 118) || (x > 114 && y > 102) ? SOILS.arena : moist(x, y) > .72 ? SOILS.barro : SOILS.arena;
+  if (polyD(x, y, ARROYO) < 1.8) return SOILS.barro;
+  const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), t = Math.max(0, Math.min(1, s.t)), w = 2 + 2.2 * t, inF = s.t > -.05 && s.t < 1.05;
+  if (inF && s.d < w * 1.15) return SOILS.tierra;
+  if (Math.hypot(x - 112, y - 74) < 3.3 || polyD(x, y, ANTS) < .45) return SOILS.tierra;
+  if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) return SOILS.ceniza;
+  if (trailD(x, y) < .95) return SOILS.vereda;
+  for (const F of FANS) if (Math.hypot(x - F.x, y - F.y) < F.r * 1.2) return SOILS.piedras;
+  if (Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry) < .85) return SOILS.musgo;
+  if (TALL.some(T => Math.hypot((x - T.x) / T.rx, (y - T.y) / T.ry) < 1)) return SOILS.alta;
+  return SOILS.hierba; }
+export const suelo = (X, Z) => { const [x, y] = Mm(X, Z); return soilAt(x, y); };   /* en coordenadas del mundo */
+
 /* ---------- puntos de interés ---------- */
 export const START = W(20, 46), SHIPW = W(SHIP.x, SHIP.y);
 export const SCREWS = [[36.25, 45.5], [53.75, 50.75], [72.5, 56.5], [112.5, 72.5], [82.5, 26.25], [26.25, 67.5], [120, 105], [120, 90], [138.75, 49], [65, 81.5]];
