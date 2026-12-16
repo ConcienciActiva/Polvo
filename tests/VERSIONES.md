@@ -4,6 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v207 | 59b9bb6 | v207: agua y luz pulidas: cascadita y espuma de noche, orillas suaves, atardecer y alba sin saltos (Antigravity) |
+| v206 | ca97357 | Yagruma: el envés plateado solo con la cámara por debajo de la hoja (desde arriba, por el hueco de ver a través, salían cristales blancos) |
+| v206 | bdf1234 | Luz 24 h más suave, NIGHT unificado y RIM sin hueco crepuscular (ESTUDIO-20) |
+| v206 | 471d52b | Agua pulida: cascadita nocturna, orilla suave, hebras y poza sin esquinas (ESTUDIO-20) |
+| v206 | 5ee1b71 | Registro de versiones |
 | v206 | 0518432 | v206: limpieza visual del valle: sin restos de maqueta, río despejado, troncos apoyados, surco orgánico, franja fósil en la roca (Antigravity) |
 | v205 | 7303377 | Franja fósil pintada en roca, exclusiones ceiba/Mirador y cúpula cálida al ocaso (ESTUDIO-19 Tanda 2) |
 | v205 | e6edf14 | Limpieza visual del valle: selva sur, maqueta gris, troncos y surco (ESTUDIO-19 Tanda 1) |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v165 | 26e2bd7 | Registro de versiones |
 | v165 | 825db0b | v165: charca y arroyos con el agua del río |
 | v164 | 55b00ca | Agua (ESTUDIO-7 C.1): la charca de la dolina y los dos arroyos usan el agua del río (hondura en bandas, espuma en la orilla, corriente) |
-| v164 | a7d1144 | Registro de versiones |
-| v164 | 3df0a31 | v164: copas del bosque en racimos con ramas y sombra propia |
-| v163 | 4385676 | Copas del bosque en racimos (pasada 1/5): ramas, 7–9 matas abolladas con sombra propia abajo y luz arriba, en vez de 4 bolas lisas |
-| v163 | b4a4cf7 | Registro de versiones |
-| v163 | 416386d | v163: tres alturas de cámara (lejana, normal, cercana), palmas enteras delante, sin silueta detrás de rocas y lomas |
