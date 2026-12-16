@@ -45,9 +45,9 @@ export async function preparar(g, { gris = false } = {}) {
     window.__curiosos = VIDA && VIDA.BUGS && VIDA.BUGS.curiosos;   /* el alien mira a los bichos cercanos (index.html: curiosidad) */
     g.__dayH = () => VIDA ? VIDA.DAY.h : 9;
     /* para el sonido de fondo (index.html sndStep): cuánto se oye el río y cuánto es de noche */
-    window.__ambiente = (X, Z) => { const [x, y] = VM.Mm(X, Z), R = VM._.riverD(x, y), d = Math.max(0, R.d - VM._.riverW(R.x)), H = VIDA ? VIDA.DAY.h : 12;
+    window.__ambiente = (X, Z) => { const [x, y] = VM.Mm(X, Z), R = VM._.riverD(x, y), d = Math.max(0, R.d - VM._.riverW(R.x));
       const s = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-      return { agua: 1 - s(1.5, 16, d), noche: Math.max(s(19.3, 20.5, H), 1 - s(4.8, 6, H)) }; };
+      return { agua: 1 - s(1.5, 16, d), noche: VIDA ? VIDA.NIGHT.value : 0 }; };
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS, COL: VB.COL }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);
@@ -91,7 +91,7 @@ export async function preparar(g, { gris = false } = {}) {
         const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; m.customProgramCacheKey = () => pk() + 'rim'; m.needsUpdate = true; } }
     shT -= dt; if (shT <= 0) { shT = .2; let k = 0; for (const t of T) { const d = Math.hypot(t.X - P.x, t.Z - P.y); if (d < t.r * .85) k = Math.max(k, 1 - d / (t.r * .85)); } shK = (shK * .5) + Math.min(1, k * 1.6) * .5; }
     const day = M.VIDA ? Math.max(0, Math.min(1, (M.VIDA.DAY.h - 6.5) / 1.5)) * Math.max(0, Math.min(1, (19 - M.VIDA.DAY.h) / 1.5)) : 1, kk = shK * day;
-    { const h = M.VIDA ? M.VIDA.DAY.h : 12, gold = Math.max(0, 1 - Math.abs(h - 18.2) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.6) / 1.1), nt = h > 20 || h < 5 ? 1 : h > 19 ? h - 19 : h < 6 ? 6 - h : 0;
+    { const h = M.VIDA ? M.VIDA.DAY.h : 12, gold = Math.max(0, 1 - Math.abs(h - 18.25) / 1.7) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.4), nt = M.VIDA ? M.VIDA.NIGHT.value : 0;
       const a = .32 * Math.min(1, gold), b = .26 * nt; RIM.value.setRGB(RW.r * a + RN.r * b + .025, RW.g * a + RN.g * b + .025, RW.b * a + RN.b * b + .025); }
     for (const [m, c] of mats) { m.color.copy(c); if (kk > .01) m.color.multiply(TINT.setRGB(1 - .12 * kk, 1 - .07 * kk, 1 - .01 * kk)); }
     /* balcones */
@@ -99,10 +99,10 @@ export async function preparar(g, { gris = false } = {}) {
     if (quieto > 1.5) for (let i = 0; i < BALC.length; i++) { const [bx, by, r, lx, ly] = BALC[i], [X, Z] = VM.W(bx, by); if (Math.hypot(X - P.x, Z - P.y) < r * 30) {
       const [LX, LZ] = VM.W(lx, ly); if (!P.glance) P.glance = { a: Math.atan2(-(LX - P.x), LZ - P.y), t: 3 }; break; } }
   }
-  const ENV = { night: 0, gold: 0, sunC: new THREE.Color(0xfff4d2), ga: 0, gdx: .917, gdz: .4 }, _ss = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); }; let sunL = null;
+  const ENV = { night: 0, gold: 0, sunC: new THREE.Color(0xfff4d2), ga: 0, gdx: .917, gdz: .4 }; let sunL = null;
   function tick(M, dt, rdt, o = {}) { clamp();
     let env = null; if (M.VIDA) { if (!sunL) g.scene.traverse(q => { if (q.isDirectionalLight && q.castShadow && !sunL) sunL = q; });
-      const h = M.VIDA.DAY.h; ENV.night = Math.max(_ss(19.3, 20.5, h), 1 - _ss(4.8, 6, h)); ENV.gold = Math.min(1, Math.max(0, 1 - Math.abs(h - 18.25) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.1)); if (sunL) ENV.sunC.copy(sunL.color);
+      const h = M.VIDA.DAY.h; ENV.night = M.VIDA.NIGHT.value; ENV.gold = Math.min(1, Math.max(0, 1 - Math.abs(h - 18.25) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.1)); if (sunL) ENV.sunC.copy(sunL.color);
       const gu = g.GRASS && g.GRASS.u; ENV.ga = gu ? gu.uGA.value : 0; ENV.gdx = ENV.ga > .05 ? gu.uGD.value.x : .917; ENV.gdz = ENV.ga > .05 ? gu.uGD.value.y : .4; env = ENV; }
     M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });

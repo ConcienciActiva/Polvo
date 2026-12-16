@@ -478,16 +478,18 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* hora → [cielo, suelo, intensidad ambiente, color sol, intensidad sol, niebla/fondo, noche 0..1] */
   /* familias de color por hora estilo Sable (ESTUDIO-9 A y B.5): mañana crema-verde, ocaso melocotón-lavanda, noche índigo-turquesa.
      hemi.color (cielo) va siempre frío para no agrisar las sombras de la hierba; el calor lo aporta el sol (k.sc) */
-  const NIGHTK = [C(0x223b6c), C(0x12282d), .44, C(0x7ec2d8), .36, C(0x102138), 1];
+  const NIGHTK = [C(0x223b6c), C(0x182f36), .47, C(0x7ec2d8), .36, C(0x102138), 1];
   const KEYS = [
     [0, ...NIGHTK],
-    [4.5, C(0x243f70), C(0x142b30), .44, C(0x84c6dc), .34, C(0x132640), 1],                    // madrugada índigo-turquesa
+    [4.5, C(0x243f70), C(0x193138), .47, C(0x84c6dc), .35, C(0x132640), 1],                    // madrugada índigo-turquesa
+    [5.35, C(0x525d8e), C(0x2c3c40), .57, C(0xd9927c), .68, C(0x7c7084), .62],                  // pre-alba suave (ESTUDIO-20)
     [6.15, C(0xa6a2c8), C(0x585c48), .74, C(0xff9e60), 1.14, C(0xf2baa0), .24],                 // amanecer melocotón-lavanda
     [8, C(0x9fd2ee), C(0x6e9b58), base.ai, C(0xfff4d2), base.si * .96, C(0xcbe4e2), 0],         // mañana crema-verde
     [13, base.sky, base.gnd, base.ai, C(0xfff7e2), base.si, base.fog, 0],                       // mediodía limpio
     [16.5, C(0xb4caf0), C(0x748850), base.ai, C(0xffdfa4), base.si * .95, C(0xd8dec6), 0],      // tarde cálida
-    [18.25, C(0xa396c4), C(0x5c5448), .75, C(0xffa35c), 1.42, C(0xeda58e), .2],                 // ocaso melocotón-lavanda
-    [19.5, C(0x564a88), C(0x262c3c), .52, C(0xd87ea0), .56, C(0x3b3564), .75],                  // crepúsculo violeta-coral
+    [18.25, C(0xa396c4), C(0x5c5448), .75, C(0xffa35c), 1.24, C(0xeda58e), .2],                 // ocaso melocotón-lavanda
+    [18.95, C(0x7c68a4), C(0x3c3e44), .62, C(0xee8a72), .88, C(0x8e6b82), .48],                 // ocaso tardío suave (ESTUDIO-20)
+    [19.75, C(0x564a88), C(0x28303e), .53, C(0xd87ea0), .56, C(0x3b3564), .75],                 // crepúsculo violeta-coral
     [21, ...NIGHTK],
     [24, ...NIGHTK]];
   /* el reloj va más despacio en las horas bonitas (amanecer y atardecer) y algo más deprisa al mediodía plano */
@@ -576,5 +578,5 @@ export function vida(THREE, g, V, G, MODS = null) {
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
     if (BI) BI.tick(dt); }
-  return { tick, DAY, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
+  return { tick, DAY, NIGHT, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
 }
