@@ -292,8 +292,8 @@ export function vida(THREE, g, V, G, MODS = null) {
         for (let i = 0; i < C.count; i++) { const r = C.getX(i), g2 = C.getY(i), b = C.getZ(i), mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
           if (mx > .62 && mx - mn < .14) { const k = mx; C.setXYZ(i, .52 * k + .08, .66 * k + .08, .5 * k + .06); } }
         C.needsUpdate = true; return gg; }; } }
-  /* palmas reales: los "testigos" sueltos del fondo del valle */
-  plant('real', [[52.5, 62.5], [107.5, 85], [130, 72.5], [44, 92], [88, 94], [14, 72]].map(p => [...p, 1]), { amp: 24, H: 620, stiff: 3.2, vars: 3, col: 14, see: false, gk: .85, fq: .56 });   /* las palmas delante se ven enteras (decisión de Conciencia) */
+  /* palmas reales: los "testigos" sueltos del fondo del valle (reubicadas ESTUDIO-11 §3: abren vista desde ceiba/loma este y enmarcan vado, bajada del mirador y loma de inicio) */
+  plant('real', [[61, 67], [103, 93], [136, 80], [44, 92], [88, 94], [33, 55]].map(p => [...p, 1]), { amp: 24, H: 620, stiff: 3.2, vars: 3, col: 14, see: false, gk: .85, fq: .56 });   /* las palmas delante se ven enteras (decisión de Conciencia) */
   /* ceiba sola en la pradera */
   /* (ESTUDIO-9 B.4.2) copas como una sola masa pintada (Ghibli/Ori): las normales de las hojas apuntan sobre todo hacia fuera desde el
      centro de la copa, así la luz la modela como un volumen y no como bolas facetadas pegadas */
@@ -304,12 +304,12 @@ export function vida(THREE, g, V, G, MODS = null) {
       for (const v of leaf) { t.set(P.getX(v) - cx, (P.getY(v) - cy) * 1.6 + 6, P.getZ(v) - cz).normalize(); n.set(N.getX(v), N.getY(v), N.getZ(v)).multiplyScalar(.35).addScaledVector(t, .65).normalize(); N.setXYZ(v, n.x, n.y, n.z); }
       N.needsUpdate = true; return gg; }; }
   plant('ceiba', [[40, 70, MODS ? 1.35 : 1, .4]], { amp: 7, H: 600, stiff: 3.5, vars: 1, col: 52, gk: .45, fq: .7 });
-  /* palma candelabro en cimas y cornisas de los mogotes */
-  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [118, 30], [100, 26], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
+  /* palma candelabro en cimas y cornisas de los mogotes (una en el borde trasero del Mirador como hito visible desde todo el valle) */
+  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [139.8, 48.2], [101.5, 27], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
   /* bosque en las cimas (y una franja al pie norte) */
   plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
-  /* yagruma-paraguas: la primera que vuelve tras el choque (bordes del surco) y en la dolina */
-  plant('yag', [[24, 84], [33, 88], [28, 76], [36, 79], [47.5, 31], [85, 31.5], [98.5, 31], [53, 34]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, gk: 1.1 });
+  /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
+  plant('yag', [[24, 84], [33, 88], [28, 76], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [61, 45]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, gk: 1.1 });
   /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
     const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
@@ -323,15 +323,15 @@ export function vida(THREE, g, V, G, MODS = null) {
     plant('terron', scatter(40, () => { const t = R(.15, 1), sd = rnd() < .5 ? 1 : -1, w = 2 + 2.2 * t; const p = [FUR.ax + dx * t - uy * sd * w * R(1.6, 3.4), FUR.ay + dy * t + ux * sd * w * R(1.6, 3.4)]; return free(...p, 1) ? p : null; }), { amp: 0, H: 50, vars: 3, shadow: false });
     /* la onda del golpe tumbó un poco los árboles cercanos a la nave, hacia fuera */
     plant('bosque', [[103, 57], [104.5, 72], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
-  /* ceibón-odre al pie de los mogotes */
-  plant('odre', [[95, 28], [118, 27], [56, 26], [133, 62], [86, 27]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
-  /* corcho-colmena: grupo en la dolina y en la ladera de la pedrera */
-  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 ? [x, y] : null; }), [118, 60], [117, 70], [126, 71]], { amp: 6, H: 120, vars: 3, glow: true, col: 15 });
+  /* ceibón-odre al pie de los mogotes (despeja la cañada central y la subida/bajada del mirador; guía hacia la cueva y la pedrera) */
+  plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [76, 29]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
+  /* corcho-colmena: grupo en la dolina y faroles naturales al pie de la pedrera y a la salida de la bajada del Mirador */
+  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 ? [x, y] : null; }), [121, 65.5], [117, 70], [131.5, 73.5]], { amp: 6, H: 120, vars: 3, glow: true, col: 15 });
   /* guano-erizo en el prado seco de la torre de hormigas */
   plant('guano', scatter(12, () => { const x = R(112, 140), y = R(70, 94); return free(x, y) && Math.hypot(x - 127.5, y - 84) > 3.5 ? [x, y] : null; }), { amp: 9, H: 130, stiff: 2.2, vars: 3, col: 7, gk: .55, tr: .06 });
-  /* bambú-órgano y mariposa en las orillas */
+  /* bambú-órgano y mariposa en las orillas (repartidos a lo largo de arroyo, poza honda y vado para dar ritmo al paseo junto al río) */
   const bank = (x, side = -1) => { const R0 = riverD(x, 100); let y = 100; for (let k = 0; k < 40; k++) { const r = riverD(x, y); if (Math.abs(r.d - riverW(r.x) - 2) < .4) break; y += side * .3; } return [x, y]; };
-  plant('bambu', [[15, 0], [17, 0], [70, 0], [131, 0], [134, 0], [92, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 38, H: 320, stiff: 2.1, vars: 3, col: 22, gk: 1.3 });
+  plant('bambu', [[15, 0], [44, 0], [70, 0], [92, 0], [117, 0], [131, 0]].map(([x]) => bank(x)).filter(([x, y]) => free(x, y, .5)), { amp: 38, H: 320, stiff: 2.1, vars: 3, col: 22, gk: 1.3 });
   plant('mari', [...scatter(10, () => { const P = rnd() < .5 ? ARROYO : [[SPRING.x, SPRING.y + .6], [28.6, 77.5], [SINK.x, SINK.y - 3.4]], i = Math.floor(rnd() * (P.length - 1)), t = rnd(); const p = [P[i][0] + (P[i + 1][0] - P[i][0]) * t + R(-1.4, 1.4), P[i][1] + (P[i + 1][1] - P[i][1]) * t + R(-1.4, 1.4)]; return polyD(...p, P) > .7 ? p : null; }), ...scatter(26, () => { const x = R(10, 155); const [bx, by] = bank(x); const p = [bx + R(-1, 1), by - R(0, 1.5)]; return free(...p, .3) ? p : null; })], { amp: 12, H: 55, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
   /* bambú también en los abanicos húmedos de las cañadas */
   plant('bambu', FANS.slice(1).map(F => [F.x + 2.5, F.y + 1.5]), { amp: 38, H: 320, stiff: 2.1, vars: 2, col: 22, gk: 1.3 });
