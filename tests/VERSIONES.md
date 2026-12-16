@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v158 | d7bb763 | v158: sombra de contacto, el alien mira a los bichos, rutina diaria de la manada |
+| v157 | c9d941f | ESTUDIO-6 §2.2, §5.2 y §6.1: sombra de contacto bajo el alien y los ciervos |
+| v157 | 7e8200a | Registro de versiones |
 | v157 | d1b873d | v157: tipos de suelo (agua con ondas, barro, polvo de color), choques de ciervos y bichos voladores, paleta por hora y peces en la poza |
 | v156 | 5e094ed | Luz y vida lejana (ESTUDIO-6 §4 y §6.2): paleta por hora con tarde cálida, hora dorada y crepúsculo (sombra fría, luz cálida) |
 | v156 | b3600e2 | Choques (ESTUDIO-5 §7–9): los ciervos se deslizan por los bordes sin tirones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v83 | 1b79894 | Rascarse: la mano se apoya en el lado de la cabeza (antes flotaba a 2 u con el brazo casi recto), el codo se dobla, el hombro se encoge y la cabeza se inclina hacia la mano. Los brazos ya nunca se alargan: tras cada pose se recoloca el codo con las longitudes reales. Estirarse: objetivo al alcance y la cabeza mira al frente para que el brazo no la roce. Test de contacto mano-piel en tests/mano.js |
 | v82 | 5f85d6d | Correas como al principio: lazo corto que sale de la mochila, pasa por encima del hombro, baja por el pecho, rodea el brazo por la axila y vuelve a la mochila |
 | v81 | ae0d89f | Correas como el dibujo: asas anchas y planas que salen de la mochila, pasan por encima del hombro entre el cuello y el brazo y bajan por el pecho hasta media altura. La cinta se orienta con la normal real del cuerpo (antes quedaba de canto) y se separa del brazo |
-| v80 | bc1f219 | Zapatillas detalladas: malla mucho más densa, lengüeta negra acolchada que asoma, ojales metálicos, cordones cruzados con lazo, ribetes del ojalillo, costuras laterales y del talón, puntera con raya, suela de dos capas y etiqueta en el talón. Banco: muestreo más ligero de la distancia entre zapatillas |
-| v79 | aac3339 | Según el probador: correas en arco vertical sobre el hombro que bajan por el pecho |
-| v78 | 616e280 | Proporciones como los dibujos: hombros más bajos y brazos más largos (la mano llega a medio muslo), IK con las nuevas longitudes |
