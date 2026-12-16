@@ -11,7 +11,7 @@
 // ============================================================
 const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
 /* ?lab&valle: en vez del gimnasio, la maqueta en gris del Escenario 1 (valle.js) */
-const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null;
+const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -47,7 +47,9 @@ g.OBJ.splice(0); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; window.__labH = l
 document.getElementById('start')?.classList.remove('on'); g.startClose && g.startClose();
 const tut = document.getElementById('tut'); if (tut) tut.style.display = 'none'; document.body.classList.add('lab'); /* oculta todo lo de la historia (pensamientos, mochila, cuaderno, diálogos) */
 P.x = P.tx = 0; P.y = P.ty = -80; P.path = null; P.act = null; P.freeze = 0; cam.x = 0; cam.y = 0;
-const VB = VM ? VM.build(THREE, g.scene) : null;
+const GRIS = new URLSearchParams(location.search).has('gris'), VB = VM ? VM.build(THREE, g.scene, { vivo: !GRIS }) : null;
+/* ?lab&valle → con plantas, musgo, viento y día y noche · ?lab&valle&gris → la maqueta en gris */
+const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group) : null; LAB.vida = VIDA;
 if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
   [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }
 
@@ -601,7 +603,7 @@ const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar'
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0, saveT = 3;
-function tick(dt, rdt) { clampBox(); if (VB) { VB.tick(dt); const f = g.scene.fog; if (f) { const sp = LAB.cam === 'spec'; f.near = sp ? Math.max(2600, SP.dist * .8 + 1500) : 2600; f.far = sp ? f.near + 9000 : 5600; } } ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
+function tick(dt, rdt) { clampBox(); if (VB) { VB.tick(dt); if (VIDA) VIDA.tick(dt, LAB.cam === 'spec' ? { x: SP.fx, z: SP.fz } : { x: P.x, z: P.y }); const f = g.scene.fog; if (f) { const sp = LAB.cam === 'spec'; f.near = sp ? Math.max(2600, SP.dist * .8 + 1500) : 2600; f.far = sp ? f.near + 9000 : 5600; } } ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); for (const it of LAB.items) if (it.label) it.label.visible = !!LAB.opt.names; }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
