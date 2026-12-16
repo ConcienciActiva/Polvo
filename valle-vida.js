@@ -439,31 +439,35 @@ export function vida(THREE, g, V, G, MODS = null) {
   const base = { sky: hemi ? hemi.color.clone() : C(0xa9cbf2), gnd: hemi ? hemi.groundColor.clone() : C(0x6f8f62), ai: hemi ? hemi.intensity : 1.05, sc: sun ? sun.color.clone() : C(0xfff0cf), si: sun ? sun.intensity : 1.55,
     fog: g.scene.fog ? g.scene.fog.color.clone() : C(0xc3dcf0), clear: g.renderer.getClearColor(new THREE.Color()) };
   /* hora → [cielo, suelo, intensidad ambiente, color sol, intensidad sol, niebla/fondo, noche 0..1] */
-  /* paleta de ESTUDIO-6 §4 (al alba y al atardecer la luz del cielo, que es la que rellena las sombras, va lavanda fría y el calor lo pone el sol: con la luz de cielo rojiza de la tabla la hierba se volvía gris) (Firewatch, Alba, BotW): nunca negro ni gris; luz cálida ↔ sombra fría; la mañana conserva la luz aprobada (base) */
-  const NIGHTK = [C(0x243261), C(0x141e24), .42, C(0x88a4f5), .36, C(0x131b33), 1];
+  /* familias de color por hora estilo Sable (ESTUDIO-9 A y B.5): mañana crema-verde, ocaso melocotón-lavanda, noche índigo-turquesa.
+     hemi.color (cielo) va siempre frío para no agrisar las sombras de la hierba; el calor lo aporta el sol (k.sc) */
+  const NIGHTK = [C(0x223b6c), C(0x12282d), .44, C(0x7ec2d8), .36, C(0x102138), 1];
   const KEYS = [
     [0, ...NIGHTK],
-    [4.5, C(0x263566), C(0x162228), .42, C(0x8ca8ff), .34, C(0x16203a), 1],                    // madrugada
-    [6.15, C(0xa8a6c4), C(0x585a44), .72, C(0xff9d5c), 1.12, C(0xf2b999), .25],                 // amanecer
-    [8, base.sky, base.gnd, base.ai, C(0xfff2d4), base.si * .95, base.fog, 0],                  // mañana
-    [13, base.sky, base.gnd, base.ai, C(0xfff6e0), base.si, base.fog, 0],                       // mediodía
-    [16.5, C(0xb8cdf0), C(0x758752), base.ai, C(0xffe0a8), base.si * .95, C(0xd8dfc8), 0],      // tarde cálida
-    [18.25, C(0x9c9ab8), C(0x565a40), .74, C(0xffa85a), 1.4, C(0xe89c7e), .2],                  // hora dorada
-    [19.5, C(0x594885), C(0x282a38), .52, C(0xd6789c), .55, C(0x3d3563), .75],                  // crepúsculo
+    [4.5, C(0x243f70), C(0x142b30), .44, C(0x84c6dc), .34, C(0x132640), 1],                    // madrugada índigo-turquesa
+    [6.15, C(0xa6a2c8), C(0x585c48), .74, C(0xff9e60), 1.14, C(0xf2baa0), .24],                 // amanecer melocotón-lavanda
+    [8, C(0x9fd2ee), C(0x6e9b58), base.ai, C(0xfff4d2), base.si * .96, C(0xcbe4e2), 0],         // mañana crema-verde
+    [13, base.sky, base.gnd, base.ai, C(0xfff7e2), base.si, base.fog, 0],                       // mediodía limpio
+    [16.5, C(0xb4caf0), C(0x748850), base.ai, C(0xffdfa4), base.si * .95, C(0xd8dec6), 0],      // tarde cálida
+    [18.25, C(0xa396c4), C(0x5c5448), .75, C(0xffa35c), 1.42, C(0xeda58e), .2],                 // ocaso melocotón-lavanda
+    [19.5, C(0x564a88), C(0x262c3c), .52, C(0xd87ea0), .56, C(0x3b3564), .75],                  // crepúsculo violeta-coral
     [21, ...NIGHTK],
     [24, ...NIGHTK]];
   /* el reloj va más despacio en las horas bonitas (amanecer y atardecer) y algo más deprisa al mediodía plano */
   const clockK = h => (h > 5.75 && h < 7.25) || (h > 17.75 && h < 19.5) ? .65 : (h > 11 && h < 15) ? 1.15 : 1;
   const DAY = { h: 9, speed: 24 / 480 };                         // un día entero en 8 minutos
+  /* scratch reutilizable (ESTUDIO-9 B.5.2): cero clone/new Color por fotograma */
+  const _K = { sky: C(0), gnd: C(0), ai: 1, sc: C(0), si: 1, fog: C(0), n: 0 }, _Z = C(0), _S = C(0), _CL = C(0);
+  const _C_HONG = C(0x6ff2d8), _C_NUB1 = C(0xfffaf0), _C_NUB2 = C(0xfff4e4);
   const lerpKey = h => { let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / Math.max(1e-6, b[0] - a[0]);
-    return { sky: a[1].clone().lerp(b[1], t), gnd: a[2].clone().lerp(b[2], t), ai: a[3] + (b[3] - a[3]) * t, sc: a[4].clone().lerp(b[4], t), si: a[5] + (b[5] - a[5]) * t, fog: a[6].clone().lerp(b[6], t), n: a[7] + (b[7] - a[7]) * t }; };
+    _K.sky.copy(a[1]).lerp(b[1], t); _K.gnd.copy(a[2]).lerp(b[2], t); _K.ai = a[3] + (b[3] - a[3]) * t; _K.sc.copy(a[4]).lerp(b[4], t); _K.si = a[5] + (b[5] - a[5]) * t; _K.fog.copy(a[6]).lerp(b[6], t); _K.n = a[7] + (b[7] - a[7]) * t; return _K; };
   /* ---------- fondo lejano en capas (estudio 4 §4): cielo · cordilleras de mogotes · lomas de monte · selva alrededor ----------
      el horizonte es siempre el color de la niebla, así no hay costura entre el mundo y el cielo */
   const FAR = new THREE.Group(); G.add(FAR);
-  const skyU = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } };
+  const skyU = { uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(15000, 32, 16), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 uZen;uniform vec3 uHor;varying vec3 vD;void main(){float t=clamp(vD.y,0.,1.);gl_FragColor=vec4(mix(uHor,uZen,pow(t,.55)),1.);\n#include <colorspace_fragment>\n}' }));
+    fragmentShader: 'uniform vec3 uZen;uniform vec3 uMid;uniform vec3 uHor;varying vec3 vD;void main(){float t=clamp(vD.y,0.,1.);vec3 c=mix(uHor,uMid,smoothstep(0.,.22,t));c=mix(c,uZen,smoothstep(.16,.78,pow(t,.7)));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' }));
   sky.renderOrder = -10; sky.frustumCulled = false; FAR.add(sky);
   /* lomas: anillo de monte ondulado que se va alejando (bajo el borde del valle no se ve) */
   const ringH = (X, Z) => { const r = Math.hypot(X, Z), a = Math.atan2(Z, X); return -40 + sst(4000, 7000, r) * (260 + 230 * Math.sin(a * 5 + 1.3) + 160 * Math.sin(a * 11 + r * .0011) + 90 * Math.sin(r * .003 + a * 3)); };
@@ -481,7 +485,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       o.position.set(X, gy + sc * .45, Z); o.rotation.set(0, R(0, 6), 0); o.scale.set(sc * R(.9, 1.3), sc * R(.55, .75), sc * R(.9, 1.3)); o.updateMatrix(); im.setMatrixAt(k, o.matrix);
       im.setColorAt(k, cc.setHex(pick([0x4f8a3e, 0x5e9844, 0x467d39, 0x6aa24c]))); k++; }
     im.count = k; im.castShadow = !LOW; im.receiveShadow = true; FAR.add(im); }
-  /* tres cordilleras de mogotes (como Viñales): la cercana con caliza y bosque, las lejanas son siluetas que se funden con el cielo */
+  /* tres cordilleras de mogotes (como Viñales): la cercana con caliza y bosque, las lejanas con bruma vertical en la base (Firewatch, ESTUDIO-9 B.5.1) */
   function mogoteGeo(H, r, seed) { const w1 = .86 + .1 * Math.sin(seed * 3.1), w2 = .6 + .15 * Math.sin(seed * 1.7), prof = [[1, 0], [.97, .2], [w1 + .05, .45], [w1, .66], [w2 + .12, .8], [w2, .9], [.3, .98], [0, 1]], g2 = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a * r, b * H)), 14).toNonIndexed();
     const p = g2.attributes.position, c = new Float32Array(p.count * 3), cc = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .13 * Math.sin(a * 5 + seed) + .07 * Math.sin(a * 11 + seed * 2);
@@ -491,21 +495,28 @@ export function vida(THREE, g, V, G, MODS = null) {
   const ridges = [];
   [[5200, 6400, 800, 2000, 20, true], [7600, 9000, 1400, 2900, 26, false], [10200, 11400, 2000, 3600, 30, false]].forEach(([r0, r1, h0, h1, n, near], li) => {
     const parts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + R(-.1, .1), r = R(r0, r1), H = R(h0, h1), gg = mogoteGeo(H, H * R(.55, .8), i + li * 7); gg.translate(Math.cos(a) * r * 1.15, ringH(Math.cos(a) * r, Math.sin(a) * r) - 30, Math.sin(a) * r); parts.push(gg); }
-    const gm = merge(parts), mat = near ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshBasicMaterial({ color: 0x7aa7a3, fog: false }); const m = new THREE.Mesh(gm, mat); m.renderOrder = -5 + li; FAR.add(m); ridges.push({ m, li, near }); });
-  /* paleta del cielo y de las siluetas por hora (estudio 4 §4, capa 3): [hora, cielo alto, silueta lejana] */
-  const SKYP = [[0, 0x101530, 0x1b2142], [5.4, 0x101530, 0x1b2142], [6.4, 0x2c2758, 0x6b4b7a], [7.4, 0x6eb4e8, 0x7aa7a3], [12, 0x5a9ee0, 0x759eb8], [17, 0x5a9ee0, 0x759eb8], [18.6, 0x9b4f78, 0x6b4b7a], [19.8, 0x2c2758, 0x2b2a55], [20.6, 0x101530, 0x1b2142], [24, 0x101530, 0x1b2142]].map(([h, z, f]) => [h, new THREE.Color(z), new THREE.Color(f)]);
-  function skyAt(hh) { let i = 0; while (i < SKYP.length - 2 && SKYP[i + 1][0] <= hh) i++; const A = SKYP[i], B = SKYP[i + 1], t = (hh - A[0]) / (B[0] - A[0] || 1); return [A[1].clone().lerp(B[1], t), A[2].clone().lerp(B[2], t)]; }
-  function farDay(fogC) { const [zen, sil] = skyAt(DAY.h); skyU.uZen.value.copy(zen); skyU.uHor.value.copy(fogC);
-    for (const r of ridges) if (!r.near) r.m.material.color.copy(sil).lerp(fogC, r.li === 2 ? .6 : .3); }
+    const gm = merge(parts); let mat, ru = null;
+    if (near) mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    else { ru = { uSil: { value: new THREE.Color(0x7aa7a3) }, uHor: { value: new THREE.Color(0xc3dcf0) }, uY0: { value: 180 }, uYH: { value: h1 * .9 } };
+      mat = new THREE.ShaderMaterial({ uniforms: ru, fog: false,
+        vertexShader: 'varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform vec3 uSil;uniform vec3 uHor;uniform float uY0;uniform float uYH;varying float vY;void main(){float h=pow(clamp((vY-uY0)/uYH,0.,1.),.65);gl_FragColor=vec4(mix(uHor,uSil,.35+.65*h),1.);\n#include <colorspace_fragment>\n}' }); }
+    const m = new THREE.Mesh(gm, mat); m.renderOrder = -5 + li; FAR.add(m); ridges.push({ m, li, near, ru }); });
+  /* paleta del cielo y de las siluetas por hora (Sable, ESTUDIO-9 B.5): [hora, cielo alto, silueta lejana] */
+  const SKYP = [[0, 0x0d1a34, 0x19354d], [4.8, 0x0f1f3c, 0x1c3a54], [6.2, 0x4a457e, 0x6e5986], [8, 0x64b2e6, 0x72a89c], [12.5, 0x569ce0, 0x709bb6], [16.5, 0x669ad8, 0x7893ae], [18.3, 0x8a4f86, 0x6c5086], [19.6, 0x2c285a, 0x313462], [20.8, 0x0d1a34, 0x19354d], [24, 0x0d1a34, 0x19354d]].map(([h, z, f]) => [h, new THREE.Color(z), new THREE.Color(f)]);
+  function skyAt(hh) { let i = 0; while (i < SKYP.length - 2 && SKYP[i + 1][0] <= hh) i++; const A = SKYP[i], B = SKYP[i + 1], t = (hh - A[0]) / (B[0] - A[0] || 1); _Z.copy(A[1]).lerp(B[1], t); _S.copy(A[2]).lerp(B[2], t); }
+  function farDay(fogC, sunC, n) { skyAt(DAY.h); skyU.uZen.value.copy(_Z); skyU.uHor.value.copy(fogC);
+    skyU.uMid.value.copy(fogC).lerp(sunC, .32 * (1 - n)).lerp(_Z, .28);
+    for (const r of ridges) if (r.ru) { r.ru.uSil.value.copy(_S).lerp(fogC, r.li === 2 ? .55 : .25); r.ru.uHor.value.copy(fogC); } }
   /* ---------- la vida pequeña (mariposas, cocuyos, libélulas, chipojos, grillos, bibijaguas) vive en valle-bichos.js ---------- */
   const F = MODS && MODS.__ficha ? MODS.__ficha(V) : null, ECO = F && MODS.__eco ? MODS.__eco({ V, SPOTS, F }) : null;   /* la ficha de vida del escenario y el ecosistema (valle-ficha.js · valle-eco.js) */
   const CH = MODS && MODS.__choques ? MODS.__choques(g.OBJ) : null;   /* g.OBJ: lo mismo contra lo que choca el alien (valle-choque.js) */
   const BI = F && CH && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO, CH }) : null;
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
-    if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
-    hongM.color.setHex(0x4f8f86).lerp(C(0x6ff2d8), k.n); nubM.color.copy(k.sc).lerp(C(0xfffaf0), .55); nubM.emissive.copy(k.sc).lerp(C(0xfff4e4), .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
-    if (V.AGUA_U) { V.AGUA_U.uWSun.value = [k.sc.r, k.sc.g, k.sc.b]; V.AGUA_U.uWN.value = k.n; }
-    farDay(k.fog); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
+    if (g.scene.fog) g.scene.fog.color.copy(k.fog); _CL.copy(k.fog); if (k.n <= .5) _CL.lerp(base.clear, 1 - k.n * 2); g.renderer.setClearColor(_CL, 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
+    hongM.color.setHex(0x4f8f86).lerp(_C_HONG, k.n); nubM.color.copy(k.sc).lerp(_C_NUB1, .55); nubM.emissive.copy(k.sc).lerp(_C_NUB2, .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
+    if (V.AGUA_U) { const u = V.AGUA_U.uWSun.value; u[0] = k.sc.r; u[1] = k.sc.g; u[2] = k.sc.b; V.AGUA_U.uWN.value = k.n; }
+    farDay(k.fog, k.sc, k.n); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
   /* relojito en pantalla: tócalo para adelantar 3 horas; ⏯ para pararlo */
   const ui = document.createElement('div'); ui.id = 'vclock'; ui.innerHTML = '<button data-a="t"></button><button data-a="p">⏸</button><button data-a="f">1×</button>';
   const st = document.createElement('style'); st.textContent = '#vclock{position:fixed;left:12px;bottom:92px;z-index:40;display:flex;gap:4px;font:600 13px Fredoka,sans-serif}#vclock button{background:rgba(30,40,30,.72);color:#fff;border:0;border-radius:10px;padding:6px 10px;cursor:pointer}';
