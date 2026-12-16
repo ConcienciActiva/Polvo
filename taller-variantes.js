@@ -119,104 +119,141 @@ export function crear({ THREE, g }) {
     tag(R); tag(T.back); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
-     panel en U con fibra de carbono, cincha negra con un dial de cristal rojo en el centro, cinchas abajo a los lados,
-     asa arriba y dos luces blancas que parpadean como ojos ---------------- */
-  const DY = 43.2, DW = 9.3, DH = 12.9, ZB = -9.7, DK = 0x26292f, CARB = 0x34383f, PLATA = 0xc9ced6;
+     panel en U hundido con fibra de carbono, cincha negra con un dial de cristal rojo en el centro, cinchas abajo a los lados,
+     asa arriba, ganchos a los hombros y dos luces blancas que parpadean y miran como ojos ---------------- */
+  const DY = 43.2, DW = 9.3, DH = 12.9, ZB = -9.7, DK = 0x26292f, CARB = 0x34383f, PLATA = 0xc9ced6, ROJO_OSC = 0x9c2b24;
   /* contorno de huevo (más ancho arriba) y "distancia al borde" de un punto: 0 en el centro, 1 en el borde */
   const tp = v => 1 + .05 * v - .04 * Math.max(0, -v) ** 2;
   const rho = (L, x, y) => { const v = (y - L.cy) / L.b, xp = (x - L.cx) / (L.tp ? tp(Math.max(-1, Math.min(1, v))) : 1); return (Math.abs(xp / L.a) ** L.n + Math.abs(v) ** L.n) ** (1 / L.n); };
-  /* capa = parche abombado sobre una base: alto L.d en el centro y bordes redondeados que bajan hasta la base */
-  const alto = (L, r) => r >= 1 ? -1 : L.d * (1 - r ** L.k) ** L.e;
-  const CAPAS = [{ cx: 0, cy: DY, a: DW, b: DH, n: 2.5, tp: 1, d: 4.6, k: 2.3, e: .5 }, { cx: 0, cy: DY + 1.2, a: DW * .74, b: DH * .86, n: 2.4, tp: 1, d: 6.6, k: 2.2, e: .5 }];
+  /* perfil de una capa: alto L.d en el centro, borde redondeado que baja a la base; con L.hu el centro se hunde (queda un reborde) */
+  const ss = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const prof = (L, u) => L.d * (1 - Math.min(1, u) ** L.k) ** L.e - (L.hu ? L.hu * (1 - ss((u - L.hr) / .1)) : 0);
+  const alto = (L, r) => r >= 1 ? -1 : prof(L, r);
+  /* capa de fuera más plana (deja un reborde alrededor) y cúpula de dentro que sale más, con escalón */
+  const CAPAS = [{ cx: 0, cy: DY, a: DW, b: DH, n: 2.5, tp: 1, d: 3.5, k: 3.2, e: .42 }, { cx: 0, cy: DY + 1.1, a: DW * .76, b: DH * .87, n: 2.4, tp: 1, d: 6.7, k: 2.6, e: .46 }];
   const fuera = (x, y) => { let z = ZB; for (const L of CAPAS) { const h = alto(L, rho(L, x, y)); if (h > 0) z = Math.min(z, ZB - h); } return z; };
-  function capa(L, base, col, par, hull = true) { const NU = 26, NT = 96, P = [], I = [];
+  const fsup = (q, n) => Math.sign(q) * Math.abs(q) ** (2 / n);
+  const borde = (L, u, t) => { const y = L.cy + u * L.b * fsup(Math.sin(t), L.n), v = u * fsup(Math.sin(t), L.n); return [L.cx + u * L.a * fsup(Math.cos(t), L.n) * (L.tp ? tp(v) : 1), y]; };
+  function capa(L, base, col, par, hull = true) { const NU = 30, NT = 104, P = [], UV = [], I = [];
     for (let i = 0; i <= NU; i++) { const u = i < NU ? Math.max(.002, i / (NU - 1)) : 1, sink = i === NU;
-      for (let j = 0; j <= NT; j++) { const t = j / NT * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = (q, n) => Math.sign(q) * Math.abs(q) ** (2 / n);
-        const y = L.cy + u * L.b * f(s, L.n), v = u * f(s, L.n), x = L.cx + u * L.a * f(c, L.n) * (L.tp ? tp(v) : 1);
-        P.push(x, y, base(x, y) - (sink ? -.35 : L.d * (1 - Math.min(1, u) ** L.k) ** L.e)); } }
+      for (let j = 0; j <= NT; j++) { const [x, y] = borde(L, u, j / NT * Math.PI * 2); P.push(x, y, base(x, y) - (sink ? -.35 : prof(L, u))); UV.push(x * .16, y * .16); } }
     for (let i = 0; i < NU; i++) for (let j = 0; j < NT; j++) { const a = i * (NT + 1) + j, b = a + NT + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
-    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return part(G, col, par, hull); }
-  /* cincha que da la vuelta por fuera a la altura y, de un lado de la placa al otro (o solo los trozos de los lados) */
+    /* tapa de atrás: la pieza queda maciza (abierta por detrás, su contorno se veía como rayitas sueltas alrededor) */
+    { const r0 = NU * (NT + 1), c = P.length / 3; let cx = 0, cy = 0, cz = 0; for (let j = 0; j < NT; j++) { cx += P[(r0 + j) * 3]; cy += P[(r0 + j) * 3 + 1]; cz += P[(r0 + j) * 3 + 2]; }
+      P.push(cx / NT, cy / NT, cz / NT); UV.push(0, 0);
+      const pa = j => V(P[(r0 + j) * 3], P[(r0 + j) * 3 + 1], P[(r0 + j) * 3 + 2]), C0 = V(cx / NT, cy / NT, cz / NT), nz = pa(1).sub(C0).cross(pa(0).sub(C0)).z;
+      for (let j = 0; j < NT; j++) { if (nz > 0) I.push(c, r0 + j + 1, r0 + j); else I.push(c, r0 + j, r0 + j + 1); } }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setIndex(I); G.computeVertexNormals(); return part(G, col, par, hull); }
+  /* línea que sigue el contorno de una capa (escalones, filos gastados); solo el tramo donde f(t) es verdad */
+  function linea(L, u, base, dz, r, col, par, f = () => true) { let tramo = []; const out = [];
+    const cierra = () => { if (tramo.length > 3) out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tramo), tramo.length * 2, r, 6), col, par, false)); tramo = []; };
+    for (let j = 0; j <= 120; j++) { const t = j / 120 * Math.PI * 2; if (!f(t)) { cierra(); continue; } const [x, y] = borde(L, u, t); tramo.push(V(x, y, base(x, y) - dz)); } cierra(); return out; }
+  /* cincha de sección redondeada que da la vuelta por fuera a la altura y (o solo los trozos de los lados) */
   function cincha(y, hh, th, col, par, tramos, atras = 0) { const out = [];
     for (const [a0, a1] of tramos) { const C3 = [];
-      for (let i = 0; i <= 60; i++) { const a = a0 + (a1 - a0) * i / 60, wy = DW * tp((y - DY) / DH) * (1 - Math.abs((y - DY) / DH) ** 2.5) ** (1 / 2.5) + .25, x = wy * Math.sin(a);
+      for (let i = 0; i <= 64; i++) { const a = a0 + (a1 - a0) * i / 64, wy = DW * tp((y - DY) / DH) * (1 - Math.abs((y - DY) / DH) ** 2.5) ** (1 / 2.5) + .25, x = wy * Math.sin(a);
         C3.push(V(x, y, Math.min(ZB + .6, fuera(x, y) - .05))); }
-      if (atras) { const e0 = C3[0], e1 = C3[C3.length - 1]; if (a0 < -1.5) C3.unshift(V(e0.x - .2, y, ZB + atras)); if (a1 > 1.5) C3.push(V(e1.x + .2, y, ZB + atras)); }
-      const NP = 20, P = [], I = [], n = V(), tg = V();
-      for (let i = 0; i < C3.length; i++) { tg.copy(C3[Math.min(C3.length - 1, i + 1)]).sub(C3[Math.max(0, i - 1)]).normalize(); n.set(tg.z, 0, -tg.x); if (n.z > 0) n.negate();
-        for (let j = 0; j < NP; j++) { const t = j / NP * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), sx = Math.sign(c) * Math.abs(c) ** .45, sy = Math.sign(s) * Math.abs(s) ** .45;
-          P.push(C3[i].x + n.x * th * (sx + 1) / 2 - n.x * .2, y + sy * hh, C3[i].z + n.z * th * (sx + 1) / 2 - n.z * .2); } }
+      if (atras) { const e0 = C3[0], e1 = C3[C3.length - 1]; if (a0 < -1.5) C3.unshift(V(e0.x - .25, y, ZB + atras)); if (a1 > 1.5) C3.push(V(e1.x + .25, y, ZB + atras)); }
+      const NP = 22, P = [], UV = [], I = [], n = V(), tg = V(); let len = 0;
+      for (let i = 0; i < C3.length; i++) { if (i) len += C3[i].distanceTo(C3[i - 1]); tg.copy(C3[Math.min(C3.length - 1, i + 1)]).sub(C3[Math.max(0, i - 1)]).normalize(); n.set(tg.z, 0, -tg.x); if (n.z > 0) n.negate();
+        for (let j = 0; j < NP; j++) { const t = j / NP * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), sx = Math.sign(c) * Math.abs(c) ** .7, sy = Math.sign(s) * Math.abs(s) ** .7;
+          P.push(C3[i].x + n.x * th * (sx + 1) / 2 - n.x * .2, y + sy * hh, C3[i].z + n.z * th * (sx + 1) / 2 - n.z * .2); UV.push(len * .45, j / NP * 2); } }
       for (let i = 0; i < C3.length - 1; i++) for (let j = 0; j < NP; j++) { const a = i * NP + j, b = i * NP + (j + 1) % NP, c = a + NP, d = b + NP; I.push(a, c, b, b, c, d); }
-      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); out.push({ m: part(G, col, par), C3 }); }
+      /* tapas en los dos extremos (sin ellas el contorno asomaba por dentro como flecos) */
+      for (const [ri, fl] of [[0, 1], [C3.length - 1, 0]]) { let cx = 0, cy = 0, cz = 0; for (let j = 0; j < NP; j++) { cx += P[(ri * NP + j) * 3]; cy += P[(ri * NP + j) * 3 + 1]; cz += P[(ri * NP + j) * 3 + 2]; }
+        const c = P.length / 3; P.push(cx / NP, cy / NP, cz / NP); UV.push(0, 0); for (let j = 0; j < NP; j++) { const a = ri * NP + j, b = ri * NP + (j + 1) % NP; if (fl) I.push(c, b, a); else I.push(c, a, b); } }
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setIndex(I); G.computeVertexNormals(); out.push({ m: part(G, col, par), C3 }); }
     return out; }
-  const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const lienzo = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  /* materiales con textura pintada: fibra de carbono (tejido en diagonal) y el rojo con un poco de grano y rozaduras */
+  const matTx = (c, tx) => { const m = mat(c).clone(); if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.onBeforeCompile = base.onBeforeCompile; m.map = tx; m.color.setHex(0xffffff); if (m.emissive) m.emissive.setHex(c).multiplyScalar(AEM * .7); return m; };
+  let TXC = null, TXR = null;
+  const carbono = () => TXC || (TXC = matTx(CARB, lienzo(64, 64, (q, w) => { q.fillStyle = '#2a2e34'; q.fillRect(0, 0, w, w);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const on = (x + y) % 4 < 2; q.fillStyle = on ? '#3d434c' : '#24282d'; q.fillRect(x * 8 + .5, y * 8 + .5, 7, 7); q.fillStyle = on ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.12)'; q.fillRect(x * 8 + 1, y * 8 + 1, 6, 2); } }, true)));
+  const carb0 = carbono; let carbOk = 0; const carbonoR = () => { const m = carb0(); if (!carbOk) { m.map.repeat.set(4.5, 4.5); carbOk = 1; } return m; };
+  const rojo = () => TXR || (TXR = matTx(C.red, lienzo(256, 256, (q, w) => { const c0 = new THREE.Color(C.red); q.fillStyle = '#' + c0.getHexString(); q.fillRect(0, 0, w, w);
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 2600; i++) { q.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.04)'; q.fillRect(rnd() * w, rnd() * w, 2, 2); }
+    q.strokeStyle = 'rgba(255,235,230,.16)'; q.lineCap = 'round'; for (let i = 0; i < 18; i++) { const x = rnd() * w, y = rnd() * w, a = rnd() * Math.PI, l = 6 + rnd() * 14; q.lineWidth = .8 + rnd(); q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); } }, true)));
   function dial() { const R = new THREE.Group(), T = { R };
-    /* placa de atrás (toca la espalda) con su borde oscuro, y la concha en dos capas */
-    capa({ ...CAPAS[0], a: DW + .55, b: DH + .5, d: 1.1, k: 8, e: .25 }, () => ZB + 1.1, DK, R);
-    CAPAS.forEach(L => capa(L, () => ZB, C.red, R));
-    /* rayas grises a los lados de la concha */
-    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .72; y <= DY + DH * .1; y += .8) { const v = (y - DY) / DH, x = s * DW * .86 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fuera(x, y) - .12)); }
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .3, 6), PLATA, R, false); }
-    /* panel en U: borde rojo, fibra de carbono dentro y filo plateado */
-    const U = { cx: 0, cy: DY - 4.6, a: 3.9, b: 7.2, n: 2.6, d: 1.5, k: 3, e: .45 };
-    capa(U, fuera, C.red, R);
-    const surfU = (x, y) => fuera(x, y) - alto(U, rho(U, x, y));
-    const Ui = { ...U, a: 2.75, b: 5.9, cy: DY - 5.2, d: .12, k: 6, e: .3 };
-    capa(Ui, (x, y) => surfU(x, y) + .02, CARB, R, false);
-    { const pts = []; for (let j = 0; j <= 80; j++) { const t = j / 80 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = q => Math.sign(q) * Math.abs(q) ** (2 / Ui.n), x = Ui.a * 1.04 * f(c), y = Ui.cy + Ui.b * 1.03 * f(s); pts.push(V(x, y, surfU(x, y) - .18)); }
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 90, .2, 6, true), PLATA, R, false); }
-    /* cincha de arriba con flechas, y las de abajo solo a los lados (por detrás pasan hacia la espalda: ahí se enganchan las correas) */
-    const YB = DY + 1.6; T.band = cincha(YB, 2.05, 1.45, DK, R, [[-Math.PI / 2, Math.PI / 2]]);
-    cincha(DY - 8.6, 1.35, 1.3, DK, R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], 3.2);
+    /* placa de atrás (toca la espalda) con su reborde oscuro, y la concha en dos capas con el escalón marcado */
+    capa({ ...CAPAS[0], a: DW + .6, b: DH + .55, d: 1.15, k: 8, e: .25 }, () => ZB + 1.15, DK, R);
+    CAPAS.forEach((L, i) => capa(L, () => ZB, rojo(), R, i === 0));
+    linea(CAPAS[1], .985, fuera, -.02, .13, ROJO_OSC, R);
+    /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
+    linea(CAPAS[0], .955, fuera, .05, .12, PLATA, R, t => Math.sin(t) < .2);
+    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fuera(x, y) - .13)); }
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), PLATA, R, false); }
+    /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
+    const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: 1.75, k: 4, e: .4, hu: .85, hr: .68 };
+    capa(U, fuera, rojo(), R);
+    const surfU = (x, y) => fuera(x, y) - Math.max(0, alto(U, rho(U, x, y)));
+    const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
+    capa(Ui, (x, y) => surfU(x, y) + .03, carbonoR(), R, false);
+    linea(Ui, 1.02, surfU, .16, .17, PLATA, R);
+    /* cincha de arriba (para el dial) y las de abajo solo a los lados, que pasan hacia la espalda: ahí se enganchaba la mochila */
+    const YB = DY + 1.6; T.band = cincha(YB, 2.1, 1.5, carbonoR(), R, [[-Math.PI / 2, Math.PI / 2]]);
+    const baja = cincha(DY - 8.6, 1.35, 1.35, carbonoR(), R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], 3.2);
+    /* remaches plateados en las cinchas */
+    const remache = (p, nz = -1) => part(new THREE.SphereGeometry(.26, 10, 8).scale(1, 1, .55), PLATA, R, false).position.set(p.x, p.y, p.z + nz * .05);
+    for (const s of [1, -1]) for (const dy of [-1.05, 1.05]) { const x = s * 7.4, z = Math.min(ZB + .6, fuera(x, YB)) - 1.5; remache(V(x, YB + dy, z)); }
+    for (const b of baja) { const p = b.C3[Math.round(b.C3.length * .5)]; const n = V(p.x, 0, -2).normalize(); remache(V(p.x + n.x * 1.4, DY - 8.6, p.z + n.z * 1.4)); }
     /* flechas ‹‹‹ ››› que se encienden una tras otra */
     T.chev = [];
     for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (4.5 + k * .62), y = YB - 1.05, z = fuera(x, YB) - 1.5;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(.55, .62), new THREE.MeshBasicMaterial({ map: lienzo(32, 32, (q, w, h) => { q.strokeStyle = '#fff'; q.lineWidth = 6; q.lineCap = 'round'; q.beginPath(); q.moveTo(10, 5); q.lineTo(24, 16); q.lineTo(10, 27); q.stroke(); }), transparent: true, fog: false, depthWrite: false }));
       m.layers.set(LA); m.position.set(x, y, z - .06); m.lookAt(x * 1.25, y, z - 6); if (s > 0) m.rotateZ(Math.PI); m.userData.k = k; R.add(m); T.chev.push(m); }
-    /* dial: aro de cromo, hueco oscuro y cristal rojo abombado con rayitas, letras y el logo */
+    /* dial: base oscura, aro de cromo con su brillo, bisel oscuro y cristal rojo abombado con rayitas, letras y el logo */
     const ZD = fuera(0, YB) - 1.6;
-    part(new THREE.CylinderGeometry(3.55, 3.55, 1.1, 40).rotateX(Math.PI / 2).translate(0, YB, ZD + .1), DK, R);
-    T.ring = part(new THREE.TorusGeometry(3.15, .42, 12, 48).translate(0, 0, 0), PLATA, R); T.ring.position.set(0, YB, ZD - .5);
+    part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, YB, ZD + .15), DK, R);
+    T.ring = part(new THREE.TorusGeometry(3.15, .44, 14, 56), PLATA, R); T.ring.position.set(0, YB, ZD - .5);
+    part(new THREE.TorusGeometry(3.18, .14, 6, 20, 1.1).rotateZ(1.75).translate(0, YB, ZD - .93), glow(0xffffff, .75), R, false);
+    part(new THREE.TorusGeometry(2.86, .17, 8, 48).translate(0, YB, ZD - .32), DK, R, false);
+    const RS = 2.85 / Math.sin(.5), cap = () => { const G = new THREE.SphereGeometry(RS, 44, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
+      for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
     { const tx = lienzo(256, 256, (q, w) => { const gr = q.createRadialGradient(110, 100, 10, 128, 128, 128); gr.addColorStop(0, '#ff5a5a'); gr.addColorStop(.55, '#e01515'); gr.addColorStop(1, '#8c0606'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
         q.strokeStyle = 'rgba(255,235,235,.92)'; q.lineCap = 'round'; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, big = i % 4 === 0; q.lineWidth = big ? 4 : 2.4; q.beginPath(); q.moveTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); q.lineTo(128 + Math.cos(a) * (big ? 90 : 98), 128 + Math.sin(a) * (big ? 90 : 98)); q.stroke(); }
         q.lineWidth = 2; q.beginPath(); q.arc(128, 128, 84, 0, Math.PI * 2); q.stroke();
         q.lineWidth = 5; q.beginPath(); q.arc(128, 88, 15, 0, Math.PI * 2); q.stroke(); q.beginPath(); q.moveTo(119, 98); q.lineTo(128, 78); q.lineTo(137, 98); q.stroke();
         q.fillStyle = '#ffeaea'; q.font = 'bold 13px sans-serif'; q.textAlign = 'center'; q.fillText('SYSTEM', 78, 132); q.fillText('UNLOCK', 78, 148); q.fillText('SECURITY', 178, 132); q.fillText('PRESSURE', 178, 148);
         for (let i = 0; i < 5; i++) { q.beginPath(); q.arc(108 + i * 10, 186, 3, 0, Math.PI * 2); q.fill(); } });
-      const RS = 2.85 / Math.sin(.5), G = new THREE.SphereGeometry(RS, 40, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position, r0 = 2.85;
-      for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * r0), .5 + ps.getZ(i) / (2 * r0));
-      G.rotateX(-Math.PI / 2).translate(0, YB, ZD + RS * Math.cos(.5) - .3);
-      T.face = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ map: tx, fog: false })); T.face.layers.set(LA); R.add(T.face);
+      T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), new THREE.MeshBasicMaterial({ map: tx, fog: false })); T.face.layers.set(LA); R.add(T.face);
+      /* barrido de luz que gira despacio por las rayitas (como un radar): el dial "respira" */
+      T.scan = new THREE.Mesh(cap().translate(0, 0, RS * Math.cos(.5) - .36), new THREE.MeshBasicMaterial({ map: lienzo(128, 128, (q, w) => { const c = w / 2; for (let i = 0; i < 40; i++) { q.fillStyle = `rgba(255,240,240,${.5 * (1 - i / 40) ** 2})`; q.beginPath(); q.moveTo(c, c); q.arc(c, c, c, -Math.PI / 2 + i * .02, -Math.PI / 2 + (i + 1) * .02 + .005); q.fill(); } }),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      T.scan.layers.set(LA); T.scan.position.set(0, YB, ZD); R.add(T.scan);
       /* brillo del cristal */
-      part(new THREE.SphereGeometry(1, 12, 8).scale(1.1, .45, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .62), glow(0xffffff, .45), R, false); }
-    /* dos luces blancas arriba (parpadean como ojos) y puntitos abajo */
-    T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.42, 12, 8).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); return m; });
-    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.2 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
-    /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
-       Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
+      part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .66), glow(0xffffff, .5), R, false);
+      part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, YB + .55, ZD - .5), glow(0xffffff, .6), R, false); }
+    /* dos luces blancas arriba (parpadean y miran) y los puntitos de abajo */
+    T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
+    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
+    /* asa arriba: cinta oscura que sale de la concha y se arquea sobre ella, con sus dos anclajes */
+    { const yt = DY + DH, zc = ZB - 3.1, pts = []; for (let a = 0; a <= Math.PI + 1e-6; a += Math.PI / 18) pts.push(V(Math.cos(a) * 3.3, yt - 1.7 + Math.sin(a) * 2.1, 0));
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, .5, 10).scale(1, 1, 1.9).translate(0, 0, zc), carbonoR(), R);
+      for (const s of [1, -1]) part(new THREE.SphereGeometry(.85, 12, 8).scale(1, .6, 1.3).translate(s * 3.3, yt - 1.75, zc), DK, R, false); }
     /* proporción con el cuerpo: más estrecha que el torso, algo más gruesa, un poco más arriba (entre los hombros)
        y con los lados curvados hacia la espalda para que se apoye en ella (el centro, con el dial, no se dobla) */
     const SC = .84, SZ = 1.22, UP = 1.6, TF = new THREE.Matrix4().makeTranslation(0, DY + UP, ZB).multiply(new THREE.Matrix4().makeScale(SC, SC, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -DY, -ZB));
     const curva = x => .075 * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
-    const piv = [T.ring, ...T.eyes];
+    const piv = [T.ring, T.scan, ...T.eyes];
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry)) return; hechas.add(m.geometry); const G = m.geometry;
-      if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SC, SC, SZ); G.computeBoundingSphere(); return; }
+      if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SC, SC, SZ); G.computeBoundingSphere(); if (m.userData.p0) m.userData.p0.copy(m.position); return; }
       m.updateMatrix(); G.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.updateMatrix(); G.applyMatrix4(TF);
       const q = G.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + curva(q.getX(i))); q.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); });
-    /* lo que se anima (aro, luces, flechas) ya está en su sitio dentro de la geometría */
+    T.dc = V(0, YB, ZD).applyMatrix4(TF);
+    /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
+       Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
     T.hooks = new THREE.Group();
-    (A.strapPts || []).forEach((sp, si) => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9 * SC, DY + UP + DH * .6 * SC, ZB + .3 + curva(3.9 * SC))];
+    (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9 * SC, DY + UP + DH * .6 * SC, ZB + .3 + curva(3.9 * SC))];
       for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
       const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
       const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
-      for (let i = 0; i <= N; i++) { const u = i / N, c = cu.getPointAt(u), r = .6 * (u > .88 ? Math.sqrt(Math.max(.06, 1 - ((u - .88) / .12) ** 2)) : 1), n = fr.normals[i], bn = fr.binormals[i];
+      for (let i = 0; i <= N; i++) { const u = i / N, c = cu.getPointAt(u), r = .62 * (u > .88 ? Math.sqrt(Math.max(.06, 1 - ((u - .88) / .12) ** 2)) : 1) * (1 + .25 * Math.max(0, 1 - u / .12)), n = fr.normals[i], bn = fr.binormals[i];
         for (let j = 0; j < NR; j++) { const a = j / NR * Math.PI * 2; P.push(c.x + (Math.cos(a) * n.x + Math.sin(a) * bn.x) * r, c.y + (Math.cos(a) * n.y + Math.sin(a) * bn.y) * r, c.z + (Math.cos(a) * n.z + Math.sin(a) * bn.z) * r); } }
       for (let i = 0; i < N; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR; I.push(a, a + NR, b, b, a + NR, b + NR); }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); part(G, DK, T.hooks); });
     A.UB.add(T.hooks);
-    /* asa arriba */
-    { const pts = []; for (let a = 0; a <= Math.PI; a += Math.PI / 16) pts.push(V(Math.cos(a) * 3.6, DY + DH - .9 + Math.sin(a) * 1.5, ZB - 2.2));
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, .55, 8).scale(1, 1, 1.6).translate(0, 0, (ZB - 2.2) * -.6), DK, R); }
     tag(R); return T; }
 
   /* ---------------- poner y quitar ---------------- */
@@ -241,7 +278,11 @@ export function crear({ THREE, g }) {
       /* abierta: el aro del dial gira y el cristal brilla más; las flechas se encienden por turnos; las luces de arriba parpadean */
       T.ring.rotation.z = -t * 2.5 * k; T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
       for (const m of T.chev) { const f = ((t * (1.6 + 2.5 * k) - m.userData.k * .33) % 1 + 1) % 1; m.material.opacity = .35 + .65 * Math.max(0, 1 - f * 2.2); }
-      const bl = ST.bl > 0 ? Math.max(.08, Math.abs(ST.bl - .07) / .07) : 1; for (const e of T.eyes) e.scale.y = bl; }
+      T.scan.rotation.z = -t * (.7 + 2.2 * k); T.scan.material.opacity = .55 + .45 * k;
+      /* las luces de arriba parpadean y miran un poquito hacia la cámara (como ojos) */
+      const bl = ST.bl > 0 ? Math.max(.08, Math.abs(ST.bl - .07) / .07) : 1; let lx = 0, ly = 0;
+      if (ST.cam) { const p = T.R.worldToLocal(ST.cam.position.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.6)) * .32; ly = Math.max(-1, Math.min(1, p.y * 1.6)) * .22; }
+      for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); } }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
