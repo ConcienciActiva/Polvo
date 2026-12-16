@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v173 | ff1d97c | v173: relieve tanda 1 (llegada con cresta, marabú en ladera, vado en playa, barranco de la poza) |
+| v172 | bf9fd1a | Relieve tanda 1 (ESTUDIO-10 #1 #5 #8): llegada en hondonada con cresta que se corona y abre el valle |
+| v172 | ab365a9 | Registro de versiones |
 | v172 | eac5e42 | v172: agua pulida (cáusticas, luz por hora, espuma crema) |
 | v171 | 938ede2 | Agua pulida (ESTUDIO-9 B.2): cáusticas de día en lo somero, toque dorado al atardecer, azul hondo con brillo de luna de noche, espuma crema |
 | v171 | 9bca7d8 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v125 | b37ff5a | Registro de versiones |
 | v125 | 9354bde | Laboratorio: zona de hierba alta con la hierba del mundo |
 | v124 | 51980cc | Registro de versiones |
-| v124 | 394899b | Alien (informe alien 2): el cuerpo no atraviesa muros, trepa de frente aunque llegue en diagonal, se para al borde de caídas altas andando, pose de caída, cámara a la altura real del cuerpo, transiciones de escalada más suaves |
-| v123 | ffd619e | Registro de versiones |
-| v123 | 0f758a1 | Alien: pruebas automáticas en el laboratorio (pie, pose y cuerpo en andar, correr, frenar, girar, sigilo, rampa, bajada en diagonal y escalar) |
