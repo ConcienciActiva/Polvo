@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v211 | 9da46e6 | v211: Taller: probar otros diseños puestos — zapatillas slip-on azules y mochila cápsula magnética con ojos que se abre |
+| v210 | b328f3e | Registro de versiones |
 | v210 | 28940ef | v210: interfaz acogedora: reloj arriba y plegable, botones grandes para el dedo, mismo estilo que el menú (Antigravity) |
 | v209 | fbdd6e3 | Estilo cozy unificado en HUD del valle y 2 ajustes del menú (ESTUDIO-22 Commit 2) |
 | v209 | ef9f02f | HUD dentro de #game, reloj plegable 4 s, toque >=44 px y 🎮 corto (ESTUDIO-22 Commit 1) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v169 | 2c40311 | Registro de versiones |
 | v169 | c483a23 | v169: flores en la ceiba y el prado, torre de hormigas con honguitos, nubes cozy |
 | v168 | 42ba203 | Hitos cozy (ESTUDIO-8 B): anillo de flores en la ceiba y florecitas por el prado, torre de hormigas en tres chimeneas de terracota con honguitos que brillan de noche, nubes cozy que derivan y se tiñen con el sol |
-| v168 | be43b7b | Registro de versiones |
-| v168 | 5dab954 | v168: cada planta con su viento, humo cozy de la nave |
