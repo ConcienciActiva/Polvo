@@ -746,7 +746,7 @@ function buildGrass(){const pos=[],nrm=[];
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));
   const mat=new THREE.MeshToonMaterial({gradientMap:GM,side:THREE.DoubleSide});
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GRASS.u);
-    sh.vertexShader=WIND_GLSL+'attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[24];uniform vec4 uHd;uniform float uHw;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+    sh.vertexShader=WIND_GLSL+'attribute vec3 aGround;uniform float uTime;uniform vec3 uP;uniform vec2 uGD;uniform float uGF;uniform float uGA;uniform vec4 uTr[24];uniform vec4 uHd;uniform float uHw;varying float vGs;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.vertexShader.replace('#include <project_vertex>',`
       /* cada mata se dobla como un arco desde la raíz (sin encogerse ni aplastarse): viento + ráfaga + alien + rastro */
       vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);vec4 b0=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
       float L=length((modelMatrix*instanceMatrix*vec4(0.,1.,0.,0.)).xyz);float hh=clamp(position.y,0.,1.);vH=hh;vGr=aGround;
@@ -754,7 +754,7 @@ function buildGrass(){const pos=[],nrm=[];
       vTint=.5+.5*sin(b0.x*.0031+sin(b0.z*.0023)*2.)*sin(b0.z*.0027-1.3+sin(b0.x*.0017));
       float wv=windAt(b0.xz,uTime);vWv=wv;
       vec2 T=WD*wv*.24+vec2(-.4,.92)*(sin(uTime*2.1+hsh*6.283)*.032+sin(uTime*3.3+hsh*11.)*.014)*(.6+.4*hh);
-      float gf=dot(b0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA*(.85+.15*sin(uTime*3.4+b0.x*.03));T+=uGD*gs*.95;
+      float gf=dot(b0.xz,uGD)-uGF;float gs=exp(-gf*gf/220000.)*uGA*(.85+.15*sin(uTime*3.4+b0.x*.03));T+=uGD*gs*.95;vGs=gs;
       float fl=0.;vec2 dd=b0.xz-uP.xz;float r=length(dd);
       if(r<240.){
         /* el cuerpo aparta lo que toca: radio pequeño, como un cuerpo real entre la hierba */
@@ -768,7 +768,7 @@ function buildGrass(){const pos=[],nrm=[];
       float dx=th<1e-3?L*th*s*s*.5:L*(1.-cos(th*s))/th,dy=th<1e-3?L*s:L*sin(th*s)/th;
       wp.y=b0.y+dy+(wp.y-b0.y-L*s);wp.xz+=dir*dx;
       vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
-    sh.fragmentShader='uniform float uBack;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+    sh.fragmentShader='uniform float uBack;varying float vGs;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
   float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.12,.45,litK);
   vec3 shadeC=outgoingLight*vec3(.7,.82,1.0)+vec3(.035,.06,.08)*length(diffuseColor.rgb);
   vec3 sunC=outgoingLight*vec3(1.08,1.04,.9);
@@ -779,6 +779,7 @@ function buildGrass(){const pos=[],nrm=[];
    diffuseColor.rgb*=mix(.66,1.05,vH);diffuseColor.rgb+=vec3(.1,.1,.02)*smoothstep(.55,1.,vH);
    diffuseColor.rgb+=vec3(.07,.09,.03)*smoothstep(.75,1.15,vWv)*vH*vH;
    diffuseColor.rgb+=vec3(.13,.17,.03)*uBack*vH*vH*vH;
+   diffuseColor.rgb+=vec3(.12,.12,.05)*vGs*vH*vH;   /* la ola de la ráfaga: las puntas dobladas enseñan su lado claro */
    diffuseColor.rgb*=1.-.12*vFl*(1.-vH);`);};
   mat.customProgramCacheKey=()=>'grass';
   /* la hierba va en trozos de 420×420: la cámara solo dibuja los que ve */
@@ -842,9 +843,12 @@ function buildGrass(){const pos=[],nrm=[];
 const TREES=[],FLW=[];
 /* ráfagas: cada 7-14 s un frente de viento cruza el claro; las estelas blancas viajan con él */
 const GUST={next:4,on:false,t:0,dir:new THREE.Vector2(1,0),streaks:[]};
-function gustInit(){const mt=new THREE.MeshBasicMaterial({color:0xf4f8ff,transparent:true,opacity:0,depthWrite:false,fog:false});
-  for(let i=0;i<14;i++){const pts=[];const L=R(160,300),amp=R(6,16),ph=R(0,6);for(let k=0;k<=24;k++){const u=k/24;pts.push(v3(u*L,Math.sin(u*7+ph)*amp*.5,Math.sin(u*5+ph)*amp+(u>.7?Math.sin((u-.7)*20)*amp*1.4:0)));}
-    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,1.3,4),mt.clone());m.visible=false;m.userData.keep=1;m.layers.set(L_FLOOR);scene.add(m);GUST.streaks.push({m,off:R(-500,500),lag:R(-200,120),h:R(30,90),L});}}
+/* la ráfaga ya no son rayas blancas (confeti): son hojitas y semillas que la cresta del viento arrastra dando vueltas,
+   como en A Short Hike / Ghibli, y la hierba se aclara a su paso (onda de color). Pocas, de color, sólidas. */
+function gustInit(){const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-4, 2.2,0,0, 0,0,4.5, -2.2,0,0, 0,.6,0],3));lg.setIndex([0,1,4, 1,2,4, 2,3,4, 3,0,4, 0,3,2, 0,2,1]);lg.computeVertexNormals();
+  const sg=new THREE.IcosahedronGeometry(1.1,0),COLS=[0x9ccb5a,0x82b648,0xc9b45a,0xd9a84a,0xb7d870,0x7fa84a];
+  for(let i=0;i<16;i++){const seed=i%5===4,m=new THREE.Mesh(seed?sg:lg,new THREE.MeshLambertMaterial({color:seed?0xf2ead2:COLS[i%COLS.length],emissive:seed?0x403c30:COLS[i%COLS.length],emissiveIntensity:.3,side:THREE.DoubleSide}));
+    m.visible=false;m.userData.keep=1;scene.add(m);GUST.streaks.push({m,off:R(-420,420),lag:R(-160,100),h:R(20,70),L:0,ph:R(0,6.28),sp:R(2,5),seed});}}
 function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&&P.act.k==='hide'&&P.act.t>.5&&P.act.t/P.act.d<.83;P.hdK=(P.hdK||0)+((hd?1:0)-(P.hdK||0))*Math.min(1,(GRASS.dtl||.016)*2.5);U.uP.value.set(P.x,P.hdK*.85,P.y);}
   {const fx=-Math.sin(cam.az),fz=-Math.cos(cam.az),sx=380,sz=-300,sl=Math.hypot(sx,sz);U.uBack.value=Math.max(0,(fx*sx+fz*sz)/sl)*.9+.1;}
   /* rastro: cada poco se guarda dónde pisó; la hierba aplastada se va levantando sola */
@@ -858,12 +862,15 @@ function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&
    else{U.uHd.value.set(-1e5,-1e5,P.x-fx*1-sx*10,P.y-fz*1-sz*10);U.uHw.value=.6*P.graze;}}
   GRASS.tt=(GRASS.tt||0)-dt;const tr=U.uTr.value;
   if(GRASS.tt<=0&&P.speed>6&&!(P.sitK>.1)){GRASS.tt=.11;GRASS.ti=((GRASS.ti||0)+1)%tr.length;tr[GRASS.ti].set(P.x,P.y,t,Math.min(1,.55+P.speed/160));}
-  if(!G.on&&t>G.next){G.on=true;G.t=0;const a=R(-.5,.5)+(rnd()<.5?0:Math.PI);G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
-  let gs=0;if(G.on){G.t+=dt;const T=5.5,u=G.t/T;U.uGF.value=G.cx*G.dir.x+G.cz*G.dir.y-1100+u*2200;U.uGA.value=gs=Math.sin(Math.min(1,u)*Math.PI);
+  if(!G.on&&t>G.next){G.on=true;G.t=0;const a=window.__valle?Math.atan2(-.52,-.85)+R(-.35,.35):R(-.5,.5)+(rnd()<.5?0:Math.PI);   /* en el valle la ráfaga baja por el eje del valle (ESTUDIO-8 A.4) */G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
+  let gs=0;if(G.on){G.t+=dt;const T=window.__valle?6.5:5.5,u=G.t/T;U.uGF.value=G.cx*G.dir.x+G.cz*G.dir.y-1100+u*2200;U.uGA.value=gs=Math.sin(Math.min(1,u)*Math.PI);
     const nx=-G.dir.y,nz=G.dir.x,ang=Math.atan2(-G.dir.y,G.dir.x);
     for(const s of G.streaks){const f=U.uGF.value+s.lag,x=G.cx+(f-(G.cx*G.dir.x+G.cz*G.dir.y))*G.dir.x+nx*s.off,z=G.cz+(f-(G.cx*G.dir.x+G.cz*G.dir.y))*G.dir.y+nz*s.off;
-      s.m.visible=true;s.m.position.set(x-G.dir.x*s.L,hgt(x,z)+s.h,z-G.dir.y*s.L);s.m.rotation.set(0,ang,0);s.m.material.opacity=.55*gs;}
-    if(u>=1){G.on=false;U.uGA.value=0;G.next=t+R(8,16);for(const s of G.streaks)s.m.visible=false;}}
+      /* cada hoja sube y baja en espiral mientras la empuja la cresta; al principio y al final de la ráfaga se posa (encoge) */
+      const tt=G.t*s.sp+s.ph,bob=Math.sin(tt*.9)*14+Math.sin(tt*2.3)*5,sk=Math.min(1,gs*1.6);
+      s.m.visible=sk>.05;s.m.position.set(x+nx*Math.sin(tt*.6)*18,hgt(x,z)+s.h*sk+bob*sk+4,z+nz*Math.sin(tt*.6)*18);s.m.rotation.set(tt*1.3,ang+Math.sin(tt)*.8,tt*.9);
+      s.m.scale.setScalar((s.seed?2.2:2.6+s.ph*.15)*Math.max(.05,sk));}   /* hojas de ~0,4 m: se leen desde la cámara sin parecer confeti */
+    if(u>=1){G.on=false;U.uGA.value=0;G.next=t+(window.__valle?R(14,26):R(8,16));   /* respiración: brisa y, de vez en cuando, una ráfaga */for(const s of G.streaks)s.m.visible=false;}}
   const tg=1+gs*3;for(const tr of TREES){const k=G.on?Math.exp(-((tr.x*G.dir.x+tr.y*G.dir.y-U.uGF.value)**2)/250000):0,b=1+k*gs*3;
     tr.m.rotation.x=Math.sin(t*1.1+tr.x*.01)*.007*b+(k*gs*.03)*G.dir.y;tr.m.rotation.z=Math.sin(t*1.6+tr.y*.01)*.009*b-(k*gs*.03)*G.dir.x;}}
 
@@ -2079,7 +2086,7 @@ function hopStep(dt){for(const q of HOP.b){if(q.t>=q.d+.6){if(q.m.visible&&q.t>=
   else if(q.n&&q.t>q.d+.25){q.n=0;q.p0.copy(q.p1);const a=rnd()*Math.PI*2,L=R(25,45),ex=q.p0.x+Math.cos(a)*L,ez=q.p0.z+Math.sin(a)*L;q.p1.set(ex,hgt(ex,ez)+1,ez);q.t=0;q.d=R(.4,.6);q.h=R(10,18);q.m.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));}
   else q.m.rotation.x=0;}}
 /* semillas de diente de león: las flores blancas sueltan pelusas al pasar corriendo o con las ráfagas */
-const SEED={b:[],i:0,cd:new Map(),ck:0};{const g=new THREE.IcosahedronGeometry(.75,0);for(let k=0;k<70;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xfbfbf2,transparent:true,opacity:.9,depthWrite:false}));m.visible=false;scene.add(m);SEED.b.push({m,t:9,L:1,v:new THREE.Vector3(),ph:0});}}
+const SEED={b:[],i:0,cd:new Map(),ck:0};{const g=new THREE.IcosahedronGeometry(.75,0);for(let k=0;k<70;k++){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf3ecd6,transparent:true,opacity:.75,depthWrite:false}));m.visible=false;scene.add(m);SEED.b.push({m,t:9,L:1,v:new THREE.Vector3(),ph:0});}}
 function seedSpawn(x,z,n,kx,kz){if(n>2&&(t-(SND.ls||-9))>3){SND.ls=t;SFX.seed();}const y=hgt(x,z)+R(6,10);for(let k=0;k<n;k++){const q=SEED.b[SEED.i++%SEED.b.length];q.m.position.set(x+R(-2,2),y+R(0,2),z+R(-2,2));q.v.set(kx+R(-6,6),R(5,11),kz+R(-6,6));q.t=0;q.L=R(4,7);q.ph=R(0,6.28);q.m.visible=true;q.m.scale.setScalar(R(.7,1.2));}}
 function seedStep(dt){const U=GRASS.u,gd=U.uGD.value,ga=U.uGA.value;
   for(const q of SEED.b){if(!q.m.visible)continue;q.t+=dt;if(q.t>=q.L){q.m.visible=false;continue;}
@@ -2482,7 +2489,7 @@ function bagOpen(on){const ba=P.act&&P.act.k==='bag'?P.act:null;
   if(ba){if(on)ba.show=0;else{ba.hold=0;ba.show=0;}}
   $('bag').classList.toggle('on',on);if(on){bagUI();SFX.pop();}}
 reset();ui();resize();buildGrass();buildFernAsset();gustInit();buildAlien();   /* el mundo viejo (suelo, ciudad, piedras, objetos) ya no se construye: el juego es el valle */
-window.__game={squawk:()=>{if(!sOK())return;const t0=SND.ctx.currentTime;for(let k=0;k<2;k++){const f=R(1500,1900);sTone(t0+k*R(.15,.22),.09,f,f*.72,'sawtooth',.008);}},puff:(x,y,z,n,str)=>puff(x,y,z,n,str),ripple:(x,z,big)=>ripple(x,z,big),setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);dustStep(dt);ripStep(dt);blobStep();hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
+window.__game={GUST,squawk:()=>{if(!sOK())return;const t0=SND.ctx.currentTime;for(let k=0;k<2;k++){const f=R(1500,1900);sTone(t0+k*R(.15,.22),.09,f,f*.72,'sawtooth',.008);}},puff:(x,y,z,n,str)=>puff(x,y,z,n,str),ripple:(x,z,big)=>ripple(x,z,big),setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);dustStep(dt);ripStep(dt);blobStep();hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}

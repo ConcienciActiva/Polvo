@@ -370,8 +370,14 @@ export function vida(THREE, g, V, G, MODS = null) {
   function natG(c, x, y) { const n = nz2(x, y); return c.setHex(0x86b552).lerp(new THREE.Color(0x9fc761), n); }
 
   /* ---------- semillas y hojitas que lleva el viento (alrededor de la cámara) ---------- */
-  const SEEDS = 140, seedGeo = new THREE.PlaneGeometry(3, 2), seeds = new THREE.InstancedMesh(seedGeo, new THREE.MeshBasicMaterial({ color: 0xf4f0dc, side: THREE.DoubleSide, transparent: true, opacity: .85 }), SEEDS), sdat = [];
-  for (let i = 0; i < SEEDS; i++) sdat.push({ x: R(-900, 900), y: R(20, 260), z: R(-900, 900), p: R(0, 6.28), s: R(.6, 1.4) }); seeds.frustumCulled = false; G.add(seeds);
+  /* hojitas y semillas en el aire (ESTUDIO-8 A.2): antes eran 140 papelitos blancos (confeti); ahora pocas hojas en rombo curvado de colores
+     naturales que caen meciéndose como una hoja de verdad, y solo corren cuando pasa una ráfaga */
+  const SEEDS = LOW ? 22 : 40, seedGeo = new THREE.BufferGeometry();
+  seedGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -3.6, 1.8, .5, 0, 0, 0, 3.6, -1.8, .5, 0, 0, .25, 0], 3)); seedGeo.setIndex([0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0]); seedGeo.computeVertexNormals();
+  const seeds = new THREE.InstancedMesh(seedGeo, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0x2a2a18 }), SEEDS), sdat = [];
+  const SCOL = [0x8cc456, 0x8cc456, 0x9fcf62, 0x7db64c, 0x8cc456, 0xe5c85c, 0xe5c85c, 0xd9b04e, 0xf2a8b8, 0xf7e8a4];
+  for (let i = 0; i < SEEDS; i++) { sdat.push({ x: R(-900, 900), y: R(20, 260), z: R(-900, 900), p: R(0, 6.28), s: R(1.3, 2) }); seeds.setColorAt(i, new THREE.Color(SCOL[i % SCOL.length])); }
+  seeds.frustumCulled = false; G.add(seeds);
   /* ---------- luciérnagas (dolina, pradera, orilla) y estrellas ---------- */
   const FF = 260, ffPos = new Float32Array(FF * 3), ffBase = [];
   for (let i = 0; i < FF; i++) { const z = rnd(); let x, y; if (z < .4) { const a = R(0, 6.28), q = R(0, 1); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else if (z < .75) { x = R(40, 95); y = R(72, 96); } else { x = R(10, 150); const b = bank(x); y = b[1] - R(0, 3); }
@@ -466,10 +472,11 @@ export function vida(THREE, g, V, G, MODS = null) {
   function tick(dt, focus) { t += dt; sky.position.set(focus.x, 0, focus.z); uAl.value.set(g.P.x, g.hgt(g.P.x, g.P.y) + 22, g.P.y); if (!paused) { DAY.h = (DAY.h + dt * DAY.speed * fast * clockK(DAY.h)) % 24; }
     if (Math.floor(DAY.h * 6) !== last) { last = Math.floor(DAY.h * 6); paint(); } applyDay();
     /* semillas: van con el viento alrededor de lo que se mira */
-    const o = O3, wx = .917, wz = .4, ws = 70 + 40 * Math.sin(t * .3);
-    for (let i = 0; i < SEEDS; i++) { const s = sdat[i]; s.x += (wx * ws + Math.sin(t * 1.3 + s.p) * 20) * dt; s.z += (wz * ws + Math.cos(t * 1.1 + s.p) * 20) * dt; s.y += Math.sin(t * 2 + s.p) * 12 * dt;
+    const o = O3, ga = uGA.value, wx = ga > .05 ? uGD.value.x : .917, wz = ga > .05 ? uGD.value.y : .4, ws = 18 + 10 * Math.sin(t * .3) + ga * 110;
+    for (let i = 0; i < SEEDS; i++) { const s = sdat[i]; s.x += (wx * ws + Math.sin(t * .9 + s.p) * 14) * dt; s.z += (wz * ws + Math.cos(t * .8 + s.p) * 14) * dt;
+      s.y += (-9 + Math.sin(t * 2.2 + s.p) * 10 + ga * 22) * dt; if (s.y < 3) { s.y = R(140, 260); s.x = R(-900, 900); s.z = R(-900, 900); }   /* cae, se posa y otra empieza arriba */
       if (s.x > 900) s.x -= 1800; if (s.z > 900) s.z -= 1800; if (s.x < -900) s.x += 1800; if (s.z < -900) s.z += 1800;
-      const X = focus.x + s.x, Z = focus.z + s.z, [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U + s.y, Z); o.rotation.set(t * 2 + s.p, t * 1.3 + s.p, 0); o.scale.setScalar(s.s * (1 - NIGHT.value * .7)); o.updateMatrix(); seeds.setMatrixAt(i, o.matrix); }
+      const X = focus.x + s.x, Z = focus.z + s.z, [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U + s.y, Z); o.rotation.set(Math.sin(t * 3 + s.p) * 1.1, t * .7 + s.p, Math.cos(t * 2.4 + s.p) * .5); o.scale.setScalar(s.s * (1 - NIGHT.value * .8));   /* vaivén de hoja que cae */ o.updateMatrix(); seeds.setMatrixAt(i, o.matrix); }
     seeds.instanceMatrix.needsUpdate = true;
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
