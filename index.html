@@ -1371,7 +1371,7 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
       lift=Math.min(5,lift)*(1-SL);{/* la suela sube y baja sin saltos */const SLf=A.slf||(A.slf=[0,0]),mx2=Math.max(.6,dtp*110);lift=SLf[i]=SLf[i]+Math.max(-mx2,Math.min(mx2,lift-SLf[i]));}if(lift>0){ank.y+=lift;toe.y+=lift;knee.y+=lift*.5;}}
     tubeSet(A.legs[i],[top,hip,knee,ank,toe],(d,Lt)=>{const u=d/Lt,r=2.3+1.5*(1-u)*(1-u*.4),uh=6.5/Lt;const hs=u<uh?.88:u<uh+.14?.88+.12*((u-uh)/.14):1;return u<uh?r*hs*(.62+.38*(u/uh)):r*hs;});
     const sh=A.shoes[i];sh.position.copy(ank);sh.rotation.order='YXZ';sh.rotation.set(L.pt*(1-SL)-.12*SL-gF*(1-SL),s*.1*SL,-s*1.5*SL+gS*(1-SL));});
-  A.U.position.y=22+drop;A.U.rotation.x=(P.clm?P.clm.lean:0)-(P.edgeK||0)*(.22+.06*Math.sin(t*9))+.32*(P.snk||0)+.22*(P.land||0)-.18*(P.brk||0)+(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.4*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
+  A.U.position.y=22+drop;A.U.rotation.x=(P.clm?P.clm.lean:0)-(P.edgeK||0)*(.22+.06*Math.sin(t*9))+.32*(P.snk||0)+.22*(P.land||0)-.18*(P.brk||0)+(P.slp>0?.14:.08)*(P.slp||0)+(P.lean||0)*.0128+w*(.05+.14*G.g)-.28*(P.stl||0)+aw*.2+(P.gest?.2*Math.sin(Math.min(1,P.gest.t/P.gest.d)*Math.PI):0)+SC*(1-SL)*(P.sitUp?.55:.36)+SL*(.05+.014*Math.sin(t*1.6)+.3*(P.nod||0))+TW*(.42+.05*Math.sin(t*9))-AC.stretch*.3+AC.snz+.42*AC.flor+.25*AC.hide+.4*(P.duck||0)+.12*(P.brace||0)+.12*AC.giggle+.38*(P.stum>0?Math.sin(P.stum/.75*Math.PI):0)-.08*Math.min(1,(P.sky||0)*2)-.3*(P.lw||0)+.06*(P.holdA||0)+.08*(P.shk>0?Math.sin(Math.min(1,P.shk/1.3)*Math.PI):0);A.U.rotation.z=(P.bank||0)+.13*(P.balW||0)*Math.sin(t*4.2)+Math.sin(t*22)*.07*AC.giggle-Math.sin(ph)*(.045-.025*G.g)*w;{/* respiración: más lenta en calma, rápida y honda tras correr o cansado */
     const dB=Math.max(0,Math.min(.05,t-(A.lbt??t)));A.lbt=t;P.hr=Math.max(0,Math.min(1,(P.hr||0)+(P.speed>80?dB*.12:-dB*.035)));
     const ex=Math.max(P.hr,1-(P.stam??1),TW),rate=.28+.75*ex+(P.sitT>30?-.08:0)-(P.sleep?.1:0);A.bp=(A.bp||0)+dB*Math.PI*2*rate;
     const bA=(.6+1.6*ex+(P.sleep?.9:0))*(1-.6*w),b=Math.sin(A.bp)*.5+.5*Math.sin(A.bp)*Math.abs(Math.sin(A.bp));A.br=b*bA;
@@ -1534,7 +1534,10 @@ new ResizeObserver(resize).observe(game);
 function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=(.56-.06*camNear())*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
 /* 0 con la cámara lejos, 1 muy cerca */
 /* de cerca la cámara sigue al personaje casi sin retraso, para que no se salga del centro al moverse */
-function camFollow(dt){if(window.__lab&&window.__lab.free)return;const kc=Math.min(1,dt*(3+24*camNear()));cam.x+=(P.x-cam.x)*kc;cam.y+=(P.y-cam.y)*kc;}
+/* (ESTUDIO-11 §2.5) la cámara se adelanta ~1–1,4 m hacia donde caminas, despacio (sin mareo): abre aire delante y anticipa lo que viene */
+function camFollow(dt){if(window.__lab&&window.__lab.free)return;const kc=Math.min(1,dt*(3+24*camNear())),on=P.speed>10&&!P.clm&&!window.__vistaCam,L=on?Math.min(42,28+P.speed*.12):0,kl=Math.min(1,dt*1.6);
+  P.ldx=(P.ldx||0)+(-Math.sin(P.yaw)*L-(P.ldx||0))*kl;P.ldy=(P.ldy||0)+(Math.cos(P.yaw)*L-(P.ldy||0))*kl;
+  cam.x+=(P.x+P.ldx-cam.x)*kc;cam.y+=(P.y+P.ldy-cam.y)*kc;}
 function camNear(){return Math.max(0,Math.min(1,(cam.z-1)/1.4));}
 function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(P.sitK||0));{const EL2=cam.el??EL;camera.position.set(tx+D*Math.cos(EL2)*Math.sin(cam.az),D*Math.sin(EL2),tz+D*Math.cos(EL2)*Math.cos(cam.az));};
   /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
@@ -1797,7 +1800,13 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
     if(dT>0&&!P.under){P.under=1;P.dkCd=Math.max(0,(P.dkCd||0));if(P.dkCd<=0){P.dkCd=30;if(rnd()<.5)think('yo','agacharse');}}if(!dT)P.under=0;P.dkCd=Math.max(0,(P.dkCd||0)-dt);}
    P.bal=Math.max(0,(P.bal||0)-dt);if(P.speed>8)P.bal=0;P.balW=(P.balW||0)+((P.bal>0?1:0)-(P.balW||0))*Math.min(1,dt*6);}
   {const S=soil(P.x,P.y);P.soilK=(P.soilK||1)+((S?S.k:1)-(P.soilK||1))*Math.min(1,dt*4);P.soilWet=S&&S.wet?1:0;P.soilId=S?S.id:'';}   /* el suelo frena o anima (agua, barro, vereda) */
-  if(P.antic>0)P.antic-=dt;const cap=(P.soilK||1)*((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,(P.snk||0)>.5?24:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:(P.path?P.path.rem:d)*2.8+10):0;P.mv=0;
+  /* caminar ligero (ESTUDIO-11 §2.1–2.2): cuesta abajo un impulso alegre (+12 %), cuesta arriba esfuerzo (-8 %, más inclinado);
+     tras ~1,2 s andando seguido entra solo en un trotecito de crucero (+13 %); el agua, el barro o una cuesta fuerte lo cortan */
+  {const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),sl=P.speed>4?(hgt(P.x+fx*24,P.y+fy*24)-hgt(P.x,P.y))/24:0,tg=Math.max(-1,Math.min(1,sl>0?(sl-.04)/.14:(sl+.04)/.14));
+   P.slp=(P.slp||0)+((sl>.04||sl<-.04?tg:0)-(P.slp||0))*Math.min(1,dt*4);
+   const ok=P.speed>20&&!P.soilWet&&(P.soilK||1)>.95&&Math.abs(P.slp)<.6&&!(P.duck>.3)&&!(P.snk>.3);P.cru=ok?Math.min(2,(P.cru||0)+dt):Math.max(0,(P.cru||0)-dt*3);
+   P.walkK=(P.slp<0?1-.12*P.slp:1-.08*P.slp)*(1+.13*sst(1.2,2,P.cru));}
+  if(P.antic>0)P.antic-=dt;const cap=(P.walkK||1)*(P.soilK||1)*((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,(P.snk||0)>.5?24:999,P.joy?(P.jv??P.joy.v):P.run?105:40),want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:(P.path?P.path.rem:d)*2.8+10):0;P.mv=0;
   {const v0=P.speed;if(want>P.speed)P.speed+=(want-P.speed)*Math.min(1,dt*(P.run?3.2:5));else P.speed=Math.max(want,P.speed-Math.max(260*dt,(P.speed-want)*Math.min(1,dt*2)));/* frena con peso: tarda ~0,4 s desde carrera y se echa atrás */const dec=dt>0?(v0-P.speed)/dt:0;P.brk=(P.brk||0)+(Math.max(0,Math.min(1,dec/240))*Math.min(1,v0/60)-(P.brk||0))*Math.min(1,dt*(dec>0?10:4));}if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}
@@ -2543,7 +2552,7 @@ function sTone(t0,dur,f0,f1,type,gain,bus,att,pan){const c=SND.ctx,o=c.createOsc
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);let n=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);n=p;}
   o.connect(g);n.connect(bus||SND.sfx);o.start(t0);o.stop(t0+dur+.05);return o;}
 /* pasos según el suelo */
-function sStep(run,kind){if(!sOK())return;const t0=SND.ctx.currentTime,v=run?1:.65;
+function sStep(run,kind){if(!sOK())return;SND.lr=!SND.lr;const t0=SND.ctx.currentTime,v=(run?1:.65)*(SND.lr?1.08:.9)*(!run&&P.speed<22?.72:1);   /* pie izquierdo y derecho suenan un pelín distinto: no cansa el oído (ESTUDIO-11 §2.3) */
   if(kind==='stone'){sNoise(t0,.05,'bandpass',R(1700,2300),3,.09*v);sTone(t0,.05,R(240,300),180,'triangle',.05*v);}
   else if(kind==='dirt'){sNoise(t0,.09,'lowpass',R(700,1000),1,.1*v);sNoise(t0+.025,.06,'bandpass',R(350,500),1.5,.06*v);}
   else if(kind==='water'){sNoise(t0,.16,'bandpass',R(900,1300),1.2,.11*v);sNoise(t0+.04,.12,'lowpass',R(400,600),1,.07*v);sTone(t0+.02,.08,R(520,700),R(900,1200),'sine',.03*v);}   /* chapoteo */
