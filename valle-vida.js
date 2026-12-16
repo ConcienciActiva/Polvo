@@ -558,11 +558,15 @@ export function vida(THREE, g, V, G, MODS = null) {
     hongM.emissiveIntensity = k.n * (.62 + .18 * (.5 + .5 * Math.sin(t * 1.57))); nubM.color.copy(k.sc).lerp(_C_NUB1, .55); nubM.emissive.copy(k.sc).lerp(_C_NUB2, .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
     if (V.AGUA_U) { const u = V.AGUA_U.uWSun.value; u[0] = k.sc.r; u[1] = k.sc.g; u[2] = k.sc.b; V.AGUA_U.uWN.value = k.n; }
     farDay(k.fog, k.sc, k.n); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
-  /* relojito en pantalla: tócalo para adelantar 3 horas; ⏯ para pararlo */
+  /* relojito en pantalla (ESTUDIO-22): dentro de #game arriba-izquierda; primer toque despliega ⏸ 1× 🌿 y se pliega solo tras 4 s */
   const ui = document.createElement('div'); ui.id = 'vclock'; ui.innerHTML = '<button data-a="t"></button><button data-a="p">⏸</button><button data-a="f">1×</button>';
-  const st = document.createElement('style'); st.textContent = '#vclock{position:fixed;left:12px;bottom:92px;z-index:40;display:flex;gap:4px;font:600 13px Fredoka,sans-serif}#vclock button{background:rgba(30,40,30,.72);color:#fff;border:0;border-radius:10px;padding:6px 10px;cursor:pointer}';
-  document.head.appendChild(st); document.body.appendChild(ui); let paused = false, fast = 1;
-  ui.addEventListener('click', e => { const a = e.target.dataset.a; if (a === 't') DAY.h = (DAY.h + 3) % 24; if (a === 'p') { paused = !paused; e.target.textContent = paused ? '▶' : '⏸'; } if (a === 'f') { fast = fast === 1 ? 10 : fast === 10 ? 60 : 1; e.target.textContent = fast + '×'; } applyDay(); paint(); });
+  const st = document.createElement('style'); st.textContent = '#vclock{position:absolute;left:1em;top:.85em;z-index:40;display:flex;gap:5px;align-items:center;font:600 13px Fredoka,sans-serif}#vclock button{background:rgba(30,40,30,.72);color:#fff;border:0;border-radius:10px;min-width:40px;min-height:40px;padding:6px 11px;cursor:pointer;display:grid;place-items:center}body:not(.lab) #vclock:not(.open) button:not([data-a="t"]){display:none}body.lab #vclock{left:12px;top:auto;bottom:92px}@media(pointer:coarse){#vclock button{min-width:44px;min-height:44px}}';
+  document.head.appendChild(st); (document.getElementById('game') || document.body).appendChild(ui); let paused = false, fast = 1, foldT = 0;
+  const rearm = () => { clearTimeout(foldT); ui.classList.add('open'); foldT = setTimeout(() => { const p = document.getElementById('veco'); if (!p || p.style.display === 'none') ui.classList.remove('open'); }, 4000); };
+  ui.addEventListener('click', e => { const a = e.target.dataset.a; if (!a) return; const wasOpen = ui.classList.contains('open') || document.body.classList.contains('lab');
+    if (a === 't') { if (wasOpen) DAY.h = (DAY.h + 3) % 24; rearm(); }
+    else { if (a === 'p') { paused = !paused; e.target.textContent = paused ? '▶' : '⏸'; } if (a === 'f') { fast = fast === 1 ? 10 : fast === 10 ? 60 : 1; e.target.textContent = fast + '×'; } rearm(); }
+    applyDay(); paint(); });
   const paint = () => { const h = Math.floor(DAY.h), m = Math.floor((DAY.h - h) * 60); ui.firstChild.textContent = (DAY.h > 6.5 && DAY.h < 19.5 ? '☀ ' : '🌙 ') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
   applyDay(); paint(); if (BI) BI.panel(ui);
 
