@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v209 | d7c61a3 | v209: plantas pulidas: odre y bambú sin agujeros, bromelias naturales, más variedad de tono, flores y guano (Antigravity) |
+| v208 | 2022803 | Pulido de plantas y árboles: odre/bambú sin cortes, bromelias, TONO y flores (ESTUDIO-21) |
+| v208 | 8fc0af3 | Registro de versiones |
 | v208 | 256da87 | v208: taller al día: mochila nueva con nombres y piezas del valle para ver y pedir cambios |
 | v207 | 2c1325b | Taller al día: nombres de la mochila nueva y piezas del valle (plantas, rocas, nave, hormigas, ciervos) para mirarlas y dejar notas a Claude |
 | v207 | 8e0dea8 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v167 | c19fd04 | Registro de versiones |
 | v167 | 9ffd237 | v167: viento cozy (hojitas en vez de confeti, ola de luz en la hierba, ráfagas con respiración) |
 | v166 | 42d81a3 | Viento cozy (ESTUDIO-8 A.1–A.4): sin confeti blanco — 40 hojitas de colores que caen meciéndose en vez de 140 papelitos, hojas arrastradas por la ráfaga en vez de tubos blancos, ola de luz en la hierba, ráfagas con respiración por el eje del valle |
-| v166 | 5ab7c19 | Registro de versiones |
-| v166 | d8d1e3c | v166: raíces en palmas, yagrumas, ceibones y bosque |
-| v165 | f335375 | Raíces (pasada 2 de plantas): mazo de raíces en la palma real, raíces zancudas y anillos en la yagruma, raíces en el ceibón y los árboles del bosque |
