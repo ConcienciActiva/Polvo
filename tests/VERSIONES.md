@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v161 | 2999e17 | v161: cascadita del manantial |
+| v160 | b12b2b3 | Cascadita del manantial (ESTUDIO-6 §1.4): cinta pegada a la pared de la dolina con franjas que bajan y espuma que late al pie |
+| v160 | 57e8fae | Registro de versiones |
 | v160 | dcd6bbc | v160: cotorras de paso y borde de marabú más espeso y oscuro |
 | v159 | 8bb708b | Borde del valle (ESTUDIO-6 §3.1): el marabú se espesa, crece y oscurece hacia fuera |
 | v159 | e4c85db | Cotorras de paso (ESTUDIO-6 §6.2, valle-cielo.js): una bandada de 5–7 cruza sobre el alien cada 45–80 s de día, con graznidos lejanos |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v93 | b9e4f5e | Ciervos: sin atascos, orejas y corvejón bien |
 | v92 | 8334ce2 | Carretera apocalíptica (asfalto roto, coches, quitamiedos, señales, conos), ciervos que cruzan y huyen, tres especies de hierba nuevas y viento más suave |
 | v91 | 662fdcd | Ronda QA 8: agachado en cuesta la rodilla se doblaba al revés (salto de 26): la cadera sube lo que sobra del pie de arriba y el tobillo nunca queda por encima de la cadera |
-| v90 | 1ec5ab9 | Tanda 4: la punta, los lados y el talón de la suela no entran en el suelo al despegar o en terreno irregular (de 25-40 % de fotogramas a 0-3 %) |
-| v89 | 4c3cb4d | Ronda QA 7: la inclinación al correr era NaN en partidas cargadas (y con menos ganancia ya no se queda en el tope) |
-| v88 | 1999bfc | Sentado, al reírse sube las manos delante del pecho como de pie (antes los brazos se quedaban en el regazo) |
