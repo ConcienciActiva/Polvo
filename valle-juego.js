@@ -80,12 +80,19 @@ export async function preparar(g, { gris = false } = {}) {
   /* (ESTUDIO-11 §2.4 y §2.6) el paseo tiene ritmo: bajo las copas el alien se refresca (un -10 % más frío; sol → sombra → sol),
      y en los 5 balcones del valle, si se para un momento, se vuelve a mirar el paisaje (en el valle el alien no habla: lo dice con la mirada) */
   const BALC = [[26, 47.5, 4, 95, 66], [38.5, 71.5, 4, 29, 80], [58, 100.5, 4, 58, 108], [66, 40, 4, 80, 60], [137, 50, 4.6, 110, 70]];
-  let shT = 0, shK = 0, mats = null; const TINT = new THREE.Color(); let quieto = 0;
+  let shT = 0, shK = 0, mats = null; const TINT = new THREE.Color(), RIM = { value: new THREE.Color(0, 0, 0) }, RW = new THREE.Color(0xffb861), RN = new THREE.Color(0x84a6ff); let quieto = 0;
   function paseo(M, dt) {
     const T = M.VCAM && M.VCAM.TALL, AL = g.AL; if (!T || !AL) return;
-    if (!mats) { mats = []; AL.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.type === 'MeshToonMaterial' && m.color) mats.push([m, m.color.clone()]); }); }
+    if (!mats) { mats = []; AL.root.traverse(o => { for (const m of [].concat(o.material || [])) if (m.type === 'MeshToonMaterial' && m.color && !mats.some(q => q[0] === m)) mats.push([m, m.color.clone()]); });
+      /* (ESTUDIO-9 B.6.2) luz de borde: el contorno del alien se enciende cálido en la hora dorada y azulado de noche, así su silueta
+         se recorta tierna a cualquier hora (de día casi nada) */
+      for (const [m] of mats) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.uniforms.uRim = RIM;
+          sh.fragmentShader = 'uniform vec3 uRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', '{float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);outgoingLight+=uRim*smoothstep(.25,.85,fr);}\n#include <opaque_fragment>'); };
+        const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; m.customProgramCacheKey = () => pk() + 'rim'; m.needsUpdate = true; } }
     shT -= dt; if (shT <= 0) { shT = .2; let k = 0; for (const t of T) { const d = Math.hypot(t.X - P.x, t.Z - P.y); if (d < t.r * .85) k = Math.max(k, 1 - d / (t.r * .85)); } shK = (shK * .5) + Math.min(1, k * 1.6) * .5; }
     const day = M.VIDA ? Math.max(0, Math.min(1, (M.VIDA.DAY.h - 6.5) / 1.5)) * Math.max(0, Math.min(1, (19 - M.VIDA.DAY.h) / 1.5)) : 1, kk = shK * day;
+    { const h = M.VIDA ? M.VIDA.DAY.h : 12, gold = Math.max(0, 1 - Math.abs(h - 18.2) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.6) / 1.1), nt = h > 20 || h < 5 ? 1 : h > 19 ? h - 19 : h < 6 ? 6 - h : 0;
+      const a = .32 * Math.min(1, gold), b = .26 * nt; RIM.value.setRGB(RW.r * a + RN.r * b + .025, RW.g * a + RN.g * b + .025, RW.b * a + RN.b * b + .025); }
     for (const [m, c] of mats) { m.color.copy(c); if (kk > .01) m.color.multiply(TINT.setRGB(1 - .12 * kk, 1 - .07 * kk, 1 - .01 * kk)); }
     /* balcones */
     quieto = P.speed < 2 ? quieto + dt : 0;
