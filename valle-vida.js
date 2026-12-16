@@ -26,7 +26,7 @@ export async function cargar(THREE) {
     for (const k of Object.keys(gg.attributes)) if (!['position', 'normal'].includes(k)) gg.deleteAttribute(k);
     gg.setAttribute('color', new THREE.BufferAttribute(C, 3)); gg.setAttribute('aW', new THREE.BufferAttribute(A, 1)); gg.setAttribute('aD', new THREE.BufferAttribute(D, 1)); if (!gg.attributes.normal) gg.computeVertexNormals();
     const key = o.name.replace(/_\d+$/, ''); (M[key] = M[key] || []).push(gg); });
-  const v = '?v=' + Date.now(); M.__bichos = (await import('./valle-bichos.js' + v)).bichos; M.__ficha = (await import('./valle-ficha.js' + v)).ficha; M.__eco = (await import('./valle-eco.js' + v)).eco; return M; }
+  const v = '?v=' + Date.now(); M.__bichos = (await import('./valle-bichos.js' + v)).bichos; M.__ficha = (await import('./valle-ficha.js' + v)).ficha; M.__eco = (await import('./valle-eco.js' + v)).eco; M.__choques = (await import('./valle-choque.js' + v)).choques; return M; }
 
 export function vida(THREE, g, V, G, MODS = null) {
   const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst, polyD, moist, FANS, ARROYO, SINK, SPRING, TRAILS, GULLY } = V._;
@@ -216,12 +216,12 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* ---------- colocar: cada especie es un InstancedMesh con su viento ---------- */
   const all = [];
   const SPOTS = {};
-  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0 } = {}) {
+  function plant(key, spots, { amp = 10, H = 300, stiff = 2, vars = 3, shadow = true, glow = false, sink = 0, col = 0, caps = null } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
     if (LOW && !['ceiba', 'cand', 'odre'].includes(key)) shadow = false;
     if (!spots.length) return; const geos = Array.from({ length: vars }, () => SP[key]()), mat = windMat(amp, H, stiff, glow ? { glow: true } : {});
     const per = geos.map(() => []); spots.forEach((s, i) => per[i % vars].push(s));
     per.forEach((list, vi) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[vi], mat, list.length), o = new THREE.Object3D();
-      list.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.order = 'YXZ'; o.rotation.set(tilt, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); (SPOTS[key] = SPOTS[key] || []).push({ x, y, X, Z, Y: o.position.y, k, vi, i }); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); });
+      list.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const [X, Z] = Wd(x, y); o.position.set(X, hM(x, y) * U - sink * U, Z); o.rotation.order = 'YXZ'; o.rotation.set(tilt, rot ?? R(0, 6.283), 0); const k = sc * R(.85, 1.15); o.scale.setScalar(k); (SPOTS[key] = SPOTS[key] || []).push({ x, y, X, Z, Y: o.position.y, k, vi, i }); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (col) OBJS.push({ x: X, y: Z, r: col * k, valle: 1 }); if (caps) for (const [lx, lz, r] of caps) { const a = o.rotation.y; OBJS.push({ x: X + (Math.cos(a) * lx + Math.sin(a) * lz) * k, y: Z + (-Math.sin(a) * lx + Math.cos(a) * lz) * k, r: r * k, valle: 1 }); } });
       im.castShadow = shadow; im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); all.push(im); for (const q of SPOTS[key]) if (q.vi === vi && !q.im) q.im = im; }); }
   const free = (x, y, r = 1.5) => inRect(x, y) && !marabu(x, y) && !V.blockedM(x, y) && !MOG.some(m => mogQ(m, x, y) < 1.04) && !(riverD(x, y).d < riverW(riverD(x, y).x) + r) && !inPed(x, y)
     && Math.hypot(x - SHIP.x, y - SHIP.y) > 8 && Math.hypot(x - MIRA.x, y - MIRA.y) > MIRA.r + 1;
@@ -247,7 +247,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
     const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
     /* árboles partidos a los dos lados del surco: la copa cayó hacia donde iba la nave */
-    plant('roto', [[.12, 1], [.18, -1], [.33, 1], [.47, -1], [.62, 1]].map(([t, sd]) => [...along(t, sd), 1, travel + R(-.35, .35)]), { amp: 4, H: 200, vars: 3, col: 12 });
+    plant('roto', [[.12, 1], [.18, -1], [.33, 1], [.47, -1], [.62, 1]].map(([t, sd]) => [...along(t, sd), 1, travel + R(-.35, .35)]), { amp: 4, H: 200, vars: 3, col: 12, caps: [[0, 45, 11], [0, 90, 10], [0, 135, 9], [0, 180, 40]] });   /* el tronco caído y la copa en el suelo, hacia +z */
     /* tocones quemados en el abanico de fuego */
     plant('quemado', scatter(12, () => { const t = R(.3, 1), sd = rnd() < .5 ? 1 : -1, w = 2 + 2.2 * t, off = R(1.3, 1.5 + 6 * (t - .2)); const p = [FUR.ax + dx * t - uy * sd * (w + off), FUR.ay + dy * t + ux * sd * (w + off)]; return free(...p, 1) ? p : null; }), { amp: 0, H: 60, vars: 3, glow: true, col: 9 });
     /* chapas de la nave: más cuanto más cerca de la nave */
@@ -409,7 +409,8 @@ export function vida(THREE, g, V, G, MODS = null) {
     for (const r of ridges) if (!r.near) r.m.material.color.copy(sil).lerp(fogC, r.li === 2 ? .6 : .3); }
   /* ---------- la vida pequeña (mariposas, cocuyos, libélulas, chipojos, grillos, bibijaguas) vive en valle-bichos.js ---------- */
   const F = MODS && MODS.__ficha ? MODS.__ficha(V) : null, ECO = F && MODS.__eco ? MODS.__eco({ V, SPOTS, F }) : null;   /* la ficha de vida del escenario y el ecosistema (valle-ficha.js · valle-eco.js) */
-  const BI = F && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO }) : null;
+  const CH = MODS && MODS.__choques ? MODS.__choques(g.OBJ) : null;   /* g.OBJ: lo mismo contra lo que choca el alien (valle-choque.js) */
+  const BI = F && CH && MODS.__bichos ? MODS.__bichos({ THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO, CH }) : null;
   function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); g.renderer.setClearColor(k.n > .5 ? k.fog : k.fog.clone().lerp(base.clear, 1 - k.n * 2), 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
     farDay(k.fog); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
@@ -433,5 +434,5 @@ export function vida(THREE, g, V, G, MODS = null) {
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
     if (BI) BI.tick(dt); }
-  return { tick, DAY, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F };
+  return { tick, DAY, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
 }

@@ -92,7 +92,9 @@ export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
 export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
 /* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
 export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
-  for (const m of MOG) if (mogQ(m, x, y) < .985) { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y)))) return true; }
+  for (const m of MOG) if (mogQ(m, x, y) < 1.005) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
+    const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y)))) return true; }
+  if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
   const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true; return false; }
 export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
 export const tall = (X, Z) => { const [x, y] = Mm(X, Z); let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
@@ -133,6 +135,8 @@ function natCol(c, x, y, hh) {
 let THREE_C = null;
 export const _ = { polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
 export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VIVO = !!opts.vivo;
+  /* COL: lo sólido que se construye aquí (nave, tocones, troncos tumbados, torre de hormigas), en círculos {x:X, y:Z, r} como g.OBJ */
+  const COL = [], solid = (X, Z, r) => COL.push({ x: X, y: Z, r, valle: 1 });
   const G = new THREE.Group(); G.userData.keep = true; G.name = 'valle';
   const LM = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
   /* suelo: rejilla de 0,66 m, colores lisos por zona, rayas cada 5 m para medir */
@@ -177,17 +181,18 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const ship = new THREE.Group(); { const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), LM(0xe6e9ec)); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), LM(0x9fc9d2)); dome.position.y = .9 * U; ship.add(dome);
     ship.rotation.set(.18, -.33, -.22); }
-  add(ship, SHIP.x, SHIP.y, -1 * U);                                   /* medio enterrada en el montón que empujó */
+  add(ship, SHIP.x, SHIP.y, -1 * U);
+  { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 88], [-72, 62], [72, 62]]) solid(X + c * t, Z - s * t, r); }                                   /* medio enterrada en el montón que empujó */
   const smoke = []; for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshLambertMaterial({ color: 0x9a9a9a, transparent: true, opacity: .55, depthWrite: false })); s.userData.k = i / 6; G.add(s); smoke.push(s); }
   /* tornillos: rombos amarillos que flotan y giran */
   const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
   const trunkM = LM(VIVO ? 0x8a7660 : 0x9b958c), crownM = LM(0x8f9a86);
-  for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
+  for (const [x, y, hh] of [[13.75, 36.9, 6], [18.1, 39, 5], [22.5, 41, 4]]) { solid(...W(x, y), 16); const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.35 * U, .45 * U, hh * U, 8).translate(0, hh * U / 2, 0), trunkM), x, y);
     if (VIVO) for (let k = 0; k < 5; k++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.12 * U, (.6 + .5 * Math.abs(Math.sin(k * 3 + x))) * U, 4), LM(0xd8c29a)); const a = k / 5 * 6.283; sp.position.set(Math.cos(a) * .22 * U, hh * U + .25 * U, Math.sin(a) * .22 * U); sp.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); t.add(sp); } }   /* astillas: la nave las partió */
   if (!VIVO) for (const [x, y] of [[9, 30], [12, 26], [16, 31], [10.5, 36]]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(.3 * U, .45 * U, 10 * U, 8).translate(0, 5 * U, 0), trunkM), x, y); const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3 * U, 0), crownM); cr.position.y = 10.5 * U; t.add(cr); }
   const dir = Math.atan2(FUR.by - FUR.ay, FUR.bx - FUR.ax);
-  for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, .4 * U); l.rotation.y = -dir + (Math.random() - .5) * .3;
+  for (const [x, y] of [[43, 39.2], [66, 63.5], [77, 50.5], [58, 41.8]]) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(.38 * U, .38 * U, 6.5 * U, 8).rotateZ(Math.PI / 2), trunkM), x, y, .4 * U); l.rotation.y = -dir + (Math.random() - .5) * .3; { const [X, Z] = W(x, y), c = Math.cos(l.rotation.y), s = Math.sin(l.rotation.y); for (let t = -84; t <= 84; t += 42) solid(X + c * t, Z - s * t, 15); }
     const root = new THREE.Mesh(new THREE.CircleGeometry(1.1 * U, 10), LM(0xb59486)); root.position.set(-3.3 * U, .2 * U, 0); root.rotation.y = Math.PI / 2; l.add(root); }
   if (!VIVO) {
   /* palmas reales (columna y penacho), palmas de sierra en los mogotes, yagrumas en la dolina, bambú en la orilla */
@@ -198,7 +203,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   for (const [x, y] of [[15, 99], [17, 100.5], [131, 97.5], [134, 97], [70, 99.5]]) for (let k = 0; k < 5; k++) { const b = add(new THREE.Mesh(new THREE.CylinderGeometry(.08 * U, .1 * U, 11 * U, 5).translate(0, 5.5 * U, 0), crownM), x + (Math.random() - .5) * 1.5, y + (Math.random() - .5) * 1.5); b.rotation.set((Math.random() - .5) * .5, 0, (Math.random() - .5) * .5); }
   }
   /* torre de hormigas */
-  add(new THREE.Mesh(new THREE.ConeGeometry(2 * U, 5 * U, 9).translate(0, 2.5 * U, 0), LM(0xa58f80)), 127.5, 84);
+  add(new THREE.Mesh(new THREE.ConeGeometry(2 * U, 5 * U, 9).translate(0, 2.5 * U, 0), LM(0xa58f80)), 127.5, 84); solid(...W(127.5, 84), 52);
   /* marabú: matas grises enmarañadas por todo el borde */
   if (!VIVO) { const geoM = new THREE.DodecahedronGeometry(1, 0), mm = LM(0x7d786a), list = [];
     for (let x = 1; x < 160; x += 2.4) for (let y = 1; y < 111; y += 2.4) { const jx = x + Math.sin(y * 3.1) * .9, jy = y + Math.cos(x * 2.7) * .9; if (marabu(jx, jy) && !MOG.some(m => mogQ(m, jx, jy) < 1)) list.push([jx, jy]); }
@@ -230,7 +235,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const tick = dt => { t += dt; screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
     smoke.forEach(s => { s.userData.k = (s.userData.k + dt * .09) % 1; const k = s.userData.k, r = (.8 + 2.6 * k) * U; s.scale.setScalar(r); s.material.opacity = .55 * (1 - k); s.position.set(SHIPW[0] - 40 + k * 260, hM(SHIP.x, SHIP.y) * U + 60 + k * 1300, SHIPW[1] - k * 120); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
-  return { group: G, ground, labels, screws, tick };
+  return { group: G, ground, labels, screws, tick, COL };
 }
 
 /* ---------- empuje fuera de lo que no se pisa (para el alien y los ciervos) ---------- */

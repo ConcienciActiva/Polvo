@@ -61,6 +61,7 @@ const GRIS = new URLSearchParams(location.search).has('gris'), VB = VM ? VM.buil
 const VIDA = VM && !GRIS ? VVIDA.vida(THREE, g, VM, VB.group, VMODS) : null; LAB.vida = VIDA;
 /* cámara del valle: sube sola cuando algo tapa al alien (valle-camara.js) */
 const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS }) : null;   /* (sin await aquí: el bucle del juego ya corre y tick() aún no existiría) */ LAB.vcam = VCAM;
+if (VB) g.OBJ.push(...VB.COL);   /* nave, tocones, troncos tumbados, torre de hormigas */
 if (VIDA) { g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; }
 if (VM) { g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; KEEP.add(VB.group);
   [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; cam.x = P.x; cam.y = P.y; }

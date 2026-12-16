@@ -11,7 +11,8 @@ export function bichos(C) {
   const { hM, Mm } = V, { moist, riverD, riverW, inRect, MOG, mogQ } = V._, WL = F.agua.nivel;
   const P = g.P, TAU = Math.PI * 2, WIND = [.917, .4];
   const gy = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
-  const free = (X, Z) => { const [x, y] = Mm(X, Z); return inRect(x, y) && !V.blockedM(x, y); };
+  const CH = C.CH;   /* choques compartidos (valle-choque.js): troncos, rocas, nave, torre… */
+  const free = (X, Z) => { const [x, y] = Mm(X, Z); return inRect(x, y) && !V.blockedM(x, y) && !CH.hit(X, Z, 3); };
   const lerp = (a, b, t) => a + (b - a) * t, clamp01 = v => Math.max(0, Math.min(1, v));
   /* horario con entrada y salida suaves: 1 h de juego = 20 s, así que .9 h ≈ 18 s de transición */
   function act(h, a, b, f = .9) { const da = ((h - a) % 24 + 24) % 24, len = ((b - a) % 24 + 24) % 24; if (da >= len) return 0; return clamp01(Math.min(da, len - da) / f); }
@@ -51,7 +52,7 @@ export function bichos(C) {
   const LATER = []; function spread(K2, b, rad, cb) { for (const c of K2.a) if (c !== b && c.st !== 'off' && c.st !== 'flee' && Math.hypot(c.x - b.x, c.z - b.z) < rad) LATER.push([R(.15, .4), cb, c]); }
   function later(dt) { for (let i = LATER.length - 1; i >= 0; i--) if ((LATER[i][0] -= dt) <= 0) { const [, cb, c] = LATER[i]; LATER.splice(i, 1); cb(c); } }
   const faceTo = (b, vx, vz) => { if (vx * vx + vz * vz > .01) b.yaw = Math.atan2(vx, vz) + Math.PI; };
-  const near = (fx, fz, test, r0, r1, tries = 30) => { for (let k = 0; k < tries; k++) { const a = R(0, TAU), r = R(r0, r1), X = fx + Math.cos(a) * r, Z = fz + Math.sin(a) * r, [x, y] = Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && test(x, y, X, Z)) return [X, Z]; } return null; };
+  const near = (fx, fz, test, r0, r1, tries = 30) => { for (let k = 0; k < tries; k++) { const a = R(0, TAU), r = R(r0, r1), X = fx + Math.cos(a) * r, Z = fz + Math.sin(a) * r, [x, y] = Mm(X, Z); if (inRect(x, y) && !V.blockedM(x, y) && !CH.hit(X, Z, 6) && test(x, y, X, Z)) return [X, Z]; } return null; };
 
   /* ================= MARIPOSAS =================
      de 7:00 a 17:30 · posadas 3–8 s en una flor, vuelo en arco y zigzag (18–32 u/s) a la siguiente flor (60–220 u)
@@ -186,7 +187,7 @@ export function bichos(C) {
       if (b.st === 'idle') { b.s = lerp(b.s, 0, Math.min(1, dt * 8)); b.bob = 0; b.e = lerp(b.e, 0, Math.min(1, dt * 6)); b.lift = lerp(b.lift || 0, 0, Math.min(1, dt * 6));
         /* ¿hay un grillo a tiro? (con hambre, de pleno día, y con el alien lejos) */
         if (b.hun > 1 && on > .8 && GRI && Math.random() < dt * 2) { const q = GRI.a.find(c => c.st === 'sit' && c.vis > .6 && !c.hunted && Math.hypot(c.x - p.X, c.z - p.Z) < 160 && Math.hypot(c.x - pl.x, c.z - pl.z) > 70);
-          if (q && spot(b, Math.atan2(q.z - p.Z, q.x - p.X), 9 * b.k)) { b.prey = q; q.hunted = b; q.warned = 0; b.st = 'down'; b.tm = 2.5; } }
+          if (q && CH.linea(p.X, p.Z, q.x, q.z, 2, (p.r || 14) + 8) && spot(b, Math.atan2(q.z - p.Z, q.x - p.X), 9 * b.k)) {   /* camino despejado hasta el grillo */ b.prey = q; q.hunted = b; q.warned = 0; b.st = 'down'; b.tm = 2.5; } }
         if (b.st === 'idle' && b.tm < 0) { const r = Math.random(); if (r < .45) { b.st = 'show'; b.tm = 1.6; }
           else { b.st = 'move'; b.tm = R(.3, .7); const want = morning ? sunAz() : noon ? sunAz() + Math.PI : b.th + R(-1.2, 1.2); spot(b, want + R(-.6, .6), Math.max(p.h0, Math.min(p.h1, (morning ? lerp(p.h0, p.h1, .75) : noon ? lerp(p.h0, p.h1, .25) : b.hh) + R(-15, 15)))); b.ttilt = R(-.35, .35); } } }
       else if (b.st === 'show') { const k = 1 - b.tm / 1.6; b.lift = Math.sin(Math.min(1, k * 1.15) * Math.PI); b.e = Math.sin(Math.min(1, k * 1.4) * Math.PI); b.bob = Math.max(0, Math.sin(k * Math.PI * 6)) * 3; if (b.tm < 0) { b.st = 'idle'; b.tm = R(3, 9); b.e = 0; b.bob = 0; b.lift = 0; } }
@@ -214,7 +215,10 @@ export function bichos(C) {
      de noche cantan (chirrido de 3 pulsos a ~4,6 kHz); se callan si el alien está a menos de 90 u y tardan 3–6 s en volver a cantar */
   const GRI = kind('grillo', LOW ? 10 : 20, 4, { rate: 0, a0: 0, a1: 0 });
   const grassy = ECO ? ECO.grassy : (x, y) => !V.blockedM(x, y) && V.trailD(x, y) > 1.2 && riverD(x, y).d > riverW(riverD(x, y).x) + 1.5 && !MOG.some(m => mogQ(m, x, y) < 1.05);
-  function hopFrom(c, fx, fz) { if (c.st !== 'sit') return; const a = Math.atan2(c.z - fz, c.x - fx) + R(-.5, .5), L = R(20, 36) * (c.k || 1); c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'hop'; c.tm = .4; c.hp = R(12, 20) * (c.k || 1); faceTo(c, c.tx - c.x, c.tz - c.z); }
+  function hopFrom(c, fx, fz) { if (c.st !== 'sit') return; const a0 = Math.atan2(c.z - fz, c.x - fx), L = R(20, 36) * (c.k || 1); let a = null;
+    for (const da of [R(-.5, .5), .9, -.9, 1.6, -1.6]) { const t = a0 + da, X = c.x + Math.cos(t) * L, Z = c.z + Math.sin(t) * L; if (free(X, Z) && CH.linea(c.x, c.z, X, Z, 2)) { a = t; break; } }
+    if (a === null) return;   /* sin salida libre: se queda quieto (nunca salta dentro de una roca o un tronco) */
+    c.sx = c.x; c.sz = c.z; c.tx = c.x + Math.cos(a) * L; c.tz = c.z + Math.sin(a) * L; c.st = 'hop'; c.tm = .4; c.hp = R(12, 20) * (c.k || 1); faceTo(c, c.tx - c.x, c.tz - c.z); }
   let wantG = GRI ? GRI.n : 0, wantT = 0;
   function crickets(dt) { if (!GRI) return; const night = NIGHT.value;
     if (ECO && (wantT -= dt) < 0) { wantT = 1; let sum = 0; const [mx, my] = Mm(pl.x, pl.z), r = 420 / U; for (const c of ECO.cells) if (Math.hypot(c.x - mx, c.y - my) < r) sum += c.C; wantG = Math.min(GRI.n, Math.round(sum / 8)); }
@@ -255,7 +259,7 @@ export function bichos(C) {
   function ants(dt) { if (!ANT || !AL) return; const mid = along(AL / 2), far = Math.hypot(mid[0] - pl.x, mid[1] - pl.z) > 1100, spd = NIGHT.value > .5 ? .5 : 1;
     for (const b of ANT.a) { if (far) { b.vis = 0; put(ANT, b); continue; } b.vis = 1;
       b.pos += (b.lane ? -1 : 1) * R(8, 12) * spd * dt; const [x, z, dx, dz] = along(b.pos), L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L;
-      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; }   /* rodean las zapatillas por el otro lado */
+      let off = (b.lane ? 1 : -1) * 3; const dd = Math.hypot(x - pl.x, z - pl.z); if (dd < 25) { const sd = (pl.x - x) * nx + (pl.z - z) * nz; off -= Math.sign(sd || 1) * (25 - dd) * 1.2; if (CH.hit(x + nx * off, z + nz * off, 2)) off = (b.lane ? 1 : -1) * 3; }   /* si al rodear se metería en una roca, sigue por su carril */   /* rodean las zapatillas por el otro lado */
       b.x = x + nx * off; b.z = z + nz * off; b.y = gy(b.x, b.z) + .6; faceTo(b, dx * (b.lane ? -1 : 1), dz * (b.lane ? -1 : 1)); b.pitch = 0; put(ANT, b); }
     flush(ANT); }
 
