@@ -298,7 +298,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     const li = new THREE.Mesh(gg, m); li.receiveShadow = true; G.add(li); all.push(li); }
 
   /* ---------- hierba: la del juego (viento, ráfagas, se aparta al pasar el alien y deja rastro) ---------- */
-  const GM0 = GR.chunks && GR.chunks[0];
+  const GM0 = (GR.chunks && GR.chunks[0]) || GR.stalks   /* para copiar la capa del suelo (L_FLOOR) */;
   { const CH = 600, X0 = -2400, Z0 = -1650, cells = new Map(), key = (X, Z) => Math.floor((X - X0) / CH) + ',' + Math.floor((Z - Z0) / CH);
     const add = (kind, X, Z, sx, sy, col, gcol) => { const k = kind + '|' + key(X, Z); if (!cells.has(k)) cells.set(k, { kind, list: [] }); cells.get(k).list.push([X, Z, sx, sy, col, gcol]); };
     const gC = new THREE.Color(), cc = new THREE.Color();

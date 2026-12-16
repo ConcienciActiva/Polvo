@@ -79,7 +79,7 @@ function placeTerr(it) { const d = it.d; if (it.box) { g.scene.remove(it.box); i
   if (!it.label) it.label = mkLabel(); setLabel(it.label, terrName(d)); const [lx, lz] = wld(d, 0, -d.W / 2 - 14); it.label.position.set(lx, labH(d.x, d.z) + 34, lz); }
 
 /* plantas: las mismas especies que el juego (mismo material: viento, rastro del alien, manos) */
-const GR = g.GRASS, GM0 = GR.chunks && GR.chunks[0];
+const GR = g.GRASS, GM0 = (GR.chunks && GR.chunks[0]) || GR.stalks   /* para copiar la capa del suelo (L_FLOOR) */;
 const PLANTS = {
   alta: { n: 'Hierba alta', geo: () => GR.geos.mata, d: .087, sx: [9, 15], sy: [16, 32], cols: [0x8fb85a, 0x9cc464, 0x86ad52], hide: 1 },
   corta: { n: 'Hierba corta', geo: () => GR.geos.mata, d: .05, sx: [3, 5], sy: [6, 12], cols: [0x8fc150, 0x9ccb5a, 0x82b648, 0xadd468] },
