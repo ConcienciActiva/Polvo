@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v174 | 8bd4a54 | v174: relieve tanda 2 (lomas medianas, zócalo de la ceiba, terraza de vega, barranco de caliza) |
+| v173 | 19986f9 | Relieve tanda 2 (ESTUDIO-10 #2 #3 #7): lomas medianas al norte (tapa a medias la cueva) y al este (tapa la base de la torre) |
+| v173 | dd805b1 | Registro de versiones |
 | v173 | ff1d97c | v173: relieve tanda 1 (llegada con cresta, marabú en ladera, vado en playa, barranco de la poza) |
 | v172 | bf9fd1a | Relieve tanda 1 (ESTUDIO-10 #1 #5 #8): llegada en hondonada con cresta que se corona y abre el valle |
 | v172 | ab365a9 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v127 | b5275f0 | Sigilo (informe alien 3): sospecha que crece con la distancia percibida y la visión de la guía, huida posible aunque el alien esté muy cerca, alerta sin parpadeos, calibración (sigilo ~100 de alerta), hierba alta del mundo real esconde, tecla Z o Ctrl (Q giraba la cámara), joystick suave = sigilo, pasos de sigilo largos |
 | v126 | 23e35e0 | Registro de versiones |
 | v126 | 6d420f4 | Alien: al borde de una caída alta se echa atrás y abre los brazos un momento (duda) |
-| v125 | b37ff5a | Registro de versiones |
-| v125 | 9354bde | Laboratorio: zona de hierba alta con la hierba del mundo |
-| v124 | 51980cc | Registro de versiones |
