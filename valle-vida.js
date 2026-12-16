@@ -320,12 +320,12 @@ export function vida(THREE, g, V, G, MODS = null) {
       for (const v of leaf) { t.set(P.getX(v) - cx, (P.getY(v) - cy) * 1.6 + 6, P.getZ(v) - cz).normalize(); n.set(N.getX(v), N.getY(v), N.getZ(v)).multiplyScalar(.35).addScaledVector(t, .65).normalize(); N.setXYZ(v, n.x, n.y, n.z); }
       N.needsUpdate = true; return gg; }; }
   plant('ceiba', [[40, 70, MODS ? 1.35 : 1, .4]], { amp: 7, H: 600, stiff: 3.5, vars: 1, col: 52, gk: .45, fq: .7 });
-  /* palma candelabro en cimas y cornisas de los mogotes (una en el borde trasero del Mirador como hito visible desde todo el valle) */
-  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [139.8, 48.2], [101.5, 27], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
+  /* palma candelabro en cimas y cornisas de los mogotes (una en el borde norte del Mirador, fuera del eje de la cámara) */
+  plant('cand', [...scatter(9, () => onMogTop(MOG[0])), ...scatter(5, () => onMogTop(MOG[1])), [138.2, 46.2], [101.5, 27], [40, 28]], { amp: 10, H: 320, stiff: 3, vars: 3, col: 22, see: false, gk: .55, tr: .05 });
   /* bosque en las cimas (y una franja al pie norte) */
   plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => onMogTop(MOG[1]))].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
-  /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
-  plant('yag', [[24, 84], [33, 88], [28, 76], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [61, 45]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, gk: 1.1 });
+  /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el cono del balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
+  plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [61, 45]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, gk: 1.1 });
   /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
     const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
@@ -341,8 +341,11 @@ export function vida(THREE, g, V, G, MODS = null) {
     plant('bosque', [[103, 57], [104.5, 72], [87, 75], [100, 79]].map(([x, y]) => [x, y, 1, Math.atan2(x - SHIP.x, y - SHIP.y), .38]), { amp: 4, H: 260, vars: 2, col: 10 }); }
   /* ceibón-odre al pie de los mogotes (despeja la cañada central y la subida/bajada del mirador; guía hacia la cueva y la pedrera) */
   plant('odre', [[95, 28], [118, 27], [56, 26], [118, 52], [76, 29]], { amp: 4, H: 220, stiff: 3.5, vars: 2, col: 36, gk: .45 });
-  /* corcho-colmena: grupo en la dolina y faroles naturales al pie de la pedrera y a la salida de la bajada del Mirador */
-  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 ? [x, y] : null; }), [121, 65.5], [117, 70], [131.5, 73.5]], { amp: 6, H: 120, vars: 3, glow: true, col: 15 });
+  /* cono de vista del balcón de la ceiba ([38.5,71.5] → [29,80], ±25°, 3–12 m): aparta cícadas y helechos que tapan la dolina */
+  const ceibaCone = (x, y) => { const dx = x - 38.5, dy = y - 71.5, d = Math.hypot(dx, dy);
+    if (d < 3 || d > 12) return false; return (dx * -9.5 + dy * 8.5) / (d * 12.7475) > .906; };
+  /* corcho-colmena: grupo en la dolina (fuera del cono de la ceiba) y faroles naturales al pie de la pedrera y a la salida de la bajada del Mirador */
+  plant('corcho', [...scatter(9, () => { const a = R(0, 6.28), q = R(.2, .8), x = DOL.x + Math.cos(a) * DOL.rx * q, y = DOL.y + Math.sin(a) * DOL.ry * q; return Math.hypot(x - 27, y - 70) > 3.5 && !ceibaCone(x, y) ? [x, y] : null; }), [121, 65.5], [117, 70], [131.5, 73.5]], { amp: 6, H: 120, vars: 3, glow: true, col: 15 });
   /* guano-erizo en el prado seco de la torre de hormigas */
   plant('guano', scatter(12, () => { const x = R(112, 140), y = R(70, 94); return free(x, y) && Math.hypot(x - 127.5, y - 84) > 3.5 ? [x, y] : null; }), { amp: 9, H: 130, stiff: 2.2, vars: 3, col: 7, gk: .55, tr: .06 });
   /* bambú-órgano y mariposa en las orillas (repartidos a lo largo de arroyo, poza honda y vado para dar ritmo al paseo junto al río) */
@@ -412,7 +415,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     /* flores y espigas por la pradera, helechos en la dolina y al pie de las paredes */
     for (let i = 0; i < (LOW ? 900 : 2200); i++) { const x = R(30, 130), y = R(60, 98); if (!free(x, y, 1)) continue; if (inFur(x, y, 2.4)) continue; const [X, Z] = Wd(x, y); add('flw', X, Z, R(1.6, 2.6), 0, pick([0xf2efe0, 0xf3d35a, 0xe9e2ff, 0xf6b8c8]), 0); }
     for (let i = 0; i < 1300; i++) { let x, y; const z0 = rnd(); if (z0 < .25) { const F = pick(FANS); const a = R(0, 6.28), r = R(0, F.r * 1.3); x = F.x + Math.cos(a) * r; y = F.y + Math.sin(a) * r; } else if (rnd() < .6) { const a = R(0, 6.28), q = R(0, 1.05); x = DOL.x + Math.cos(a) * DOL.rx * q; y = DOL.y + Math.sin(a) * DOL.ry * q; } else { const m = pick(MOG), a = R(0, 6.283); x = m.x + Math.cos(a) * m.a * R(1.0, 1.08); y = m.y + Math.sin(a) * m.b * R(1.0, 1.08); }
-      if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1)) continue; const [X, Z] = Wd(x, y), k = R(.72, 1.35), dq = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry);   /* (B.3.3) tallas variadas; frescos y azulados en la umbría de la dolina, cálidos al pie soleado de las paredes */
+      if (!inRect(x, y) || MOG.some(m => mogQ(m, x, y) < 1) || ceibaCone(x, y)) continue; const [X, Z] = Wd(x, y), k = R(.72, 1.35), dq = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry);   /* (B.3.3) tallas variadas; frescos y azulados en la umbría de la dolina, cálidos al pie soleado de las paredes */
       const fc = gC.setHex(pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046])).lerp(GC[dq < 1.1 ? 7 : 8], .3).getHex(); add('helecho', X, Z, R(12, 19) * k, R(11, 17) * k, fc, 0); }
     const GEO = { mata: GR.geos.mata, fina: GR.geos.fina, trebol: GR.geos.trebol, flw: GR.flw.geo, helecho: GR.ferns.geometry }, MAT = k => k === 'flw' ? GR.flw.mat : k === 'helecho' ? (GR.ferns.material || GR.mat) : GR.mat;
     const o = new THREE.Object3D(); let total = 0;
