@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v213 | c316fbe | v213: Taller en el teléfono: ya no se queda en verde al cargar despacio |
+| v212 | df06233 | Registro de versiones |
 | v212 | 6311893 | v212: Taller en el teléfono: ya no se queda en verde al cargar despacio |
 | v211 | 5d2a55d | Registro de versiones |
 | v211 | 9da46e6 | v211: Taller: probar otros diseños puestos — zapatillas slip-on azules y mochila cápsula magnética con ojos que se abre |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v170 | 5d7898d | Registro de versiones |
 | v170 | f80d116 | v170: copa de la ceiba, humo suelto, surco terracota, caliza crema, luz pintada en las plantas |
 | v169 | 5361815 | Luz pintada en las plantas (sombra fría azul-lavanda, luz cálida crema, ESTUDIO-8 D.2) |
-| v169 | 46e0b9e | Copa de la ceiba abollada y con sombra propia (pasada 1/5), humo de la nave más suelto, colores cozy: surco terracota y caliza crema con vetas pizarra (ESTUDIO-8 D) |
-| v169 | 2c40311 | Registro de versiones |
