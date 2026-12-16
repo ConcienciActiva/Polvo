@@ -63,7 +63,7 @@ export function vista({ THREE, g, VM, VCAM }) {
       if (P.speed > 8 || P.joy) { poner('normal'); return; }
       orb += dt; const k = Math.min(1, orb / 1.6), s = k * k * (3 - 2 * k);
       /* baja hasta ~18°, pero solo lo que dejen los árboles: busca la elevación más baja sin nada delante (sensor de valle-camara.js) */
-      if (VCAM && !drag && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = .31; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
+      if (VCAM && !drag && orbPause <= 0 && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = .31; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
       cam.el = (el0 === 'u' ? Math.atan(1 / Math.SQRT2) : el0) * (1 - s) + elO * s;
       cam.tz = tz0 + (Math.min(1.65, tz0 * 1.3) - tz0) * s;
       if (orbPause > 0) orbPause -= dt;
