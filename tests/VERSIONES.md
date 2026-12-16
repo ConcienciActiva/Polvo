@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v214 | f58335e | v214: Taller: tercer calzado — calcetín con cuello alto, presilla y suela ondulada de dos capas (de la imagen de Conciencia) |
+| v213 | e5c034d | Registro de versiones |
 | v213 | c316fbe | v213: Taller en el teléfono: ya no se queda en verde al cargar despacio |
 | v212 | df06233 | Registro de versiones |
 | v212 | 6311893 | v212: Taller en el teléfono: ya no se queda en verde al cargar despacio |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v171 | 3ac9fa4 | v171: suelo pulido (caliza en las paredes, luz pintada, sombra suave, orilla mojada) |
 | v170 | 295307f | Suelo pulido (ESTUDIO-9 B.1): paredes de mogotes y dolina en caliza crema con regueros de pizarra y repisas de musgo (por la inclinación, en el sombreador), luz pintada en el suelo, AO falso al pie de los mogotes, dolina, surco y ceiba, orilla mojada en el río |
 | v170 | 5d7898d | Registro de versiones |
-| v170 | f80d116 | v170: copa de la ceiba, humo suelto, surco terracota, caliza crema, luz pintada en las plantas |
-| v169 | 5361815 | Luz pintada en las plantas (sombra fría azul-lavanda, luz cálida crema, ESTUDIO-8 D.2) |
