@@ -339,7 +339,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const add = (m, x, y, dy = 0) => { const [X, Z] = W(x, y); m.position.set(X, hM(x, y) * U + dy, Z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; };
   /* nave: medio enterrada, inclinada, con humo (ESTUDIO-17 Paso 1: casco pintado por vértice con roce sutil en panza, cúpula con latido tenue de hogar) */
   const _uAntN = { value: 0 };
-  const domeM = new THREE.MeshLambertMaterial({ color: 0x9fc9d2, emissive: 0xffc878, emissiveIntensity: 0 });
+  const domeM = new THREE.MeshLambertMaterial({ color: 0x9fc9d2, emissive: 0xffc878, emissiveIntensity: 0, flatShading: true });
   const ship = new THREE.Group(); {
     const hg = new THREE.SphereGeometry(1, 20, 12), hp = hg.attributes.position, hc = new Float32Array(hp.count * 3), cc = new THREE.Color(), cBand = new THREE.Color(0x88a9b8), cSoot = new THREE.Color(0x66605a), cRed = new THREE.Color(0x9b664f);
     for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i); cc.setHex(0xedeae3);
@@ -347,7 +347,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       if (y < -.2) { const u = Math.min(1, (-y - .2) / .55); cc.lerp(cSoot, .5 * u); if (x > .1) cc.lerp(cRed, .34 * u * Math.min(1, (x - .1) / .5)); }
       hc[i * 3] = cc.r; hc[i * 3 + 1] = cc.g; hc[i * 3 + 2] = cc.b; }
     hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
-    const hull = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true })); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
+    const hull = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeM); dome.position.y = .9 * U; ship.add(dome);
     ship.rotation.set(.18, -.33, -.22); }
   add(ship, SHIP.x, SHIP.y, -1 * U);
@@ -355,7 +355,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   /* humo cozy (ESTUDIO-8 B, weenie nº1; ESTUDIO-17: acoplado al viento real GUST y teñido por hora) */
   const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .55 + Math.random() * .5; s.userData.sp = Math.random() * 6.28; s.userData.ox = (Math.random() - .5) * 90; s.userData.oz = (Math.random() - .5) * 90; G.add(s); smoke.push(s); }
   /* tornillos: rombos amarillos que flotan y giran con guiño suave de tesoro */
-  const screwM = new THREE.MeshLambertMaterial({ color: 0xffd400, emissive: 0xffb820, emissiveIntensity: .14 });
+  const screwM = new THREE.MeshLambertMaterial({ color: 0xffd400, emissive: 0xffb820, emissiveIntensity: .14, flatShading: true });
   const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), screwM); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
   const trunkM = LM(VIVO ? 0x8a7660 : 0x9b958c), crownM = LM(0x8f9a86);
