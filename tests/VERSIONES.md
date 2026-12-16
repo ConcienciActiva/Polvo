@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v189 | d3c7502 | v189: cámara al caminar: anticipa subidas y bajadas y no se vuelve cenital entre árboles (ESTUDIO-14) |
+| v188 | f593cf3 | Cámara al caminar (ESTUDIO-14 de Antigravity): adelanto ágil al andar y suave al parar, menor de cerca |
+| v188 | b1258c6 | Registro de versiones |
 | v188 | e7c14ad | v188: miradores con vistas de verdad: plano abierto y bajo hacia el paisaje (ESTUDIO-13) |
 | v187 | 72eddc2 | Miradores (ESTUDIO-13 de Antigravity, ajustado con fotos): en Observar el plano se abre y baja, la mira se adelanta hacia la vista y la altura se fija en la del alien |
 | v187 | 35b1497 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v148 | 008860b | Respetar prefers-reduced-motion también en la entrada al juego (sin barrido de cámara) |
 | v148 | 09e2ff1 | Arreglo fallback 3D/2D del menú: abaratamiento escalonado, medición FPS robusta, ?menu3d=1/0, etiqueta 3D/2D y 2D de atardecer |
 | v148 | 3fd0f5d | Registro de versiones |
-| v148 | 5475733 | v148: menú principal y carga nuevos (atardecer 3D con el alien real, logotipo con planeta, polvo de estrellas, entrada al juego sin cortes) — hecho por Antigravity |
-| v147 | 3a60b93 | Junta el menú nuevo de Antigravity (atardecer 3D, logotipo, polvo de estrellas, entrada sin cortes) |
-| v147 | aa8be21 | WIP: animación abrir mochila, bolsillo y hebillas, botón 📣 Avisar (sin revisar del todo) |
