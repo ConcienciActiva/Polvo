@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
+| v183 | 3c79fc5 | Cámara (ESTUDIO-12 de Antigravity): las hojas entre el alien y la cámara se abren también a su altura |
+| v183 | c3b34c2 | Registro de versiones |
 | v183 | 45c7d0b | v183: la pared de los mogotes se abre alrededor del alien al girar |
 | v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
 | v182 | 702069c | Cámara (mediciones en todo el valle): la pared de los mogotes se abre con tramado alrededor del alien cuando lo tapa al girar |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v146 | 3410812 | v146: alien hecho en Blender como opción (Ajustes o ?blender), con sus animaciones y la de abrir la mochila |
 | v145 | ddbc22c | Registro de versiones |
 | v145 | 99762d9 | v145: referencias detrás del modelo y notas para Claude |
-| v144 | 08386f3 | Registro de versiones |
-| v144 | 98a8f83 | v144: invitar desde dentro, sin cartel en medio |
-| v143 | 804996d | Registro de versiones |
