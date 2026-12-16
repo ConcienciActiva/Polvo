@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v193 | f9507e2 | v193: arreglo: suelo agujereado en primera persona |
+| v192 | dbeee91 | Arreglo: en 1ª persona el suelo cercano se abría en blanco (el punto del alien apagado quedaba muy abajo y el cono de apertura pasaba junto a la cámara) |
+| v192 | 546ae5c | Parámetro ?ojos=N para probar headY en 1ª persona (sin cambiar 52 por defecto) |
+| v192 | ca15a99 | Registro de versiones |
 | v192 | a124a36 | v192: al girar, las palmas enmarcan a los lados en vez de tapar el centro (ESTUDIO-15) |
 | v191 | 24b8bc8 | Composiciones al girar (ESTUDIO-15 de Antigravity): 4 palmas, una yagruma y 2 macollas de bambú se corren 2,5–4 m del centro del encuadre a los lados |
 | v191 | 8805f9f | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v151 | 549a354 | Valle vivo: troncos y rocas chocan, se ve al alien bajo las copas, modo ligero para móvil, marabú de arbusto, luciérnagas redondas, tierra menos roja |
 | v151 | 220ec92 | Valle vivo: plantas evolucionadas, hierba del juego, musgo, lianas, viento único y día y noche con luciérnagas |
 | v151 | 5dbc3d8 | Valle: siempre con nuestro alien (el de Blender solo en el gimnasio) |
-| v151 | 85d0a36 | Maqueta en gris del valle del surco (?lab&valle): relieve, mogotes, surco, río, pedrera y límites |
-| v151 | 7f1bbb1 | Notas internas: el mundo es de muchísimo tiempo después (no 15.000 años) |
-| v151 | 54883ea | Alien de Blender igual que el del juego: piezas exactas del juego (ojos, antena, mochila, correas, zapatillas), sombreado suave, grosor de brazos y piernas y altura de piernas del juego |
-| v151 | 8d7353b | Mochila: asa de cinta arriba, base reforzada y cosas dentro al abrirla (traído del alien de Blender) |
