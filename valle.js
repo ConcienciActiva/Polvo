@@ -258,7 +258,9 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     ship.rotation.set(.18, -.33, -.22); }
   add(ship, SHIP.x, SHIP.y, -1 * U);
   { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 88], [-72, 62], [72, 62]]) solid(X + c * t, Z - s * t, r); }                                   /* medio enterrada en el montón que empujó */
-  const smoke = []; for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshLambertMaterial({ color: 0x9a9a9a, transparent: true, opacity: .55, depthWrite: false })); s.userData.k = i / 6; G.add(s); smoke.push(s); }
+  /* humo cozy (ESTUDIO-8 B, weenie nº1): bolitas crema cálido de pocas caras que suben en una S suave con el viento,
+     para que la nave se encuentre desde la loma, el vado y la dolina sin flechas */
+  const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .8 + Math.random() * .4; s.userData.sp = Math.random() * 6.28; G.add(s); smoke.push(s); }
   /* tornillos: rombos amarillos que flotan y giran */
   const screws = SCREWS.map(([x, y], i) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.45 * U), LM(0xffd400)); add(m, x, y, 1 * U); m.userData.base = m.position.y; m.userData.i = i; return m; });
   /* copas cortadas a la entrada y árboles sanos detrás; troncos tumbados a los lados del surco apuntando a la nave */
@@ -308,7 +310,8 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   scene.add(G);
   let t = 0;
   const tick = dt => { t += dt; WATER_T.value = t; FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.opacity = .65 + .2 * Math.sin(t * 5 + f.userData.k); }); screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; });
-    smoke.forEach(s => { s.userData.k = (s.userData.k + dt * .09) % 1; const k = s.userData.k, r = (.8 + 2.6 * k) * U; s.scale.setScalar(r); s.material.opacity = .55 * (1 - k); s.position.set(SHIPW[0] - 40 + k * 260, hM(SHIP.x, SHIP.y) * U + 60 + k * 1300, SHIPW[1] - k * 120); }); };
+    smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * .055) % 1; const k = u.k, r = (.7 + 2.2 * Math.sqrt(k)) * U * u.r; s.scale.setScalar(r); s.material.opacity = .82 * Math.min(1, k * 8) * (1 - k * k);
+      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * 230 + sw * .5, hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] - k * 140 + sw); s.rotation.set(k * 2 + u.sp, k * 3, 0); }); };
   if (VIVO) labels.forEach(l => l.visible = false);
   return { group: G, ground, labels, screws, tick, COL };
 }
