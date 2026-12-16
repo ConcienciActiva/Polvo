@@ -79,7 +79,7 @@ export async function preparar(g, { gris = false } = {}) {
   /* un paso del valle. M = lo que devolvió montar(); o.spec: la cámara libre del Laboratorio (foco y distancia) */
   /* (ESTUDIO-11 §2.4 y §2.6) el paseo tiene ritmo: bajo las copas el alien se refresca (un -10 % más frío; sol → sombra → sol),
      y en los 5 balcones del valle, si se para un momento, se vuelve a mirar el paisaje (en el valle el alien no habla: lo dice con la mirada) */
-  const BALC = [[26, 47.5, 4, 95, 66], [38.5, 71.5, 4, 29, 80], [58, 100.5, 4, 58, 108], [66, 40, 4, 80, 60], [137, 50, 4.6, 110, 70]];
+  const BALC = [[26.5, 47.5, 4, 85, 62], [36.5, 73.5, 4, 28, 76], [57.5, 99.5, 4, 57, 105], [66, 39, 4, 70, 25], [134.5, 51.5, 4.6, 102, 72]];   /* (ESTUDIO-13) mismos que valle-vista.js */
   let shT = 0, shK = 0, mats = null; const TINT = new THREE.Color(), RIM = { value: new THREE.Color(0, 0, 0) }, RW = new THREE.Color(0xffb861), RN = new THREE.Color(0x84a6ff); let quieto = 0;
   function paseo(M, dt) {
     const T = M.VCAM && M.VCAM.TALL, AL = g.AL; if (!T || !AL) return;

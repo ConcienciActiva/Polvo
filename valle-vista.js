@@ -10,11 +10,12 @@
 export function vista({ THREE, g, VM, VCAM }) {
   const P = g.P, cam = g.cam, U = 30;
   const pc = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 2, 26000);
-  let elMin = .31, modo = 'normal', yaw = 0, pitch = -.08, orb = 0, orbPause = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
+  let elMin = .31, BB = null, modo = 'normal', yaw = 0, pitch = -.08, orb = 0, orbPause = 0, el0 = null, tz0 = null, elO = .31, oT = 0;
   /* mismos 5 balcones que valle-juego.js (BALC: [bx, by, r, lx, ly] en metros): en Observar el ángulo inicial encuadra la vista */
-  const BALC = [[26, 47.5, 4, 95, 66], [38.5, 71.5, 4, 29, 80], [58, 100.5, 4, 58, 108], [66, 40, 4, 80, 60], [137, 50, 4.6, 110, 70]];
-  function balcAz() { for (const [bx, by, r, lx, ly] of BALC) { const [X, Z] = VM.W(bx, by);
-      if (Math.hypot(X - P.x, Z - P.y) < (r + 1.5) * U) { const [LX, LZ] = VM.W(lx, ly); return Math.atan2(P.x - LX, P.y - LZ); } } return null; }
+  /* (ESTUDIO-13) [bx, by, r, lx, ly, elevación, zoom, adelanto de la mira en m]: plano abierto y bajo, el alien en el tercio de abajo y el resto de la pantalla para el paisaje */
+  const BALC = [[26.5, 47.5, 4, 85, 62, .28, .58, 14], [36.5, 73.5, 4, 28, 76, .44, .72, 8], [57.5, 99.5, 4, 57, 105, .34, .68, 8], [66, 39, 4, 70, 25, .26, .58, 12], [134.5, 51.5, 4.6, 102, 72, .28, .52, 22]];
+  function balcAz() { BB = null; for (const B of BALC) { const [bx, by, r, lx, ly] = B, [X, Z] = VM.W(bx, by);
+      if (Math.hypot(X - P.x, Z - P.y) < (r + 1.5) * U) { const [LX, LZ] = VM.W(lx, ly); BB = B; return Math.atan2(P.x - LX, P.y - LZ); } } return null; }
   /* botón */
   const bar = document.getElementById('rotb'), b = document.createElement('button');
   b.id = 'vistab'; b.setAttribute('aria-label', 'Cambiar vista'); b.title = 'Vista: normal · observar · primera persona'; b.textContent = '👁';
@@ -25,14 +26,16 @@ export function vista({ THREE, g, VM, VCAM }) {
   const facing = () => Math.atan2(-Math.sin(P.yaw), Math.cos(P.yaw));   /* rumbo del alien como ángulo de (dx, dz) */
   function poner(m) {
     if (modo === 'primera') { window.__vistaCam = null; g.AL.root.visible = true; }
-    if (modo === 'observar' && el0 !== null) { cam.el = el0 === 'u' ? undefined : el0; cam.tz = tz0; }
+    if (modo === 'observar' && el0 !== null) { cam.el = el0 === 'u' ? undefined : el0; cam.tz = tz0; window.__camLead = null; BB = null; }
     modo = m; el0 = null;
     if (m === 'observar') { el0 = cam.el === undefined ? 'u' : cam.el; tz0 = cam.tz; orb = 0; orbPause = 0; elO = .31; elMin = .31;
       let ba = balcAz(); if (ba !== null && VCAM) {   /* el ángulo más cercano al de la vista en el que nada (el propio árbol del balcón, una pared) se ponga entre la cámara y el alien */
         const ay = g.hgt(P.x, P.y) + 28, az0 = cam.az, el = .5; let best = ba;
         for (const o of [0, .25, -.25, .5, -.5, .75, -.75, 1, -1, 1.3, -1.3, 1.6, -1.6, 2, -2]) { cam.az = ba + o; const dx = Math.sin(cam.az), dz = Math.cos(cam.az), tronco = VCAM.TALL.some(q => { if (q.palm) return false; const vx = q.X - P.x, vz = q.Z - P.y, a = vx * dx + vz * dz; const h = ay + Math.max(0, a) * Math.tan(.62); return a > -20 && a < 900 && h < q.top * .55 + q.Y * .45 && Math.abs(vx * dz - vz * dx) < q.r * .15 + 12; });   /* troncos gruesos (la ceiba con sus raíces de tabla) */
-          if (!tronco) {   /* las copas y las paredes ya se abren alrededor del alien; un tronco grueso pegado, no */ best = ba + o; break; } }
-        cam.az = az0; ba = best; elO = elMin = .62; }   /* en un balcón la cámara mira por encima de lo cercano (más alta) */
+          if (!tronco && (!BB || VCAM.solido(BB[5], P.x, P.y, ay) !== 2)) {   /* las copas y las paredes ya se abren alrededor del alien; un tronco grueso pegado, no */ best = ba + o; break; } }
+        cam.az = best; let eb = BB[5]; while (eb < 1 && VCAM.solido(eb, P.x, P.y, ay) === 2) eb += .05;   /* si el relieve de detrás (la cumbre del mogote) corta la línea, sube lo justo */
+        cam.az = az0; ba = best; elO = elMin = eb;
+        const [LX, LZ] = VM.W(BB[3], BB[4]), dl = Math.hypot(LX - P.x, LZ - P.y) || 1; const fk = Math.min(BB[7], 9) * U * Math.max(.3, 1 - (eb - BB[5]) * 2); window.__camLead = [(LX - P.x) / dl * fk, (LZ - P.y) / dl * fk]; }   /* si tuvo que subir, adelanta menos */   /* la mira se adelanta hacia la vista: el alien abajo, el valle arriba */
       if (ba !== null) { let d = ba - cam.az; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.taz = cam.az + d; orbPause = 2.5; }
       else cam.taz = cam.az;
       decir('👁 Observar — arrastra para girar, anda para salir'); }
@@ -68,9 +71,9 @@ export function vista({ THREE, g, VM, VCAM }) {
       if (P.speed > 8 || P.joy) { poner('normal'); return; }
       orb += dt; const k = Math.min(1, orb / 1.6), s = k * k * (3 - 2 * k);
       /* baja hasta ~18°, pero solo lo que dejen los árboles: busca la elevación más baja sin nada delante (sensor de valle-camara.js) */
-      if (VCAM && !drag && orbPause <= 0 && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = elMin; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
+      if (VCAM && !BB && !drag && orbPause <= 0 && (oT -= dt) < 0) { oT = .5; const ay = g.hgt(P.x, P.y) + 28; let e = elMin; while (e < 1.05 && VCAM.occ(e, P.x, P.y, ay) > .15) e += .06; elO += (e - elO) * .5; }
       cam.el = (el0 === 'u' ? Math.atan(1 / Math.SQRT2) : el0) * (1 - s) + elO * s;
-      cam.tz = tz0 + (Math.min(1.65, tz0 * 1.3) - tz0) * s;
+      cam.tz = tz0 + ((BB ? BB[6] : Math.min(1.65, tz0 * 1.3)) - tz0) * s;   /* en un balcón el plano se abre */
       if (orbPause > 0) orbPause -= dt;
       else if (!drag) cam.taz = (cam.taz ?? cam.az) + dt * .07;
       cam.az += ((cam.taz ?? cam.az) - cam.az) * Math.min(1, dt * (drag ? 12 : 4));
