@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v202 | 87a6365 | v202: el humo de la nave ya no tapa el juego con manchas blancas |
+| v201 | 200bf38 | Humo de la nave: cuando queda entre la cámara y el alien se aparta (antes, con el viento real, bajaba delante como grandes manchas blancas sobre la hierba) |
+| v201 | 62b5587 | Registro de versiones |
 | v201 | b349a52 | v201: nuevo encuadre del mirador de la ceiba (Antigravity) |
 | v200 | 035ee8c | Mejor encuadre del balcón de la ceiba en Observar (ceiba + surco + pradera) |
 | v200 | 3f57f6a | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v159 | f378e85 | Registro de versiones |
 | v159 | 4d134d1 | v159: río con hondura, espuma de orilla y corriente |
 | v158 | 88ddda8 | ESTUDIO-6 §1.1–1.2 y §6.3: el río pinta su hondura en tres bandas, espuma en las orillas y hebras de corriente |
-| v158 | 699a7e5 | Registro de versiones |
-| v158 | d7bb763 | v158: sombra de contacto, el alien mira a los bichos, rutina diaria de la manada |
-| v157 | c9d941f | ESTUDIO-6 §2.2, §5.2 y §6.1: sombra de contacto bajo el alien y los ciervos |
