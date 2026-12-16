@@ -11,6 +11,9 @@
 // ============================================================
 const g = window.__game, THREE = g.THREE, P = g.P, ANI = g.ANI, cam = g.cam;
 /* ?lab&valle: en vez del gimnasio, la maqueta en gris del Escenario 1 (valle.js) */
+/* el valle (Escenario 1, en obras) solo lo abren los administradores; el resto del equipo vuelve al gimnasio */
+if (new URLSearchParams(location.search).has('valle')) { let c = null; try { c = JSON.parse(localStorage.getItem('polvo-cuenta') || 'null'); } catch (e) {}
+  if (!c || c.nivel !== 'admin') { location.replace(location.pathname + '?lab'); throw new Error('valle: solo administradores'); } }
 const VALLE = new URLSearchParams(location.search).has('valle'), VM = VALLE ? await import('./valle.js?v=' + Date.now()) : null, VVIDA = VALLE ? await import('./valle-vida.js?v=' + Date.now()) : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
