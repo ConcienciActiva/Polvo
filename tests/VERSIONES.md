@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v205 | a62364f | v205: mochila nueva del alien: roja, con bolsillo delantero, bolsillos laterales y hebillas |
+| v204 | 7e7a14a | Mochila nueva del alien (pedida por Conciencia, con fotos de referencia): roja, bolsillo delantero grande de arriba redondeada con cremallera en arco y tirador, bolsillos laterales con la boca abierta, tapa sin U negra ni botón (costura de cremallera), hebillas grises abajo donde se cosen las correas |
+| v204 | 1a40725 | Registro de versiones |
 | v204 | d128231 | v204: bichos sin teletransportes: hormigas que dan la vuelta, grillos que caminan, cocuyos y libélulas más suaves (Antigravity) |
 | v203 | 1cd19de | Cocuyos: al ponerse a rondar al alien llegan flotando (tope 5 m/s), no cruzando el valle de golpe |
 | v203 | 7ae75f2 | Merge branch 'antigravity' into valle-blender |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v162 | 901f863 | Registro de versiones |
 | v162 | 8489c61 | v162: vistas observar y primera persona (👁), yagruma verde plateada, sin halo blanco en las hojas |
 | v161 | 3850f10 | Bordes blancos de las hojas (ESTUDIO-7 A.0 #1 y #3): el hueco de la copa ya no se aclara en halo (se funde en sombra) y la banda de luz de la vegetación no llega a blanco puro |
-| v161 | a294ba2 | Vistas del valle (valle-vista.js, botón 👁 o tecla V): observar (cámara baja que gira despacio, solo hasta donde dejan los árboles) y primera persona desde los ojos del alien |
-| v161 | b422751 | Registro de versiones |
-| v161 | 2999e17 | v161: cascadita del manantial |
