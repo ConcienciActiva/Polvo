@@ -221,12 +221,19 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
         float fo=step(vD,.13+wob)+step(abs(vD-.24-wob*.5),.018)*.85;fo=min(fo,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.97,.93),fo);diffuseColor.a=mix(.74,.95,fo);`); };
     const water = new THREE.Mesh(wg, rm); water.renderOrder = 2; G.add(water);
-    const pond = new THREE.Mesh(new THREE.CircleGeometry(3.4 * U, 24).rotateX(-Math.PI / 2), wm); const [px, pz] = W(SINK.x, SINK.y - .6); pond.position.set(px, (hM(SINK.x, SINK.y - 3.4) + .1) * U, pz); pond.scale.set(1, 1, .8); G.add(pond);   /* charca del fondo: se va por el sumidero */
+    const pg = new THREE.CircleGeometry(3.4 * U, 28).rotateX(-Math.PI / 2); { const n = pg.attributes.position.count, D = new Float32Array(n), S = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const r = Math.hypot(pg.attributes.position.getX(i), pg.attributes.position.getZ(i)) / (3.4 * U); D[i] = .78 - .7 * r; S[i] = r * 3.4; }
+      pg.setAttribute('aD', new THREE.BufferAttribute(D, 1)); pg.setAttribute('aS', new THREE.BufferAttribute(S, 1)); }   /* ESTUDIO-7 C.1: la charca con el mismo agua del río (honda en medio, espuma en la orilla) */
+    const pond = new THREE.Mesh(pg, rm); pond.renderOrder = 2; const [px, pz] = W(SINK.x, SINK.y - .6); pond.position.set(px, (hM(SINK.x, SINK.y - 3.4) + .1) * U, pz); pond.scale.set(1, 1, .8); G.add(pond);   /* charca del fondo: se va por el sumidero */
     /* hilos de agua: del manantial a la charca, y de la resurgencia al río */
     const ribbon = (pts, w) => { const P2 = [], I2 = [], N = 40, sp = []; for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < N; k++) sp.push([lerp(pts[i][0], pts[i + 1][0], k / N), lerp(pts[i][1], pts[i + 1][1], k / N)]); sp.push(pts[pts.length - 1]);
+      /* 3 puntos a lo ancho (orilla, centro, orilla) con hondura y recorrido, para usar el agua del río: espuma en las orillas y corriente que baja */
+      const D2 = [], S2 = []; let run = 0;
       sp.forEach((p, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(sp.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ww = w * (.8 + .2 * Math.sin(i * .7));
-        for (const sg of [-1, 1]) { const qx = p[0] - dy / L * ww * sg, qy = p[1] + dx / L * ww * sg, [X, Z] = W(qx, qy); P2.push(X, (hM(p[0], p[1]) + .06) * U, Z); } if (i) { const o = (i - 1) * 2; I2.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } });
-      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setIndex(I2); g2.computeVertexNormals(); const m2 = new THREE.Mesh(g2, wm); m2.renderOrder = 2; G.add(m2); };
+        if (i) run += Math.hypot(p[0] - sp[i - 1][0], p[1] - sp[i - 1][1]);
+        for (const sg of [-1, 0, 1]) { const qx = p[0] - dy / L * ww * sg, qy = p[1] + dx / L * ww * sg, [X, Z] = W(qx, qy); P2.push(X, (hM(p[0], p[1]) + .06) * U, Z); D2.push(sg ? .05 : .4 + .08 * Math.sin(i * .9)); S2.push(run); }
+        if (i) { const o = (i - 1) * 3; I2.push(o, o + 1, o + 3, o + 1, o + 4, o + 3, o + 1, o + 2, o + 4, o + 2, o + 5, o + 4); } });
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); g2.setAttribute('aD', new THREE.Float32BufferAttribute(D2, 1)); g2.setAttribute('aS', new THREE.Float32BufferAttribute(S2, 1)); g2.setIndex(I2); g2.computeVertexNormals(); const m2 = new THREE.Mesh(g2, rm); m2.renderOrder = 2; G.add(m2); };
     ribbon([[SPRING.x, SPRING.y + .6], [27.6, 72], [28.6, 77.5], [SINK.x, SINK.y - 3.4]], .35);
     /* cascadita del manantial (ESTUDIO-6 §1.4): una cinta que baja pegada a la pared de la dolina con franjas blancas y turquesa
        que corren hacia abajo, y espuma que late al pie */
