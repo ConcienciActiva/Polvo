@@ -92,11 +92,11 @@ export function vida(THREE, g, V, G, MODS = null) {
   outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);
   #include <opaque_fragment>`);
       if (extra.noSee) sh.fragmentShader = sh.fragmentShader.replace('if(leaf&&uAl.y>-1e4&&(vWp.y>uAl.y+70.||(a>35.&&vWp.y>uAl.y-10.)))', 'if(leaf&&uAl.y>-1e4&&a>35.&&vWp.y>uAl.y-10.&&r<70.)').replace('float R=78.*smoothstep(25.,90.,a)', 'float R=40.*smoothstep(25.,90.,a)');   /* (ESTUDIO-12 P1.2) palmas: enteras delante y a los lados (decisión de Conciencia), salvo un hueco pequeño si la copa cae justo sobre el alien */
-      if (extra.silver) {   /* (ESTUDIO-9 B.4.4) envés plateado-blanquecino de la yagruma solo al verse por detrás o por debajo, sin afectar see-through ni luz pintada */
+      if (extra.silver) {   /* (ESTUDIO-9 B.4.4) envés plateado (solo con la cámara por debajo de la hoja: desde arriba, por el hueco de ver a través, salían cristales blancos) -blanquecino de la yagruma solo al verse por detrás o por debajo, sin afectar see-through ni luz pintada */
         sh.vertexShader = 'varying float vWy;\n' + sh.vertexShader.replace('vWp=wp.xyz;', 'vWp=wp.xyz;vWy=normalize(mat3(MI)*normal).y;');
         sh.fragmentShader = 'varying float vWy;\n' + sh.fragmentShader
-          .replace('diffuseColor.rgb*=1.-fr*.12;}', 'diffuseColor.rgb*=1.-fr*.12;if(leaf&&(!gl_FrontFacing||vWy<-.15))diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.88,.82),.78);}')
-          .replace('outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);', 'if((!gl_FrontFacing||vWy<-.15)&&diffuseColor.g>diffuseColor.r*.98)outgoingLight=max(outgoingLight,diffuseColor.rgb*.56);outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);'); }
+          .replace('diffuseColor.rgb*=1.-fr*.12;}', 'diffuseColor.rgb*=1.-fr*.12;if(leaf&&cameraPosition.y<vWp.y+25.&&(!gl_FrontFacing||vWy<-.15))diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.88,.82),.78);}')
+          .replace('outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);', 'if(cameraPosition.y<vWp.y+25.&&(!gl_FrontFacing||vWy<-.15)&&diffuseColor.g>diffuseColor.r*.98)outgoingLight=max(outgoingLight,diffuseColor.rgb*.56);outgoingLight*=mix(vec3(.86,.92,1.07),vec3(1.05,1.02,.93),lk);'); }
       if (extra.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.9,vColor.r-vColor.b)*uNight*1.4;'); };
     m.customProgramCacheKey = () => 'vw' + amp + '_' + H + '_' + stiff + (extra.glow ? 'g' : '') + (extra.noSee ? 'n' : '') + (extra.silver ? 's' : '');   /* stiff va escrito en el sombreador */
     return m; }
