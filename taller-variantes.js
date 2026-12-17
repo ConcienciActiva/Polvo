@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca con franja azul (referencia de Jancel)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -133,6 +133,50 @@ export function crear({ THREE, g }) {
     T.back = new THREE.Group(); for (const s of [1, -1]) { part(new THREE.CylinderGeometry(1.9, 1.9, .7, 24).rotateX(Math.PI / 2).translate(s * 4.4, CY + 1, -8.6), 0xa9b2bc, T.back);
       part(new THREE.CylinderGeometry(.9, .9, .2, 20).rotateX(Math.PI / 2).translate(s * 4.4, CY + 1, -9.15), glow(CYAN), T.back, false); }
     tag(R); tag(T.back); return T; }
+
+
+  /* ---------------- 🎒 blanca con franja azul (referencia de Jancel, modelada desde cero): caja blanca de cantos redondos y base en U,
+     una franja azul en relieve que sube por la cara de atrás, pasa por arriba y baja hasta la espalda; abajo acaba en un ojal redondo con aro azul;
+     a cada lado una puerta gris con marco azul y dos puntitos, que al abrir se desliza hacia atrás; bolsillos redondos abajo a los lados; correas blancas ---------------- */
+  const BC = { x: 0, y: 43.6, z: -16.3, a: 9.1, b: 12.6, c: 6.3 }, BLANCO = 0xf1f3f6, AZUL = 0x3f86d6, AZUL_OSC = 0x1f4f8f, GRIS = 0xb4bac2;
+  const S = (v, e) => Math.sign(v) * Math.abs(v) ** e;
+  /* caja redondeada (superelipsoide): eS cantos de los lados, eT arriba, eB abajo (más redonda, la U) */
+  const caja = (cx, cy, cz, a, b, c, eS, eT, eB, seg = 48) => { const G = new THREE.SphereGeometry(1, seg, Math.round(seg * .75)), p = G.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, cx + S(x, eS) * a, cy + S(y, y > 0 ? eT : eB) * b, cz + S(z, eS) * c); }
+    G.computeVertexNormals(); return G; };
+  function blanca() { const R = new THREE.Group(), T = { R };
+    const cuerpo = part(caja(BC.x, BC.y, BC.z, BC.a, BC.b, BC.c, .32, .5, .8), BLANCO, R);
+    /* lo que toca el rayo: el cuerpo. La franja se pega a la superficie siguiendo una vuelta en el plano YZ (de abajo delante, por arriba, hasta la espalda) */
+    const rc = new THREE.Raycaster(); rc.layers.enableAll(); const hit = (x, ph) => { const o = V(x, BC.y - 1.5, BC.z), d = V(0, Math.sin(ph), -Math.cos(ph)); rc.set(o.clone().addScaledVector(d, 40), d.clone().negate()); const h = rc.intersectObject(cuerpo, false)[0];
+      return h ? { p: h.point, n: h.face.normal.clone() } : null; };
+    cuerpo.updateMatrixWorld(true);
+    const BX = -2.4, BW = 3.4, TH = .38, PH = []; for (let k = 0; k <= 64; k++) PH.push(-.86 + k / 64 * (Math.PI / 2 + .86 + 1.05));
+    { const P = [], I = [], add = v => { P.push(v.x, v.y, v.z); return P.length / 3 - 1; }; let prev = null;
+      for (const ph of PH) { const l = hit(BX - BW / 2, ph), r = hit(BX + BW / 2, ph); if (!l || !r) { prev = null; continue; }
+        const nl = l.n, nr = r.n, q = [add(l.p.clone().addScaledVector(nl, .04)), add(r.p.clone().addScaledVector(nr, .04)), add(l.p.clone().addScaledVector(nl, TH)), add(r.p.clone().addScaledVector(nr, TH))];
+        if (prev) { const [a0, b0, c0, d0] = prev, [a1, b1, c1, d1] = q; I.push(c0, c1, d0, d0, c1, d1, a0, c0, a1, a1, c0, c1, b0, b1, d0, d0, b1, d1); }
+        prev = q; }
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals();
+      const m = part(G, AZUL, R, false); m.material = mat(AZUL).clone(); m.material.side = THREE.DoubleSide; if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.material.onBeforeCompile = base.onBeforeCompile; }
+    /* filos más oscuros a los dos lados de la franja y las rayitas de segmentos (como en el dibujo) */
+    for (const dx of [-BW / 2, BW / 2]) { const pts = PH.map(ph => hit(BX + dx, ph)).filter(Boolean).map(h => h.p.addScaledVector(h.n, TH * .55)); if (pts.length > 3) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .2, 6), AZUL_OSC, R, false); }
+    for (let k = 6; k < PH.length - 4; k += 7) { const l = hit(BX - BW / 2, PH[k]), r = hit(BX + BW / 2, PH[k]); if (l && r) part(new THREE.TubeGeometry(new THREE.LineCurve3(l.p.addScaledVector(l.n, TH + .02), r.p.addScaledVector(r.n, TH + .02)), 2, .06, 4), AZUL_OSC, R, false); }
+    /* el ojal de abajo: hueco oscuro con aro azul, encarado a la superficie */
+    { const h = hit(BX, PH[0] + .3); if (h) { const O = new THREE.Group(); O.position.copy(h.p); O.lookAt(h.p.clone().add(h.n)); R.add(O);
+        part(new THREE.CylinderGeometry(1, 1, .6, 32).rotateX(Math.PI / 2).scale(1.05, 1.55, 1).translate(0, 0, .2), 0x2b313a, O, false);
+        part(new THREE.TorusGeometry(1, .34, 10, 36).scale(1.3, 1.85, 1).translate(0, 0, .45), AZUL_OSC, O, false);
+        part(new THREE.TorusGeometry(1, .2, 8, 36).scale(1.62, 2.2, 1).translate(0, 0, .42), AZUL, O, false); } }
+    /* puertas de los lados: marco azul, puerta gris y dos puntitos; al abrir se deslizan hacia atrás */
+    T.door = [1, -1].map(s => { const D = new THREE.Group(); R.add(D); const x = s * (BC.a - .12);
+      part(caja(x, BC.y + .6, BC.z - .5, .42, 6.4, 3.9, .3, .3, .3, 28), AZUL, R, false);
+      part(caja(x + s * .15, BC.y + .6, BC.z - .5, .42, 5.7, 3.2, .3, .3, .3, 28), GRIS, D, false);
+      for (const dy of [2.6, 1.2]) part(new THREE.SphereGeometry(.32, 10, 8).scale(.5, 1, 1).translate(x + s * .55, BC.y + .6 + dy, BC.z - 2.4), AZUL_OSC, D, false);
+      D.userData.s = s; return D; });
+    /* hueco oscuro detrás de las puertas (se ve al abrir) */
+    for (const s of [1, -1]) part(caja(s * (BC.a - .18), BC.y + .6, BC.z - .5, .3, 5.4, 3, .3, .3, .3, 24), 0x1d2229, R, false);
+    /* bolsillos redondos abajo a los lados */
+    for (const s of [1, -1]) part(caja(s * (BC.a - .6), BC.y - 8.6, BC.z - .3, 1.5, 3.2, 4.6, .55, .6, .8, 32), 0xe4e8ed, R, false);
+    tag(R); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
      panel en U hundido con fibra de carbono, cincha negra con un dial de cristal rojo en el centro, cinchas abajo a los lados,
@@ -376,7 +420,7 @@ export function crear({ THREE, g }) {
   const ST = { calzado: 'calcetin', mochila: 'dialmag', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   ST.mochila = 'dialmag'; /* al abrir el Taller siempre sale la magnética */
-  const SH = {}; let MO = null, MD = null, MM = null;
+  const SH = {}; let MO = null, MD = null, MM = null, MB = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
@@ -386,8 +430,12 @@ export function crear({ THREE, g }) {
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
     const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
     const dm = ST.mochila === 'dialmag'; if (dm && !MM) { MM = dial(true); A.pack.parent.add(MM.R); }
-    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm;
-    const otra = cap || di || dm; A.pack.visible = !otra; for (const o of straps()) o.visible = !otra;
+    const bl = ST.mochila === 'blanca'; if (bl && !MB) { MB = blanca(); A.pack.parent.add(MB.R); }
+    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm; if (MB) MB.R.visible = bl;
+    const otra = cap || di || dm || bl; A.pack.visible = !otra;
+    /* la blanca usa las correas de siempre, pero blancas */
+    for (const o of straps()) { o.visible = !otra || bl; const m0 = o.userData.blM0 || o.material, roja = m0.color && (o.userData.tlC0 ?? m0.color.getHex()) === C.red;
+      if (bl && roja) { o.userData.blM0 = m0; o.material = mat(BLANCO); } else if (!bl && o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -467,6 +515,7 @@ export function crear({ THREE, g }) {
       if (ST.cam) { const p = T.R.worldToLocal(ST.cam.position.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.6)) * .32; ly = Math.max(-1, Math.min(1, p.y * 1.6)) * .22; }
       for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); }
       if (T.mag) escanea(T); }
+    if (MB && MB.R.visible) { MB.R.position.copy(A.pack.position); MB.R.quaternion.copy(A.pack.quaternion); const k = sst(0, 1, ST.open); for (const D of MB.door) D.position.set(D.userData.s * .35 * k, 0, 3.1 * k); }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
@@ -486,8 +535,8 @@ export function crear({ THREE, g }) {
   let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
   aplicar();
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
-  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : [];
-  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : [])];
+  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : ST.mochila === 'blanca' && MB ? [MB.R] : [];
+  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : []), ...(MB ? [MB.R] : [])];
   let hullOn = true; const esHull = m => m.material === hb || m.material === shm || m.material === hbF;
   /* la mochila va sin contorno negro (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos");
      los zapatos lo recuperan pero más fino que el del alien (nota siguiente de Jancel) */
@@ -497,7 +546,7 @@ export function crear({ THREE, g }) {
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
   const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); contornos(hullOn); };
   /* notas con chincheta sobre una variante: cada pieza se nombra por su variante y su número dentro de ella (w:dial:12), así la chincheta se guarda y vuelve a su sitio */
-  const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : [];
+  const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : k === 'blanca' ? (MB ? [MB.R] : []) : [];
   const lista = (t, k) => { const out = []; for (const G of grupos(t, k)) G.traverse(m => { if (m.isMesh && !esHull(m) && m.userData.tlVar) out.push(m); /* tlVar: las piezas propias (las mallas y marcas que añade el Taller no lo llevan) */ }); return out; };
   const cual = m => { for (const [t, , ls] of TIPOS) for (const [k] of ls) { const i = lista(t, k).indexOf(m); if (i >= 0) return { t, k, i }; } return null; };
   const clave = m => { const q = m && cual(m); return q ? `w:${q.k}:${q.i}` : ''; };
