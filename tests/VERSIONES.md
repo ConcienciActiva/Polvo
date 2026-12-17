@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v261 | 80b3fc0 | v261: Diseños: la correa de la mochila blanca entra plana y limpia en la mochila (nota de Jancel) |
+| v260 | 3d159ce | Registro de versiones |
 | v260 | 208c6e0 | v260: Diseños: sin cuadraditos blancos sobre las puntas azules de la mochila blanca (nota de Jancel) |
 | v259 | e4bd334 | Registro de versiones |
 | v259 | f1f5bfc | v259: Diseños: puertas grises de la mochila blanca más arriba en los dos lados (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v199 | 52d1cdb | Torre de hormigas: halo cian nocturno más tenue y solo en la base, para que se siga leyendo el barro |
 | v199 | 81613c2 | Hongos vivos, esporas en torre y bibijaguas expresivas (ESTUDIO-17 Paso 2) |
 | v199 | a2aac69 | Registro de versiones |
-| v199 | c7441bf | v199: la nave late de noche y la torre de hormigas tiene barro y boca (ESTUDIO-17, Antigravity) |
-| v198 | dcf15fd | Nave: casco, cúpula y tornillos vuelven al sombreado facetado del valle |
