@@ -292,7 +292,7 @@ export function crear({ THREE, g }) {
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
        para que se apoye en ella (el centro, con el dial, no se dobla) */
     /* la magnética, más grande en general (notas de Jancel, v246 y v250); los imanes no se escalan, mantienen su tamaño */
-    const SX = mag ? 1.25 : .95, SY = mag ? 1.42 : 1.08, SZ = mag ? 1.58 : 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
+    const SX = mag ? 1.25 : .95, SY = mag ? 1.42 : 1.08, SZ = mag ? 1.58 : 1.3, YT = DY + 1.6 + DH * .84 + (mag ? 2.2 : 0) /* la magnética, un poco más arriba con sus imanes (nota de Jancel) */, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
     const curva = x => (mag ? 0 : .075) * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
     const piv = [T.ring, T.scan, ...T.eyes, ...(T.pet || [])], delOjo = m => { for (let o = m; o; o = o.parent) if (o === T.eye) return true; return false; };
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry) || (T.eye && delOjo(m))) return; hechas.add(m.geometry); const G = m.geometry;
