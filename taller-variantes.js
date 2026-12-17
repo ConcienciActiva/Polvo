@@ -291,7 +291,8 @@ export function crear({ THREE, g }) {
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
        para que se apoye en ella (el centro, con el dial, no se dobla) */
-    const SX = .95, SY = 1.08, SZ = 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
+    /* la magnética, más grande en general (nota de Jancel) */
+    const SX = mag ? 1.09 : .95, SY = mag ? 1.24 : 1.08, SZ = mag ? 1.43 : 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
     const curva = x => (mag ? 0 : .075) * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
     const piv = [T.ring, T.scan, ...T.eyes, ...(T.pet || [])], delOjo = m => { for (let o = m; o; o = o.parent) if (o === T.eye) return true; return false; };
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry) || (T.eye && delOjo(m))) return; hechas.add(m.geometry); const G = m.geometry;
@@ -318,8 +319,9 @@ export function crear({ THREE, g }) {
     if (mag) { T.mz = []; T.rings = [];
       /* en vertical, uno encima del otro por el centro (nota de Jancel); los de la espalda salen enfrente, así que también van en vertical */
       for (const s of [1, -1]) { const p = V(0, DY + 1 + s * 4.4, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p);
-        part(new THREE.CylinderGeometry(2.05, 2.2, .9, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .35), DK, R);
-        part(new THREE.TorusGeometry(1.75, .26, 10, 32).translate(p.x, p.y, p.z + .82), cromo(), R, false);
+        /* imanes más finos (nota de Jancel) */
+        part(new THREE.CylinderGeometry(2.05, 2.2, .45, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .55), DK, R);
+        part(new THREE.TorusGeometry(1.75, .17, 10, 32).translate(p.x, p.y, p.z + .82), cromo(), R, false);
         part(new THREE.CylinderGeometry(1.25, 1.25, .2, 28).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .86), glow(CYAN), R, false);
         for (let k = 0; k < 3; k++) { const m = part(new THREE.TorusGeometry(1.35, .12, 6, 28), glow(CYAN, .6), R, false); m.position.set(p.x, p.y, 0); m.userData.k = k / 3; m.userData.p = p; T.rings.push(m); } }
       /* los de la espalda se hacen en el mismo sitio que la placa (en reposo la placa toca la espalda) y luego se pasan a la espalda del alien */
@@ -329,15 +331,15 @@ export function crear({ THREE, g }) {
       const piel = (x, y) => { let z = Infinity; for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (Math.abs(w.x - x) < 1.6 && Math.abs(w.y - y) < 2.2) z = Math.min(z, w.z); } return isFinite(z) ? z : -9; };
       T.back = new THREE.Group(); T.gap0 = 0;
       for (const p of T.mz) { const zs = piel(p.x, p.y); p.zs = zs;
-        part(new THREE.CylinderGeometry(1.9, 1.9, .9, 28).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .25), cromo(), T.back);
-        part(new THREE.CylinderGeometry(1.45, 1.45, .3, 24).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .75), DK, T.back, false);
-        part(new THREE.CylinderGeometry(.9, .9, .2, 20).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .93), glow(CYAN), T.back, false);
-        /* separación para que entre el imán de la mochila y el de la espalda quede un hueco de aire de 2,4 (se ve que flota) */
-        T.gap0 = Math.max(T.gap0, p.z + .86 - (zs - 1.0 - 2.4)); }
-      /* y que ninguna parte de la mochila quede a menos de 1,4 de la piel (la placa y las cinchas, no solo los imanes) */
+        part(new THREE.CylinderGeometry(1.9, 1.9, .5, 28).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .15), cromo(), T.back);
+        part(new THREE.CylinderGeometry(1.45, 1.45, .2, 24).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .45), DK, T.back, false);
+        part(new THREE.CylinderGeometry(.9, .9, .12, 20).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .56), glow(CYAN), T.back, false);
+        /* separación para que entre el imán de la mochila y el de la espalda quede un hueco de aire de 1,3 (flota, pero cerca: nota de Jancel) */
+        T.gap0 = Math.max(T.gap0, p.z + .86 - (zs - .62 - 1.3)); }
+      /* y que ninguna parte de la mochila quede a menos de 1,3 de la piel (la placa y las cinchas, no solo los imanes) */
       { const cel = new Map(); for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (w.z > -2) continue; const k = Math.round(w.x) + ',' + Math.round(w.y); cel.set(k, Math.min(cel.get(k) ?? Infinity, w.z)); }
         R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
-          for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 2.2); } }); }
+          for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 1.3); } }); }
       T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
       A.UB.add(T.back); tag(T.back);
       T.fx = escaner(); g.scene.add(T.fx.G); }
@@ -452,7 +454,7 @@ export function crear({ THREE, g }) {
       const k = T.mag ? sst(0, .35, T.op) : ST.open;
       /* magnética: se separa un poco de la espalda y flota (sube y baja despacio); abierta se aleja algo más y los anillos van más deprisa */
       if (T.mag) { const gap = T.gap0 + 1.4 * T.op, hov = .32 * Math.sin(t * 2.1); T.R.translateZ(-gap); T.R.translateY(hov); T.R.rotateZ(.025 * Math.sin(t * 1.3));
-        for (const m of T.rings) { const f = (t * (.8 + 1.2 * k) + m.userData.k) % 1, z0 = m.userData.p.z + .9, z1 = m.userData.p.zs - 1.0 + gap; m.position.z = z0 + f * (z1 - z0); m.position.y = m.userData.p.y - hov * f; m.scale.setScalar(.75 + .45 * f); m.material.opacity = .7 * Math.sin(f * Math.PI); } }
+        for (const m of T.rings) { const f = (t * (.8 + 1.2 * k) + m.userData.k) % 1, z0 = m.userData.p.z + .9, z1 = m.userData.p.zs - .62 + gap; m.position.z = z0 + f * (z1 - z0); m.position.y = m.userData.p.y - hov * f; m.scale.setScalar(.75 + .45 * f); m.material.opacity = .7 * Math.sin(f * Math.PI); } }
       /* abierta: el aro del dial gira y el cristal brilla más; las flechas se encienden por turnos; las luces de arriba parpadean */
       if (T.mag) ojo(T, t); else T.ring.rotation.z = -t * 2.5 * k;
       T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
