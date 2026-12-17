@@ -4,7 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
+| v228 | 990bcd1 | Merge branch 'antigravity' into valle-blender |
+| v228 | 82b479f | Registro de versiones |
 | v228 | 5188995 | v228: Taller: botón 🖍 Línea para comparar el contorno de casco con el contorno en pantalla (bordes por profundidad y normales) |
+| v227 | 410acaf | Peso en paso andar→correr, frenada y rebote elástico al parar en poseAlien |
 | v227 | 61442da | Registro de versiones |
 | v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
 | v226 | bd68b72 | Merge branch 'antigravity' into valle-blender |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v181 | 38489fa | Ciervos (ESTUDIO-9 B.7.1): al beber en el vado, con el hocico en el agua, cada poco un anillo pequeño |
 | v180 | d089e68 | Vida privada estilo Alba y curvas amables en bichos y cotorras (ESTUDIO-9 B.7) |
 | v181 | 432a869 | Registro de versiones |
-| v181 | f1fbf5c | v181: luz de borde del alien según la hora |
-| v180 | 8a3e7da | Alien (ESTUDIO-9 B.6.2): luz de borde cálida en la hora dorada y azulada de noche, para que su silueta se recorte tierna a cualquier hora |
-| v180 | d7b2604 | Registro de versiones |
-| v180 | c2cd5b5 | v180: cielo por horas estilo Sable y bruma en las cordilleras (Antigravity) |
