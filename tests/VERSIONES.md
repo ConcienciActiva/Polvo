@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v222 | 84287b7 | v222: Taller: las notas con chincheta funcionan sobre los diseños (mochilas con dial, cápsula, zapatos nuevos) |
+| v221 | bbc309f | Registro de versiones |
 | v221 | eda6d41 | v221: Taller: mochila roja con dial magnética (flota con imanes y anillos), dial redibujado, collar de carbono, cinchas cosidas y cromo gastado |
 | v220 | 1d19f21 | Registro de versiones |
 | v220 | 3ae3f98 | v220: Taller: notas de Jancel: mochila del dial más grande y larga hacia la espalda baja |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v176 | f1799db | Registro de versiones |
 | v176 | eabc6c1 | v176: paseo con ritmo (sombra fresca bajo las copas, mirar desde los balcones) |
 | v175 | 639d70c | Paseo con ritmo (ESTUDIO-11 §2.4, §2.6): bajo las copas el alien se refresca un poco más frío de día |
-| v175 | c6037c7 | Registro de versiones |
-| v175 | 2d1e0ab | v175: caminar ligero (cuestas, trote de crucero, cámara por delante, pisadas) |
