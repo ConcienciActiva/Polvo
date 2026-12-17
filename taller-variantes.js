@@ -209,26 +209,25 @@ export function crear({ THREE, g }) {
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
     /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
     const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: 1.75, k: 4, e: .4, hu: .85, hr: .68 };
-    capa(U, fuera, rojo(), R);
-    const surfU = (x, y) => fuera(x, y) - Math.max(0, alto(U, rho(U, x, y)));
+    /* la U va un poco levantada: así tapa el contorno del escalón de la concha que pasa por debajo (asomaba como una raya negra cruzando el filo) */
+    const fueraU = (x, y) => fuera(x, y) - .3;
+    capa(U, fueraU, rojo(), R);
+    const surfU = (x, y) => fueraU(x, y) - Math.max(0, alto(U, rho(U, x, y)));
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
-    capa(Ui, (x, y) => surfU(x, y) + .03, carbonoR(), R, false);
-    linea(Ui, 1.02, surfU, .16, .17, cromo(), R);
-    /* cincha de arriba (para el dial) y las de abajo solo a los lados, que pasan hacia la espalda: ahí se enganchaba la mochila */
-    const YB = DY + 1.6; T.band = cincha(YB, 2.1, 1.5, cinchaM(), R, [[-Math.PI / 2, Math.PI / 2]]);
-    const baja = cincha(DY - 8.6, 1.35, 1.35, cinchaM(), R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], mag ? 0 : 3.2);
-    /* remaches plateados en las cinchas */
-    const remache = (p, nz = -1) => part(new THREE.SphereGeometry(.26, 10, 8).scale(1, 1, .55), PLATA, R, false).position.set(p.x, p.y, p.z + nz * .05);
-    for (const s of [1, -1]) for (const dy of [-1.05, 1.05]) { const x = s * 7.4, z = Math.min(ZB + .6, fuera(x, YB)) - 1.5; remache(V(x, YB + dy, z)); }
-    for (const b of baja) { const p = b.C3[Math.round(b.C3.length * .5)]; const n = V(p.x, 0, -2).normalize(); remache(V(p.x + n.x * 1.4, DY - 8.6, p.z + n.z * 1.4)); }
-    /* flechas ‹‹‹ ››› que se encienden una tras otra */
-    T.chev = [];
-    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (4.5 + k * .62), y = YB - 1.05, z = fuera(x, YB) - 1.5;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(.55, .62), new THREE.MeshBasicMaterial({ map: lienzo(32, 32, (q, w, h) => { q.strokeStyle = '#fff'; q.lineWidth = 6; q.lineCap = 'round'; q.beginPath(); q.moveTo(10, 5); q.lineTo(24, 16); q.lineTo(10, 27); q.stroke(); }), transparent: true, fog: false, depthWrite: false }));
-      m.layers.set(LA); m.position.set(x, y, z - .06); m.lookAt(x * 1.25, y, z - 6); if (s > 0) m.rotateZ(Math.PI); m.userData.k = k; R.add(m); T.chev.push(m); }
+    /* la fibra queda claramente por encima del fondo de la U (a .03 el rojo se colaba a trozos por su borde: nota de Jancel) */
+    capa(Ui, (x, y) => surfU(x, y) - .14, carbonoR(), R, false);
+    linea(Ui, 1.02, surfU, .26, .17, cromo(), R);
+    /* sin cinchas (nota de Jancel: "elimina por completo estas bandas negras con sus texturas y contornos"): la concha queda lisa;
+       con ellas se fueron sus remaches y las flechas ‹‹‹ ››› que llevaban encima */
+    const YB = DY + 1.6; T.chev = [];
     /* dial: base oscura, aro de cromo con su brillo, bisel oscuro y cristal rojo abombado con rayitas, letras y el logo */
     const ZD = fuera(0, YB) - 1.6;
     part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, YB, ZD + .15), DK, R);
+    /* la concha se abomba hasta el dial (nota de Jancel: "más voluptuosa, sin espacio vacío entre el reloj y la superficie de detrás"):
+       un cuello rojo y suave que nace dentro de la concha, ancho, y sube estrechándose hasta abrazar la base del dial */
+    { const z0 = fuera(0, YB), H = z0 - (ZD + .55), pr = [];
+      for (let i = 0; i <= 16; i++) { const h = -1.2 + (H + 1.2) * i / 16, u = (H - h) / (H + 1.2); pr.push(new THREE.Vector2(3.8 + 2.3 * u * u, h)); }
+      part(new THREE.LatheGeometry(pr, 56).rotateX(-Math.PI / 2).translate(0, YB, z0), rojo(), R); }
     /* collar oscuro redondeado alrededor del dial (en el modelo el dial va encajado en un aro que sobresale de la cincha) */
     part(new THREE.TorusGeometry(3.72, .55, 12, 56).scale(1, 1, .8).translate(0, YB, ZD + .12), carbonoR(), R);
     T.ring = part(new THREE.TorusGeometry(3.15, .44, 14, 56), cromo(), R); T.ring.position.set(0, YB, ZD - .5);
@@ -290,12 +289,7 @@ export function crear({ THREE, g }) {
     /* dos luces blancas arriba (parpadean y miran) y los puntitos de abajo */
     T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
     for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
-    /* asa arriba: cinta oscura que sale de la concha y se arquea sobre ella, con sus dos anclajes */
-    { const yt = DY + DH, zc = ZB - 3.1, pts = [];
-      /* los extremos bajan un poco más y se meten en los anclajes (antes el contorno del tubo abierto asomaba como flecos) */
-      for (let a = -.32; a <= Math.PI + .32 + 1e-6; a += Math.PI / 18) pts.push(V(Math.cos(a) * 3.3, yt - 1.7 + Math.sin(a) * 2.1, 0));
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .5, 10).scale(1, 1, 1.9).translate(0, 0, zc), carbonoR(), R);
-      for (const s of [1, -1]) part(new THREE.SphereGeometry(1, 16, 10).scale(1.05, .62, 1.45).translate(s * 3.25, yt - 1.95, zc), DK, R); }
+    /* sin asa arriba (nota de Jancel: "elimina el mango de la mochila") */
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
        para que se apoye en ella (el centro, con el dial, no se dobla) */
@@ -312,11 +306,12 @@ export function crear({ THREE, g }) {
        Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
     T.hooks = new THREE.Group();
     if (!mag) (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, p0 = V(s * 3.9, DY + DH * .6, ZB + .3).applyMatrix4(TF), pts = [p0.setZ(ZB + .3 + curva(p0.x))];
-      for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
-      const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
+      /* el camino del alien es el del hombro antiguo: desde la v224 el hombro sube en pendiente hacia el cuello, así que el gancho va más alto */
+      for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15 + 1.9 * Math.min(1, Math.max(0, (9 - Math.abs(p.x)) / 3)), p.z)); if (p.z > 1.2) break; }
+      const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 2.6, e.z + 1.4)); /* nota de Jancel: ganchos más grandes y anchos (más gruesos y bajan más por delante) */
       const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
-      for (let i = 0; i <= N; i++) { const u = i / N, c = cu.getPointAt(u), r = .62 * (u > .88 ? Math.sqrt(Math.max(.06, 1 - ((u - .88) / .12) ** 2)) : 1) * (1 + .25 * Math.max(0, 1 - u / .12)), n = fr.normals[i], bn = fr.binormals[i];
-        for (let j = 0; j < NR; j++) { const a = j / NR * Math.PI * 2; P.push(c.x + (Math.cos(a) * n.x + Math.sin(a) * bn.x) * r, c.y + (Math.cos(a) * n.y + Math.sin(a) * bn.y) * r, c.z + (Math.cos(a) * n.z + Math.sin(a) * bn.z) * r); } }
+      for (let i = 0; i <= N; i++) { const u = i / N, c = cu.getPointAt(u), r = .95 * (u > .88 ? Math.sqrt(Math.max(.06, 1 - ((u - .88) / .12) ** 2)) : 1) * (1 + .25 * Math.max(0, 1 - u / .12)), n = fr.normals[i], bn = fr.binormals[i];
+        for (let j = 0; j < NR; j++) { const a = j / NR * Math.PI * 2, rw = r * 1.35; P.push(c.x + (Math.cos(a) * n.x * r + Math.sin(a) * bn.x * rw), c.y + (Math.cos(a) * n.y * r + Math.sin(a) * bn.y * rw), c.z + (Math.cos(a) * n.z * r + Math.sin(a) * bn.z * rw)); } }
       for (let i = 0; i < N; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR; I.push(a, a + NR, b, b, a + NR, b + NR); }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); part(G, DK, T.hooks); });
     A.UB.add(T.hooks);
