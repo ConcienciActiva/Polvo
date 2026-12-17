@@ -161,7 +161,7 @@ export function crear({ THREE, g }) {
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
        solo se levanta la parte de arriba del cuerpo (los últimos 9 de alto), el resto queda igual */
-    const SUBE = 5, rampa = z => SUBE * Math.pow(Math.max(0, Math.min(1, (z - ZF) / (zb - ZF))), 1.5), pesoY = y => sst(BY + top - 9, BY + top, y);
+    const SUBE = 2.4, rampa = z => SUBE * Math.pow(Math.max(0, Math.min(1, (z - ZF) / (zb - ZF))), 1.5), pesoY = y => sst(BY + top - 9, BY + top, y);
     /* esquina de arriba delante (vista de lado) muy redondeada (nota de Jancel): todo lo que cae en el cuadrado de la esquina se lleva a un cuarto de círculo de radio RC */
     const RC = 6.5, YC = BY + top + bv - RC, ZC0 = ZF + RC;
     const redondea = (y, z) => { const dy = y - YC, dz = ZC0 - z; if (dy <= 0 || dz <= 0) return [y, z]; const m = Math.max(dy, dz), l = Math.hypot(dy, dz), k = m / l; return [YC + dy * k, ZC0 - dz * k]; };
