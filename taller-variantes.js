@@ -166,7 +166,7 @@ export function crear({ THREE, g }) {
     /* placa de la espalda */
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), ROJO_B, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
-    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 4.6, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
+    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 3.4, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
       s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yi + ri);
       s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
@@ -180,10 +180,10 @@ export function crear({ THREE, g }) {
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
-    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 8.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0xc9ced6, R, false); }   /* rayas más gruesas (nota de Jancel) */
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0xc9ced6, R, false); }   /* rayas más gruesas (nota de Jancel) */
     /* el dial con la brújula de la magnética, en lugar del ojal (nota de Jancel): base, collar de carbono, aro de cromo con brillo,
        bisel oscuro y el cristal azul abombado con sus rayitas, a escala .6 para que quepa en la curva de la U sin tocarla */
-    { const D = new THREE.Group(); D.position.set(0, BY - top + 6.2, ZF - CT - .1); D.scale.setScalar(.6); R.add(D); T.dial = D;
+    { const D = new THREE.Group(); D.position.set(0, BY - 4.7, ZF - CT - .1); D.scale.setScalar(.88);   /* U más estrecha y dial más grande, concéntrico con su curva (nota de Jancel) */ R.add(D); T.dial = D;
       const RS = 2.85 / Math.sin(.5), cap = () => { const G = new THREE.SphereGeometry(RS, 44, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
         for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
       part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, 0, .15), DK, D);
