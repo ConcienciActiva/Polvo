@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v264 | 8d13c24 | v264: Diseños: las correas de la mochila blanca van pegadas al cuerpo bajo los brazos (nota de Jancel) |
+| v263 | 0ad057a | Registro de versiones |
 | v263 | 3a73ba3 | v263: Diseños: la banda azul vertical de los lados de la mochila blanca acaba encima del bolsillo (nota de Jancel) |
 | v262 | 352f8db | Registro de versiones |
 | v262 | 305bc4a | v262: Diseños: sin el circulito azul en los lados de la mochila blanca (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v201 | 200bf38 | Humo de la nave: cuando queda entre la cámara y el alien se aparta (antes, con el viento real, bajaba delante como grandes manchas blancas sobre la hierba) |
 | v201 | 62b5587 | Registro de versiones |
 | v201 | b349a52 | v201: nuevo encuadre del mirador de la ceiba (Antigravity) |
-| v200 | 035ee8c | Mejor encuadre del balcón de la ceiba en Observar (ceiba + surco + pradera) |
-| v200 | 3f57f6a | Registro de versiones |
