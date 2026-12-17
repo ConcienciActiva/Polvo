@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v297 | 3057373 | v297: Diseños: nueva mochila «Blanca magnética» sin correas, con los imanes de la magnética (nota de Jancel) |
+| v296 | beadb18 | Registro de versiones |
 | v296 | 6891c10 | v296: Diseños: borde de arriba de las puertas laterales de la mochila blanca un poco más bajo (nota de Jancel) |
 | v295 | 063cbfc | Registro de versiones |
 | v295 | ccbf67b | v295: Diseños: puertas de los lados de la mochila blanca suben siguiendo la curva de arriba (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v226 | 1513b28 | Registro de versiones |
 | v226 | bb087de | Merge branch 'main' into antigravity |
 | v226 | 4d31cc6 | v226: Mochilas del dial: sin cono |
-| v224 | 9906e2f | Animaciones del cuerpo en poseAlien: cabeza viva, quieto con contrapposto y locomoción expresiva |
-| v225 | f70dba2 | Registro de versiones |
