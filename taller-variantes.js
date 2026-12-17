@@ -198,8 +198,7 @@ export function crear({ THREE, g }) {
       for (const dy of [3.4, 2.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), YD + dy, ZC - 2.4), AZUL_OSC, D, false);
       D.userData.s = s; return D; });
     /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
-       cara de fuera azul sobre un alma blanca que asoma por los cantos, una funda blanca abajo (el tramo blanco del dibujo)
-       y un lazo azul donde entra en la mochila. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
+       cara de fuera azul sobre un alma blanca que asoma por los cantos. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
        vuelven por debajo del brazo y entran abajo en la mochila. */
     for (const s of [1, -1]) { const C = new THREE.CatmullRomCurve3([[4.6, 55, -10.4], [5.2, 56.6, -8], [5.6, 57.6, -4.5], [5.8, 57.9, -.5], [5.7, 57.4, 3.4], [5.6, 55.6, 6.6], [5.6, 52.4, 8.6],
         [5.8, 49, 9], [6.8, 46.6, 8.2], [8.4, 45, 6], [9.5, 44.4, 2.4], [9.6, 44.2, -1.2], [9.3, 42.6, -4.6], [9, 39.6, -6.4], [8.9, 36.6, -7.4], [8.4, 34.4, -9.4], [7, 33.6, -11.2]].map(([x, y, z]) => V(s * x, y, z)), false, 'centripetal');
@@ -213,10 +212,7 @@ export function crear({ THREE, g }) {
         const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return part(G, col, R, false); };
       tira(0, 1, 3.1, -.42, .12, BLANCO, 160);
       tira(0, 1, 2.55, .06, .4, AZUL, 160);
-      tira(.68, .79, 3.45, -.55, .55, BLANCO, 16);
-      for (const u of [.675, .795]) tira(u, u + .012, 3.6, -.6, .6, AZUL_OSC, 2);
-      tira(.9, .985, 3.6, -.62, .62, AZUL, 12);
-      tira(.0, .06, 3.5, -.55, .55, AZUL, 8); }
+      /* sin fundas ni lazos más gruesos (nota de Jancel): la correa tiene el mismo grosor de punta a punta */ }
     tag(R); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
