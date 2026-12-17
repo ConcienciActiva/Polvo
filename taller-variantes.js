@@ -157,6 +157,14 @@ export function crear({ THREE, g }) {
     for (let i = 0; i < n - 1; i++) { const A0 = Q[i], A1 = Q[i + 1]; quad(A0[2], A1[2], A0[3], A1[3]); quad(A0[0], A1[0], A0[2], A1[2]); quad(A1[1], A0[1], A1[3], A0[3]); }
     quad(Q[0][0], Q[0][2], Q[0][1], Q[0][3]); quad(Q[n - 1][2], Q[n - 1][0], Q[n - 1][3], Q[n - 1][1]);
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return { G, Q }; };
+  /* parte los triángulos largos (arista > L) de los que tengan algún vértice con dentro(y): así una pieza se puede doblar sin atravesar lo de debajo */
+  const trocea = (G, L, dentro) => { const P0 = G.attributes.position.array, U0 = G.attributes.uv.array, P = [], UV = [], cola = [], L2 = L * L;
+    for (let i = 0; i < P0.length / 3; i += 3) cola.push([0, 1, 2].map(k => [P0[(i + k) * 3], P0[(i + k) * 3 + 1], P0[(i + k) * 3 + 2], U0[(i + k) * 2], U0[(i + k) * 2 + 1]]));
+    const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, mid = (a, b) => a.map((v, k) => (v + b[k]) / 2);
+    while (cola.length) { const t = cola.pop(), D = [d2(t[0], t[1]), d2(t[1], t[2]), d2(t[2], t[0])], m = D.indexOf(Math.max(...D));
+      if (D[m] > L2 && (dentro(t[0][1]) || dentro(t[1][1]) || dentro(t[2][1]))) { const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = mid(a, b); cola.push([a, q, c], [q, b, c]); }
+      else for (const v of t) { P.push(v[0], v[1], v[2]); UV.push(v[3], v[4]); } }
+    G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.deleteAttribute('normal'); G.clearGroups(); return G; };
   function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
@@ -192,13 +200,7 @@ export function crear({ THREE, g }) {
       { const G = new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelThickness: .25, bevelSize: .25, bevelSegments: 4, curveSegments: 72 }).translate(0, BY, ZF - .75);
         /* antes de doblar, los triángulos largos (la cara de delante de los brazos iba de punta a punta) se parten hasta medir como mucho .6:
            así siguen la curva y no se meten dentro del cuerpo (nota de Jancel: superposiciones) */
-        { const P0 = G.attributes.position.array, U0 = G.attributes.uv.array, P = [], UV = [], cola = [];
-          for (let i = 0; i < P0.length / 3; i += 3) cola.push([0, 1, 2].map(k => [P0[(i + k) * 3], P0[(i + k) * 3 + 1], P0[(i + k) * 3 + 2], U0[(i + k) * 2], U0[(i + k) * 2 + 1]]));
-          const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, mid = (a, b) => a.map((v, k) => (v + b[k]) / 2);
-          while (cola.length) { const t = cola.pop(), L = [d2(t[0], t[1]), d2(t[1], t[2]), d2(t[2], t[0])], m = L.indexOf(Math.max(...L));
-            if (L[m] > .36 && (t[0][1] > YC - 1 || t[1][1] > YC - 1 || t[2][1] > YC - 1)) { const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = mid(a, b); cola.push([a, q, c], [q, b, c]); }
-            else for (const v of t) { P.push(v[0], v[1], v[2]); UV.push(v[3], v[4]); } }
-          G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.deleteAttribute('normal'); G.clearGroups(); }
+        trocea(G, .6, y => y > YC - 1);
         { const P = G.attributes.position, QA = RC * Math.PI / 2; for (let i = 0; i < P.count; i++) { const sa = P.getY(i) - YC; if (sa <= 0) continue; const o = ZF - P.getZ(i), Rr = RC + o; let y, z;
             if (sa <= QA) { const t = sa / RC; y = YC + Rr * Math.sin(t); z = ZC0 - Rr * Math.cos(t); } else { y = YC + Rr; z = ZC0 + sa - QA; }
             P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = true; G.computeVertexNormals(); }
@@ -233,10 +235,21 @@ export function crear({ THREE, g }) {
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
       part(lado(extr(forma(1.25, 8, .55, .55), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), NARANJA, R, false);   /* más pequeña (nota de Jancel) */   /* naranja (nota de Jancel) */   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
       for (let k = 0; k < 3; k++) part(new THREE.BoxGeometry(.1, .09, .85).translate(s * (XS + .37), BY + 2.6 + k * 2, Z0 + .25), NARANJA_OSC, R, false);
-      part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
+      /* la puerta sube hasta cerca de arriba y se dobla con el hombro de la mochila y con su curva de arriba (nota de Jancel) */
+      const puerta = (dep, bev, xo) => { const sh = new THREE.Shape(), z0 = ZC - 3.6, z1 = ZC + 3.6, y0 = BY - .7, y1 = BY + top + .45, rf = 2.6, rr = 1, X = z => s * (ZC - z);
+        sh.moveTo(X(z0), y0 + rr - YD); sh.lineTo(X(z0), y1 - rf - YD); sh.absarc(X(z0 + rf), y1 - rf - YD, rf, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0);
+        sh.lineTo(X(z1 - rr), y1 - YD); sh.absarc(X(z1 - rr), y1 - rr - YD, rr, Math.PI / 2, s > 0 ? Math.PI : 0, s < 0); sh.lineTo(X(z1), y0 + rr - YD);
+        sh.absarc(X(z1 - rr), y0 + rr - YD, rr, s > 0 ? Math.PI : 0, -Math.PI / 2, s < 0); sh.lineTo(X(z0 + rr), y0 - YD); sh.absarc(X(z0 + rr), y0 + rr - YD, rr, -Math.PI / 2, s > 0 ? 0 : -Math.PI, s < 0);
+        const G = trocea(lado(new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 20 })).translate(s * (XS + xo), YD, ZC), .5, () => true);
+        const P = G.attributes.position, yS = BY + top - rt, Rh = rt + bv, xc = w / 2 - rt;
+        for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+          if (y > yS) { const o = s * x - XS, f = (y - yS) / Rh, r = Rh + o; x = s * (xc + r * Math.cos(f)); y = yS + r * Math.sin(f); }
+          [y, z] = redondea(y, z); P.setXYZ(i, x, y + pesoY(y) * rampa(z), z); }
+        P.needsUpdate = true; G.computeVertexNormals(); return G; };
+      part(puerta(.2, 0, .05), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
-      part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), metalU(), D, false);   /* el mismo metal cepillado que la U (nota de Jancel) */
-      for (const dy of [3.4, 2.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), YD + dy, ZC - 2.4), AZUL_OSC, D, false);
+      part(puerta(.35, .14, .2), metalU(), D, false);   /* el mismo metal cepillado que la U (nota de Jancel) */
+      for (const dy of [3.4, 2.1]) { const [y, z] = redondea(YD + dy, ZC - 2.4); part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), y + pesoY(y) * rampa(z), z), AZUL_OSC, D, false); }   /* siguen a la puerta doblada */
       D.userData.s = s; return D; });
     /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
        cara de fuera azul sobre un alma blanca que asoma por los cantos. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
