@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v273 | 3d808c0 | v273: Diseños: bandas laterales de la mochila blanca en naranja (nota de Jancel) |
+| v272 | 664213a | Registro de versiones |
 | v272 | 9d69f6a | v272: Diseños: pieza ancha de abajo de la mochila blanca en negro (nota de Jancel) |
 | v271 | 2ffb479 | Registro de versiones |
 | v271 | bf63634 | v271: Diseños: base de la mochila blanca en rojo y marco en U otra vez blanco (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v206 | 471d52b | Agua pulida: cascadita nocturna, orilla suave, hebras y poza sin esquinas (ESTUDIO-20) |
 | v206 | 5ee1b71 | Registro de versiones |
 | v206 | 0518432 | v206: limpieza visual del valle: sin restos de maqueta, río despejado, troncos apoyados, surco orgánico, franja fósil en la roca (Antigravity) |
-| v205 | 7303377 | Franja fósil pintada en roca, exclusiones ceiba/Mirador y cúpula cálida al ocaso (ESTUDIO-19 Tanda 2) |
-| v205 | e6edf14 | Limpieza visual del valle: selva sur, maqueta gris, troncos y surco (ESTUDIO-19 Tanda 1) |
