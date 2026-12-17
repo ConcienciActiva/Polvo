@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v221 | eda6d41 | v221: Taller: mochila roja con dial magnética (flota con imanes y anillos), dial redibujado, collar de carbono, cinchas cosidas y cromo gastado |
+| v220 | 1d19f21 | Registro de versiones |
 | v220 | 3ae3f98 | v220: Taller: notas de Jancel: mochila del dial más grande y larga hacia la espalda baja |
 | v219 | 5f711d3 | Registro de versiones |
 | v219 | d10be3e | v219: Taller: mochila del dial con más detalle (capas con escalón, panel hundido de fibra de carbono, cinchas redondas con remaches, filos gastados, dial con bisel y barrido de luz, ojos que miran) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v175 | 639d70c | Paseo con ritmo (ESTUDIO-11 §2.4, §2.6): bajo las copas el alien se refresca un poco más frío de día |
 | v175 | c6037c7 | Registro de versiones |
 | v175 | 2d1e0ab | v175: caminar ligero (cuestas, trote de crucero, cámara por delante, pisadas) |
-| v174 | 12c0cdc | Caminar ligero (ESTUDIO-11 §2.1–2.3, 2.5): impulso cuesta abajo y esfuerzo cuesta arriba con inclinación del cuerpo |
-| v174 | 36d09f9 | Registro de versiones |
