@@ -14,6 +14,7 @@ export function crear({ THREE, g }) {
   const back = o => o.isMesh && o.material && o.material.side === THREE.BackSide;
   const base = (() => { const m = A.knob.userData.tlM0 || A.knob.material; return m; })();
   const hb = (() => { const h = A.knob.children.find(back); return h.userData.tlH0 || h.material; })();
+  const shm = (() => { for (const c of A.shoes[0].children) { const h = c.children.find(back); if (h && c.geometry.attributes.hk) return h.userData.tlH0 || h.material; } return hb; })();
   const MC = new Map();
   const mat = c => { if (!MC.has(c)) { const m = base.clone(); if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.onBeforeCompile = base.onBeforeCompile;
       m.color.setHex(c); if (m.emissive) m.emissive.setHex(c).multiplyScalar(AEM); MC.set(c, m); } return MC.get(c); };
@@ -35,6 +36,14 @@ export function crear({ THREE, g }) {
       const Z = 3.6 + z * 8.6 * sc, yt = typeof ytH === 'function' ? ytH(z) : ytH + (ytT - ytH) * Math.max(0, z), t = Math.max(0, Math.min(1, (y + .75) / 1.5));
       q.setXYZ(k, x * wdF(z) * 1.08 * sc, yb + (yt - yb) * t + SPR(Z) * (.55 + .45 * t), Z); }
     G.computeVertexNormals(); return G; }
+  /* el pie del alien cae en z≈0,6 con unas 2,5 de radio: el talón se acorta (lo de detrás de z=0 se encoge) para que no sobre zapato por detrás */
+  const KT = .66, zq = Z => Z < 0 ? Z * KT : Z;
+  const sq = G => { const q = G.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, zq(q.getZ(i))); G.computeVertexNormals(); return G; };
+  /* una sola pieza: el contorno de la tela se apaga donde entra en la suela (yt(Z) = alto de la suela), como en la zapatilla del juego;
+     así no queda una raya entre la tela y la suela */
+  const uno = (m, yt) => { const G = m.geometry, q = G.attributes.position, hk = new Float32Array(q.count);
+    for (let i = 0; i < q.count; i++) { const f = Math.max(0, Math.min(1, (q.getY(i) - yt(q.getZ(i)) - .15) / .6)); hk[i] = f * f * (3 - 2 * f); }
+    G.setAttribute('hk', new THREE.BufferAttribute(hk, 1)); const h = m.children.find(back); if (h) h.material = shm; return m; };
   /* aro de tela alrededor del tobillo: la altura del borde cambia alrededor (alto delante y detrás, bajo a los lados) */
   function aro(rx, rz, cz, prof, flip) { const N = 56, M = prof.length, P = [], I = [];
     for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a);
@@ -43,38 +52,41 @@ export function crear({ THREE, g }) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return G; }
   /* 👟 calcetín (como la imagen de Conciencia): cuello alto de tela que sube delante y detrás, presilla en la lengüeta,
      suela gorda de dos capas onduladas (más alta en el talón) y puntera de goma que sube por delante */
-  function calcetin() { const sh = new THREE.Group(), CZ0 = -1.1, RX = 2.95, RZ = 3.45;
+  function calcetin() { const sh = new THREE.Group(), CZ0 = .45, RX = 2.95, RZ = 3.1;
     const top = a => { const c = Math.cos(a); return -.25 + 2.5 * Math.max(0, c) ** 2 + 2.3 * Math.max(0, -c) ** 2.4; }, Y0 = () => -2.7;
-    part(upper(), C.blue, sh);
-    part(aro(RX, RZ, CZ0, [[.55, Y0], [.55, a => top(a) - .35], [.42, a => top(a) - .06], [.22, a => top(a) + .04], [.02, a => top(a) - .12], [.02, a => top(a) - .45]], false), C.blue, sh);
+    const zu = Z => Z < 0 ? Z / KT : Z, upTop = Z => -3.3 + upH((zu(Z) - 3.6) / 8.45) * .8 + SPR(zu(Z));
+    const UP = part(sq(upper()), C.blue, sh);
+    /* el cuello sale de la tela sin raya: su contorno se apaga por debajo de la tela */
+    uno(part(aro(RX, RZ, CZ0, [[.55, Y0], [.55, a => top(a) - .35], [.42, a => top(a) - .06], [.22, a => top(a) + .04], [.02, a => top(a) - .12], [.02, a => top(a) - .45]], false), C.blue, sh), upTop);
     { const lm = mat(0xf39a3b).clone(); lm.side = THREE.DoubleSide; part(aro(RX, RZ, CZ0, [[.03, a => top(a) - .4], [.03, () => -.9]], false), lm, sh, false); }
     part(new THREE.SphereGeometry(1, 24, 10).scale(RX, .25, RZ).translate(0, -.75, CZ0), 0xc96a26, sh, false);
     /* presilla de la lengüeta */
     part(new THREE.SphereGeometry(1, 14, 10).scale(.85, 1.05, .22).rotateX(.25).translate(0, top(0) - .55, CZ0 + RZ + .72), 0x2f6fb0, sh);
     /* suela ondulada: capa de arriba (sube en el talón, baja en el centro, vuelve a subir un poco en la punta) y capa de abajo más ancha */
     const wave = z => { const t = Math.max(0, Math.min(1, (z - .6) / .4)); return -2.7 - 1.35 * Math.exp(-(((z - .05) / .5) ** 2)) + .6 * t * t * (3 - 2 * t); };
-    part(sole(-6.1, wave, 0, 1.035), 0xf7f7f5, sh);
-    part(sole(-6.1, z => wave(z) - 1.15, 0, 1.075), 0xf7f7f5, sh);
-    part(sole(-6.08, () => -5.6, 0, 1.08), 0xd3d8de, sh, false);
+    part(sq(sole(-6.1, wave, 0, 1.035)), 0xf7f7f5, sh);
+    part(sq(sole(-6.1, z => wave(z) - 1.15, 0, 1.075)), 0xf7f7f5, sh);
+    part(sq(sole(-6.08, () => -5.6, 0, 1.08)), 0xd3d8de, sh, false);
+    uno(UP, Z => wave((zu(Z) - 3.6) / (8.6 * 1.035)) + SPR(zu(Z)));
     /* la capa de arriba sube por la punta: hace de puntera de goma */
     return tag(sh); }
-  function zapato() { const sh = new THREE.Group();
-    part(upper(), C.blue, sh);
-    part(sole(-6.1, -3.6, -4.05, 1.04), 0xf7f7f5, sh);
-    part(sole(-6.08, -5.55, -5.6, 1.047), 0xd3d8de, sh, false); /* franja de goma abajo, sin contorno propio */
+  function zapato() { const sh = new THREE.Group(), zu = Z => Z < 0 ? Z / KT : Z;
+    uno(part(sq(upper()), C.blue, sh), Z => -3.6 - .45 * Math.max(0, (zu(Z) - 3.6) / (8.6 * 1.04)) + SPR(zu(Z)));
+    part(sq(sole(-6.1, -3.6, -4.05, 1.04)), 0xf7f7f5, sh);
+    part(sq(sole(-6.08, -5.55, -5.6, 1.047)), 0xd3d8de, sh, false); /* franja de goma abajo, sin contorno propio */
     /* forro naranja que asoma por la boca y el hueco de dentro */
-    part(new THREE.TorusGeometry(2.55, .5, 14, 44).rotateX(Math.PI / 2).scale(1.2, 1, 1.12).translate(0, -.5, -1.5), 0xf39a3b, sh);
-    part(new THREE.SphereGeometry(1, 20, 10).scale(2.9, .3, 2.7).translate(0, -.7, -1.5), 0xc96a26, sh, false);
+    part(new THREE.TorusGeometry(2.55, .5, 14, 44).rotateX(Math.PI / 2).scale(1.2, 1, 1.12).translate(0, -.5, .5), 0xf39a3b, sh);
+    part(new THREE.SphereGeometry(1, 20, 10).scale(2.9, .3, 2.7).translate(0, -.7, .5), 0xc96a26, sh, false);
     /* cinta elástica blanca que cruza el empeine */
     { const z0 = 4.1, u = (z0 - 3.6) / 8.45, wd = wdF(u) * .97, H = upH(u), pts = [];
       for (let a = -.32; a <= Math.PI + .32; a += .12) { const s = Math.sin(a), c = Math.cos(a), y = s > 0 ? s * H : s * 1.1;
         pts.push(V(c * wd * (s > 0 ? 1 - .16 * s * s : 1) * 1.03, -3.3 + y * 1.04 + .02, 0)); }
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .36, 10).scale(1, 1, 2.3).translate(0, SPR(z0), z0), C.white, sh); }
     /* costura de la lona alrededor, justo encima de la suela */
-    { const pts = []; for (let a = 0; a <= Math.PI * 2 + .01; a += .1) { const u = Math.sin(a), Z = 3.6 + u * 8.45 * 1.0; pts.push(V(Math.cos(a) * wdF(u) * .985, -3.25 + SPR(Z), Z)); }
+    { const pts = []; for (let a = 0; a <= Math.PI * 2 + .01; a += .1) { const u = Math.sin(a), Z = 3.6 + u * 8.45 * 1.0; pts.push(V(Math.cos(a) * wdF(u) * .985, -3.25 + SPR(Z), zq(Z))); }
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 80, .1, 6, true), 0x2f5f99, sh, false); }
     /* tirador del talón */
-    part(new THREE.SphereGeometry(1, 14, 10).scale(.75, .95, .3).rotateX(-.25).translate(0, -.1, -4.85), C.white, sh);
+    part(new THREE.SphereGeometry(1, 14, 10).scale(.75, .95, .3).rotateX(-.25).translate(0, -.1, zq(-4.85) - .05), C.white, sh);
     return tag(sh); }
 
   /* ---------------- 🎒 cápsula magnética: flota pegada a la espalda por dos imanes, tiene una pantalla con ojos
@@ -232,20 +244,21 @@ export function crear({ THREE, g }) {
     { const yt = DY + DH, zc = ZB - 3.1, pts = []; for (let a = 0; a <= Math.PI + 1e-6; a += Math.PI / 18) pts.push(V(Math.cos(a) * 3.3, yt - 1.7 + Math.sin(a) * 2.1, 0));
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, .5, 10).scale(1, 1, 1.9).translate(0, 0, zc), carbonoR(), R);
       for (const s of [1, -1]) part(new THREE.SphereGeometry(.85, 12, 8).scale(1, .6, 1.3).translate(s * 3.3, yt - 1.75, zc), DK, R, false); }
-    /* proporción con el cuerpo: más estrecha que el torso, algo más gruesa, un poco más arriba (entre los hombros)
-       y con los lados curvados hacia la espalda para que se apoye en ella (el centro, con el dial, no se dobla) */
-    const SC = .84, SZ = 1.22, UP = 1.6, TF = new THREE.Matrix4().makeTranslation(0, DY + UP, ZB).multiply(new THREE.Matrix4().makeScale(SC, SC, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -DY, -ZB));
+    /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
+       (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
+       para que se apoye en ella (el centro, con el dial, no se dobla) */
+    const SX = .95, SY = 1.08, SZ = 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
     const curva = x => .075 * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
     const piv = [T.ring, T.scan, ...T.eyes];
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry)) return; hechas.add(m.geometry); const G = m.geometry;
-      if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SC, SC, SZ); G.computeBoundingSphere(); if (m.userData.p0) m.userData.p0.copy(m.position); return; }
+      if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SX, SY, SZ); G.computeBoundingSphere(); if (m.userData.p0) m.userData.p0.copy(m.position); return; }
       m.updateMatrix(); G.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.updateMatrix(); G.applyMatrix4(TF);
       const q = G.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + curva(q.getX(i))); q.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); });
     T.dc = V(0, YB, ZD).applyMatrix4(TF);
     /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
        Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
     T.hooks = new THREE.Group();
-    (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, pts = [V(s * 3.9 * SC, DY + UP + DH * .6 * SC, ZB + .3 + curva(3.9 * SC))];
+    (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, p0 = V(s * 3.9, DY + DH * .6, ZB + .3).applyMatrix4(TF), pts = [p0.setZ(ZB + .3 + curva(p0.x))];
       for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
       const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
       const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
@@ -304,7 +317,7 @@ export function crear({ THREE, g }) {
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
   const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : [];
   const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : [])];
-  let hullOn = true; const esHull = m => m.material === hb;
+  let hullOn = true; const esHull = m => m.material === hb || m.material === shm;
   function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
   const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); if (!hullOn) contornos(false); };
