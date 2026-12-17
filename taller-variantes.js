@@ -208,8 +208,8 @@ export function crear({ THREE, g }) {
         for (let i = 0; i < N; i++) { const [a0, a1, b0, b1] = F[i], [c0, c1, d0, d1] = F[i + 1]; q(a1, c1, b1, d1); q(b0, d0, a0, c0); q(a0, c0, a1, c1); q(b1, d1, b0, d0); }
         const [a0, a1, b0, b1] = F[0], [c0, c1, d0, d1] = F[N]; q(a0, a1, b0, b1); q(c1, c0, d1, d0);
         const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return part(G, col, R, false); };
-      tira(0, 1, 3.1, -.42, .12, BLANCO, 160);
-      tira(0, 1, 2.55, .06, .4, AZUL, 160);
+      tira(0, 1, 3.1, -.42, .12, 0x1e2126, 160);   /* correas: alma negra y cara roja (nota de Jancel) */
+      tira(0, 1, 2.55, .06, .4, 0xdf5a50, 160);   /* casi C.red: el rojo exacto lo cambia el Taller por la textura de la mochila roja */
       /* sin fundas ni lazos más gruesos (nota de Jancel): la correa tiene el mismo grosor de punta a punta */ }
     tag(R); return T; }
 
