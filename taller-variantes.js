@@ -142,7 +142,8 @@ export function crear({ THREE, g }) {
   const prof = (L, u) => L.d * (1 - Math.min(1, u) ** L.k) ** L.e - (L.hu ? L.hu * (1 - ss((u - L.hr) / .1)) : 0);
   const alto = (L, r) => r >= 1 ? -1 : prof(L, r);
   /* capa de fuera más plana (deja un reborde alrededor) y cúpula de dentro que sale más, con escalón */
-  const CAPAS = [{ cx: 0, cy: DY, a: DW, b: DH, n: 2.5, tp: 1, d: 3.5, k: 3.2, e: .42 }, { cx: 0, cy: DY + 1.1, a: DW * .76, b: DH * .87, n: 2.4, tp: 1, d: 6.7, k: 2.6, e: .46 }];
+  /* concha en dos capas; la de arriba ancha y no muy alta, con los hombros redondos (antes era estrecha y alta y, vista desde arriba, la mochila parecía un cono) */
+  const CAPAS = [{ cx: 0, cy: DY, a: DW, b: DH, n: 2.5, tp: 1, d: 3.5, k: 3.2, e: .42 }, { cx: 0, cy: DY + .6, a: DW * .86, b: DH * .92, n: 2.4, tp: 1, d: 4.6, k: 6, e: .28 }];
   const fuera = (x, y) => { let z = ZB; for (const L of CAPAS) { const h = alto(L, rho(L, x, y)); if (h > 0) z = Math.min(z, ZB - h); } return z; };
   const fsup = (q, n) => Math.sign(q) * Math.abs(q) ** (2 / n);
   const borde = (L, u, t) => { const y = L.cy + u * L.b * fsup(Math.sin(t), L.n), v = u * fsup(Math.sin(t), L.n); return [L.cx + u * L.a * fsup(Math.cos(t), L.n) * (L.tp ? tp(v) : 1), y]; };
@@ -199,18 +200,22 @@ export function crear({ THREE, g }) {
       q.fillStyle = 'rgba(214,218,224,.85)'; for (const v of [.15, .85]) for (let k = 0; k < 3; k++) q.fillRect(k * 21 + 3, v * h - 1.5, 13, 3); }, true));
     TXB.map.repeat.set(1.8, 1); return TXB; };
   function dial(mag = false) { const R = new THREE.Group(), T = { R, mag };
+    /* la concha misma se abomba alrededor del dial (nota de Jancel: sin hueco entre el reloj y la superficie; Conciencia: sin piezas sueltas ni cono):
+       una sola superficie que sube suave y llega a tocar la base del dial; todo lo que va encima (rayas, panel, luces) la sigue */
+    const bulto = (x, y) => { const r = Math.hypot(x, (y - DY - 1.6) * .92), q = Math.max(0, r - 3.9) / 3.4; return q < 1 ? 1.05 * (1 - q * q) ** 2 : 0; },
+      fueraD = (x, y) => fuera(x, y) - bulto(x, y);
     /* placa de atrás (toca la espalda) con su reborde oscuro, y la concha en dos capas con el escalón marcado */
     capa({ ...CAPAS[0], a: DW + .6, b: DH + .55, d: 1.15, k: 8, e: .25 }, () => ZB + 1.15, DK, R);
-    CAPAS.forEach((L, i) => capa(L, () => ZB, rojo(), R, i === 0));
-    linea(CAPAS[1], .985, fuera, -.02, .13, ROJO_OSC, R);
+    CAPAS.forEach((L, i) => capa(L, (x, y) => ZB - bulto(x, y), rojo(), R, i === 0));
+    linea(CAPAS[1], .985, fueraD, -.02, .13, ROJO_OSC, R);
     /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
-    linea(CAPAS[0], .955, fuera, .05, .12, cromo(), R, t => Math.sin(t) < .2);
-    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fuera(x, y) - .13)); }
+    linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R, t => Math.sin(t) < .2);
+    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fueraD(x, y) - .13)); }
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
     /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
     const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: 1.75, k: 4, e: .4, hu: .85, hr: .68 };
     /* la U va un poco levantada: así tapa el contorno del escalón de la concha que pasa por debajo (asomaba como una raya negra cruzando el filo) */
-    const fueraU = (x, y) => fuera(x, y) - .3;
+    const fueraU = (x, y) => fueraD(x, y) - .3;
     capa(U, fueraU, rojo(), R);
     const surfU = (x, y) => fueraU(x, y) - Math.max(0, alto(U, rho(U, x, y)));
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
@@ -221,13 +226,8 @@ export function crear({ THREE, g }) {
        con ellas se fueron sus remaches y las flechas ‹‹‹ ››› que llevaban encima */
     const YB = DY + 1.6; T.chev = [];
     /* dial: base oscura, aro de cromo con su brillo, bisel oscuro y cristal rojo abombado con rayitas, letras y el logo */
-    const ZD = fuera(0, YB) - 1.6;
+    const ZD = fuera(0, YB) - 1.6; /* el dial se queda donde estaba: es la concha la que sube hasta él */
     part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, YB, ZD + .15), DK, R);
-    /* la concha se abomba hasta el dial (nota de Jancel: "más voluptuosa, sin espacio vacío entre el reloj y la superficie de detrás"):
-       un cuello rojo y suave que nace dentro de la concha, ancho, y sube estrechándose hasta abrazar la base del dial */
-    { const z0 = fuera(0, YB), H = z0 - (ZD + .55), pr = [];
-      for (let i = 0; i <= 16; i++) { const h = -1.2 + (H + 1.2) * i / 16, u = (H - h) / (H + 1.2); pr.push(new THREE.Vector2(3.8 + 2.3 * u * u, h)); }
-      part(new THREE.LatheGeometry(pr, 56).rotateX(-Math.PI / 2).translate(0, YB, z0), rojo(), R); }
     /* collar oscuro redondeado alrededor del dial (en el modelo el dial va encajado en un aro que sobresale de la cincha) */
     part(new THREE.TorusGeometry(3.72, .55, 12, 56).scale(1, 1, .8).translate(0, YB, ZD + .12), carbonoR(), R);
     T.ring = part(new THREE.TorusGeometry(3.15, .44, 14, 56), cromo(), R); T.ring.position.set(0, YB, ZD - .5);
@@ -287,8 +287,8 @@ export function crear({ THREE, g }) {
       T.gl = []; T.gl.push(part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .66), glow(0xffffff, .5), R, false));
       T.gl.push(part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, YB + .55, ZD - .5), glow(0xffffff, .6), R, false)); }
     /* dos luces blancas arriba (parpadean y miran) y los puntitos de abajo */
-    T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
-    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
+    T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fueraD(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
+    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fueraD(x, y) - .05); }
     /* sin asa arriba (nota de Jancel: "elimina el mango de la mochila") */
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
