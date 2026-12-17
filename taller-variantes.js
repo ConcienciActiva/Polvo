@@ -211,7 +211,7 @@ export function crear({ THREE, g }) {
       for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY + .9 + k * 2.5, Z0 + .25), NARANJA_OSC, R, false);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
-      part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), GRIS, D, false);
+      part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), metalU(), D, false);   /* el mismo metal cepillado que la U (nota de Jancel) */
       for (const dy of [3.4, 2.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), YD + dy, ZC - 2.4), AZUL_OSC, D, false);
       D.userData.s = s; return D; });
     /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
