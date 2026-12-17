@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
+| v250 | f20c88f | Registro de versiones |
 | v250 | a93ee3c | v250: Mochila magnética aún más grande |
 | v249 | 9379da0 | Registro de versiones |
 | v249 | 5826b52 | v249: Contornos del alien: cuello y hombros en curva suave por delante y a los lados, coronilla sin esquinas (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v195 | 6983e7d | v195: primera persona a la altura de los ojos del alien |
 | v194 | d42e2ed | Primera persona: ojos a la altura real del alien (36), pequeño entre las plantas — decisión de Conciencia |
 | v194 | d70fc0c | Registro de versiones |
-| v194 | e7e72db | v194: los grillos suenan del lado donde están, también al girar |
-| v193 | 4734813 | Sonido (ESTUDIO-16 §4.1 de Antigravity): los grillos suenan del lado de la pantalla donde están |
