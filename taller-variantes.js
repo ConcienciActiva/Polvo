@@ -186,7 +186,7 @@ export function crear({ THREE, g }) {
       part(new THREE.CylinderGeometry(1.45, 1.45, .3, 36).rotateX(Math.PI / 2), 0x262c35, O, false);
       part(new THREE.TorusGeometry(1.6, .26, 10, 40).translate(0, 0, -.12), BLANCO, O, false); }
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
-    const ZC = Z0 + d / 2 + .9, YD = BY + 3.4;
+    const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
       part(lado(extr(forma(1.7, 14.2, .7, .7), .4, .14, 2)).translate(xs, BY + 3.3, Z0 + .25), AZUL, R, false);
       part(lado(extr(forma(d + .4, 1.6, .7, .7), .4, .14, 2)).translate(xs, BY - 3.2, Z0 + d / 2 + .2), AZUL, R, false);
