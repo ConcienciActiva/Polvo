@@ -190,6 +190,15 @@ export function crear({ THREE, g }) {
       s.moveTo(-xo, yE); paso(-xo, yE, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); paso(xo, -yo + ro, yE); s.lineTo(xi, yE); paso(xi, yE, -yo + ro);
       s.absarc(0, -yo + ro, ri, 0, -Math.PI, true); paso(-xi, -yo + ro, yE); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
       { const G = new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelThickness: .25, bevelSize: .25, bevelSegments: 4, curveSegments: 72 }).translate(0, BY, ZF - .75);
+        /* antes de doblar, los triángulos largos (la cara de delante de los brazos iba de punta a punta) se parten hasta medir como mucho .6:
+           así siguen la curva y no se meten dentro del cuerpo (nota de Jancel: superposiciones) */
+        { const P0 = G.attributes.position.array, U0 = G.attributes.uv.array, P = [], UV = [], cola = [];
+          for (let i = 0; i < P0.length / 3; i += 3) cola.push([0, 1, 2].map(k => [P0[(i + k) * 3], P0[(i + k) * 3 + 1], P0[(i + k) * 3 + 2], U0[(i + k) * 2], U0[(i + k) * 2 + 1]]));
+          const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, mid = (a, b) => a.map((v, k) => (v + b[k]) / 2);
+          while (cola.length) { const t = cola.pop(), L = [d2(t[0], t[1]), d2(t[1], t[2]), d2(t[2], t[0])], m = L.indexOf(Math.max(...L));
+            if (L[m] > .36 && (t[0][1] > YC - 1 || t[1][1] > YC - 1 || t[2][1] > YC - 1)) { const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = mid(a, b); cola.push([a, q, c], [q, b, c]); }
+            else for (const v of t) { P.push(v[0], v[1], v[2]); UV.push(v[3], v[4]); } }
+          G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.deleteAttribute('normal'); G.clearGroups(); }
         { const P = G.attributes.position, QA = RC * Math.PI / 2; for (let i = 0; i < P.count; i++) { const sa = P.getY(i) - YC; if (sa <= 0) continue; const o = ZF - P.getZ(i), Rr = RC + o; let y, z;
             if (sa <= QA) { const t = sa / RC; y = YC + Rr * Math.sin(t); z = ZC0 - Rr * Math.cos(t); } else { y = YC + Rr; z = ZC0 + sa - QA; }
             P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = true; G.computeVertexNormals(); }
