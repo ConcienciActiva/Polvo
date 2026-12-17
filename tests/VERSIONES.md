@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v242 | a872a49 | v242: Mochilas del dial: el filo plateado da la vuelta entera a la mochila (nota de Jancel) |
+| v241 | 73b7212 | Registro de versiones |
 | v241 | 0b4645e | v241: Giro en el sitio con la cabeza por delante y los hombros detrás, con pasos cortos (Antigravity) |
 | v240 | a823e4b | Merge branch 'antigravity' into valle-blender |
 | v240 | 9104cae | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v189 | c8ef821 | Prototipo de elevación mínima por zona (dolina 42° y boca de cueva 40°, ESTUDIO-14 2.1) |
 | v189 | 4abe6f3 | Registro de versiones |
 | v189 | d3c7502 | v189: cámara al caminar: anticipa subidas y bajadas y no se vuelve cenital entre árboles (ESTUDIO-14) |
-| v188 | f593cf3 | Cámara al caminar (ESTUDIO-14 de Antigravity): adelanto ágil al andar y suave al parar, menor de cerca |
-| v188 | b1258c6 | Registro de versiones |
