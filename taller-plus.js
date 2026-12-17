@@ -164,13 +164,46 @@ export function montar(X) {
     /* con una nota a medio escribir, cada toque añade otra marca a la misma nota */
     if (NUEVA && NUEVA.pos) { if (NUEVA.extra.length >= 11) return toast('Como mucho 12 marcas por nota'); NUEVA.extra.push({ pieza: c, pn: nm(o), pos }); toast(`📍 Marca ${NUEVA.extra.length + 1} añadida a la nota`); }
     else if (NUEVA) Object.assign(NUEVA, { pieza: c, pn: nm(o), pos });
-    else NUEVA = { pieza: c, pn: nm(o), pos, tipo: 'forma', texto: '', extra: [] };
+    else { NUEVA = { pieza: c, pn: nm(o), pos, tipo: 'forma', texto: '', extra: [] }; TRAZOS = []; }
     pinta(); abrir(); };
   HOOK.frame = () => { cadaFoto(); cadaFotoPins(); };
   /* después de dibujar el juego: se borra la profundidad, se vuelve a marcar solo la del modelo y encima van las referencias */
   HOOK.post = (scene, R0r) => { if (GAL() || !G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
     r.autoClear = false; r.shadowMap.autoUpdate = false; r.clearDepth(); TC.layers.set(g.L_ALIEN); scene.overrideMaterial = SOLOZ; scene.background = null; R0r(scene, TC);
     scene.overrideMaterial = null; scene.background = bg; TC.layers.mask = mask; R0r(RS, TC); r.autoClear = ac; r.shadowMap.autoUpdate = sa; };
+  /* ✏️ dibujar sobre la foto (para formas difíciles de explicar con palabras): pantalla entera con la foto, se pinta con el dedo o el ratón;
+     colores, grosor, deshacer y borrar. Lo pintado se queda guardado como trazos, así «Cambiar el dibujo» parte de la foto limpia y vuelve a pintarlos */
+  let TRAZOS = [];
+  function dibujar(src, listo) { if (!src) return toast('No se pudo sacar la foto');
+    const im = new Image(); im.onload = () => {
+      const ov = document.createElement('div'); ov.id = 'tldw';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,14,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;touch-action:none;font:14px system-ui,sans-serif;color:#fff';
+      const cols = ['#ff3b30', '#ffd60a', '#ffffff', '#30d158', '#0a84ff'], B = (id, t, x = '') => `<button data-d="${id}" style="border:0;border-radius:10px;padding:8px 11px;background:#2c3430;color:#fff;font-size:14px;${x}">${t}</button>`;
+      ov.innerHTML = `<div style="font-weight:700">✏️ Dibuja encima: rodea, tacha o marca con flechas lo que hay que cambiar</div>
+        <canvas style="max-width:100%;max-height:calc(100vh - 140px);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center">${cols.map((c, i) => `<button data-c="${c}" style="width:30px;height:30px;border-radius:15px;border:3px solid ${i ? 'transparent' : '#fff'};background:${c}"></button>`).join('')}
+        ${B('g1', 'Fino')}${B('g2', 'Medio', 'outline:2px solid #fff')}${B('g3', 'Gordo')}${B('undo', '↶ Deshacer')}${B('clr', '🗑 Borrar todo')}${B('ok', '✔ Listo', 'background:#3a8f4a')}${B('no', 'Cancelar')}</div>`;
+      document.body.appendChild(ov);
+      const cv2 = ov.querySelector('canvas'), q = cv2.getContext('2d'); cv2.width = im.width; cv2.height = im.height;
+      let col = cols[0], gro = 2, cur = null;
+      const W = () => Math.max(cv2.width, cv2.height) / 960 * [0, 3.5, 7, 13][gro];
+      const redibuja = () => { q.drawImage(im, 0, 0); q.lineCap = q.lineJoin = 'round';
+        for (const t of TRAZOS) { q.strokeStyle = t.c; q.lineWidth = t.w; q.beginPath(); t.p.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); if (t.p.length === 1) q.lineTo(t.p[0][0] + .1, t.p[0][1]); q.stroke(); } };
+      const pt = e => { const r = cv2.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv2.width, (e.clientY - r.top) / r.height * cv2.height]; };
+      cv2.onpointerdown = e => { e.preventDefault(); cv2.setPointerCapture(e.pointerId); cur = { c: col, w: W(), p: [pt(e)] }; TRAZOS.push(cur); redibuja(); };
+      cv2.onpointermove = e => { if (!cur) return; e.preventDefault(); cur.p.push(pt(e)); redibuja(); };
+      cv2.onpointerup = cv2.onpointercancel = () => { cur = null; };
+      const cerrar = () => { ov.remove(); document.removeEventListener('keydown', tecla, true); };
+      const tecla = e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(); if ((e.ctrlKey || e.metaKey) && e.key === 'z') { TRAZOS.pop(); redibuja(); } };
+      document.addEventListener('keydown', tecla, true);
+      ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { col = b.dataset.c; ov.querySelectorAll('[data-c]').forEach(x => x.style.borderColor = x === b ? '#fff' : 'transparent'); });
+      ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const a = b.dataset.d;
+        if (a[0] === 'g') { gro = +a[1]; ov.querySelectorAll('[data-d^="g"]').forEach(x => x.style.outline = x === b ? '2px solid #fff' : ''); }
+        else if (a === 'undo') { TRAZOS.pop(); redibuja(); } else if (a === 'clr') { TRAZOS = []; redibuja(); }
+        else if (a === 'ok') { const out = TRAZOS.length ? cv2.toDataURL('image/jpeg', .85) : ''; cerrar(); listo(out || src, src); if (TRAZOS.length) toast('✏️ Dibujo guardado: va con la nota'); }
+        else cerrar(); });
+      redibuja(); };
+    im.src = src; }
   function abrir() { const b = $('tln'); b.classList.remove('hide'); $('tlr').classList.add('hide'); $('tlc').classList.add('hide'); panelNotas(); }
   function irA(n) { if (n.cam) { OR.t = { yaw: n.cam.yaw, pitch: n.cam.pitch, dist: n.cam.dist, tx: n.cam.tx, ty: n.cam.ty, tz: n.cam.tz }; OR.follow = false; if (n.cam.vista && n.cam.vista !== X.vista()) X.setVista(n.cam.vista); }
     const o = objDe(n.pieza); if (o) select(o); }
@@ -181,15 +214,20 @@ export function montar(X) {
       <div class="r" style="display:flex;gap:5px;margin:4px 0"><button id="nta">📍 ${MS.length ? 'Añadir otra marca' : 'Marcar en el modelo'}</button></div>
       <div class="tabs">${Object.entries(TIPOS).map(([k, t]) => `<button data-tp="${k}" class="${NUEVA.tipo === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <textarea id="ntt" placeholder="¿Qué hay que cambiar? Por ejemplo: la oreja más fina y un poco hacia atrás, como en el dibujo de referencia">${esc(NUEVA.texto)}</textarea>
-      <label class="chk"><input type="checkbox" id="ntf" checked> Mandar una foto de esta vista</label>
+      <label class="chk"><input type="checkbox" id="ntf" ${NUEVA.sinFoto ? '' : 'checked'}> Mandar una foto de esta vista</label>
+      <div class="r" style="display:flex;gap:5px;align-items:center;margin-top:4px"><button id="ntd">✏️ ${NUEVA.img ? 'Cambiar el dibujo' : 'Dibujar sobre la foto'}</button>${NUEVA.img ? `<button id="ntdx" title="Quitar el dibujo">✕</button>` : ''}</div>
+      ${NUEVA.img ? `<img src="${NUEVA.img}" alt="" style="max-width:100%;border-radius:8px;margin-top:5px">` : ''}
       <div class="r" style="display:flex;gap:5px;margin-top:6px"><button id="nts" class="on">📨 Mandar a Claude</button><button id="ntc">Cancelar</button></div><p id="ntm"></p>`;
       stopK(box); const t = $('ntt'); setTimeout(() => t.focus(), 30); t.oninput = () => NUEVA.texto = t.value;
       box.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { NUEVA.tipo = b.dataset.tp; panelNotas(); });
       $('ntc').onclick = () => { NUEVA = null; pinta(); panelNotas(); };
+      $('ntf').onchange = e => { NUEVA.sinFoto = !e.target.checked; if (NUEVA.sinFoto) NUEVA.img = ''; panelNotas(); };
+      $('ntd').onclick = () => dibujar(NUEVA.img0 || foto(), (img, img0) => { NUEVA.img = img; NUEVA.img0 = img0; NUEVA.sinFoto = false; panelNotas(); });
+      if ($('ntdx')) $('ntdx').onclick = () => { NUEVA.img = ''; NUEVA.img0 = ''; TRAZOS = []; panelNotas(); };
       $('nta').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo: cada toque añade una marca a esta nota'); };
       box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x; if (i === 0) { const nx = NUEVA.extra.shift(); Object.assign(NUEVA, { pieza: nx.pieza, pn: nx.pn, pos: nx.pos }); } else NUEVA.extra.splice(i - 1, 1); pinta(); panelNotas(); });
       $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
-        const img = $('ntf').checked ? foto() : '', E = X.ESP();
+        const img = NUEVA.img || ($('ntf').checked ? foto() : ''), E = X.ESP();
         try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: { ...camAhora(), ...(NUEVA.extra.length ? { extra: NUEVA.extra.map(m => ({ pieza: m.pieza, pn: m.pn, pos: m.pos })) } : {}) }, texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
         catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
       return; }
@@ -205,7 +243,7 @@ export function montar(X) {
       <div class="r" style="display:flex;justify-content:flex-end"><button id="ntx">Cerrar</button></div>`;
     $('ntx').onclick = () => box.classList.add('hide');
     $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
-    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '', extra: [] }; panelNotas(); };
+    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '', extra: [] }; TRAZOS = []; panelNotas(); };
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
     box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); if (!n) return;
       /* tocar la tarjeta (fuera de los botones): va a la vista de la nota y enseña su foto; la respuesta nueva queda leída */
