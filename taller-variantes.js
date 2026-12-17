@@ -184,9 +184,15 @@ export function crear({ THREE, g }) {
     part(cajaUV(alza(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45))), rojoG, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = xo, xi = xo - 3.4, ri = xi,   /* fuera y dentro, medio círculo exacto alrededor del mismo centro: sin tramo recto ni codo (nota de Jancel) */ yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
-      s.moveTo(-xo, yT - 1.1 - (RC - bv)); s.lineTo(-xo, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); s.lineTo(xo, yT - 1.1 - (RC - bv)); s.lineTo(xi, yT - 1.1 - (RC - bv)); s.lineTo(xi, -yo + ro);
-      s.absarc(0, -yo + ro, ri, 0, -Math.PI, true); s.lineTo(-xi, yT - 1.1 - (RC - bv)); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
+      /* los brazos de la U siguen hacia arriba, doblan por la curva de arriba y siguen por encima hacia la espalda (nota de Jancel):
+         se hacen rectos y largos, con muchos puntos, y luego se doblan con la misma curva que el cuerpo */
+      const yE = (YC - BY) + RC * Math.PI / 2 + (zb - 1.8 - ZC0), paso = (x, y0, y1) => { const n = Math.ceil(Math.abs(y1 - y0) / .35); for (let k = 1; k <= n; k++) s.lineTo(x, y0 + (y1 - y0) * k / n); };
+      s.moveTo(-xo, yE); paso(-xo, yE, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); paso(xo, -yo + ro, yE); s.lineTo(xi, yE); paso(xi, yE, -yo + ro);
+      s.absarc(0, -yo + ro, ri, 0, -Math.PI, true); paso(-xi, -yo + ro, yE); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
       { const G = new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelThickness: .25, bevelSize: .25, bevelSegments: 4, curveSegments: 72 }).translate(0, BY, ZF - .75);
+        { const P = G.attributes.position, QA = RC * Math.PI / 2; for (let i = 0; i < P.count; i++) { const sa = P.getY(i) - YC; if (sa <= 0) continue; const o = ZF - P.getZ(i), Rr = RC + o; let y, z;
+            if (sa <= QA) { const t = sa / RC; y = YC + Rr * Math.sin(t); z = ZC0 - Rr * Math.cos(t); } else { y = YC + Rr; z = ZC0 + sa - QA; }
+            P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = true; G.computeVertexNormals(); }
         part(G, metalU(), R); }   /* gris oscuro metálico (nota de Jancel) */
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
