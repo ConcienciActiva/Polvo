@@ -214,8 +214,7 @@ export function crear({ THREE, g }) {
     linea(CAPAS[1], .985, fueraD, -.02, .13, ROJO_OSC, R);
     /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
     linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R, t => Math.sin(t) < .2);
-    for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fueraD(x, y) - .13)); }
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
+    /* sin las rayas grises de los lados (nota de Jancel: "elimina la raya blanca") */
     /* panel en U: sin reborde rojo (nota de Jancel: "elimina por completo esta protuberancia"); la fibra de carbono y su filo plateado van
        directamente sobre la concha, apenas levantados para que no se mezclen con ella */
     const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: .95, k: 3, e: .75, hu: .5, hr: .68 };
@@ -287,9 +286,9 @@ export function crear({ THREE, g }) {
       /* brillo del cristal */
       T.gl = []; T.gl.push(part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .66), glow(0xffffff, .5), R, false));
       T.gl.push(part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, YB + .55, ZD - .5), glow(0xffffff, .6), R, false)); }
-    /* dos luces blancas arriba (parpadean y miran) y los puntitos de abajo */
+    /* dos luces blancas arriba (parpadean y miran) */
     T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fueraD(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
-    for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fueraD(x, y) - .05); }
+    /* sin los puntitos de abajo (nota de Jancel: "elimina … los puntos blancos") */
     /* sin asa arriba (nota de Jancel: "elimina el mango de la mochila") */
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
