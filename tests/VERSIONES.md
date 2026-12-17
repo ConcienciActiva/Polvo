@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v253 | 4cb7527 | v253: Notas del Taller: 🖼️ imágenes de referencia (hasta 8, llegan en una lámina) para pedir modelos nuevos (nota de Jancel) |
+| v252 | 7f3e1ed | Registro de versiones |
 | v252 | 732c5c3 | v252: Mochila magnética: el filo plateado del panel de carbono va encajado en la concha, sin hueco (nota de Jancel) |
 | v251 | 5d1cfbb | Registro de versiones |
 | v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v195 | f0bd120 | Merge branch 'main' into antigravity |
 | v195 | 342a485 | Merge branch 'antigravity' into valle-blender |
 | v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
-| v195 | 6002b01 | Registro de versiones |
-| v195 | 6983e7d | v195: primera persona a la altura de los ojos del alien |
