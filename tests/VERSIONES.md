@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v247 | 900bd17 | v247: Reloj de la mochila azul claro y brillante |
+| v246 | 66f57f0 | Registro de versiones |
 | v246 | 6eecbc2 | v246: Mochila magnética más grande, imanes más finos y más cerca de la espalda (nota de Jancel) |
 | v245 | 00cca56 | Registro de versiones |
 | v245 | bbb93a4 | v245: Taller: solo la mochila magnética del dial (fuera la de asas, sale siempre la magnética) y su filo plateado cierra liso arriba (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v192 | 546ae5c | Parámetro ?ojos=N para probar headY en 1ª persona (sin cambiar 52 por defecto) |
 | v192 | ca15a99 | Registro de versiones |
 | v192 | a124a36 | v192: al girar, las palmas enmarcan a los lados en vez de tapar el centro (ESTUDIO-15) |
-| v191 | 24b8bc8 | Composiciones al girar (ESTUDIO-15 de Antigravity): 4 palmas, una yagruma y 2 macollas de bambú se corren 2,5–4 m del centro del encuadre a los lados |
-| v191 | 8805f9f | Registro de versiones |
