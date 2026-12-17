@@ -4,8 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v241 | 0b4645e | v241: Giro en el sitio con la cabeza por delante y los hombros detrás, con pasos cortos (Antigravity) |
+| v240 | a823e4b | Merge branch 'antigravity' into valle-blender |
+| v240 | 9104cae | Registro de versiones |
 | v240 | efa8bb8 | v240: Mochilas del dial: fuera las rayas grises de los lados y los puntitos blancos de abajo (nota de Jancel) |
+| v239 | 54e7ea1 | Merge branch 'main' into antigravity |
 | v239 | 588346d | Registro de versiones |
+| v229 | 528d952 | Giro en el sitio en poseAlien: cabeza lidera, brazos con inercia y pasos cortos de ajuste |
 | v239 | 07ac5d2 | v239: Notas del Taller: ✏️ dibujar sobre la foto (colores, grosor, deshacer) antes de mandarla |
 | v238 | 82e882b | Registro de versiones |
 | v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v189 | d3c7502 | v189: cámara al caminar: anticipa subidas y bajadas y no se vuelve cenital entre árboles (ESTUDIO-14) |
 | v188 | f593cf3 | Cámara al caminar (ESTUDIO-14 de Antigravity): adelanto ágil al andar y suave al parar, menor de cerca |
 | v188 | b1258c6 | Registro de versiones |
-| v188 | e7c14ad | v188: miradores con vistas de verdad: plano abierto y bajo hacia el paisaje (ESTUDIO-13) |
-| v187 | 72eddc2 | Miradores (ESTUDIO-13 de Antigravity, ajustado con fotos): en Observar el plano se abre y baja, la mira se adelanta hacia la vista y la altura se fija en la del alien |
-| v187 | 35b1497 | Registro de versiones |
-| v187 | 46476ac | v187: tres árboles que estaban encima de los senderos se apartan del camino |
-| v186 | 8a25831 | Recorridos (informe de oclusión de Antigravity): el ceibón de la cueva, la palma de la vereda de la manada y el árbol tumbado del paso nave→cráter se apartan del camino |
