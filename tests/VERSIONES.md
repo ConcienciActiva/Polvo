@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v258 | c6004f7 | v258: Diseños: correas de la mochila blanca del mismo grosor de punta a punta, sin fundas ni lazos (nota de Jancel) |
+| v257 | 20ca2ea | Registro de versiones |
 | v257 | 45bd786 | v257: Diseños: la mochila blanca y azul ya no tiene asa (nota de Jancel) |
 | v256 | 481a973 | Registro de versiones |
 | v256 | 0e936ae | v256: Diseños: mochila blanca y azul con las 6 vistas de Jancel (más fondo, faldón ancho abajo, ojal redondo, banda en L en los lados, placa de espalda) y correas propias hechas desde cero |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v198 | f112956 | Registro de versiones |
 | v198 | 40e473a | v198: la yagruma enseña su envés plateado desde abajo (Antigravity) |
 | v197 | 0b7a483 | Envés plateado en hojas de yagruma por !gl_FrontFacing/vWy (ESTUDIO-9 B.4.4) |
-| v197 | c67ca4b | Merge branch 'main' into antigravity |
-| v197 | a2adf24 | Registro de versiones |
