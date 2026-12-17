@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v286 | 6f17af4 | v286: Diseños: placas laterales de la mochila blanca en el metal de la U (nota de Jancel) |
+| v285 | 7627e60 | Registro de versiones |
 | v285 | 721676e | v285: Diseños: sombras de la mochila blanca corregidas (nota de Jancel) |
 | v284 | 50120bf | Registro de versiones |
 | v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v216 | 285a461 | Registro de versiones |
 | v216 | 72a6092 | v216: Taller: botón 🔄 Actualizar con pantalla de carga (guarda, trae lo último y recarga sin salir) |
 | v215 | b77da79 | Registro de versiones |
-| v215 | 2c0dc33 | v215: Taller: 🧍 Quieto se queda de pie y 🪑 Sentarse es un botón aparte (nota de Jancel) |
-| v214 | 014f46d | Registro de versiones |
