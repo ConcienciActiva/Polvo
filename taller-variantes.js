@@ -163,7 +163,8 @@ export function crear({ THREE, g }) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.setIndex(I); G.computeVertexNormals(); return part(G, col, par, hull); }
   /* línea que sigue el contorno de una capa (escalones, filos gastados); solo el tramo donde f(t) es verdad */
   function linea(L, u, base, dz, r, col, par, f = () => true) { let tramo = []; const out = [];
-    const cierra = () => { if (tramo.length > 3) out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tramo), tramo.length * 2, r, 6), col, par, false)); tramo = []; };
+    /* si la línea da la vuelta entera se cierra sin costura (el último punto es el primero) */
+    const cierra = () => { if (tramo.length > 3) { const todo = tramo.length === 121; if (todo) tramo.pop(); out.push(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tramo, todo), tramo.length * 2, r, 6, todo), col, par, false)); } tramo = []; };
     for (let j = 0; j <= 120; j++) { const t = j / 120 * Math.PI * 2; if (!f(t)) { cierra(); continue; } const [x, y] = borde(L, u, t); tramo.push(V(x, y, base(x, y) - dz)); } cierra(); return out; }
   /* cincha de sección redondeada que da la vuelta por fuera a la altura y (o solo los trozos de los lados) */
   function cincha(y, hh, th, col, par, tramos, atras = 0) { const out = [];
@@ -213,7 +214,8 @@ export function crear({ THREE, g }) {
     CAPAS.forEach((L, i) => capa(L, (x, y) => ZB - bulto(x, y), rojo(), R, i === 0));
     linea(CAPAS[1], .985, fueraD, -.02, .13, ROJO_OSC, R);
     /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
-    linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R, t => Math.sin(t) < .2);
+    /* da la vuelta entera a la mochila (nota de Jancel: "continúa la línea rodeando perfectamente la mochila") */
+    linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R);
     /* sin las rayas grises de los lados (nota de Jancel: "elimina la raya blanca") */
     /* panel en U: sin reborde rojo (nota de Jancel: "elimina por completo esta protuberancia"); la fibra de carbono y su filo plateado van
        directamente sobre la concha, apenas levantados para que no se mezclen con ella */
