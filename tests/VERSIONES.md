@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v252 | 732c5c3 | v252: Mochila magnética: el filo plateado del panel de carbono va encajado en la concha, sin hueco (nota de Jancel) |
+| v251 | 5d1cfbb | Registro de versiones |
 | v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
 | v250 | f20c88f | Registro de versiones |
 | v250 | a93ee3c | v250: Mochila magnética aún más grande |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
 | v195 | 6002b01 | Registro de versiones |
 | v195 | 6983e7d | v195: primera persona a la altura de los ojos del alien |
-| v194 | d42e2ed | Primera persona: ojos a la altura real del alien (36), pequeño entre las plantas — decisión de Conciencia |
-| v194 | d70fc0c | Registro de versiones |
