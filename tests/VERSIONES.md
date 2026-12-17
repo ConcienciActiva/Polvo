@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v288 | 6e5fab2 | v288: Diseños: esquina de arriba delante de la mochila blanca muy redondeada (nota de Jancel) |
+| v287 | 62694f7 | Registro de versiones |
 | v287 | 47be618 | v287: Diseños: parte de arriba de la mochila blanca en rampa, como la referencia (nota de Jancel) |
 | v286 | f35a9cb | Registro de versiones |
 | v286 | 6f17af4 | v286: Diseños: placas laterales de la mochila blanca en el metal de la U (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v218 | aae9332 | Registro de versiones |
 | v218 | 80a4ed8 | v218: Taller: mochila del dial a la proporción del alien (más estrecha, entre los hombros, curvada a la espalda) |
 | v217 | 96ea679 | Registro de versiones |
-| v217 | 33328b7 | v217: Taller: mochila roja con dial (modelo de Conciencia, sin correas viejas, ganchos al hombro) y Zapatos aislables con malla y contornos |
-| v216 | 285a461 | Registro de versiones |
