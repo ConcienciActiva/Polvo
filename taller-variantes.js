@@ -166,11 +166,12 @@ export function crear({ THREE, g }) {
     /* placa de la espalda */
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), ROJO_B, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
-    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 3.4, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
+    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 3.4, ri = ro - 3.4, yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
-      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yi + ri);
-      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
-      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
+      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yo + ro);
+      s.absarc(xo - ro, -yo + ro, ri, 0, -Math.PI / 2, true); s.lineTo(-xo + ro, -yi); s.absarc(-xo + ro, -yo + ro, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
+      { const G = new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelThickness: .25, bevelSize: .25, bevelSegments: 4, curveSegments: 72 }).translate(0, BY, ZF - .75);
+        part(G, metalU(), R); }   /* gris oscuro metálico (nota de Jancel) */
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
@@ -183,7 +184,7 @@ export function crear({ THREE, g }) {
     for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0xc9ced6, R, false); }   /* rayas más gruesas (nota de Jancel) */
     /* el dial con la brújula de la magnética, en lugar del ojal (nota de Jancel): base, collar de carbono, aro de cromo con brillo,
        bisel oscuro y el cristal azul abombado con sus rayitas, a escala .6 para que quepa en la curva de la U sin tocarla */
-    { const D = new THREE.Group(); D.position.set(0, BY - 4.7, ZF - CT - .1); D.scale.setScalar(.88);   /* U más estrecha y dial más grande, concéntrico con su curva (nota de Jancel) */ R.add(D); T.dial = D;
+    { const D = new THREE.Group(); D.position.set(0, BY - top - .1 + RB.rb + .1, ZF - CT - .1); D.scale.setScalar(.88);   /* U más estrecha y dial más grande, concéntrico con su curva (nota de Jancel) */ R.add(D); T.dial = D;
       const RS = 2.85 / Math.sin(.5), cap = () => { const G = new THREE.SphereGeometry(RS, 44, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
         for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
       part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, 0, .15), DK, D);
@@ -287,6 +288,13 @@ export function crear({ THREE, g }) {
     let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 90; i++) { const y = rnd() * w; q.strokeStyle = rnd() < .6 ? 'rgba(255,255,255,.35)' : 'rgba(90,96,106,.22)'; q.lineWidth = .6; q.beginPath(); q.moveTo(rnd() * w, y); q.lineTo(rnd() * w, y + (rnd() - .5) * 3); q.stroke(); }
     for (let i = 0; i < 6; i++) { q.fillStyle = 'rgba(160,40,34,.25)'; q.beginPath(); q.arc(rnd() * w, rnd() * w, 1 + rnd() * 2, 0, Math.PI * 2); q.fill(); } }, true)));
+  /* metal gris oscuro cepillado (marco en U de la blanca): degradado de arriba abajo con una franja de brillo, rayitas horizontales finas */
+  let TXU = null;
+  const metalU = () => TXU || (TXU = (() => { const tx = lienzo(1024, 1024, (q, w) => { const g = q.createLinearGradient(0, 0, 0, w);
+      g.addColorStop(0, '#8d939b'); g.addColorStop(.32, '#5d636b'); g.addColorStop(.46, '#a9afb7'); g.addColorStop(.54, '#6a7078'); g.addColorStop(1, '#474c53'); q.fillStyle = g; q.fillRect(0, 0, w, w);
+      let s = 23; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1400; i++) { const y = rnd() * w; q.strokeStyle = rnd() < .55 ? 'rgba(255,255,255,.09)' : 'rgba(20,24,30,.1)'; q.lineWidth = .6; q.beginPath(); q.moveTo(rnd() * w, y); q.lineTo(rnd() * w, y + (rnd() - .5) * 1.5); q.stroke(); } });
+    tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(1 / 16, 1 / 26); tx.offset.set(.5, .5); return matTx(0x6b7178, tx); })());
   /* cincha: tejido oscuro con una costura clara arriba y abajo en la cara de fuera (como en el modelo) */
   const cinchaM = () => { if (TXB) return TXB; TXB = matTx(CARB, lienzo(64, 256, (q, w, h) => { q.fillStyle = '#2a2e34'; q.fillRect(0, 0, w, h);
       for (let y = 0; y < 32; y++) for (let x = 0; x < 8; x++) { const on = (x + y) % 4 < 2; q.fillStyle = on ? '#3b4048' : '#25292e'; q.fillRect(x * 8 + .5, y * 8 + .5, 7, 7); }
