@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v228 | 5188995 | v228: Taller: botón 🖍 Línea para comparar el contorno de casco con el contorno en pantalla (bordes por profundidad y normales) |
+| v227 | 61442da | Registro de versiones |
 | v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
 | v226 | bd68b72 | Merge branch 'antigravity' into valle-blender |
 | v226 | 1513b28 | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v180 | 8a3e7da | Alien (ESTUDIO-9 B.6.2): luz de borde cálida en la hora dorada y azulada de noche, para que su silueta se recorte tierna a cualquier hora |
 | v180 | d7b2604 | Registro de versiones |
 | v180 | c2cd5b5 | v180: cielo por horas estilo Sable y bruma en las cordilleras (Antigravity) |
-| v179 | 34f5aa9 | Merge branch 'antigravity' into prueba-ag |
-| v178 | 115b1d4 | Cielo y reloj estilo Sable + bruma vertical en cordilleras y 0 GC (ESTUDIO-9 B.5) |
