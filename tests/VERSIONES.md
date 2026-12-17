@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v240 | efa8bb8 | v240: Mochilas del dial: fuera las rayas grises de los lados y los puntitos blancos de abajo (nota de Jancel) |
+| v239 | 588346d | Registro de versiones |
 | v239 | 07ac5d2 | v239: Notas del Taller: ✏️ dibujar sobre la foto (colores, grosor, deshacer) antes de mandarla |
 | v238 | 82e882b | Registro de versiones |
 | v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v187 | 35b1497 | Registro de versiones |
 | v187 | 46476ac | v187: tres árboles que estaban encima de los senderos se apartan del camino |
 | v186 | 8a25831 | Recorridos (informe de oclusión de Antigravity): el ceibón de la cueva, la palma de la vereda de la manada y el árbol tumbado del paso nave→cráter se apartan del camino |
-| v186 | 408ae2a | Registro de versiones |
-| v186 | 4618043 | v186: miradores: la ceiba y la cima del mogote ya no tapan al alien |
