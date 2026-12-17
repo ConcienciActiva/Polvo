@@ -18,7 +18,7 @@ export function montar(X) {
 #tl .rf{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0}#tl .rf .h{display:flex;justify-content:space-between;align-items:center;gap:6px}#tl .rf .h b{font-size:14px}
 #tl .rf .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center}#tl .rf img{max-width:64px;max-height:64px;border-radius:6px;background:#fff}
 #tl .rf .row span{width:62px}#tl .rf .chk{margin-right:8px}
-#tl .nt{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0;font-size:12px}#tl .nt.hecha{opacity:.7}
+#tl .nt{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0;font-size:12px;cursor:pointer}#tl .nt.hecha{opacity:.8}#tl .nt.nuevo{outline:2px solid #8fd47e;opacity:1}#tl .nt .nv{background:#8fd47e;color:#1d2a1a;border-radius:8px;padding:0 5px;font-weight:700;margin-left:4px}#tl .nt textarea{width:100%;min-height:54px;margin-top:5px}#tl .tabs .nv{background:#8fd47e;color:#1d2a1a;border-radius:8px;padding:0 5px;margin-left:3px}
 #tl .nt .m{opacity:.75;font-size:11px}#tl .nt .tx{white-space:pre-wrap;margin:4px 0;font-size:13px}#tl .nt .rs{background:rgba(120,190,110,.25);border-radius:8px;padding:5px 7px;margin:4px 0;white-space:pre-wrap}
 #tl .nt img{max-width:100%;border-radius:8px;margin-top:4px}#tl .nt .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 #tl .nt .num{display:inline-block;min-width:18px;text-align:center;background:#e05a50;border-radius:9px;padding:0 5px;margin-right:4px;font-weight:700}
@@ -130,7 +130,10 @@ export function montar(X) {
 
   /* ======================= NOTAS PARA CLAUDE ======================= */
   const TIPOS = { forma: '🔧 Forma', color: '🎨 Color', anim: '🏃 Movimiento', idea: '💡 Idea' };
-  let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {};
+  let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {}, RESP = null;
+  /* respuestas de Claude que aún no has visto: se recuerda la hora de la última respuesta leída de cada nota */
+  const VISTAS = (() => { try { return JSON.parse(localStorage.getItem('polvo-notas-vistas') || '{}'); } catch (e) { return {}; } })();
+  const nueva = n => !!(n.resp && n.rts && (VISTAS[n.id] || 0) < n.rts), leida = n => { if (!nueva(n)) return; VISTAS[n.id] = n.rts; try { localStorage.setItem('polvo-notas-vistas', JSON.stringify(VISTAS)); } catch (e) {} };
   const PINS = new THREE.Group(); PINS.name = 'chinchetas'; g.scene.add(PINS); KEEP.add(PINS);
   /* la pieza se guarda por su lugar en la lista del modelo (o el número de la forma añadida), y el punto en su propio espacio */
   const claveDe = o => { if (!o) return ''; if (GAL() && o === GAL()) return 'v:0'; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : X.varClave ? X.varClave(o) : ''; };
@@ -145,7 +148,8 @@ export function montar(X) {
   const numero = n => { const ab = NOTAS.filter(x => x.modelo === MM()).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
   const _w = V();
   function cadaFotoPins() { for (const s of PINS.children) { const n = s.userData.n, o = objDe(n.pieza); if (!o || !shown(o)) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(n.pos)).applyMatrix4(o.matrixWorld); } }
-  async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length; $('tlnb').textContent = ab ? String(ab) : ''; pinta(); panelNotas(); }
+  async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; pinta(); if (!RESP) panelNotas(); /* sin borrar lo que estás escribiendo */ }
+  function cargaBadge() { const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; }
   setInterval(() => { if (!document.hidden) cargaNotas(); }, 45000); cargaNotas();
 
   /* foto de lo que se ve ahora (sin los paneles): se dibuja y se copia en el mismo momento */
@@ -180,19 +184,29 @@ export function montar(X) {
     const L2 = NOTAS.filter(n => n.modelo === MM()), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
     box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
       <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
-      <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})</button></div>
-      ${V2.map(n => `<div class="nt ${n.estado}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b> <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc(nm(objDe(n.pieza) || {}) || '') : ''}</span></div>
+      <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})${he.some(nueva) ? `<span class="nv">🆕 ${he.filter(nueva).length}</span>` : ''}</button></div>
+      ${V2.map(n => `<div class="nt ${n.estado}${nueva(n) ? ' nuevo' : ''}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b>${nueva(n) ? '<span class="nv">🆕 Claude te contestó</span>' : ''} <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc((objDe(n.pieza) && nm(objDe(n.pieza))) || 'pieza que ya cambió') : ''}</span></div>
         <div class="tx">${esc(n.texto)}</div>${n.resp ? `<div class="rs">🤖 <b>Claude:</b> ${esc(n.resp)}</div>` : ''}${n.estado === 'hecha' && n.quien ? `<div class="m">✔ hecha por ${esc(n.quien)} · ${NUBE.hace(n.rts)}</div>` : ''}
-        ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}
+        ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}${RESP && RESP.id === n.id ? `<textarea id="nrt" placeholder="Contesta a Claude: qué falta, qué no te gusta o qué más cambiar…">${esc(RESP.t)}</textarea><div class="r"><button data-n="rsend" class="on">📨 Mandar respuesta</button><button data-n="rno">Cancelar</button></div>` : ''}
         <div class="r">${n.cam || n.pieza ? '<button data-n="ir">👁 Ir</button>' : ''}${n.foto ? `<button data-n="foto">${abiertaFoto[n.id] ? '🖼 Ocultar foto' : '🖼 Foto'}</button>` : ''}
-          ${n.estado === 'abierta' ? '<button data-n="ok">✔ Hecha</button>' : '<button data-n="re">↺ Reabrir</button>'}${n.autor === yo.nick || yo.nivel === 'admin' ? '<button data-n="del">🗑</button>' : ''}</div></div>`).join('') || `<p>${FILTRO === 'abierta' ? 'No hay nada pendiente.' : 'Todavía no hay notas hechas.'}</p>`}
+          ${(n.autor === yo.nick || yo.nivel === 'admin') && !(RESP && RESP.id === n.id) ? '<button data-n="resp">💬 Responder</button>' : ''}${n.estado === 'abierta' ? '<button data-n="ok">✔ Hecha</button>' : '<button data-n="re">↺ Reabrir</button>'}${n.autor === yo.nick || yo.nivel === 'admin' ? '<button data-n="del">🗑</button>' : ''}</div></div>`).join('') || `<p>${FILTRO === 'abierta' ? 'No hay nada pendiente.' : 'Todavía no hay notas hechas.'}</p>`}
       <div class="r" style="display:flex;justify-content:flex-end"><button id="ntx">Cerrar</button></div>`;
     $('ntx').onclick = () => box.classList.add('hide');
     $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
     $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '' }; panelNotas(); };
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
-    box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); c.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const a = b.dataset.n;
-      if (a === 'ir') irA(n);
+    box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); if (!n) return;
+      /* tocar la tarjeta (fuera de los botones): va a la vista de la nota y enseña su foto; la respuesta nueva queda leída */
+      c.onclick = async e => { if (e.target.closest('button,textarea')) return; leida(n); irA(n); if (n.foto && !abiertaFoto[n.id]) { try { abiertaFoto[n.id] = (await NUBE.imgNota(n.id)).img; } catch (er) {} } panelNotas(); cargaBadge(); };
+      const t = c.querySelector('#nrt'); if (t) { stopK(c); t.oninput = () => RESP.t = t.value; setTimeout(() => t.focus(), 30); }
+      c.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const a = b.dataset.n;
+      if (a === 'ir') { leida(n); irA(n); cargaBadge(); }
+      else if (a === 'resp') { leida(n); RESP = { id: n.id, t: '' }; panelNotas(); cargaBadge(); }
+      else if (a === 'rno') { RESP = null; panelNotas(); }
+      else if (a === 'rsend') { const r = (RESP.t || '').trim(); if (!r) return toast('Escribe tu respuesta'); b.disabled = true;
+        /* la respuesta se añade a la nota (con la de Claude delante, para que se lea como una conversación) y la nota vuelve a «Por hacer» */
+        const hilo = n.texto + (n.resp ? `\n\n🤖 Claude: ${n.resp}` : '') + `\n\n💬 ${yo.nick || 'Respuesta'}: ${r}`;
+        try { await NUBE.cambiarNota(n.id, { texto: hilo.slice(-2000), estado: 'abierta' }); RESP = null; FILTRO = 'abierta'; toast('📨 Respuesta mandada: Claude la verá'); await cargaNotas(); } catch (er) { b.disabled = false; toast('⚠ ' + er.message); } }
       else if (a === 'foto') { if (abiertaFoto[n.id]) delete abiertaFoto[n.id]; else { b.textContent = '…'; try { abiertaFoto[n.id] = (await NUBE.imgNota(n.id)).img; } catch (e) { toast('⚠ ' + e.message); } } panelNotas(); }
       else if (a === 'ok' || a === 're') { try { await NUBE.cambiarNota(n.id, { estado: a === 'ok' ? 'hecha' : 'abierta' }); await cargaNotas(); } catch (e) { toast('⚠ ' + e.message); } }
       else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Borrar?'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('warn'); }, 2500); return; }

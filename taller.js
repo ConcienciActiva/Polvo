@@ -105,7 +105,7 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
+const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
 const ALL = () => L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
