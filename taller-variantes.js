@@ -15,6 +15,10 @@ export function crear({ THREE, g }) {
   const base = (() => { const m = A.knob.userData.tlM0 || A.knob.material; return m; })();
   const hb = (() => { const h = A.knob.children.find(back); return h.userData.tlH0 || h.material; })();
   const shm = (() => { for (const c of A.shoes[0].children) { const h = c.children.find(back); if (h && c.geometry.attributes.hk) return h.userData.tlH0 || h.material; } return hb; })();
+  /* contorno fino para los zapatos (nota de Jancel: "un poco menos gruesos que los del alien"): el mismo casco con menos grosor en el mundo (.5 → .3) y en pantalla (×.65) */
+  const hbF = hb.clone(); hbF.onBeforeCompile = (sh, r) => { hb.onBeforeCompile(sh, r);
+    sh.vertexShader = sh.vertexShader.replace('normal*.5;', 'normal*.3;').replace("-.5*sc)*(1.)", '-.3*sc)*(.65)'); };
+  hbF.customProgramCacheKey = () => 'casco-fino-zapatos';
   const MC = new Map();
   const mat = c => { if (!MC.has(c)) { const m = base.clone(); if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.onBeforeCompile = base.onBeforeCompile;
       m.color.setHex(c); if (m.emissive) m.emissive.setHex(c).multiplyScalar(AEM); MC.set(c, m); } return MC.get(c); };
@@ -379,7 +383,7 @@ export function crear({ THREE, g }) {
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
     if (f && !SH[k]) SH[k] = A.shoes.map(s => { const z = f(); s.parent.add(z); return z; });
-    for (const [q, L] of Object.entries(SH)) L.forEach(z => z.visible = q === k); A.shoes.forEach(s => s.visible = !f);
+    for (const [q, L] of Object.entries(SH)) L.forEach(z => { z.visible = q === k; z.traverse(m => { if (m.isMesh && (m.material === hb || m.material === shm)) m.material = hbF; }); }); A.shoes.forEach(s => s.visible = !f);
     const cap = ST.mochila === 'capsula';
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
     const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
@@ -486,10 +490,11 @@ export function crear({ THREE, g }) {
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
   const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : [];
   const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : [])];
-  let hullOn = true; const esHull = m => m.material === hb || m.material === shm;
-  /* la mochila y los zapatos van sin contorno negro; solo el alien lo lleva (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos") */
-  const SIN_CONTORNO = true;
-  function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on && !SIN_CONTORNO; }); }
+  let hullOn = true; const esHull = m => m.material === hb || m.material === shm || m.material === hbF;
+  /* la mochila va sin contorno negro (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos");
+     los zapatos lo recuperan pero más fino que el del alien (nota siguiente de Jancel) */
+  const SIN_CONTORNO = true, zap = () => Object.values(SH).flat();
+  function contornos(on) { hullOn = on; const Z = new Set(zap()); for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on && (Z.has(G) || !SIN_CONTORNO); }); }
   contornos(true);
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
   const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); contornos(hullOn); };
