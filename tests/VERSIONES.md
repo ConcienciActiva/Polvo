@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v224 | d9345e6 | v224: Alien: hombros redondos en pendiente |
+| v223 | 6ed89c6 | Registro de versiones |
 | v223 | f38a599 | v223: Taller: mochila magnética se abre en diafragma y saca un ojo escáner que recoge cosas del suelo y las enseña en holograma |
 | v222 | 3ac084a | Registro de versiones |
 | v222 | 84287b7 | v222: Taller: las notas con chincheta funcionan sobre los diseños (mochilas con dial, cápsula, zapatos nuevos) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v176 | a17da58 | Relieve tanda 3 (ESTUDIO-10 #4 y #6): bajada en bucle del Mirador y cauce con hombros en cañadas |
 | v177 | b4ca516 | Registro de versiones |
 | v177 | 1fe5a28 | v177: hierba que nace del suelo real, ola de viento más legible, helechos variados |
-| v176 | b4f180e | Hierba y helechos (ESTUDIO-9 B.3): la base de cada mata nace del suelo real (seca, húmeda, dolina, vereda, borde del surco) |
-| v176 | f1799db | Registro de versiones |
