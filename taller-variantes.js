@@ -174,17 +174,17 @@ export function crear({ THREE, g }) {
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
-    for (let y = -top + 3.0; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
+    for (let y = -top + 4.4; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
     for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
     for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, AZUL, R, false);
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), AZUL_OSC, R, false);
-    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 7.2) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 8.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
     /* ojal redondo abajo, con aro blanco */
-    { const O = new THREE.Group(); O.position.set(0, BY - top + 5.2, ZF - CT - .02); R.add(O);
-      part(new THREE.CylinderGeometry(1.45, 1.45, .3, 36).rotateX(Math.PI / 2), 0x262c35, O, false);
-      part(new THREE.TorusGeometry(1.6, .26, 10, 40).translate(0, 0, -.12), BLANCO, O, false); }
+    { const O = new THREE.Group(); O.position.set(0, BY - top + 6.2, ZF - CT - .02);   /* concéntrico con la curva de la U (centro -5,9, radio interior 3): ojal más grande sin tocarla (nota de Jancel) */ R.add(O);
+      part(new THREE.CylinderGeometry(2.0, 2.0, .3, 44).rotateX(Math.PI / 2), 0x262c35, O, false);
+      part(new THREE.TorusGeometry(2.15, .26, 10, 48).translate(0, 0, -.12), BLANCO, O, false); }
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
     const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
