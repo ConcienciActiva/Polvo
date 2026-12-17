@@ -4,7 +4,12 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
+| v226 | bd68b72 | Merge branch 'antigravity' into valle-blender |
+| v226 | 1513b28 | Registro de versiones |
+| v226 | bb087de | Merge branch 'main' into antigravity |
 | v226 | 4d31cc6 | v226: Mochilas del dial: sin cono |
+| v224 | 9906e2f | Animaciones del cuerpo en poseAlien: cabeza viva, quieto con contrapposto y locomoción expresiva |
 | v225 | f70dba2 | Registro de versiones |
 | v225 | d5a0cb7 | v225: Mochilas del dial (notas de Jancel): sin asa ni cinchas, concha abombada hasta el dial, panel de abajo sin colores pisados, ganchos más grandes y anchos |
 | v224 | 44de41b | Registro de versiones |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v180 | c2cd5b5 | v180: cielo por horas estilo Sable y bruma en las cordilleras (Antigravity) |
 | v179 | 34f5aa9 | Merge branch 'antigravity' into prueba-ag |
 | v178 | 115b1d4 | Cielo y reloj estilo Sable + bruma vertical en cordilleras y 0 GC (ESTUDIO-9 B.5) |
-| v179 | 5b23089 | Registro de versiones |
-| v179 | 1129e31 | v179: copas como masa pintada, lianas en cruz, tono por ejemplar |
-| v178 | 50bddd3 | Árboles (ESTUDIO-9 B.4.2/3/5): copas de ceiba y bosque como una sola masa pintada (normales hacia fuera), lianas en cruz visibles desde cualquier ángulo, tono ±6 % por ejemplar en bosque, marañón, guano, candelabro, odre, yagruma y palma |
-| v178 | 212e8c5 | Registro de versiones |
-| v178 | a4dfe4d | v178: relieve tanda 3 de Antigravity (bajada en bucle del mirador, cauces con hombros en las cañadas) |
