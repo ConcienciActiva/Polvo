@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v250 | a93ee3c | v250: Mochila magnética aún más grande |
+| v249 | 9379da0 | Registro de versiones |
 | v249 | 5826b52 | v249: Contornos del alien: cuello y hombros en curva suave por delante y a los lados, coronilla sin esquinas (nota de Jancel) |
 | v248 | 6a2ef82 | Registro de versiones |
 | v248 | 5f52fbb | v248: Mochila magnética: sus imanes salen pegados a la placa, sin hueco (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v194 | d70fc0c | Registro de versiones |
 | v194 | e7e72db | v194: los grillos suenan del lado donde están, también al girar |
 | v193 | 4734813 | Sonido (ESTUDIO-16 §4.1 de Antigravity): los grillos suenan del lado de la pantalla donde están |
-| v193 | 8e13cdd | Registro de versiones |
-| v193 | f9507e2 | v193: arreglo: suelo agujereado en primera persona |
