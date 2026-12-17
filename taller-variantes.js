@@ -143,7 +143,7 @@ export function crear({ THREE, g }) {
      (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
   const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
-  const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 6.3 };
+  const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
     s.absarc(x - rt, y - rt, rt, Math.PI / 2, 0, true); s.lineTo(x, -y + rb); s.absarc(x - rb, -y + rb, rb, 0, -Math.PI / 2, true);
@@ -162,7 +162,7 @@ export function crear({ THREE, g }) {
     /* cuerpo */
     part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), BLANCO, R);
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
-    part(extr(forma(w + 5, 10, .8, 9.6), d - 2, 1.2, 5).translate(0, BY - top + 3.7, Z0 + 1), BLANCO2, R);
+    part(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1), BLANCO2, R);   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
