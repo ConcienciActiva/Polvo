@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v262 | 305bc4a | v262: Diseños: sin el circulito azul en los lados de la mochila blanca (nota de Jancel) |
+| v261 | 4866ab0 | Registro de versiones |
 | v261 | 80b3fc0 | v261: Diseños: la correa de la mochila blanca entra plana y limpia en la mochila (nota de Jancel) |
 | v260 | 3d159ce | Registro de versiones |
 | v260 | 208c6e0 | v260: Diseños: sin cuadraditos blancos sobre las puntas azules de la mochila blanca (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v200 | 3f57f6a | Registro de versiones |
 | v200 | 4a3e72a | v200: hongos que respiran de noche, esporas sobre la torre y hormigas de ida y vuelta (ESTUDIO-17, Antigravity) |
 | v199 | 52d1cdb | Torre de hormigas: halo cian nocturno más tenue y solo en la base, para que se siga leyendo el barro |
-| v199 | 81613c2 | Hongos vivos, esporas en torre y bibijaguas expresivas (ESTUDIO-17 Paso 2) |
-| v199 | a2aac69 | Registro de versiones |
