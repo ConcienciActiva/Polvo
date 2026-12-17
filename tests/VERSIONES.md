@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v254 | 25f82d5 | v254: Diseños: mochila blanca con franja azul, modelada desde cero con la referencia de Jancel |
+| v253 | 149f587 | Registro de versiones |
 | v253 | 4cb7527 | v253: Notas del Taller: 🖼️ imágenes de referencia (hasta 8, llegan en una lámina) para pedir modelos nuevos (nota de Jancel) |
 | v252 | 7f3e1ed | Registro de versiones |
 | v252 | 732c5c3 | v252: Mochila magnética: el filo plateado del panel de carbono va encajado en la concha, sin hueco (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v196 | 5e536f8 | Registro de versiones |
 | v196 | 6bf24ad | v196: el agua, el viento y los pasos cambian de volumen con el zoom y la vista (Antigravity) |
 | v195 | f0bd120 | Merge branch 'main' into antigravity |
-| v195 | 342a485 | Merge branch 'antigravity' into valle-blender |
-| v194 | 8c2076f | Volumen de agua, viento y pasos según zoom y vista (ESTUDIO-16 §4.2) |
