@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v223</div>
+  <div id="verv">v224</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1485,7 +1485,8 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
        if(ang>mx&&ang<3.1){const k=mx/ang,sa=Math.sin(ang);po.multiplyScalar(Math.sin(k*ang)/sa).addScaledVector(pd,Math.sin((1-k)*ang)/sa).normalize();}}}
      PS[i]=po.clone();}el.copy(sh).addScaledVector(u,ea).addScaledVector(po,eh);}}
     (A.armJ||(A.armJ=[]))[i]={sh:sh.clone(),el:el.clone(),hd:hd.clone(),tip:hd.clone().addScaledVector(d2,2.4)};
-    tubeSet(A.arms[i],[V(s*4.5,50.8,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L:2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
+    /* hombro redondo: el brazo nace más arriba y más cerca del cuello (trapecio en pendiente) y se ensancha un poco al salir del torso; sin las asas de la mochila la esquina del hombro se veía dura */
+    tubeSet(A.arms[i],[V(s*3.4,54.5,0),sh,el,hd,hd.clone().addScaledVector(d2,2.4+1.3*op-.8*fi)],(d,L)=>{const r=d<L-6?2.05+.15*d/L+.4*Math.exp(-(((d-6)/2.5)**2)):2.25+(.55+.3*fi-.12*op)*Math.sin(Math.min(1,(d-(L-6))/3.2)*Math.PI/2),e=L-d;return e<3?r*Math.sqrt(Math.max(0,1-(1-e/3)**2)):r;});}
   /* cabeza que gira antes que el cuerpo: la malla se tuerce suave en el cuello, sin cortes */
   let hd=(P.hyaw??P.yaw)-P.yaw;hd=Math.atan2(Math.sin(hd),Math.cos(hd))*(1-Math.max(.85*Math.max(AC.scratch,AC.hand,AC.wave),.97*AC.stretch));hd=Math.max(-1.1,Math.min(1.1,hd));if(A.bgN)hd+=-(A.bgN.c('HY')-.6*A.bgN.c('TW'))*A.bgN.w;{const k=Math.min(1,dtp*11);A.hdS=(A.hdS??hd)+(hd-(A.hdS??hd))*(dtp>0?k:0);hd=A.hdS;}const hd0=hd;
   const tw=-.09*(arm[0]-arm[1]),lead=Math.max(-.16,Math.min(.16,-(P.yv||0)*.05));const bsg=(P.brushSide>0?1:-1)*(P.brush||0);A.U.rotation.y=tw+lead-.34*bsg+(A.bgN?A.bgN.c('TW')*A.bgN.w:0);A.U.rotation.x+=A.bgN?A.bgN.c('LEAN')*A.bgN.w:0;A.U.rotation.z+=-.1*bsg;hd=hd+tw-lead*.6;

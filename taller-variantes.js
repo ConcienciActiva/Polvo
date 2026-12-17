@@ -261,6 +261,8 @@ export function crear({ THREE, g }) {
           G.rotateX(-Math.PI / 2).translate(0, 0, RS * Math.cos(.5) - .3); G.computeBoundingBox(); const c = G.boundingBox.getCenter(V());
           const m = new THREE.Mesh(G, fm); m.layers.set(LA); m.position.set(0, YB, ZD); m.userData.dir = V(c.x, c.y, 0).normalize(); R.add(m); T.pet.push(m); }
         T.face = T.pet[0];
+        /* cerrada se ve un cristal entero (sin las juntas de los pétalos); los pétalos solo salen al empezar a abrir */
+        T.entero = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), fm); T.entero.layers.set(LA); R.add(T.entero);
         /* el ojo escáner de debajo: cuenca oscura, iris de luz cian con radios y marcas, pupila que se abre y se cierra, cristal y un aro que gira */
         T.eye = new THREE.Group(); T.eye.position.set(0, YB, ZD); R.add(T.eye);
         const em = (G, mt) => { const m = new THREE.Mesh(G, mt); m.layers.set(LA); return m; };
@@ -393,7 +395,8 @@ export function crear({ THREE, g }) {
      3) el ojo sale un poco hacia fuera, se enciende y la pupila se abre; el aro de radar gira y el iris mira a lo que escanea (o a la cámara) */
   function ojo(T, t) { const a = T.op, ra = sst(0, .35, a), pa = sst(.25, .75, a), ea = sst(.55, 1, a);
     T.ring.rotation.z = -ra * Math.PI * .5 - (t * .5) * ea;
-    for (const m of T.pet) { const d = m.userData.dir, sc = 1 - .9 * pa; m.visible = pa < .995; m.scale.setScalar(sc); m.rotation.z = .45 * pa;
+    if (T.entero) T.entero.visible = pa < .002;
+    for (const m of T.pet) { const d = m.userData.dir, sc = 1 - .9 * pa; m.visible = pa >= .002 && pa < .995; m.scale.setScalar(sc); m.rotation.z = .45 * pa;
       m.position.set(m.userData.p0.x + d.x * 2.85 * .95 * (1 - sc), m.userData.p0.y + d.y * 2.85 * 1.08 * (1 - sc), m.userData.p0.z + .7 * pa); }
     for (const m of T.gl) m.visible = pa < .05; T.scan.visible = pa < .9;
     T.eye.visible = a > .2; T.eye.position.copy(T.eye.userData.p0); T.eye.position.z -= .6 * ea;
@@ -415,7 +418,8 @@ export function crear({ THREE, g }) {
     const C = F.cosas[F.i], abierto = T.op > .97;
     F.cosas.forEach((c, j) => { c.o.visible = j === F.i && F.f !== 'holo' && F.f !== 'espera'; c.h.visible = false; });
     if (!abierto && F.f !== 'nada') { F.f = 'nada'; F.t = 0; }
-    if (F.f === 'nada') { C.o.position.copy(F.sitio); C.o.scale.setScalar(1); C.o.rotation.set(0, t * .4, 0); C.o.children[0].visible = true;
+    /* cerrada no queda nada en el suelo: la cosa aparece (crece) mientras se abre y se va al cerrar */
+    if (F.f === 'nada') { const cr = sst(.55, 1, T.op); C.o.visible = cr > .01; C.o.position.copy(F.sitio); C.o.scale.setScalar(Math.max(.01, cr)); C.o.rotation.set(0, t * .4, 0); C.o.children[0].visible = true;
       for (const m of [F.cono, F.borde, F.mancha, F.chis]) m.visible = false; F.vit.visible = false; if (abierto) { F.f = 'buscar'; F.t = 0; } return; }
     const rayo = (r, o) => { _a.subVectors(F.mira, E); const L = _a.length(); for (const m of [F.cono, F.borde]) { m.visible = true; m.position.copy(E); m.quaternion.setFromUnitVectors(_u, _a.normalize()); m.scale.set(r, L, r); }
       F.cono.material.opacity = .35 * o; F.borde.material.opacity = .22 * o; };
