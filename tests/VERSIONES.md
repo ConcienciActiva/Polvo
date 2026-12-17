@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v244 | 18c2408 | v244: Mochila magnética del dial: los imanes van en vertical, uno encima del otro, en la mochila y en la espalda (nota de Jancel) |
+| v243 | 4c64f47 | Registro de versiones |
 | v243 | 843ec01 | v243: Mochilas del dial: esfera del reloj limpia, sin logo, letras ni puntitos (nota de Jancel) |
 | v242 | 81694c3 | Registro de versiones |
 | v242 | a872a49 | v242: Mochilas del dial: el filo plateado da la vuelta entera a la mochila (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v190 | 19816c2 | Soft clamp en vista lejana en camFollow a 14 m de los bordes (ESTUDIO-14 1.3) |
 | v190 | bd7b202 | Registro de versiones |
 | v190 | 4c573c0 | v190: dolina y cueva con su propio encuadre |
-| v189 | 58e727f | Cámara: tope general de 52° (paredes y cimas ya se abren) |
-| v189 | c8ef821 | Prototipo de elevación mínima por zona (dolina 42° y boca de cueva 40°, ESTUDIO-14 2.1) |
