@@ -199,7 +199,7 @@ export function crear({ THREE, g }) {
        cara de fuera azul sobre un alma blanca que asoma por los cantos. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
        vuelven por debajo del brazo y entran abajo en la mochila. */
     for (const s of [1, -1]) { const C = new THREE.CatmullRomCurve3([[4.6, 55, -10.4], [5.2, 56.6, -8], [5.6, 57.6, -4.5], [5.8, 57.9, -.5], [5.7, 57.4, 3.4], [5.6, 55.6, 6.6], [5.6, 52.4, 8.6],
-        [5.8, 49, 9], [6.8, 46.6, 8.2], [8.4, 45, 6], [9.5, 44.4, 2.4], [9.6, 44.2, -1.2], [9.3, 42.6, -4.6], [9, 39.8, -6.3], [8.6, 37.4, -7.6], [7.9, 35.9, -8.9], [7.3, 35.3, -10.1], [6.9, 35.1, -11.6]].map(([x, y, z]) => V(s * x, y, z)), false, 'centripetal');
+        [5.8, 49, 9], [6.4, 46.6, 8.1], [7.3, 45, 5.9], [8.3, 44.4, 2.4], [8.4, 44.2, -1.2], [8, 42.6, -4.6], [7.6, 39.8, -6.3], [7.2, 37.4, -7.6], [6.9, 35.9, -8.9], [6.6, 35.3, -10.1], [6.4, 35.1, -11.6]]   /* bajo el brazo pegada al cuerpo (nota de Jancel) */.map(([x, y, z]) => V(s * x, y, z)), false, 'centripetal');
       const tira = (u0, u1, w, a, b, col, N = 90) => { const P = [], F = [];
         for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, p = C.getPointAt(u), t = C.getTangentAt(u), c = V(s * 3, Math.min(51, Math.max(40, p.y)), 0), n = p.clone().sub(c).normalize().lerp(V(p.x, 0, p.z * .35).normalize(), 1 - sst(44, 50, p.y));   /* abajo la cara mira hacia fuera, de lado: entra plana en la mochila (nota de Jancel) */
           n.addScaledVector(t, -n.dot(t)).normalize(); const bi = V().crossVectors(t, n).normalize();
