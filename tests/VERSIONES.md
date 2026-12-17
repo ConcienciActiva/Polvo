@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v220 | 3ae3f98 | v220: Taller: notas de Jancel: mochila del dial más grande y larga hacia la espalda baja |
+| v219 | 5f711d3 | Registro de versiones |
 | v219 | d10be3e | v219: Taller: mochila del dial con más detalle (capas con escalón, panel hundido de fibra de carbono, cinchas redondas con remaches, filos gastados, dial con bisel y barrido de luz, ojos que miran) |
 | v218 | aae9332 | Registro de versiones |
 | v218 | 80a4ed8 | v218: Taller: mochila del dial a la proporción del alien (más estrecha, entre los hombros, curvada a la espalda) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v175 | 2d1e0ab | v175: caminar ligero (cuestas, trote de crucero, cámara por delante, pisadas) |
 | v174 | 12c0cdc | Caminar ligero (ESTUDIO-11 §2.1–2.3, 2.5): impulso cuesta abajo y esfuerzo cuesta arriba con inclinación del cuerpo |
 | v174 | 36d09f9 | Registro de versiones |
-| v174 | 8bd4a54 | v174: relieve tanda 2 (lomas medianas, zócalo de la ceiba, terraza de vega, barranco de caliza) |
-| v173 | 19986f9 | Relieve tanda 2 (ESTUDIO-10 #2 #3 #7): lomas medianas al norte (tapa a medias la cueva) y al este (tapa la base de la torre) |
