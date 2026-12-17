@@ -159,6 +159,10 @@ export function crear({ THREE, g }) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return { G, Q }; };
   function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
+    /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
+       solo se levanta la parte de arriba del cuerpo (los últimos 9 de alto), el resto queda igual */
+    const SUBE = 5, rampa = z => SUBE * Math.pow(Math.max(0, Math.min(1, (z - ZF) / (zb - ZF))), 1.5), pesoY = y => sst(BY + top - 9, BY + top, y);
+    const alza = G => { const P = G.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) + pesoY(P.getY(i)) * rampa(P.getZ(i))); P.needsUpdate = true; G.computeVertexNormals(); return G; };
     /* cuerpo */
     /* trama uniforme en todas las caras (nota de Jancel): cada triángulo toma la textura desde el eje hacia el que mira (proyección de caja), así los cantos no estiran la fibra */
       const cajaUV = G => { const P = G.attributes.position, uv = G.attributes.uv, a = V(), b = V(), c = V(), n = V();
@@ -167,14 +171,14 @@ export function crear({ THREE, g }) {
         uv.needsUpdate = true; return G; };
     /* rojo gastado como el de la magnética (nota de Jancel): la misma textura de grano y rozaduras, a una escala que se ve igual que en la concha */
     const rojoG = (() => { const m0 = rojo(), m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return m; })();
-    part(cajaUV(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0)), rojoG, R);   /* la base, en el rojo de las correas (nota de Jancel) */
+    part(cajaUV(alza(new THREE.ExtrudeGeometry(forma(w, h, rt, rb), { depth: d, steps: 16, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 28 }).translate(0, BY, Z0))), rojoG, R);   /* 16 tramos de delante a atrás: así la rampa de arriba sale curva */   /* la base, en el rojo de las correas (nota de Jancel) */
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
     { const f0 = carbonoR(), fm = f0.clone(); fm.onBeforeCompile = f0.onBeforeCompile; fm.customProgramCacheKey = f0.customProgramCacheKey;   /* el clon no copia el sombreado del juego: sin esto salían sombras raras (nota de Jancel) */
       fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
    /* faldón con la misma fibra de carbono que el collar del dial, a la misma escala de trama (nota de Jancel) */
       part(cajaUV(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1)), fm, R); }   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
-    part(cajaUV(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45)), rojoG, R, false);
+    part(cajaUV(alza(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45))), rojoG, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = xo, xi = xo - 3.4, ri = xi,   /* fuera y dentro, medio círculo exacto alrededor del mismo centro: sin tramo recto ni codo (nota de Jancel) */ yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yo + ro);
@@ -188,6 +192,7 @@ export function crear({ THREE, g }) {
     for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
     for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
+    for (const q of ruta) q[0] += pesoY(q[0]) * rampa(q[1]);   /* la cinta sigue la rampa de arriba */
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
     for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0x8d949e, R, false); }   /* rayas más gruesas (nota de Jancel) */
