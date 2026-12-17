@@ -181,10 +181,19 @@ export function crear({ THREE, g }) {
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
     for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 8.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .06, 4), 0xc9ced6, R, false); }
-    /* ojal redondo abajo, con aro blanco */
-    { const O = new THREE.Group(); O.position.set(0, BY - top + 6.2, ZF - CT - .02);   /* concéntrico con la curva de la U (centro -5,9, radio interior 3): ojal más grande sin tocarla (nota de Jancel) */ R.add(O);
-      part(new THREE.CylinderGeometry(2.0, 2.0, .3, 44).rotateX(Math.PI / 2), 0x262c35, O, false);
-      part(new THREE.TorusGeometry(2.15, .26, 10, 48).translate(0, 0, -.12), BLANCO, O, false); }
+    /* el dial con la brújula de la magnética, en lugar del ojal (nota de Jancel): base, collar de carbono, aro de cromo con brillo,
+       bisel oscuro y el cristal azul abombado con sus rayitas, a escala .6 para que quepa en la curva de la U sin tocarla */
+    { const D = new THREE.Group(); D.position.set(0, BY - top + 6.2, ZF - CT - .1); D.scale.setScalar(.6); R.add(D); T.dial = D;
+      const RS = 2.85 / Math.sin(.5), cap = () => { const G = new THREE.SphereGeometry(RS, 44, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
+        for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
+      part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, 0, .15), DK, D);
+      part(new THREE.TorusGeometry(3.72, .55, 12, 56).scale(1, 1, .8).translate(0, 0, .12), carbonoR(), D);
+      T.aro = part(new THREE.TorusGeometry(3.15, .44, 14, 56).translate(0, 0, -.5), cromo(), D);
+      part(new THREE.TorusGeometry(3.18, .14, 6, 20, 1.1).rotateZ(1.75).translate(0, 0, -.93), glow(0xffffff, .75), D, false);
+      part(new THREE.TorusGeometry(2.86, .17, 8, 48).translate(0, 0, -.32), DK, D, false);
+      const cara = new THREE.Mesh(cap().translate(0, 0, RS * Math.cos(.5) - .3), new THREE.MeshBasicMaterial({ map: lienzo(512, 512, pintaDial), fog: false })); cara.layers.set(LA); D.add(cara);
+      part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, 1.5, -.66), glow(0xffffff, .5), D, false);
+      part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, .55, -.5), glow(0xffffff, .6), D, false); }
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
     const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
@@ -283,6 +292,16 @@ export function crear({ THREE, g }) {
       for (let y = 0; y < 32; y++) for (let x = 0; x < 8; x++) { const on = (x + y) % 4 < 2; q.fillStyle = on ? '#3b4048' : '#25292e'; q.fillRect(x * 8 + .5, y * 8 + .5, 7, 7); }
       q.fillStyle = 'rgba(214,218,224,.85)'; for (const v of [.15, .85]) for (let k = 0; k < 3; k++) q.fillRect(k * 21 + 3, v * h - 1.5, 13, 3); }, true));
     TXB.map.repeat.set(1.8, 1); return TXB; };
+  /* esfera azul del dial (con sus rayitas de brújula): la usan la magnética y la blanca */
+  const pintaDial = (q, w) => { const c = w / 2;
+        const gr = q.createRadialGradient(c - 40, c - 50, 20, c, c, c); /* azul claro y brillante (nota de Jancel) */ gr.addColorStop(0, '#e6fbff'); gr.addColorStop(.45, '#7fdcff'); gr.addColorStop(.85, '#34aef0'); gr.addColorStop(1, '#13679e'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
+        q.strokeStyle = 'rgba(255,238,238,.95)'; q.lineCap = 'round';
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, big = i % 5 === 0; q.lineWidth = big ? 7 : 4; q.beginPath(); q.moveTo(c + Math.cos(a) * 226, c + Math.sin(a) * 226); q.lineTo(c + Math.cos(a) * (big ? 180 : 198), c + Math.sin(a) * (big ? 180 : 198)); q.stroke(); }
+        q.lineWidth = 3; q.beginPath(); q.arc(c, c, 168, 0, Math.PI * 2); q.stroke();
+        q.strokeStyle = 'rgba(255,238,238,.35)'; q.lineWidth = 2; q.beginPath(); q.arc(c, c, 160, 0, Math.PI * 2); q.stroke();
+        /* sin logo, sin letras y sin el rombo de puntitos (nota de Jancel: "elimina los elementos del reloj"): queda la esfera limpia con sus rayitas */
+        /* viñeta del cristal (más oscuro en el borde) */
+        const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,30,60,.35)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); };
   function dial(mag = false) { const R = new THREE.Group(), T = { R, mag };
     /* la concha misma se abomba alrededor del dial (nota de Jancel: sin hueco entre el reloj y la superficie; Conciencia: sin piezas sueltas ni cono):
        una sola superficie que sube suave y llega a tocar la base del dial; todo lo que va encima (rayas, panel, luces) la sigue */
@@ -320,15 +339,7 @@ export function crear({ THREE, g }) {
       for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
     /* cristal del dial dibujado a 512: degradado rojo con viñeta, 60 rayitas (las largas cada 5), aro fino, el logo (A dentro de un círculo),
        SYSTEM UNLOCK / SECURITY PRESSURE y el rombo de puntitos de abajo, como en el modelo */
-    { const tx = lienzo(512, 512, (q, w) => { const c = w / 2;
-        const gr = q.createRadialGradient(c - 40, c - 50, 20, c, c, c); /* azul claro y brillante (nota de Jancel) */ gr.addColorStop(0, '#e6fbff'); gr.addColorStop(.45, '#7fdcff'); gr.addColorStop(.85, '#34aef0'); gr.addColorStop(1, '#13679e'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
-        q.strokeStyle = 'rgba(255,238,238,.95)'; q.lineCap = 'round';
-        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, big = i % 5 === 0; q.lineWidth = big ? 7 : 4; q.beginPath(); q.moveTo(c + Math.cos(a) * 226, c + Math.sin(a) * 226); q.lineTo(c + Math.cos(a) * (big ? 180 : 198), c + Math.sin(a) * (big ? 180 : 198)); q.stroke(); }
-        q.lineWidth = 3; q.beginPath(); q.arc(c, c, 168, 0, Math.PI * 2); q.stroke();
-        q.strokeStyle = 'rgba(255,238,238,.35)'; q.lineWidth = 2; q.beginPath(); q.arc(c, c, 160, 0, Math.PI * 2); q.stroke();
-        /* sin logo, sin letras y sin el rombo de puntitos (nota de Jancel: "elimina los elementos del reloj"): queda la esfera limpia con sus rayitas */
-        /* viñeta del cristal (más oscuro en el borde) */
-        const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,30,60,.35)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
+    { const tx = lienzo(512, 512, pintaDial);
       const fm = new THREE.MeshBasicMaterial({ map: tx, fog: false });
       if (!mag) { T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), fm); T.face.layers.set(LA); R.add(T.face); }
       else { /* magnética: el cristal es un diafragma de 6 pétalos (con la misma imagen) que al abrir se recogen bajo el aro y dejan ver el ojo */
