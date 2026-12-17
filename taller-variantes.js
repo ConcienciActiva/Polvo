@@ -142,7 +142,7 @@ export function crear({ THREE, g }) {
      una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda
      (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
-  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, NARANJA = 0xf2962f, NARANJA_OSC = 0xb5621b, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
+  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, NARANJA = 0xf2962f, NEGRO_C = 0x1e2126, NARANJA_OSC = 0xb5621b, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
   const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
@@ -178,9 +178,9 @@ export function crear({ THREE, g }) {
     for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
     for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
-    const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, AZUL, R, false);
-    for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), AZUL_OSC, R, false);
-    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 8.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
+    const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
+    for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 8.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .06, 4), 0xc9ced6, R, false); }
     /* ojal redondo abajo, con aro blanco */
     { const O = new THREE.Group(); O.position.set(0, BY - top + 6.2, ZF - CT - .02);   /* concéntrico con la curva de la U (centro -5,9, radio interior 3): ojal más grande sin tocarla (nota de Jancel) */ R.add(O);
       part(new THREE.CylinderGeometry(2.0, 2.0, .3, 44).rotateX(Math.PI / 2), 0x262c35, O, false);
