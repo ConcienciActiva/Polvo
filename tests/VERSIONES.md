@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v290 | 753b987 | v290: Diseños: curva de arriba de la mochila blanca uniforme, sin hundido (nota de Jancel) |
+| v289 | ba372d4 | Registro de versiones |
 | v289 | cf87bd1 | v289: Diseños: esquina de arriba atrás de la mochila blanca más baja (nota de Jancel) |
 | v288 | 6b69aea | Registro de versiones |
 | v288 | 6e5fab2 | v288: Diseños: esquina de arriba delante de la mochila blanca muy redondeada (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v220 | 1d19f21 | Registro de versiones |
 | v220 | 3ae3f98 | v220: Taller: notas de Jancel: mochila del dial más grande y larga hacia la espalda baja |
 | v219 | 5f711d3 | Registro de versiones |
-| v219 | d10be3e | v219: Taller: mochila del dial con más detalle (capas con escalón, panel hundido de fibra de carbono, cinchas redondas con remaches, filos gastados, dial con bisel y barrido de luz, ojos que miran) |
-| v218 | aae9332 | Registro de versiones |
