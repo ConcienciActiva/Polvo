@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v246 | 6eecbc2 | v246: Mochila magnética más grande, imanes más finos y más cerca de la espalda (nota de Jancel) |
+| v245 | 00cca56 | Registro de versiones |
 | v245 | bbb93a4 | v245: Taller: solo la mochila magnética del dial (fuera la de asas, sale siempre la magnética) y su filo plateado cierra liso arriba (nota de Jancel) |
 | v244 | 3c1de57 | Registro de versiones |
 | v244 | 18c2408 | v244: Mochila magnética del dial: los imanes van en vertical, uno encima del otro, en la mochila y en la espalda (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v192 | a124a36 | v192: al girar, las palmas enmarcan a los lados en vez de tapar el centro (ESTUDIO-15) |
 | v191 | 24b8bc8 | Composiciones al girar (ESTUDIO-15 de Antigravity): 4 palmas, una yagruma y 2 macollas de bambú se corren 2,5–4 m del centro del encuadre a los lados |
 | v191 | 8805f9f | Registro de versiones |
-| v191 | f1b7be9 | v191: vista lejana: la cámara no se asoma al borde del mapa (Antigravity) |
-| v190 | 19816c2 | Soft clamp en vista lejana en camFollow a 14 m de los bordes (ESTUDIO-14 1.3) |
