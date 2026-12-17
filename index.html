@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v246</div>
+  <div id="verv">v247</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1063,7 +1063,8 @@ const HZF=[[58.3,15],[59.3,19.6],[60.6,22],[62.6,23.6],[65,24.4],[67.3,24.6],[69
 const HZB=[[58.3,5],[60.3,11.1],[62.6,14.3],[65,16.2],[67.3,17.8],[69.6,18.9],[72,19.7],[74.3,20.1],[76.7,20.1],[79,20.1],[81.3,19.7],[83.7,19.3],[86,18.5],[88.3,17.8],[90.7,16.6],[93,14.6],[95.3,12.3],[97.7,9.6],[99.2,6.4],[100,3.7],[100.25,0]];
 const TF=[[15.5,8.1],[17,8.4],[19,8.85],[21.6,9.2],[25,9.3],[30,9.1],[34,8.9],[40,8.3],[46,7.6],[51,7.0],[53.3,6.5],[54.7,4.6],[55.8,3.4],[57.2,3.1],[58.6,3.6]];
 const TZF=[[15.5,3],[17,3.6],[19,6],[21.6,8.4],[25,9.9],[29,10.7],[33,10.8],[37,10.2],[41,9.2],[45,8.7],[50,8.6],[53.3,7.7],[54.7,5.4],[55.8,3.8],[57.2,3.4],[58.6,4.2]];
-const TZB=[[15.5,3.1],[17,3.7],[19,5.8],[21.6,7.6],[25,8.3],[30,9],[35,9],[45,8.8],[53,8.3],[54.7,5.6],[55.8,3.8],[57.2,3.4],[58.6,4.2]];
+/* espalda: de los hombros al cuello baja en curva suave (nota de Jancel: antes caía de golpe entre 53 y 54,7 y hacía esquina) */
+const TZB=[[15.5,3.1],[17,3.7],[19,5.8],[21.6,7.6],[25,8.3],[30,9],[35,9],[45,8.8],[49,8.6],[51.5,8.05],[53.2,7.15],[54.6,5.95],[55.8,4.6],[56.8,3.75],[57.6,3.45],[58.6,4.2]];
 /* interpolación cúbica monótona (Fritsch–Carlson): la silueta pasa por cada punto de la tabla con pendiente continua.
    Antes cada tramo se suavizaba por separado y la curva se quedaba plana en cada punto: el cuerpo tenía ondas y la línea negra las marcaba */
 function tabM(T){if(T._m)return T._m;const n=T.length,d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++)d.push((T[i+1][1]-T[i][1])/(T[i+1][0]-T[i][0]));

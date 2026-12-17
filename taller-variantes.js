@@ -241,14 +241,14 @@ export function crear({ THREE, g }) {
     /* cristal del dial dibujado a 512: degradado rojo con viñeta, 60 rayitas (las largas cada 5), aro fino, el logo (A dentro de un círculo),
        SYSTEM UNLOCK / SECURITY PRESSURE y el rombo de puntitos de abajo, como en el modelo */
     { const tx = lienzo(512, 512, (q, w) => { const c = w / 2;
-        const gr = q.createRadialGradient(c - 40, c - 50, 20, c, c, c); gr.addColorStop(0, '#ff6060'); gr.addColorStop(.5, '#e41818'); gr.addColorStop(.85, '#b30c0c'); gr.addColorStop(1, '#6e0404'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
+        const gr = q.createRadialGradient(c - 40, c - 50, 20, c, c, c); /* azul claro y brillante (nota de Jancel) */ gr.addColorStop(0, '#e6fbff'); gr.addColorStop(.45, '#7fdcff'); gr.addColorStop(.85, '#34aef0'); gr.addColorStop(1, '#13679e'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
         q.strokeStyle = 'rgba(255,238,238,.95)'; q.lineCap = 'round';
         for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, big = i % 5 === 0; q.lineWidth = big ? 7 : 4; q.beginPath(); q.moveTo(c + Math.cos(a) * 226, c + Math.sin(a) * 226); q.lineTo(c + Math.cos(a) * (big ? 180 : 198), c + Math.sin(a) * (big ? 180 : 198)); q.stroke(); }
         q.lineWidth = 3; q.beginPath(); q.arc(c, c, 168, 0, Math.PI * 2); q.stroke();
         q.strokeStyle = 'rgba(255,238,238,.35)'; q.lineWidth = 2; q.beginPath(); q.arc(c, c, 160, 0, Math.PI * 2); q.stroke();
         /* sin logo, sin letras y sin el rombo de puntitos (nota de Jancel: "elimina los elementos del reloj"): queda la esfera limpia con sus rayitas */
         /* viñeta del cristal (más oscuro en el borde) */
-        const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,0,.45)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
+        const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,30,60,.35)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
       const fm = new THREE.MeshBasicMaterial({ map: tx, fog: false });
       if (!mag) { T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), fm); T.face.layers.set(LA); R.add(T.face); }
       else { /* magnética: el cristal es un diafragma de 6 pétalos (con la misma imagen) que al abrir se recogen bajo el aro y dejan ver el ojo */
