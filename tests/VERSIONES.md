@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v294 | 32b835c | v294: Diseños: la U de la mochila blanca ya no se mete en el cuerpo (nota de Jancel) |
+| v293 | 2659e37 | Registro de versiones |
 | v293 | 6962884 | v293: Diseños: la U de la mochila blanca sigue por la curva de arriba hasta atrás (nota de Jancel) |
 | v292 | e0747ec | Registro de versiones |
 | v292 | c504797 | v292: Diseños: piezas naranjas de la mochila blanca más pequeñas (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v224 | 44de41b | Registro de versiones |
 | v224 | d9345e6 | v224: Alien: hombros redondos en pendiente |
 | v223 | 6ed89c6 | Registro de versiones |
-| v223 | f38a599 | v223: Taller: mochila magnética se abre en diafragma y saca un ojo escáner que recoge cosas del suelo y las enseña en holograma |
-| v222 | 3ac084a | Registro de versiones |
