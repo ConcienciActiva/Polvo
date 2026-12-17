@@ -167,11 +167,11 @@ export function crear({ THREE, g }) {
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 1.7, yi = yo - 1.7, ri = ro - 1.7, yT = top + 1.1, s = new THREE.Shape();
-      s.moveTo(-xo, yT); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
-      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT); s.lineTo(xi, yT - .5); s.lineTo(xi, -yi + ri);
-      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .5); s.closePath();
+      s.moveTo(-xo, yT - .8); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
+      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - .8); s.lineTo(xi, yT - .8); s.lineTo(xi, -yi + ri);
+      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .8); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
       part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
-      for (const sx of [1, -1]) part(extr(forma(1.9, .9, .3, .3), .9, .12, 2).translate(sx * (xo - .85), BY + yT - .45, ZF - .95), AZUL, R, false); }
+      for (const sx of [1, -1]) part(extr(forma(1.9, 1.1, .3, .3), 1.15, .12, 2).translate(sx * (xo - .85), BY + yT - .45, ZF - 1.08), AZUL, R, false); }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
     for (let y = -top + 3.0; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
