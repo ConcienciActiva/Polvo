@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v237 | 13d2e16 | v237: Notas del Taller: varias marcas en una misma nota (cada toque añade una chincheta |
+| v236 | a2e55c1 | Registro de versiones |
 | v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
 | v235 | ed71ff9 | Registro de versiones |
 | v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v185 | fd3a031 | Despejar cono del balcón de la ceiba y eje del Mirador sin objetos nuevos |
 | v185 | 900c636 | Registro de versiones |
 | v185 | fc16fbb | v185: Observar: arrastra para girar |
-| v184 | df60172 | Observar: tras arrastrar, la altura elegida se respeta mientras dura la pausa |
-| v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
