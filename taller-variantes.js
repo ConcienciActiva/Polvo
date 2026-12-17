@@ -170,7 +170,7 @@ export function crear({ THREE, g }) {
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
       s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yi + ri);
       s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
-      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
+      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), 0xdf5a50, R);   /* marco en U rojo como las correas (nota de Jancel) */
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
