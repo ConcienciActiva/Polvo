@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v230 | f683d50 | v230: Taller: fuera el botón 🖍 Línea y el contorno en pantalla |
+| v229 | 78bd9a0 | Registro de versiones |
 | v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
 | v228 | 990bcd1 | Merge branch 'antigravity' into valle-blender |
 | v228 | 82b479f | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v182 | f9fe4d3 | v182: vida pequeña con vida propia (Antigravity: mariposas, cocuyos, libélulas, chipojos, cotorras) y ciervos que dejan anillos al beber |
 | v181 | 0dfdaa1 | Merge branch 'antigravity' into valle-blender |
 | v181 | 38489fa | Ciervos (ESTUDIO-9 B.7.1): al beber en el vado, con el hocico en el agua, cada poco un anillo pequeño |
-| v180 | d089e68 | Vida privada estilo Alba y curvas amables en bichos y cotorras (ESTUDIO-9 B.7) |
-| v181 | 432a869 | Registro de versiones |
