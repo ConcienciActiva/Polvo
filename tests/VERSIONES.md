@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v257 | 45bd786 | v257: Diseños: la mochila blanca y azul ya no tiene asa (nota de Jancel) |
+| v256 | 481a973 | Registro de versiones |
 | v256 | 0e936ae | v256: Diseños: mochila blanca y azul con las 6 vistas de Jancel (más fondo, faldón ancho abajo, ojal redondo, banda en L en los lados, placa de espalda) y correas propias hechas desde cero |
 | v255 | becffe2 | Registro de versiones |
 | v255 | e82ee73 | v255: Diseños: mochila blanca y azul rehecha desde cero solo con la referencia de Jancel (cuerpo extruido en U, marco en U, cinta con ojal, asa, puertas laterales) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v197 | 0b7a483 | Envés plateado en hojas de yagruma por !gl_FrontFacing/vWy (ESTUDIO-9 B.4.4) |
 | v197 | c67ca4b | Merge branch 'main' into antigravity |
 | v197 | a2adf24 | Registro de versiones |
-| v197 | 28f0496 | v197: sonidos nuevos: bambú que canta con el viento, la nave que late, la cueva que respira |
-| v196 | d78f44a | Sonido (ESTUDIO-16, pedido por Conciencia): bambú-órgano con las ráfagas (2–3 notas pentatónicas del lado donde está), latido tibio de la nave al acercarse, aire hueco en la boca de la cueva |
