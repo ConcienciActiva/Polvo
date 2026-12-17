@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v279 | 65bbd24 | v279: Diseños: faldón de la mochila blanca con la fibra de carbono del collar del dial (nota de Jancel) |
+| v278 | f37a2b6 | Registro de versiones |
 | v278 | 2f73da8 | v278: Diseños: U de la mochila blanca en gris oscuro metálico y curva corregida (nota de Jancel) |
 | v277 | 1bafa12 | Registro de versiones |
 | v277 | b670675 | v277: Diseños: U más estrecha y dial más grande en la mochila blanca (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v209 | fbdd6e3 | Estilo cozy unificado en HUD del valle y 2 ajustes del menú (ESTUDIO-22 Commit 2) |
 | v209 | ef9f02f | HUD dentro de #game, reloj plegable 4 s, toque >=44 px y 🎮 corto (ESTUDIO-22 Commit 1) |
 | v209 | 402ca06 | Registro de versiones |
-| v209 | d7c61a3 | v209: plantas pulidas: odre y bambú sin agujeros, bromelias naturales, más variedad de tono, flores y guano (Antigravity) |
-| v208 | 2022803 | Pulido de plantas y árboles: odre/bambú sin cortes, bromelias, TONO y flores (ESTUDIO-21) |
