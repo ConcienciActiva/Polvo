@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v226 | 4d31cc6 | v226: Mochilas del dial: sin cono |
+| v225 | f70dba2 | Registro de versiones |
 | v225 | d5a0cb7 | v225: Mochilas del dial (notas de Jancel): sin asa ni cinchas, concha abombada hasta el dial, panel de abajo sin colores pisados, ganchos más grandes y anchos |
 | v224 | 44de41b | Registro de versiones |
 | v224 | d9345e6 | v224: Alien: hombros redondos en pendiente |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v178 | 50bddd3 | Árboles (ESTUDIO-9 B.4.2/3/5): copas de ceiba y bosque como una sola masa pintada (normales hacia fuera), lianas en cruz visibles desde cualquier ángulo, tono ±6 % por ejemplar en bosque, marañón, guano, candelabro, odre, yagruma y palma |
 | v178 | 212e8c5 | Registro de versiones |
 | v178 | a4dfe4d | v178: relieve tanda 3 de Antigravity (bajada en bucle del mirador, cauces con hombros en las cañadas) |
-| v177 | bfd4524 | Merge branch 'antigravity' into prueba-ag |
-| v176 | a17da58 | Relieve tanda 3 (ESTUDIO-10 #4 y #6): bajada en bucle del Mirador y cauce con hombros en cañadas |
