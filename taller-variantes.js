@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dial', 'Roja con dial y cinchas (tu modelo)'], ['dialmag', 'Roja con dial, magnética (flota)']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -215,7 +215,8 @@ export function crear({ THREE, g }) {
     linea(CAPAS[1], .985, fueraD, -.02, .13, ROJO_OSC, R);
     /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
     /* da la vuelta entera a la mochila (nota de Jancel: "continúa la línea rodeando perfectamente la mochila") */
-    linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R);
+    /* sigue solo la capa de fuera: antes, arriba en el centro, se subía a la capa de encima y hacía un bulto (nota de Jancel: "haz que cierre bien") */
+    linea(CAPAS[0], .972, (x, y) => ZB - alto(CAPAS[0], rho(CAPAS[0], x, y)), .05, .12, cromo(), R);
     /* sin las rayas grises de los lados (nota de Jancel: "elimina la raya blanca") */
     /* panel en U: sin reborde rojo (nota de Jancel: "elimina por completo esta protuberancia"); la fibra de carbono y su filo plateado van
        directamente sobre la concha, apenas levantados para que no se mezclen con ella */
@@ -367,8 +368,10 @@ export function crear({ THREE, g }) {
     return { G, cono, borde, mancha, cosas, chis, pc, NCH, vit, vitM, peana, haz, rayas, f: 'nada', t: 0, i: 0, sitio: V(), mira: V() }; }
 
   /* ---------------- poner y quitar ---------------- */
-  const ST = { calzado: 'lona', mochila: 'roja', t: 0, open: 0, blink: 2, bl: 0 };
+  /* desde la v245 se trabaja solo con la magnética del dial: sale siempre por defecto, y la de asas ('dial') ya no se ofrece (Conciencia) */
+  const ST = { calzado: 'calcetin', mochila: 'dialmag', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  ST.mochila = 'dialmag'; /* al abrir el Taller siempre sale la magnética */
   const SH = {}; let MO = null, MD = null, MM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
