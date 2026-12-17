@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v248 | 5f52fbb | v248: Mochila magnética: sus imanes salen pegados a la placa, sin hueco (nota de Jancel) |
+| v247 | 337468c | Registro de versiones |
 | v247 | 900bd17 | v247: Reloj de la mochila azul claro y brillante |
 | v246 | 66f57f0 | Registro de versiones |
 | v246 | 6eecbc2 | v246: Mochila magnética más grande, imanes más finos y más cerca de la espalda (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v193 | f9507e2 | v193: arreglo: suelo agujereado en primera persona |
 | v192 | dbeee91 | Arreglo: en 1ª persona el suelo cercano se abría en blanco (el punto del alien apagado quedaba muy abajo y el cono de apertura pasaba junto a la cámara) |
 | v192 | 546ae5c | Parámetro ?ojos=N para probar headY en 1ª persona (sin cambiar 52 por defecto) |
-| v192 | ca15a99 | Registro de versiones |
-| v192 | a124a36 | v192: al girar, las palmas enmarcan a los lados en vez de tapar el centro (ESTUDIO-15) |
