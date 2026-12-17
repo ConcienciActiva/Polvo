@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v255 | e82ee73 | v255: Diseños: mochila blanca y azul rehecha desde cero solo con la referencia de Jancel (cuerpo extruido en U, marco en U, cinta con ojal, asa, puertas laterales) |
+| v254 | 5724ab0 | Registro de versiones |
 | v254 | 25f82d5 | v254: Diseños: mochila blanca con franja azul, modelada desde cero con la referencia de Jancel |
 | v253 | 149f587 | Registro de versiones |
 | v253 | 4cb7527 | v253: Notas del Taller: 🖼️ imágenes de referencia (hasta 8, llegan en una lámina) para pedir modelos nuevos (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v196 | d78f44a | Sonido (ESTUDIO-16, pedido por Conciencia): bambú-órgano con las ráfagas (2–3 notas pentatónicas del lado donde está), latido tibio de la nave al acercarse, aire hueco en la boca de la cueva |
 | v196 | 4098dcd | Merge branch 'main' into antigravity |
 | v196 | 5e536f8 | Registro de versiones |
-| v196 | 6bf24ad | v196: el agua, el viento y los pasos cambian de volumen con el zoom y la vista (Antigravity) |
-| v195 | f0bd120 | Merge branch 'main' into antigravity |
