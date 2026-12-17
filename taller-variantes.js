@@ -236,7 +236,7 @@ export function crear({ THREE, g }) {
       part(lado(extr(forma(1.25, 8, .55, .55), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), NARANJA, R, false);   /* más pequeña (nota de Jancel) */   /* naranja (nota de Jancel) */   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
       for (let k = 0; k < 3; k++) part(new THREE.BoxGeometry(.1, .09, .85).translate(s * (XS + .37), BY + 2.6 + k * 2, Z0 + .25), NARANJA_OSC, R, false);
       /* la puerta sube hasta cerca de arriba y se dobla con el hombro de la mochila y con su curva de arriba (nota de Jancel) */
-      const puerta = (dep, bev, xo) => { const sh = new THREE.Shape(), z0 = ZC - 3.6, z1 = ZC + 3.6, y0 = BY - .7, y1 = BY + top + .45, rf = 2.6, rr = 1, X = z => s * (ZC - z);
+      const puerta = (dep, bev, xo) => { const sh = new THREE.Shape(), z0 = ZC - 3.6, z1 = ZC + 3.6, y0 = BY - .7, y1 = BY + top - .9, rf = 2.6, rr = 1, X = z => s * (ZC - z);
         sh.moveTo(X(z0), y0 + rr - YD); sh.lineTo(X(z0), y1 - rf - YD); sh.absarc(X(z0 + rf), y1 - rf - YD, rf, s > 0 ? 0 : Math.PI, Math.PI / 2, s < 0);
         sh.lineTo(X(z1 - rr), y1 - YD); sh.absarc(X(z1 - rr), y1 - rr - YD, rr, Math.PI / 2, s > 0 ? Math.PI : 0, s < 0); sh.lineTo(X(z1), y0 + rr - YD);
         sh.absarc(X(z1 - rr), y0 + rr - YD, rr, s > 0 ? Math.PI : 0, -Math.PI / 2, s < 0); sh.lineTo(X(z0 + rr), y0 - YD); sh.absarc(X(z0 + rr), y0 + rr - YD, rr, -Math.PI / 2, s > 0 ? 0 : -Math.PI, s < 0);
