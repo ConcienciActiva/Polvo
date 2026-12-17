@@ -252,14 +252,39 @@ export function crear({ THREE, g }) {
         for (const [dx, dy] of [[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, 11], [0, 11], [12, 11], [-6, 22], [6, 22]]) { q.beginPath(); q.arc(c + dx, 362 + dy, 3.6, 0, Math.PI * 2); q.fill(); }
         /* viñeta del cristal (más oscuro en el borde) */
         const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,0,.45)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
-      T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), new THREE.MeshBasicMaterial({ map: tx, fog: false })); T.face.layers.set(LA); R.add(T.face);
+      const fm = new THREE.MeshBasicMaterial({ map: tx, fog: false });
+      if (!mag) { T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), fm); T.face.layers.set(LA); R.add(T.face); }
+      else { /* magnética: el cristal es un diafragma de 6 pétalos (con la misma imagen) que al abrir se recogen bajo el aro y dejan ver el ojo */
+        T.pet = []; const NP = 6;
+        for (let i = 0; i < NP; i++) { const G = new THREE.SphereGeometry(RS, 10, 12, i / NP * Math.PI * 2 + .012, Math.PI * 2 / NP - .024, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
+          for (let j = 0; j < ps.count; j++) uv.setXY(j, .5 - ps.getX(j) / (2 * 2.85), .5 + ps.getZ(j) / (2 * 2.85));
+          G.rotateX(-Math.PI / 2).translate(0, 0, RS * Math.cos(.5) - .3); G.computeBoundingBox(); const c = G.boundingBox.getCenter(V());
+          const m = new THREE.Mesh(G, fm); m.layers.set(LA); m.position.set(0, YB, ZD); m.userData.dir = V(c.x, c.y, 0).normalize(); R.add(m); T.pet.push(m); }
+        T.face = T.pet[0];
+        /* el ojo escáner de debajo: cuenca oscura, iris de luz cian con radios y marcas, pupila que se abre y se cierra, cristal y un aro que gira */
+        T.eye = new THREE.Group(); T.eye.position.set(0, YB, ZD); R.add(T.eye);
+        const em = (G, mt) => { const m = new THREE.Mesh(G, mt); m.layers.set(LA); return m; };
+        T.eye.add(em(new THREE.CylinderGeometry(2.86, 2.86, .3, 44).rotateX(Math.PI / 2), mat(0x15171b)));
+        T.iris = new THREE.Group(); T.eye.add(T.iris);
+        T.irisM = new THREE.MeshBasicMaterial({ fog: false, map: lienzo(256, 256, (q, w) => { const c = w / 2;
+          q.fillStyle = '#061218'; q.fillRect(0, 0, w, w);
+          const gr = q.createRadialGradient(c, c, 20, c, c, 118); gr.addColorStop(0, '#d9ffff'); gr.addColorStop(.35, '#6ff3ff'); gr.addColorStop(.75, '#1aa7c4'); gr.addColorStop(1, '#063a4a');
+          q.fillStyle = gr; q.beginPath(); q.arc(c, c, 118, 0, Math.PI * 2); q.fill();
+          q.strokeStyle = 'rgba(220,255,255,.55)'; q.lineWidth = 2; for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; q.beginPath(); q.moveTo(c + Math.cos(a) * 34, c + Math.sin(a) * 34); q.lineTo(c + Math.cos(a) * (i % 3 ? 92 : 108), c + Math.sin(a) * (i % 3 ? 92 : 108)); q.stroke(); }
+          q.strokeStyle = 'rgba(3,40,52,.9)'; q.lineWidth = 7; q.beginPath(); q.arc(c, c, 118, 0, Math.PI * 2); q.stroke();
+          q.strokeStyle = 'rgba(200,255,255,.8)'; q.lineWidth = 3; for (let i = 0; i < 4; i++) { q.beginPath(); q.arc(c, c, 124, i * Math.PI / 2 + .25, i * Math.PI / 2 + 1.3); q.stroke(); } }) });
+        T.iris.add(em(new THREE.CircleGeometry(1.9, 48).translate(0, 0, 0).rotateY(Math.PI).translate(0, 0, -.17), T.irisM));
+        T.pupil = em(new THREE.CircleGeometry(.62, 32).rotateY(Math.PI), new THREE.MeshBasicMaterial({ color: 0x02080b, fog: false })); T.pupil.position.z = -.22; T.iris.add(T.pupil);
+        T.iris.add(em(new THREE.CircleGeometry(.2, 12).rotateY(Math.PI).translate(-.32, .3, -.26), glow(0xffffff)));
+        T.lens = em(new THREE.SphereGeometry(2.3, 32, 10, 0, Math.PI * 2, 0, .9).rotateX(-Math.PI / 2).translate(0, 0, 2.3 * Math.cos(.9) - .15), new THREE.MeshBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); T.eye.add(T.lens);
+        T.radar = em(new THREE.RingGeometry(2.05, 2.5, 48, 1, 0, Math.PI * 1.2).rotateY(Math.PI).translate(0, 0, -.18), new THREE.MeshBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide })); T.eye.add(T.radar); }
       /* barrido de luz que gira despacio por las rayitas (como un radar): el dial "respira" */
       T.scan = new THREE.Mesh(cap().translate(0, 0, RS * Math.cos(.5) - .36), new THREE.MeshBasicMaterial({ map: lienzo(128, 128, (q, w) => { const c = w / 2; for (let i = 0; i < 40; i++) { q.fillStyle = `rgba(255,240,240,${.5 * (1 - i / 40) ** 2})`; q.beginPath(); q.moveTo(c, c); q.arc(c, c, c, -Math.PI / 2 + i * .02, -Math.PI / 2 + (i + 1) * .02 + .005); q.fill(); } }),
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
       T.scan.layers.set(LA); T.scan.position.set(0, YB, ZD); R.add(T.scan);
       /* brillo del cristal */
-      part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .66), glow(0xffffff, .5), R, false);
-      part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, YB + .55, ZD - .5), glow(0xffffff, .6), R, false); }
+      T.gl = []; T.gl.push(part(new THREE.SphereGeometry(1, 12, 8).scale(1.15, .42, .1).rotateZ(.5).translate(-1.2, YB + 1.5, ZD - .66), glow(0xffffff, .5), R, false));
+      T.gl.push(part(new THREE.SphereGeometry(1, 8, 6).scale(.28, .2, .08).translate(-2.05, YB + .55, ZD - .5), glow(0xffffff, .6), R, false)); }
     /* dos luces blancas arriba (parpadean y miran) y los puntitos de abajo */
     T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
     for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
@@ -274,12 +299,13 @@ export function crear({ THREE, g }) {
        para que se apoye en ella (el centro, con el dial, no se dobla) */
     const SX = .95, SY = 1.08, SZ = 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
     const curva = x => (mag ? 0 : .075) * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
-    const piv = [T.ring, T.scan, ...T.eyes];
-    R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry)) return; hechas.add(m.geometry); const G = m.geometry;
+    const piv = [T.ring, T.scan, ...T.eyes, ...(T.pet || [])], delOjo = m => { for (let o = m; o; o = o.parent) if (o === T.eye) return true; return false; };
+    R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry) || (T.eye && delOjo(m))) return; hechas.add(m.geometry); const G = m.geometry;
       if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SX, SY, SZ); G.computeBoundingSphere(); if (m.userData.p0) m.userData.p0.copy(m.position); return; }
       m.updateMatrix(); G.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.updateMatrix(); G.applyMatrix4(TF);
       const q = G.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + curva(q.getX(i))); q.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); });
     T.dc = V(0, YB, ZD).applyMatrix4(TF);
+    if (T.eye) { T.eye.position.applyMatrix4(TF); T.eye.scale.set(SX, SY, SZ); T.eye.userData.p0 = T.eye.position.clone(); for (const m of T.pet) m.userData.p0 = m.position.clone(); T.op = 0; }
     /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
        Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
     T.hooks = new THREE.Group();
@@ -317,8 +343,33 @@ export function crear({ THREE, g }) {
         R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
           for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 2.2); } }); }
       T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
-      A.UB.add(T.back); tag(T.back); }
+      A.UB.add(T.back); tag(T.back);
+      T.fx = escaner(); g.scene.add(T.fx.G); }
     tag(R); return T; }
+
+  /* ---------------- 👁 escáner de la mochila magnética ----------------
+     Abierta, el ojo busca por el suelo con un cono de luz, se fija en algo (un cristal, una piedra, una bolita de polvo),
+     lo vuelve holograma, lo sube por el rayo hecho chispas hasta el ojo y enseña encima una copia en holograma girando. */
+  function escaner() {
+    const G = new THREE.Group(), add = (geo, mt, par = G) => { const m = new THREE.Mesh(geo, mt); m.layers.set(LA); m.frustumCulled = false; par.add(m); return m; };
+    /* holograma: cian translúcido normal (con mezcla aditiva, sobre el cielo claro del juego se quemaba a blanco) */
+    const holoM = (o = .55, c = 0x2fd8f5) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, side: THREE.DoubleSide });
+    const rayas = lienzo(16, 128, (q, w, h) => { for (let y = 0; y < h; y += 8) { q.fillStyle = `rgba(160,250,255,${y % 32 ? .35 : .9})`; q.fillRect(0, y, w, 3); } }); rayas.wrapS = rayas.wrapT = THREE.RepeatWrapping; rayas.repeat.set(1, 3);
+    const cono = add(new THREE.CylinderGeometry(.35, 1, 1, 28, 1, true).translate(0, -.5, 0), Object.assign(holoM(.4), { map: rayas }));
+    const borde = add(new THREE.CylinderGeometry(.36, 1.02, 1, 28, 1, true).translate(0, -.5, 0), Object.assign(holoM(.25, 0x0aa6c8), { wireframe: true }));
+    const mancha = add(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), Object.assign(holoM(.5), { map: lienzo(128, 128, (q, w) => { const c = w / 2; q.strokeStyle = 'rgba(180,255,255,.95)'; q.lineWidth = 4;
+      for (const r of [60, 44, 26]) { q.beginPath(); q.arc(c, c, r, 0, Math.PI * 2); q.stroke(); } q.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; q.beginPath(); q.moveTo(c + Math.cos(a) * 26, c + Math.sin(a) * 26); q.lineTo(c + Math.cos(a) * 62, c + Math.sin(a) * 62); q.stroke(); } }) }));
+    /* las cosas del suelo: cada una con su color de juego y su contorno, y una copia en holograma (relleno + alambre) */
+    const COSAS = [[new THREE.OctahedronGeometry(2.2, 0).scale(1, 1.7, 1), 0xb48cff], [new THREE.DodecahedronGeometry(2.4, 0).scale(1.2, .7, 1), 0x9aa0a8], [new THREE.IcosahedronGeometry(1.9, 1), 0xffd36e]];
+    const cosas = COSAS.map(([geo, c]) => { const o = new THREE.Group(); G.add(o); const m = part(geo, c, o); m.castShadow = true;
+      const h = new THREE.Group(); o.add(h); add(geo, holoM(.35), h); add(geo, Object.assign(holoM(.9, 0x0aa6c8), { wireframe: true }), h); h.scale.setScalar(1.06); return { o, h, geo }; });
+    /* chispas del rayo y la copia que gira encima de la mochila */
+    const NCH = 70, pc = new Float32Array(NCH * 3), chis = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pc, 3)), new THREE.PointsMaterial({ color: 0x22d0f0, size: .7, transparent: true, opacity: .9, depthWrite: false, fog: false }));
+    chis.layers.set(LA); chis.frustumCulled = false; G.add(chis);
+    const vit = new THREE.Group(); vit.scale.setScalar(2.2); G.add(vit); const vitM = cosas.map(({ geo }) => { const q = new THREE.Group(); vit.add(q); add(geo, holoM(.28), q); add(geo, Object.assign(holoM(.95, 0x0aa6c8), { wireframe: true }), q); return q; });
+    const peana = add(new THREE.RingGeometry(.9, 1.5, 40).rotateX(-Math.PI / 2), holoM(.45), vit);
+    const haz = add(new THREE.CylinderGeometry(.9, 1.5, 2.2, 28, 1, true).translate(0, -1.1, 0), Object.assign(holoM(.18), { map: rayas }), vit);
+    return { G, cono, borde, mancha, cosas, chis, pc, NCH, vit, vitM, peana, haz, rayas, f: 'nada', t: 0, i: 0, sitio: V(), mira: V() }; }
 
   /* ---------------- poner y quitar ---------------- */
   const ST = { calzado: 'lona', mochila: 'roja', t: 0, open: 0, blink: 2, bl: 0 };
@@ -337,21 +388,81 @@ export function crear({ THREE, g }) {
     const otra = cap || di || dm; A.pack.visible = !otra; for (const o of straps()) o.visible = !otra;
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
+  const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  /* abrir la magnética: 1) el aro gira un cuarto de vuelta (desbloquea), 2) los pétalos del cristal se encogen hacia el borde y se meten bajo el aro,
+     3) el ojo sale un poco hacia fuera, se enciende y la pupila se abre; el aro de radar gira y el iris mira a lo que escanea (o a la cámara) */
+  function ojo(T, t) { const a = T.op, ra = sst(0, .35, a), pa = sst(.25, .75, a), ea = sst(.55, 1, a);
+    T.ring.rotation.z = -ra * Math.PI * .5 - (t * .5) * ea;
+    for (const m of T.pet) { const d = m.userData.dir, sc = 1 - .9 * pa; m.visible = pa < .995; m.scale.setScalar(sc); m.rotation.z = .45 * pa;
+      m.position.set(m.userData.p0.x + d.x * 2.85 * .95 * (1 - sc), m.userData.p0.y + d.y * 2.85 * 1.08 * (1 - sc), m.userData.p0.z + .7 * pa); }
+    for (const m of T.gl) m.visible = pa < .05; T.scan.visible = pa < .9;
+    T.eye.visible = a > .2; T.eye.position.copy(T.eye.userData.p0); T.eye.position.z -= .6 * ea;
+    T.irisM.color.setScalar(.12 + .88 * ea * (.9 + .1 * Math.sin(t * 7))); T.lens.material.opacity = .2 * ea; T.radar.material.opacity = .75 * ea; T.radar.rotation.z = -t * 3;
+    const F = T.fx, fij = F && (F.f === 'fijar' || F.f === 'coger'); T.pupil.scale.setScalar(fij ? .55 + .1 * Math.sin(t * 20) : .8 + .25 * (1 - ea) + .08 * Math.sin(t * 1.7));
+    let lx = 0, ly = 0; const tg = F && F.f !== 'nada' && F.f !== 'espera' ? F.mira : ST.cam && ST.cam.position;
+    if (tg && ea > 0) { T.R.updateMatrixWorld(true); const p = T.R.worldToLocal(tg.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.5)) * .55; ly = Math.max(-1, Math.min(1, p.y * 1.5)) * .55; }
+    T.iris.position.x += (lx * ea - T.iris.position.x) * .2; T.iris.position.y += (ly * ea - T.iris.position.y) * .2; }
+  /* el escáner en el mundo: busca, se fija, lo coge por el rayo y enseña el holograma; se ve con el alien entero (no en la vista aislada) */
+  const _a = V(), _b = V(), _u = V(0, -1, 0);
+  function escanea(T) { const F = T.fx, dt = ST.dt || .016, t = ST.t; if (!F) return;
+    const on = A.body.layers.isEnabled(LA) && A.root.visible; F.G.visible = on; if (!on) return;
+    T.R.updateMatrixWorld(true); A.root.updateMatrixWorld(true);
+    const raiz = V().setFromMatrixPosition(A.root.matrixWorld), suelo = raiz.y + .02, atras = V(0, 0, -1).transformDirection(T.R.matrixWorld).setY(0).normalize(), lado = V(atras.z, 0, -atras.x);
+    const E = T.eye.localToWorld(V(0, 0, -.9));
+    const colocar = () => { F.sitio.copy(raiz).addScaledVector(atras, 13 + Math.random() * 5).addScaledVector(lado, Math.random() * 14 - 7); F.sitio.y = suelo + 2.4; F.listo = true; };
+    if (!F.listo) colocar();
+    F.rayas.offset.y -= dt * 1.6; F.t += dt;
+    const C = F.cosas[F.i], abierto = T.op > .97;
+    F.cosas.forEach((c, j) => { c.o.visible = j === F.i && F.f !== 'holo' && F.f !== 'espera'; c.h.visible = false; });
+    if (!abierto && F.f !== 'nada') { F.f = 'nada'; F.t = 0; }
+    if (F.f === 'nada') { C.o.position.copy(F.sitio); C.o.scale.setScalar(1); C.o.rotation.set(0, t * .4, 0); C.o.children[0].visible = true;
+      for (const m of [F.cono, F.borde, F.mancha, F.chis]) m.visible = false; F.vit.visible = false; if (abierto) { F.f = 'buscar'; F.t = 0; } return; }
+    const rayo = (r, o) => { _a.subVectors(F.mira, E); const L = _a.length(); for (const m of [F.cono, F.borde]) { m.visible = true; m.position.copy(E); m.quaternion.setFromUnitVectors(_u, _a.normalize()); m.scale.set(r, L, r); }
+      F.cono.material.opacity = .35 * o; F.borde.material.opacity = .22 * o; };
+    F.chis.visible = false; F.vit.visible = false; F.mancha.visible = false;
+    if (F.f === 'buscar') { const u = Math.min(1, F.t / 2.2), w = 1 - u;
+      F.mira.copy(F.sitio).addScaledVector(lado, Math.sin(F.t * 2.6) * 9 * w).addScaledVector(atras, Math.cos(F.t * 1.9) * 4 * w); F.mira.y = suelo;
+      rayo(5.5 - 1.5 * u, .8 + .2 * Math.sin(t * 13)); F.mancha.visible = true; F.mancha.position.copy(F.mira).setY(suelo + .05); F.mancha.scale.setScalar(6 - 1.5 * u); F.mancha.rotation.y = t * 2;
+      C.o.position.copy(F.sitio); if (u >= 1) { F.f = 'fijar'; F.t = 0; } }
+    else if (F.f === 'fijar') { const u = Math.min(1, F.t / .8); F.mira.copy(F.sitio).setY(suelo);
+      rayo(4.2, 1); F.mancha.visible = true; F.mancha.position.copy(F.sitio).setY(suelo + .05); F.mancha.scale.setScalar(4.2 + .5 * Math.sin(t * 16)); F.mancha.rotation.y = -t * 4;
+      C.o.position.copy(F.sitio); C.o.position.y += 1.5 * sst(0, 1, u); C.o.rotation.y += dt * 4; C.h.visible = Math.sin(t * 40) > -.3; C.o.children[0].visible = u < .7 || Math.sin(t * 50) > 0;
+      if (u >= 1) { F.f = 'coger'; F.t = 0; } }
+    else if (F.f === 'coger') { const u = sst(0, 1, F.t / 1.3); _b.copy(F.sitio); _b.y += 1.5;
+      C.o.position.lerpVectors(_b, E, u); C.o.scale.setScalar(Math.max(.02, 1 - .95 * u)); C.o.rotation.y += dt * (6 + 14 * u); C.o.children[0].visible = false; C.h.visible = true;
+      F.mira.copy(C.o.position); rayo(.6 + 3.4 * (1 - u), 1);
+      F.chis.visible = true; for (let i = 0; i < F.NCH; i++) { const f = ((i / F.NCH) + F.t * 1.4) % 1, q = Math.max(0, f - (1 - u) * .2);
+        _a.lerpVectors(_b, E, q); const j = (1 - q) * 2.6; F.pc[i * 3] = _a.x + Math.sin(i * 7.1 + t * 9) * j; F.pc[i * 3 + 1] = _a.y + Math.cos(i * 3.3 + t * 7) * j; F.pc[i * 3 + 2] = _a.z + Math.sin(i * 5.7 + t * 8) * j; }
+      F.chis.geometry.attributes.position.needsUpdate = true; F.chis.material.opacity = .9 * (1 - u * .4);
+      if (F.t >= 1.3) { F.f = 'holo'; F.t = 0; } }
+    else if (F.f === 'holo') { const u = F.t / 2.8, ap = sst(0, .12, u) * (1 - sst(.85, 1, u));
+      F.vit.visible = true; F.vit.position.copy(E).addScaledVector(atras, 9); F.vit.position.y -= 2 + .25 * Math.sin(t * 2.5);
+      F.vitM.forEach((q, j) => { q.visible = j === F.i; q.rotation.y = t * 1.6; q.position.y = 1.4; q.scale.setScalar(.9 * ap * (1 + .04 * Math.sin(t * 31))); });
+      const fl = ap * (Math.sin(t * 47) > -.85 ? 1 : .3); F.vitM[F.i].children[0].material.opacity = .4 * fl; F.vitM[F.i].children[1].material.opacity = .95 * fl;
+      F.peana.material.opacity = .45 * ap; F.haz.material.opacity = .18 * ap; F.peana.rotation.y = -t * 2;
+      F.mira.copy(F.vit.position); rayo(1.2, .6 * ap); if (u >= 1) { F.f = 'espera'; F.t = 0; } }
+    else if (F.f === 'espera') { F.cono.visible = F.borde.visible = false; if (F.t >= 1) { F.cosas[F.i].o.scale.setScalar(1); F.cosas[F.i].o.children[0].visible = true; F.i = (F.i + 1) % F.cosas.length; colocar(); F.f = 'buscar'; F.t = 0; } } }
   /* las piezas nuevas copian el sitio de las de antes justo antes de dibujar (pisan igual y la mochila se mece con la misma inercia) */
   function sync() {
     for (const L of Object.values(SH)) if (L[0].visible) L.forEach((z, i) => { const s = A.shoes[i]; z.position.copy(s.position); z.quaternion.copy(s.quaternion); z.scale.copy(s.scale); });
-    for (const T of [MD, MM]) if (T && T.R.visible) { const k = ST.open, t = ST.t; T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion);
+    if (MM && MM.fx && !MM.R.visible) MM.fx.G.visible = false;
+    for (const T of [MD, MM]) if (T && T.R.visible) { const t = ST.t; T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion);
+      /* la magnética abre a su ritmo (algo más de un segundo, por pasos): gira el aro, se recoge el diafragma y sale el ojo */
+      if (T.mag) T.op = Math.max(0, Math.min(1, (T.op || 0) + (ST.ab ? 1 : -1) * (ST.dt || 0) * .85));
+      const k = T.mag ? sst(0, .35, T.op) : ST.open;
       /* magnética: se separa un poco de la espalda y flota (sube y baja despacio); abierta se aleja algo más y los anillos van más deprisa */
-      if (T.mag) { const gap = T.gap0 + 1.4 * k, hov = .32 * Math.sin(t * 2.1); T.R.translateZ(-gap); T.R.translateY(hov); T.R.rotateZ(.025 * Math.sin(t * 1.3));
+      if (T.mag) { const gap = T.gap0 + 1.4 * T.op, hov = .32 * Math.sin(t * 2.1); T.R.translateZ(-gap); T.R.translateY(hov); T.R.rotateZ(.025 * Math.sin(t * 1.3));
         for (const m of T.rings) { const f = (t * (.8 + 1.2 * k) + m.userData.k) % 1, z0 = m.userData.p.z + .9, z1 = m.userData.p.zs - 1.0 + gap; m.position.z = z0 + f * (z1 - z0); m.position.y = m.userData.p.y - hov * f; m.scale.setScalar(.75 + .45 * f); m.material.opacity = .7 * Math.sin(f * Math.PI); } }
       /* abierta: el aro del dial gira y el cristal brilla más; las flechas se encienden por turnos; las luces de arriba parpadean */
-      T.ring.rotation.z = -t * 2.5 * k; T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
+      if (T.mag) ojo(T, t); else T.ring.rotation.z = -t * 2.5 * k;
+      T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
       for (const m of T.chev) { const f = ((t * (1.6 + 2.5 * k) - m.userData.k * .33) % 1 + 1) % 1; m.material.opacity = .35 + .65 * Math.max(0, 1 - f * 2.2); }
       T.scan.rotation.z = -t * (.7 + 2.2 * k); T.scan.material.opacity = .55 + .45 * k;
       /* las luces de arriba parpadean y miran un poquito hacia la cámara (como ojos) */
       const bl = ST.bl > 0 ? Math.max(.08, Math.abs(ST.bl - .07) / .07) : 1; let lx = 0, ly = 0;
       if (ST.cam) { const p = T.R.worldToLocal(ST.cam.position.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.6)) * .32; ly = Math.max(-1, Math.min(1, p.y * 1.6)) * .22; }
-      for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); } }
+      for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); }
+      if (T.mag) escanea(T); }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
@@ -365,7 +476,7 @@ export function crear({ THREE, g }) {
       let lx = 0, ly = 0; if (ST.cam) { const p = T.face.worldToLocal(ST.cam.position.clone()), d = p.sub(V(0, CY + 3, CZ - HD)).normalize(); lx = Math.max(-1, Math.min(1, -d.x * 1.4)) * .75; ly = Math.max(-1, Math.min(1, d.y * 1.4)) * .5; }
       T.eyes.forEach(e => { e.o.visible = !happy; e.h.visible = happy; e.E.position.x = e.s * 2.3 - lx * (happy ? 0 : 1); e.E.position.y = CY + 3.3 + ly * (happy ? 0 : 1); e.o.scale.y = bl; });
       T.mouth.scale.setScalar(happy ? 1.5 : 1); } }
-  function paso(dt, camera, abierta) { ST.t += dt; ST.cam = camera; ST.open += ((abierta ? 1 : 0) - ST.open) * Math.min(1, dt * 5);
+  function paso(dt, camera, abierta) { ST.t += dt; ST.dt = dt; ST.ab = !!abierta; ST.cam = camera; ST.open += ((abierta ? 1 : 0) - ST.open) * Math.min(1, dt * 5);
     ST.blink -= dt; if (ST.blink <= 0) { ST.bl = .14; ST.blink = 2.2 + Math.random() * 3; } if (ST.bl > 0) ST.bl = Math.max(0, ST.bl - dt);
     if (window.__tpost !== hook) { prev = window.__tpost; window.__tpost = hook; } }
   let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
