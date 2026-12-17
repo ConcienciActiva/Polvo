@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v296 | 6891c10 | v296: Diseños: borde de arriba de las puertas laterales de la mochila blanca un poco más bajo (nota de Jancel) |
+| v295 | 063cbfc | Registro de versiones |
 | v295 | ccbf67b | v295: Diseños: puertas de los lados de la mochila blanca suben siguiendo la curva de arriba (nota de Jancel) |
 | v294 | a54ddab | Registro de versiones |
 | v294 | 32b835c | v294: Diseños: la U de la mochila blanca ya no se mete en el cuerpo (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v226 | 4d31cc6 | v226: Mochilas del dial: sin cono |
 | v224 | 9906e2f | Animaciones del cuerpo en poseAlien: cabeza viva, quieto con contrapposto y locomoción expresiva |
 | v225 | f70dba2 | Registro de versiones |
-| v225 | d5a0cb7 | v225: Mochilas del dial (notas de Jancel): sin asa ni cinchas, concha abombada hasta el dial, panel de abajo sin colores pisados, ganchos más grandes y anchos |
-| v224 | 44de41b | Registro de versiones |
