@@ -315,7 +315,8 @@ export function crear({ THREE, g }) {
     /* magnética (como la cápsula): sin ganchos; flota a un dedo de la espalda, sujeta por dos imanes en la placa y dos en la espalda del alien,
        con anillos de campo que van de unos a otros. Los imanes: aro de cromo, cuerpo oscuro y núcleo de luz */
     if (mag) { T.mz = []; T.rings = [];
-      for (const s of [1, -1]) { const p = V(s * 4.6, DY + 1.5, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p);
+      /* en vertical, uno encima del otro por el centro (nota de Jancel); los de la espalda salen enfrente, así que también van en vertical */
+      for (const s of [1, -1]) { const p = V(0, DY + 1 + s * 4.4, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p);
         part(new THREE.CylinderGeometry(2.05, 2.2, .9, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .35), DK, R);
         part(new THREE.TorusGeometry(1.75, .26, 10, 32).translate(p.x, p.y, p.z + .82), cromo(), R, false);
         part(new THREE.CylinderGeometry(1.25, 1.25, .2, 28).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .86), glow(CYAN), R, false);
