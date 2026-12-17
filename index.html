@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v240</div>
+  <div id="verv">v241</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1359,7 +1359,7 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
   const drv=A.drv||0,awT=P.antic>0?Math.min(1,(.17-P.antic)/.07):0;A.aw=(A.aw||0)+(awT-(A.aw||0))*Math.min(1,dtp0*(awT>(A.aw||0)?30:9));const aw=A.aw;
   /* giro en el sitio (spnV): cabeza lidera, hombros/brazos siguen con inercia y pasos cortos de ajuste */
   {const spnRaw=(P.speed<12&&!P.clm?(1-P.speed/12)*(1-SC):0)*Math.max(-1,Math.min(1,(P.yv||0)/3.2));A.spnV=(A.spnV||0)+(spnRaw-(A.spnV||0))*Math.min(1,dtp0*(Math.abs(spnRaw)>Math.abs(A.spnV||0)?14:7));}const spnV=A.spnV||0,spn=Math.abs(spnV);
-  const hs0=29+(hipY(ph,G)-29)*w+(P.bo||0)-1.2*aw-1.6*drv-2.6*brk-1.1*spn+stp.y*(1-SC)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-8.5*(P.duck||0)-7*(P.land||0)-6.5*(P.snk||0)+(AL.bgN?AL.bgN.c('DIP')*AL.bgN.w:0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL;
+  const hs0=29+(hipY(ph,G)-29)*w+(P.bo||0)-1.2*aw-1.6*drv-2.6*brk-.4*spn+stp.y*(1-SC)-TW*1.4+AC.stretch*.6-8*AC.flor-15*AC.hide-8.5*(P.duck||0)-7*(P.land||0)-6.5*(P.snk||0)+(AL.bgN?AL.bgN.c('DIP')*AL.bgN.w:0),hs1=hs0+(15.5-hs0)*SC,hipH=hs1+(6.1-hs1)*SL;
   /* pies que se adaptan al terreno: altura del suelo bajo cada pie respecto al centro */
   {const sH=stoneH(P.x,P.y);A.sh=(A.sh||0)+(sH-(A.sh||0))*Math.min(1,Math.max(0,t-(A.lt??t))*(sH<(A.sh||0)?20:10)||1);}
   const th=-P.yaw,tc=Math.cos(th),ts=Math.sin(th),h0=hgt(P.x,P.y)+A.sh,GD=[0,0];
