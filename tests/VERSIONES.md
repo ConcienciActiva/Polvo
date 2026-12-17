@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v282 | edfefe5 | v282: Diseños: fibra uniforme en el faldón de la mochila blanca (nota de Jancel) |
+| v281 | 75e99dc | Registro de versiones |
 | v281 | b42a8e8 | v281: Diseños: U de la mochila blanca pulida, medio círculo exacto (nota de Jancel) |
 | v280 | 63f69c4 | Registro de versiones |
 | v280 | c0d01e7 | v280: Diseños: rayas de la cinta de la mochila blanca más oscuras (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v212 | df06233 | Registro de versiones |
 | v212 | 6311893 | v212: Taller en el teléfono: ya no se queda en verde al cargar despacio |
 | v211 | 5d2a55d | Registro de versiones |
-| v211 | 9da46e6 | v211: Taller: probar otros diseños puestos — zapatillas slip-on azules y mochila cápsula magnética con ojos que se abre |
-| v210 | b328f3e | Registro de versiones |
