@@ -133,8 +133,8 @@ export function montar(X) {
   let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {};
   const PINS = new THREE.Group(); PINS.name = 'chinchetas'; g.scene.add(PINS); KEEP.add(PINS);
   /* la pieza se guarda por su lugar en la lista del modelo (o el número de la forma añadida), y el punto en su propio espacio */
-  const claveDe = o => { if (!o) return ''; if (GAL() && o === GAL()) return 'v:0'; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : ''; };
-  const objDe = c => { if (!c) return null; const [t, v] = c.split(':'); if (t === 'v') return GAL(); if (t === 'p') return L[+v] || null; if (t === 'a') return ALL().find(o => o.userData.tlAdd && String(o.userData.tlAdd.id) === v) || null; return null; };
+  const claveDe = o => { if (!o) return ''; if (GAL() && o === GAL()) return 'v:0'; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : X.varClave ? X.varClave(o) : ''; };
+  const objDe = c => { if (!c) return null; const [t, v] = c.split(':'); if (t === 'v') return GAL(); if (t === 'p') return L[+v] || null; if (t === 'w') return X.varObj ? X.varObj(c) : null; if (t === 'a') return ALL().find(o => o.userData.tlAdd && String(o.userData.tlAdd.id) === v) || null; return null; };
   function sprite(txt, col) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = col; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.scale.setScalar(.042); s.renderOrder = 95; return s; }

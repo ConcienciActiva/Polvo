@@ -105,7 +105,7 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : NAME.get(o) || '—';
+const nm = o => GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
 const ALL = () => L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
@@ -161,7 +161,8 @@ const RC = new THREE.Raycaster(); RC.layers.enableAll();
 const cv = g.renderer.domElement, NDC = new THREE.Vector2();
 function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
   if (GAL.obj) { const h = RC.intersectObject(GAL.obj, true)[0]; return h ? Object.assign(h, { object: GAL.obj }) : null; }
-  const ms = only || ALL().filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
+  /* también las piezas de los diseños puestos (mochilas y zapatos de ✨ Diseños), que no están en la lista del modelo */
+  const ms = only || ALL().concat(VAR.mallas()).filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
 /* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
 const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
 const sculptTool = () => ['up', 'down', 'smooth', 'flat'].includes(BR.tool);
@@ -535,6 +536,6 @@ stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded 
     (c ? NUBE.yo() : Promise.reject(new Error('sin cuenta'))).then(y => { const e = (y.espacios || []).find(x => x.id === id); if (!e) { if (ESP) cerrarEspacio(); else urlEsp(''); toast('Ese espacio ya no está: estás en tu taller'); } else if (!ESP) abrirEspacio(e); })
       .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
 import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textContent || '')).then(m => { window.__tplus = m.montar({ THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP,
-  ESP: () => ESP, notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
+  ESP: () => ESP, varClave: o => VAR.clave(o), varObj: c => VAR.porClave(c), notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
 LISTO = true;
 window.__taller = { GAL, VAR, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };

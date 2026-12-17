@@ -377,5 +377,12 @@ export function crear({ THREE, g }) {
   function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
   const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); if (!hullOn) contornos(false); };
-  return { elegir: (t, k) => elegir(t, k), paso, piezas, todos, mallas, contornos, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila }) };
+  /* notas con chincheta sobre una variante: cada pieza se nombra por su variante y su número dentro de ella (w:dial:12), así la chincheta se guarda y vuelve a su sitio */
+  const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : [];
+  const lista = (t, k) => { const out = []; for (const G of grupos(t, k)) G.traverse(m => { if (m.isMesh && !esHull(m) && m.userData.tlVar) out.push(m); /* tlVar: las piezas propias (las mallas y marcas que añade el Taller no lo llevan) */ }); return out; };
+  const cual = m => { for (const [t, , ls] of TIPOS) for (const [k] of ls) { const i = lista(t, k).indexOf(m); if (i >= 0) return { t, k, i }; } return null; };
+  const clave = m => { const q = m && cual(m); return q ? `w:${q.k}:${q.i}` : ''; };
+  const porClave = c => { const [, k, i] = String(c).split(':'), T = TIPOS.find(([, , ls]) => ls.some(x => x[0] === k)); return T ? lista(T[0], k)[+i] || null : null; };
+  const nombre = m => { const q = m && cual(m); if (!q) return ''; const lab = TIPOS.find(x => x[0] === q.t)[2].find(x => x[0] === q.k)[1]; return `${lab} · pieza ${q.i + 1}`; };
+  return { elegir: (t, k) => elegir(t, k), paso, piezas, todos, mallas, contornos, clave, porClave, nombre, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila }) };
 }
