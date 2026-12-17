@@ -142,7 +142,7 @@ export function crear({ THREE, g }) {
      una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda
      (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
-  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
+  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
   const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
@@ -160,17 +160,17 @@ export function crear({ THREE, g }) {
   function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* cuerpo */
-    part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), BLANCO, R);
+    part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), ROJO_B, R);   /* la base, en el rojo de las correas (nota de Jancel) */
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
-    part(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1), BLANCO2, R);   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
+    part(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1), ROJO_B, R);   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
-    part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
+    part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), ROJO_B, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 4.6, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
       s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yi + ri);
       s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
-      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), 0xdf5a50, R);   /* marco en U rojo como las correas (nota de Jancel) */
+      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
@@ -209,7 +209,7 @@ export function crear({ THREE, g }) {
         const [a0, a1, b0, b1] = F[0], [c0, c1, d0, d1] = F[N]; q(a0, a1, b0, b1); q(c1, c0, d1, d0);
         const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return part(G, col, R, false); };
       tira(0, 1, 3.1, -.42, .12, 0x1e2126, 160);   /* correas: alma negra y cara roja (nota de Jancel) */
-      tira(0, 1, 2.55, .06, .4, 0xdf5a50, 160);   /* casi C.red: el rojo exacto lo cambia el Taller por la textura de la mochila roja */
+      tira(0, 1, 2.55, .06, .4, ROJO_B, 160);   /* casi C.red: el rojo exacto lo cambia el Taller por la textura de la mochila roja */
       /* sin fundas ni lazos más gruesos (nota de Jancel): la correa tiene el mismo grosor de punta a punta */ }
     tag(R); return T; }
 
