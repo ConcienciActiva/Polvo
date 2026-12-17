@@ -139,8 +139,8 @@ export function crear({ THREE, g }) {
      Se construye como un objeto de diseño industrial, no como concha: un cuerpo EXTRUIDO con la silueta en U
      (arriba recto con esquinas pequeñas, lados rectos, abajo casi semicircular) y cantos biselados;
      delante un marco en U abierto por arriba que sobresale y acaba en dos pestañas por encima de la tapa;
-     una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda;
-     asa blanca arriba; en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
+     una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda
+     (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
   const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
   const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 6.3 };
@@ -185,8 +185,6 @@ export function crear({ THREE, g }) {
     { const O = new THREE.Group(); O.position.set(0, BY - top + 5.2, ZF - CT - .02); R.add(O);
       part(new THREE.CylinderGeometry(1.45, 1.45, .3, 36).rotateX(Math.PI / 2), 0x262c35, O, false);
       part(new THREE.TorusGeometry(1.6, .26, 10, 40).translate(0, 0, -.12), BLANCO, O, false); }
-    /* asa arriba */
-    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, BY + top + bv - .2, Z0 + 2.2), V(0, BY + top + 3.2, Z0 + 3.4), V(0, BY + top + 3.9, Z0 + d / 2 + 1), V(0, BY + top + 3.2, Z0 + d - 1.6), V(0, BY + top + bv - .2, Z0 + d - .4)]), 40, .6, 10), BLANCO, R);
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
     const ZC = Z0 + d / 2 + .9, YD = BY + 3.4;
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
