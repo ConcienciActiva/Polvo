@@ -166,7 +166,7 @@ export function crear({ THREE, g }) {
     /* placa de la espalda */
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
-    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 1.7, yi = yo - 1.7, ri = ro - 1.7, yT = top + 1.1, s = new THREE.Shape();
+    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 4.6, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - .8); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
       s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - .8); s.lineTo(xi, yT - .8); s.lineTo(xi, -yi + ri);
       s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .8); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
