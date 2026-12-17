@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dial', 'Roja con dial y cinchas (tu modelo)']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dial', 'Roja con dial y cinchas (tu modelo)'], ['dialmag', 'Roja con dial, magnética (flota)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -187,25 +187,36 @@ export function crear({ THREE, g }) {
     let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 2600; i++) { q.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.04)'; q.fillRect(rnd() * w, rnd() * w, 2, 2); }
     q.strokeStyle = 'rgba(255,235,230,.16)'; q.lineCap = 'round'; for (let i = 0; i < 18; i++) { const x = rnd() * w, y = rnd() * w, a = rnd() * Math.PI, l = 6 + rnd() * 14; q.lineWidth = .8 + rnd(); q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); } }, true)));
-  function dial() { const R = new THREE.Group(), T = { R };
+  /* cromo gastado (aro del dial, filos y rayas): gris claro con rayitas finas y algún roce */
+  let TXM = null, TXB = null;
+  const cromo = () => TXM || (TXM = matTx(PLATA, lienzo(128, 128, (q, w) => { const g = q.createLinearGradient(0, 0, 0, w); g.addColorStop(0, '#e9ecf0'); g.addColorStop(.5, '#c3c8cf'); g.addColorStop(1, '#dde1e6'); q.fillStyle = g; q.fillRect(0, 0, w, w);
+    let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) { const y = rnd() * w; q.strokeStyle = rnd() < .6 ? 'rgba(255,255,255,.35)' : 'rgba(90,96,106,.22)'; q.lineWidth = .6; q.beginPath(); q.moveTo(rnd() * w, y); q.lineTo(rnd() * w, y + (rnd() - .5) * 3); q.stroke(); }
+    for (let i = 0; i < 6; i++) { q.fillStyle = 'rgba(160,40,34,.25)'; q.beginPath(); q.arc(rnd() * w, rnd() * w, 1 + rnd() * 2, 0, Math.PI * 2); q.fill(); } }, true)));
+  /* cincha: tejido oscuro con una costura clara arriba y abajo en la cara de fuera (como en el modelo) */
+  const cinchaM = () => { if (TXB) return TXB; TXB = matTx(CARB, lienzo(64, 256, (q, w, h) => { q.fillStyle = '#2a2e34'; q.fillRect(0, 0, w, h);
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 8; x++) { const on = (x + y) % 4 < 2; q.fillStyle = on ? '#3b4048' : '#25292e'; q.fillRect(x * 8 + .5, y * 8 + .5, 7, 7); }
+      q.fillStyle = 'rgba(214,218,224,.85)'; for (const v of [.15, .85]) for (let k = 0; k < 3; k++) q.fillRect(k * 21 + 3, v * h - 1.5, 13, 3); }, true));
+    TXB.map.repeat.set(1.8, 1); return TXB; };
+  function dial(mag = false) { const R = new THREE.Group(), T = { R, mag };
     /* placa de atrás (toca la espalda) con su reborde oscuro, y la concha en dos capas con el escalón marcado */
     capa({ ...CAPAS[0], a: DW + .6, b: DH + .55, d: 1.15, k: 8, e: .25 }, () => ZB + 1.15, DK, R);
     CAPAS.forEach((L, i) => capa(L, () => ZB, rojo(), R, i === 0));
     linea(CAPAS[1], .985, fuera, -.02, .13, ROJO_OSC, R);
     /* filo plateado gastado alrededor del reborde (por abajo y los lados, como en el modelo) y las rayas grises de los lados */
-    linea(CAPAS[0], .955, fuera, .05, .12, PLATA, R, t => Math.sin(t) < .2);
+    linea(CAPAS[0], .955, fuera, .05, .12, cromo(), R, t => Math.sin(t) < .2);
     for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fuera(x, y) - .13)); }
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), PLATA, R, false); }
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
     /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
     const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: 1.75, k: 4, e: .4, hu: .85, hr: .68 };
     capa(U, fuera, rojo(), R);
     const surfU = (x, y) => fuera(x, y) - Math.max(0, alto(U, rho(U, x, y)));
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
     capa(Ui, (x, y) => surfU(x, y) + .03, carbonoR(), R, false);
-    linea(Ui, 1.02, surfU, .16, .17, PLATA, R);
+    linea(Ui, 1.02, surfU, .16, .17, cromo(), R);
     /* cincha de arriba (para el dial) y las de abajo solo a los lados, que pasan hacia la espalda: ahí se enganchaba la mochila */
-    const YB = DY + 1.6; T.band = cincha(YB, 2.1, 1.5, carbonoR(), R, [[-Math.PI / 2, Math.PI / 2]]);
-    const baja = cincha(DY - 8.6, 1.35, 1.35, carbonoR(), R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], 3.2);
+    const YB = DY + 1.6; T.band = cincha(YB, 2.1, 1.5, cinchaM(), R, [[-Math.PI / 2, Math.PI / 2]]);
+    const baja = cincha(DY - 8.6, 1.35, 1.35, cinchaM(), R, [[-Math.PI / 2, -.55], [.55, Math.PI / 2]], mag ? 0 : 3.2);
     /* remaches plateados en las cinchas */
     const remache = (p, nz = -1) => part(new THREE.SphereGeometry(.26, 10, 8).scale(1, 1, .55), PLATA, R, false).position.set(p.x, p.y, p.z + nz * .05);
     for (const s of [1, -1]) for (const dy of [-1.05, 1.05]) { const x = s * 7.4, z = Math.min(ZB + .6, fuera(x, YB)) - 1.5; remache(V(x, YB + dy, z)); }
@@ -218,17 +229,29 @@ export function crear({ THREE, g }) {
     /* dial: base oscura, aro de cromo con su brillo, bisel oscuro y cristal rojo abombado con rayitas, letras y el logo */
     const ZD = fuera(0, YB) - 1.6;
     part(new THREE.CylinderGeometry(3.6, 3.75, 1.2, 44).rotateX(Math.PI / 2).translate(0, YB, ZD + .15), DK, R);
-    T.ring = part(new THREE.TorusGeometry(3.15, .44, 14, 56), PLATA, R); T.ring.position.set(0, YB, ZD - .5);
+    /* collar oscuro redondeado alrededor del dial (en el modelo el dial va encajado en un aro que sobresale de la cincha) */
+    part(new THREE.TorusGeometry(3.72, .55, 12, 56).scale(1, 1, .8).translate(0, YB, ZD + .12), carbonoR(), R);
+    T.ring = part(new THREE.TorusGeometry(3.15, .44, 14, 56), cromo(), R); T.ring.position.set(0, YB, ZD - .5);
     part(new THREE.TorusGeometry(3.18, .14, 6, 20, 1.1).rotateZ(1.75).translate(0, YB, ZD - .93), glow(0xffffff, .75), R, false);
     part(new THREE.TorusGeometry(2.86, .17, 8, 48).translate(0, YB, ZD - .32), DK, R, false);
     const RS = 2.85 / Math.sin(.5), cap = () => { const G = new THREE.SphereGeometry(RS, 44, 12, 0, Math.PI * 2, 0, .5), uv = G.attributes.uv, ps = G.attributes.position;
       for (let i = 0; i < ps.count; i++) uv.setXY(i, .5 - ps.getX(i) / (2 * 2.85), .5 + ps.getZ(i) / (2 * 2.85)); return G.rotateX(-Math.PI / 2); };
-    { const tx = lienzo(256, 256, (q, w) => { const gr = q.createRadialGradient(110, 100, 10, 128, 128, 128); gr.addColorStop(0, '#ff5a5a'); gr.addColorStop(.55, '#e01515'); gr.addColorStop(1, '#8c0606'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
-        q.strokeStyle = 'rgba(255,235,235,.92)'; q.lineCap = 'round'; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, big = i % 4 === 0; q.lineWidth = big ? 4 : 2.4; q.beginPath(); q.moveTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); q.lineTo(128 + Math.cos(a) * (big ? 90 : 98), 128 + Math.sin(a) * (big ? 90 : 98)); q.stroke(); }
-        q.lineWidth = 2; q.beginPath(); q.arc(128, 128, 84, 0, Math.PI * 2); q.stroke();
-        q.lineWidth = 5; q.beginPath(); q.arc(128, 88, 15, 0, Math.PI * 2); q.stroke(); q.beginPath(); q.moveTo(119, 98); q.lineTo(128, 78); q.lineTo(137, 98); q.stroke();
-        q.fillStyle = '#ffeaea'; q.font = 'bold 13px sans-serif'; q.textAlign = 'center'; q.fillText('SYSTEM', 78, 132); q.fillText('UNLOCK', 78, 148); q.fillText('SECURITY', 178, 132); q.fillText('PRESSURE', 178, 148);
-        for (let i = 0; i < 5; i++) { q.beginPath(); q.arc(108 + i * 10, 186, 3, 0, Math.PI * 2); q.fill(); } });
+    /* cristal del dial dibujado a 512: degradado rojo con viñeta, 60 rayitas (las largas cada 5), aro fino, el logo (A dentro de un círculo),
+       SYSTEM UNLOCK / SECURITY PRESSURE y el rombo de puntitos de abajo, como en el modelo */
+    { const tx = lienzo(512, 512, (q, w) => { const c = w / 2;
+        const gr = q.createRadialGradient(c - 40, c - 50, 20, c, c, c); gr.addColorStop(0, '#ff6060'); gr.addColorStop(.5, '#e41818'); gr.addColorStop(.85, '#b30c0c'); gr.addColorStop(1, '#6e0404'); q.fillStyle = gr; q.fillRect(0, 0, w, w);
+        q.strokeStyle = 'rgba(255,238,238,.95)'; q.lineCap = 'round';
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, big = i % 5 === 0; q.lineWidth = big ? 7 : 4; q.beginPath(); q.moveTo(c + Math.cos(a) * 226, c + Math.sin(a) * 226); q.lineTo(c + Math.cos(a) * (big ? 180 : 198), c + Math.sin(a) * (big ? 180 : 198)); q.stroke(); }
+        q.lineWidth = 3; q.beginPath(); q.arc(c, c, 168, 0, Math.PI * 2); q.stroke();
+        q.strokeStyle = 'rgba(255,238,238,.35)'; q.lineWidth = 2; q.beginPath(); q.arc(c, c, 160, 0, Math.PI * 2); q.stroke();
+        /* logo */
+        q.strokeStyle = 'rgba(255,240,240,.97)'; q.lineWidth = 8; q.beginPath(); q.arc(c, 168, 30, 0, Math.PI * 2); q.stroke();
+        q.lineWidth = 8; q.lineJoin = 'round'; q.beginPath(); q.moveTo(c - 15, 186); q.lineTo(c, 150); q.lineTo(c + 15, 186); q.stroke(); q.lineWidth = 5; q.beginPath(); q.moveTo(c - 8, 175); q.lineTo(c + 8, 175); q.stroke();
+        q.fillStyle = '#ffeded'; q.font = 'bold 25px sans-serif'; q.textAlign = 'center'; q.fillText('SYSTEM', 160, 262); q.fillText('UNLOCK', 160, 290); q.fillText('SECURITY', 354, 262); q.fillText('PRESSURE', 354, 290);
+        q.fillRect(118, 300, 84, 2); q.fillRect(312, 300, 84, 2);
+        for (const [dx, dy] of [[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, 11], [0, 11], [12, 11], [-6, 22], [6, 22]]) { q.beginPath(); q.arc(c + dx, 362 + dy, 3.6, 0, Math.PI * 2); q.fill(); }
+        /* viñeta del cristal (más oscuro en el borde) */
+        const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,0,.45)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
       T.face = new THREE.Mesh(cap().translate(0, YB, ZD + RS * Math.cos(.5) - .3), new THREE.MeshBasicMaterial({ map: tx, fog: false })); T.face.layers.set(LA); R.add(T.face);
       /* barrido de luz que gira despacio por las rayitas (como un radar): el dial "respira" */
       T.scan = new THREE.Mesh(cap().translate(0, 0, RS * Math.cos(.5) - .36), new THREE.MeshBasicMaterial({ map: lienzo(128, 128, (q, w) => { const c = w / 2; for (let i = 0; i < 40; i++) { q.fillStyle = `rgba(255,240,240,${.5 * (1 - i / 40) ** 2})`; q.beginPath(); q.moveTo(c, c); q.arc(c, c, c, -Math.PI / 2 + i * .02, -Math.PI / 2 + (i + 1) * .02 + .005); q.fill(); } }),
@@ -241,14 +264,16 @@ export function crear({ THREE, g }) {
     T.eyes = [1, -1].map(s => { const x = s * 3.4, y = DY + 7.4, m = part(new THREE.SphereGeometry(.44, 14, 10).scale(1, 1, .45), glow(0xffffff), R, false); m.position.set(x, y, fuera(x, y) - .05); m.userData.p0 = m.position.clone(); return m; });
     for (const s of [1, -1]) for (let k = 0; k < 3; k++) { const x = s * (1.25 + k * .55), y = DY - DH * .86; part(new THREE.SphereGeometry(.13, 8, 6), glow(0xffffff), R, false).position.set(x, y, fuera(x, y) - .05); }
     /* asa arriba: cinta oscura que sale de la concha y se arquea sobre ella, con sus dos anclajes */
-    { const yt = DY + DH, zc = ZB - 3.1, pts = []; for (let a = 0; a <= Math.PI + 1e-6; a += Math.PI / 18) pts.push(V(Math.cos(a) * 3.3, yt - 1.7 + Math.sin(a) * 2.1, 0));
-      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, .5, 10).scale(1, 1, 1.9).translate(0, 0, zc), carbonoR(), R);
-      for (const s of [1, -1]) part(new THREE.SphereGeometry(.85, 12, 8).scale(1, .6, 1.3).translate(s * 3.3, yt - 1.75, zc), DK, R, false); }
+    { const yt = DY + DH, zc = ZB - 3.1, pts = [];
+      /* los extremos bajan un poco más y se meten en los anclajes (antes el contorno del tubo abierto asomaba como flecos) */
+      for (let a = -.32; a <= Math.PI + .32 + 1e-6; a += Math.PI / 18) pts.push(V(Math.cos(a) * 3.3, yt - 1.7 + Math.sin(a) * 2.1, 0));
+      part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .5, 10).scale(1, 1, 1.9).translate(0, 0, zc), carbonoR(), R);
+      for (const s of [1, -1]) part(new THREE.SphereGeometry(1, 16, 10).scale(1.05, .62, 1.45).translate(s * 3.25, yt - 1.95, zc), DK, R); }
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
        para que se apoye en ella (el centro, con el dial, no se dobla) */
     const SX = .95, SY = 1.08, SZ = 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
-    const curva = x => .075 * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
+    const curva = x => (mag ? 0 : .075) * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
     const piv = [T.ring, T.scan, ...T.eyes];
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry)) return; hechas.add(m.geometry); const G = m.geometry;
       if (piv.includes(m)) { m.position.applyMatrix4(TF); m.position.z += curva(m.position.x); G.scale(SX, SY, SZ); G.computeBoundingSphere(); if (m.userData.p0) m.userData.p0.copy(m.position); return; }
@@ -258,7 +283,7 @@ export function crear({ THREE, g }) {
     /* ganchos de los hombros (como en el modelo): salen de arriba de la placa, pasan por encima del hombro y bajan un poco por delante.
        Siguen el camino por encima del hombro que ya tiene calculado el alien (a distancia fija de la piel), hasta pasar un poco delante */
     T.hooks = new THREE.Group();
-    (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, p0 = V(s * 3.9, DY + DH * .6, ZB + .3).applyMatrix4(TF), pts = [p0.setZ(ZB + .3 + curva(p0.x))];
+    if (!mag) (A.strapPts || []).forEach(sp => { const s = sp[0].x > 0 ? 1 : -1, p0 = V(s * 3.9, DY + DH * .6, ZB + .3).applyMatrix4(TF), pts = [p0.setZ(ZB + .3 + curva(p0.x))];
       for (const p of sp) { if (p.z > ZB + 1.2 && p.y > 50) pts.push(V(p.x * .97, p.y + .15, p.z)); if (p.z > 1.2) break; }
       const e = pts[pts.length - 1]; pts.push(V(e.x, e.y - 1.6, e.z + .9));
       const cu = new THREE.CatmullRomCurve3(pts), N = 48, P = [], I = [], NR = 10, fr = cu.computeFrenetFrames(N, false);
@@ -267,12 +292,38 @@ export function crear({ THREE, g }) {
       for (let i = 0; i < N; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR; I.push(a, a + NR, b, b, a + NR, b + NR); }
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); part(G, DK, T.hooks); });
     A.UB.add(T.hooks);
+    /* magnética (como la cápsula): sin ganchos; flota a un dedo de la espalda, sujeta por dos imanes en la placa y dos en la espalda del alien,
+       con anillos de campo que van de unos a otros. Los imanes: aro de cromo, cuerpo oscuro y núcleo de luz */
+    if (mag) { T.mz = []; T.rings = [];
+      for (const s of [1, -1]) { const p = V(s * 4.6, DY + 1.5, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p);
+        part(new THREE.CylinderGeometry(2.05, 2.2, .9, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .35), DK, R);
+        part(new THREE.TorusGeometry(1.75, .26, 10, 32).translate(p.x, p.y, p.z + .82), cromo(), R, false);
+        part(new THREE.CylinderGeometry(1.25, 1.25, .2, 28).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .86), glow(CYAN), R, false);
+        for (let k = 0; k < 3; k++) { const m = part(new THREE.TorusGeometry(1.35, .12, 6, 28), glow(CYAN, .6), R, false); m.position.set(p.x, p.y, 0); m.userData.k = k / 3; m.userData.p = p; T.rings.push(m); } }
+      /* los de la espalda se hacen en el mismo sitio que la placa (en reposo la placa toca la espalda) y luego se pasan a la espalda del alien */
+      /* dónde está la piel detrás de cada imán (en reposo): el punto más atrás del cuerpo cerca de ese sitio */
+      A.pack.updateWorldMatrix(true, false); A.UB.updateWorldMatrix(true, false); A.body.updateWorldMatrix(true, false);
+      const inv = A.pack.matrixWorld.clone().invert(), bp = A.body.geometry.attributes.position, w = V();
+      const piel = (x, y) => { let z = Infinity; for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (Math.abs(w.x - x) < 1.6 && Math.abs(w.y - y) < 2.2) z = Math.min(z, w.z); } return isFinite(z) ? z : -9; };
+      T.back = new THREE.Group(); T.gap0 = 0;
+      for (const p of T.mz) { const zs = piel(p.x, p.y); p.zs = zs;
+        part(new THREE.CylinderGeometry(1.9, 1.9, .9, 28).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .25), cromo(), T.back);
+        part(new THREE.CylinderGeometry(1.45, 1.45, .3, 24).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .75), DK, T.back, false);
+        part(new THREE.CylinderGeometry(.9, .9, .2, 20).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .93), glow(CYAN), T.back, false);
+        /* separación para que entre el imán de la mochila y el de la espalda quede un hueco de aire de 2,4 (se ve que flota) */
+        T.gap0 = Math.max(T.gap0, p.z + .86 - (zs - 1.0 - 2.4)); }
+      /* y que ninguna parte de la mochila quede a menos de 1,4 de la piel (la placa y las cinchas, no solo los imanes) */
+      { const cel = new Map(); for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (w.z > -2) continue; const k = Math.round(w.x) + ',' + Math.round(w.y); cel.set(k, Math.min(cel.get(k) ?? Infinity, w.z)); }
+        R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
+          for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 2.2); } }); }
+      T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
+      A.UB.add(T.back); tag(T.back); }
     tag(R); return T; }
 
   /* ---------------- poner y quitar ---------------- */
   const ST = { calzado: 'lona', mochila: 'roja', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const SH = {}; let MO = null, MD = null;
+  const SH = {}; let MO = null, MD = null, MM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
@@ -281,13 +332,18 @@ export function crear({ THREE, g }) {
     const cap = ST.mochila === 'capsula';
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
     const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
-    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; A.pack.visible = !cap && !di; for (const o of straps()) o.visible = !cap && !di;
+    const dm = ST.mochila === 'dialmag'; if (dm && !MM) { MM = dial(true); A.pack.parent.add(MM.R); }
+    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm;
+    const otra = cap || di || dm; A.pack.visible = !otra; for (const o of straps()) o.visible = !otra;
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
   /* las piezas nuevas copian el sitio de las de antes justo antes de dibujar (pisan igual y la mochila se mece con la misma inercia) */
   function sync() {
     for (const L of Object.values(SH)) if (L[0].visible) L.forEach((z, i) => { const s = A.shoes[i]; z.position.copy(s.position); z.quaternion.copy(s.quaternion); z.scale.copy(s.scale); });
-    if (MD && MD.R.visible) { const T = MD, k = ST.open, t = ST.t; T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion);
+    for (const T of [MD, MM]) if (T && T.R.visible) { const k = ST.open, t = ST.t; T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion);
+      /* magnética: se separa un poco de la espalda y flota (sube y baja despacio); abierta se aleja algo más y los anillos van más deprisa */
+      if (T.mag) { const gap = T.gap0 + 1.4 * k, hov = .32 * Math.sin(t * 2.1); T.R.translateZ(-gap); T.R.translateY(hov); T.R.rotateZ(.025 * Math.sin(t * 1.3));
+        for (const m of T.rings) { const f = (t * (.8 + 1.2 * k) + m.userData.k) % 1, z0 = m.userData.p.z + .9, z1 = m.userData.p.zs - 1.0 + gap; m.position.z = z0 + f * (z1 - z0); m.position.y = m.userData.p.y - hov * f; m.scale.setScalar(.75 + .45 * f); m.material.opacity = .7 * Math.sin(f * Math.PI); } }
       /* abierta: el aro del dial gira y el cristal brilla más; las flechas se encienden por turnos; las luces de arriba parpadean */
       T.ring.rotation.z = -t * 2.5 * k; T.face.material.color.setScalar(.82 + .12 * Math.sin(t * 2.2) + .25 * k);
       for (const m of T.chev) { const f = ((t * (1.6 + 2.5 * k) - m.userData.k * .33) % 1 + 1) % 1; m.material.opacity = .35 + .65 * Math.max(0, 1 - f * 2.2); }
@@ -315,8 +371,8 @@ export function crear({ THREE, g }) {
   let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
   aplicar();
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
-  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : [];
-  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : [])];
+  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : [];
+  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : [])];
   let hullOn = true; const esHull = m => m.material === hb || m.material === shm;
   function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
