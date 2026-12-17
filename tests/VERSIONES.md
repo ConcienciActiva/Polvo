@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v232 | a37ae0c | v232: Taller: la mochila y los zapatos nuevos van sin contorno negro |
+| v231 | da62e12 | Registro de versiones |
 | v231 | 93e43ef | v231: Mochilas del dial: el panel en U se corta siguiendo el círculo del reloj y ya no sobresale (nota de Jancel) |
 | v230 | 26f8b2a | Registro de versiones |
 | v230 | f683d50 | v230: Taller: fuera el botón 🖍 Línea y el contorno en pantalla |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
 | v182 | 702069c | Cámara (mediciones en todo el valle): la pared de los mogotes se abre con tramado alrededor del alien cuando lo tapa al girar |
 | v182 | 34ab51d | Reubicación de spots existentes para los 5 recorridos y líneas de vista (ESTUDIO-11 §3) |
-| v182 | 4243d22 | Registro de versiones |
-| v182 | f9fe4d3 | v182: vida pequeña con vida propia (Antigravity: mariposas, cocuyos, libélulas, chipojos, cotorras) y ciervos que dejan anillos al beber |
