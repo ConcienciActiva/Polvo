@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v287 | 47be618 | v287: Diseños: parte de arriba de la mochila blanca en rampa, como la referencia (nota de Jancel) |
+| v286 | f35a9cb | Registro de versiones |
 | v286 | 6f17af4 | v286: Diseños: placas laterales de la mochila blanca en el metal de la U (nota de Jancel) |
 | v285 | 7627e60 | Registro de versiones |
 | v285 | 721676e | v285: Diseños: sombras de la mochila blanca corregidas (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v217 | 96ea679 | Registro de versiones |
 | v217 | 33328b7 | v217: Taller: mochila roja con dial (modelo de Conciencia, sin correas viejas, ganchos al hombro) y Zapatos aislables con malla y contornos |
 | v216 | 285a461 | Registro de versiones |
-| v216 | 72a6092 | v216: Taller: botón 🔄 Actualizar con pantalla de carga (guarda, trae lo último y recarga sin salir) |
-| v215 | b77da79 | Registro de versiones |
