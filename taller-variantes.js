@@ -143,7 +143,7 @@ export function crear({ THREE, g }) {
      (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
   const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, NARANJA = 0xf2962f, NEGRO_C = 0x1e2126, NARANJA_OSC = 0xb5621b, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
-  const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
+  const RB = { y: 41.6,   /* 2 más abajo (nota de Jancel: bajar la mochila sin las correas) */ zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
     s.absarc(x - rt, y - rt, rt, Math.PI / 2, 0, true); s.lineTo(x, -y + rb); s.absarc(x - rb, -y + rb, rb, 0, -Math.PI / 2, true);
