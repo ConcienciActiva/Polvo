@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v285 | 721676e | v285: Diseños: sombras de la mochila blanca corregidas (nota de Jancel) |
+| v284 | 50120bf | Registro de versiones |
 | v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
 | v283 | 8b55bdd | Registro de versiones |
 | v283 | f4337ed | v283: Diseños: rojo gastado y U más clara en la mochila blanca (notas de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v215 | b77da79 | Registro de versiones |
 | v215 | 2c0dc33 | v215: Taller: 🧍 Quieto se queda de pie y 🪑 Sentarse es un botón aparte (nota de Jancel) |
 | v214 | 014f46d | Registro de versiones |
-| v214 | f58335e | v214: Taller: tercer calzado — calcetín con cuello alto, presilla y suela ondulada de dos capas (de la imagen de Conciencia) |
-| v213 | e5c034d | Registro de versiones |
