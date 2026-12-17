@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca con franja azul (referencia de Jancel)']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca y azul (referencia de Jancel)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -135,47 +135,64 @@ export function crear({ THREE, g }) {
     tag(R); tag(T.back); return T; }
 
 
-  /* ---------------- 🎒 blanca con franja azul (referencia de Jancel, modelada desde cero): caja blanca de cantos redondos y base en U,
-     una franja azul en relieve que sube por la cara de atrás, pasa por arriba y baja hasta la espalda; abajo acaba en un ojal redondo con aro azul;
-     a cada lado una puerta gris con marco azul y dos puntitos, que al abrir se desliza hacia atrás; bolsillos redondos abajo a los lados; correas blancas ---------------- */
-  const BC = { x: 0, y: 43.6, z: -16.3, a: 9.1, b: 12.6, c: 6.3 }, BLANCO = 0xf1f3f6, AZUL = 0x3f86d6, AZUL_OSC = 0x1f4f8f, GRIS = 0xb4bac2;
-  const S = (v, e) => Math.sign(v) * Math.abs(v) ** e;
-  /* caja redondeada (superelipsoide): eS cantos de los lados, eT arriba, eB abajo (más redonda, la U) */
-  const caja = (cx, cy, cz, a, b, c, eS, eT, eB, seg = 48) => { const G = new THREE.SphereGeometry(1, seg, Math.round(seg * .75)), p = G.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, cx + S(x, eS) * a, cy + S(y, y > 0 ? eT : eB) * b, cz + S(z, eS) * c); }
-    G.computeVertexNormals(); return G; };
-  function blanca() { const R = new THREE.Group(), T = { R };
-    const cuerpo = part(caja(BC.x, BC.y, BC.z, BC.a, BC.b, BC.c, .32, .5, .8), BLANCO, R);
-    /* lo que toca el rayo: el cuerpo. La franja se pega a la superficie siguiendo una vuelta en el plano YZ (de abajo delante, por arriba, hasta la espalda) */
-    const rc = new THREE.Raycaster(); rc.layers.enableAll(); const hit = (x, ph) => { const o = V(x, BC.y - 1.5, BC.z), d = V(0, Math.sin(ph), -Math.cos(ph)); rc.set(o.clone().addScaledVector(d, 40), d.clone().negate()); const h = rc.intersectObject(cuerpo, false)[0];
-      return h ? { p: h.point, n: h.face.normal.clone() } : null; };
-    cuerpo.updateMatrixWorld(true);
-    const BX = -2.4, BW = 3.4, TH = .38, PH = []; for (let k = 0; k <= 64; k++) PH.push(-.86 + k / 64 * (Math.PI / 2 + .86 + 1.05));
-    { const P = [], I = [], add = v => { P.push(v.x, v.y, v.z); return P.length / 3 - 1; }; let prev = null;
-      for (const ph of PH) { const l = hit(BX - BW / 2, ph), r = hit(BX + BW / 2, ph); if (!l || !r) { prev = null; continue; }
-        const nl = l.n, nr = r.n, q = [add(l.p.clone().addScaledVector(nl, .04)), add(r.p.clone().addScaledVector(nr, .04)), add(l.p.clone().addScaledVector(nl, TH)), add(r.p.clone().addScaledVector(nr, TH))];
-        if (prev) { const [a0, b0, c0, d0] = prev, [a1, b1, c1, d1] = q; I.push(c0, c1, d0, d0, c1, d1, a0, c0, a1, a1, c0, c1, b0, b1, d0, d0, b1, d1); }
-        prev = q; }
-      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals();
-      const m = part(G, AZUL, R, false); m.material = mat(AZUL).clone(); m.material.side = THREE.DoubleSide; if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.material.onBeforeCompile = base.onBeforeCompile; }
-    /* filos más oscuros a los dos lados de la franja y las rayitas de segmentos (como en el dibujo) */
-    for (const dx of [-BW / 2, BW / 2]) { const pts = PH.map(ph => hit(BX + dx, ph)).filter(Boolean).map(h => h.p.addScaledVector(h.n, TH * .55)); if (pts.length > 3) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .2, 6), AZUL_OSC, R, false); }
-    for (let k = 6; k < PH.length - 4; k += 7) { const l = hit(BX - BW / 2, PH[k]), r = hit(BX + BW / 2, PH[k]); if (l && r) part(new THREE.TubeGeometry(new THREE.LineCurve3(l.p.addScaledVector(l.n, TH + .02), r.p.addScaledVector(r.n, TH + .02)), 2, .06, 4), AZUL_OSC, R, false); }
-    /* el ojal de abajo: hueco oscuro con aro azul, encarado a la superficie */
-    { const h = hit(BX, PH[0] + .3); if (h) { const O = new THREE.Group(); O.position.copy(h.p); O.lookAt(h.p.clone().add(h.n)); R.add(O);
-        part(new THREE.CylinderGeometry(1, 1, .6, 32).rotateX(Math.PI / 2).scale(1.05, 1.55, 1).translate(0, 0, .2), 0x2b313a, O, false);
-        part(new THREE.TorusGeometry(1, .34, 10, 36).scale(1.3, 1.85, 1).translate(0, 0, .45), AZUL_OSC, O, false);
-        part(new THREE.TorusGeometry(1, .2, 8, 36).scale(1.62, 2.2, 1).translate(0, 0, .42), AZUL, O, false); } }
-    /* puertas de los lados: marco azul, puerta gris y dos puntitos; al abrir se deslizan hacia atrás */
-    T.door = [1, -1].map(s => { const D = new THREE.Group(); R.add(D); const x = s * (BC.a - .12);
-      part(caja(x, BC.y + .6, BC.z - .5, .42, 6.4, 3.9, .3, .3, .3, 28), AZUL, R, false);
-      part(caja(x + s * .15, BC.y + .6, BC.z - .5, .42, 5.7, 3.2, .3, .3, .3, 28), GRIS, D, false);
-      for (const dy of [2.6, 1.2]) part(new THREE.SphereGeometry(.32, 10, 8).scale(.5, 1, 1).translate(x + s * .55, BC.y + .6 + dy, BC.z - 2.4), AZUL_OSC, D, false);
+  /* ---------------- 🎒 blanca y azul (rehecha desde cero, solo con la imagen de referencia de Jancel) ----------------
+     Se construye como un objeto de diseño industrial, no como concha: un cuerpo EXTRUIDO con la silueta en U
+     (arriba recto con esquinas pequeñas, lados rectos, abajo casi semicircular) y cantos biselados;
+     delante un marco en U abierto por arriba que sobresale y acaba en dos pestañas por encima de la tapa;
+     una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda;
+     asa blanca arriba; en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
+     bajo cada puerta un bolsillo abombado; correas azules. Medidas: 18 de ancho, 27 de alto, 11 de fondo. */
+  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
+  const RB = { y: 43.4, zb: -10.4, w: 15, h: 24, d: 8, bv: 1.5, rt: 2.4, rb: 6.3 };
+  const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
+    s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
+    s.absarc(x - rt, y - rt, rt, Math.PI / 2, 0, true); s.lineTo(x, -y + rb); s.absarc(x - rb, -y + rb, rb, 0, -Math.PI / 2, true);
+    s.lineTo(-x + rb, -y); s.absarc(-x + rb, -y + rb, rb, -Math.PI / 2, -Math.PI, true); return s; };
+  const extr = (sh, d, bv, seg = 5) => new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: seg, curveSegments: 28 });
+  /* cinta: recorrido en el plano YZ (x fija), con grosor hacia fuera; caras planas para que se lea como pieza */
+  const cinta = (pts, w, th) => { const P = [], n = pts.length, Q = [];
+    for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], ty = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(ty, tz) || 1, ny = tz / l, nz = -ty / l, [y, z] = pts[i];
+      Q.push([[-w / 2, y - ny * .03, z - nz * .03], [w / 2, y - ny * .03, z - nz * .03], [-w / 2, y + ny * th, z + nz * th], [w / 2, y + ny * th, z + nz * th]]); }
+    const quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...c, ...b, ...d);
+    for (let i = 0; i < n - 1; i++) { const A0 = Q[i], A1 = Q[i + 1]; quad(A0[2], A1[2], A0[3], A1[3]); quad(A0[0], A1[0], A0[2], A1[2]); quad(A1[1], A0[1], A1[3], A0[3]); }
+    quad(Q[0][0], Q[0][2], Q[0][1], Q[0][3]); quad(Q[n - 1][2], Q[n - 1][0], Q[n - 1][3], Q[n - 1][1]);
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return { G, Q }; };
+  function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
+    const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
+    /* cuerpo */
+    part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), BLANCO, R);
+    /* marco en U delante (abierto arriba, con pestañas que asoman por encima) */
+    { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 1.7, yi = yo - 1.7, ri = ro - 1.7, yT = top + 1.1, s = new THREE.Shape();
+      s.moveTo(-xo, yT); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
+      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT); s.lineTo(xi, yT - .5); s.lineTo(xi, -yi + ri);
+      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .5); s.closePath();
+      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R); }
+    /* cinta azul: ojal abajo delante → sube → canto → por encima → canto de atrás */
+    const CW = 3.6, CT = .32, ruta = [];
+    for (let y = -top + 3.4; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
+    for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
+    for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
+    for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
+    const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, AZUL, R, false);
+    for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), AZUL_OSC, R, false);
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
+    /* ojal ovalado abajo */
+    { const O = new THREE.Group(); O.position.set(0, BY - top + 4.9, ZF - CT - .02); R.add(O);
+      part(new THREE.CylinderGeometry(1, 1, .3, 32).rotateX(Math.PI / 2).scale(.95, 1.55, 1), 0x262c35, O, false);
+      part(new THREE.TorusGeometry(1, .22, 8, 36).scale(1.1, 1.7, 1).translate(0, 0, -.12), BLANCO, O, false); }
+    /* asa arriba */
+    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, BY + top + bv - .2, Z0 + 1.6), V(0, BY + top + 3.2, Z0 + 2.6), V(0, BY + top + 3.9, Z0 + d / 2), V(0, BY + top + 3.2, Z0 + d - 2.6), V(0, BY + top + bv - .2, Z0 + d - 1.6)]), 40, .6, 10), BLANCO, R);
+    /* lados: marco azul segmentado, puerta gris en relieve con dos puntitos, hueco oscuro detrás y bolsillo abombado debajo */
+    const ZC = Z0 + d / 2, YD = BY + 2.2;
+    T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2);
+      part(lado(extr(forma(6.8, 12.6, 1.4, 1.4), .4, .15, 2)).translate(s * (XS - .2), YD, ZC), AZUL, R, false);
+      for (const dz of [-3.05, 3.05]) for (let k = -2; k <= 2; k++) part(new THREE.BoxGeometry(.1, .09, .6).translate(s * (XS + .37), YD + k * 2.6, ZC + dz), AZUL_OSC, R, false);
+      part(lado(extr(forma(5.2, 10.8, 1, 1), .2, 0)).translate(s * (XS + .1), YD, ZC), 0x1d2229, R, false);
+      const D = new THREE.Group(); R.add(D);
+      part(lado(extr(forma(5.2, 10.8, 1, 1), .35, .14, 2)).translate(s * (XS + .3), YD, ZC), GRIS, D, false);
+      for (const dy of [2.4, 1.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .82), YD + dy, ZC - 1.6), AZUL_OSC, D, false);
+      part(new THREE.SphereGeometry(1, 28, 18).scale(1.5, 3.4, 4).translate(s * (XS - 1.6), BY - 7.8, ZC), BLANCO2, R, false);
       D.userData.s = s; return D; });
-    /* hueco oscuro detrás de las puertas (se ve al abrir) */
-    for (const s of [1, -1]) part(caja(s * (BC.a - .18), BC.y + .6, BC.z - .5, .3, 5.4, 3, .3, .3, .3, 24), 0x1d2229, R, false);
-    /* bolsillos redondos abajo a los lados */
-    for (const s of [1, -1]) part(caja(s * (BC.a - .6), BC.y - 8.6, BC.z - .3, 1.5, 3.2, 4.6, .55, .6, .8, 32), 0xe4e8ed, R, false);
     tag(R); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
@@ -435,7 +452,7 @@ export function crear({ THREE, g }) {
     const otra = cap || di || dm || bl; A.pack.visible = !otra;
     /* la blanca usa las correas de siempre, pero blancas */
     for (const o of straps()) { o.visible = !otra || bl; const m0 = o.userData.blM0 || o.material, roja = m0.color && (o.userData.tlC0 ?? m0.color.getHex()) === C.red;
-      if (bl && roja) { o.userData.blM0 = m0; o.material = mat(BLANCO); } else if (!bl && o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
+      if (bl && roja) { o.userData.blM0 = m0; o.material = mat(AZUL); } else if (!bl && o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -515,7 +532,7 @@ export function crear({ THREE, g }) {
       if (ST.cam) { const p = T.R.worldToLocal(ST.cam.position.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.6)) * .32; ly = Math.max(-1, Math.min(1, p.y * 1.6)) * .22; }
       for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); }
       if (T.mag) escanea(T); }
-    if (MB && MB.R.visible) { MB.R.position.copy(A.pack.position); MB.R.quaternion.copy(A.pack.quaternion); const k = sst(0, 1, ST.open); for (const D of MB.door) D.position.set(D.userData.s * .35 * k, 0, 3.1 * k); }
+    if (MB && MB.R.visible) { MB.R.position.copy(A.pack.position); MB.R.quaternion.copy(A.pack.quaternion); const k = sst(0, 1, ST.open); for (const D of MB.door) D.position.set(D.userData.s * .4 * k, 0, 3.4 * k); }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
