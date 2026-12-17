@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
+| v283 | 8b55bdd | Registro de versiones |
 | v283 | f4337ed | v283: Diseños: rojo gastado y U más clara en la mochila blanca (notas de Jancel) |
 | v282 | 4d4fe97 | Registro de versiones |
 | v282 | edfefe5 | v282: Diseños: fibra uniforme en el faldón de la mochila blanca (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v214 | 014f46d | Registro de versiones |
 | v214 | f58335e | v214: Taller: tercer calzado — calcetín con cuello alto, presilla y suela ondulada de dos capas (de la imagen de Conciencia) |
 | v213 | e5c034d | Registro de versiones |
-| v213 | c316fbe | v213: Taller en el teléfono: ya no se queda en verde al cargar despacio |
-| v212 | df06233 | Registro de versiones |
