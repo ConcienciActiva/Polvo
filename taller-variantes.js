@@ -167,11 +167,11 @@ export function crear({ THREE, g }) {
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 4.6, yi = yo - 3.2, ri = xi, yT = top + 1.1,   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
-      s.moveTo(-xo, yT - .8); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
-      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - .8); s.lineTo(xi, yT - .8); s.lineTo(xi, -yi + ri);
-      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .8); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
+      s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
+      s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yi + ri);
+      s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
       part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
-      for (const sx of [1, -1]) part(extr(forma(1.9, 1.1, .3, .3), 1.15, .12, 2).translate(sx * (xo - .85), BY + yT - .45, ZF - 1.08), AZUL, R, false); }
+      /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
     for (let y = -top + 3.0; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
