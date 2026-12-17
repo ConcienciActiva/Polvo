@@ -162,7 +162,10 @@ export function crear({ THREE, g }) {
     /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
        solo se levanta la parte de arriba del cuerpo (los últimos 9 de alto), el resto queda igual */
     const SUBE = 5, rampa = z => SUBE * Math.pow(Math.max(0, Math.min(1, (z - ZF) / (zb - ZF))), 1.5), pesoY = y => sst(BY + top - 9, BY + top, y);
-    const alza = G => { const P = G.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) + pesoY(P.getY(i)) * rampa(P.getZ(i))); P.needsUpdate = true; G.computeVertexNormals(); return G; };
+    /* esquina de arriba delante (vista de lado) muy redondeada (nota de Jancel): todo lo que cae en el cuadrado de la esquina se lleva a un cuarto de círculo de radio RC */
+    const RC = 6.5, YC = BY + top + bv - RC, ZC0 = ZF + RC;
+    const redondea = (y, z) => { const dy = y - YC, dz = ZC0 - z; if (dy <= 0 || dz <= 0) return [y, z]; const m = Math.max(dy, dz), l = Math.hypot(dy, dz), k = m / l; return [YC + dy * k, ZC0 - dz * k]; };
+    const alza = G => { const P = G.attributes.position; for (let i = 0; i < P.count; i++) { const [y, z] = redondea(P.getY(i), P.getZ(i)); P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = true; G.computeVertexNormals(); return G; };
     /* cuerpo */
     /* trama uniforme en todas las caras (nota de Jancel): cada triángulo toma la textura desde el eje hacia el que mira (proyección de caja), así los cantos no estiran la fibra */
       const cajaUV = G => { const P = G.attributes.position, uv = G.attributes.uv, a = V(), b = V(), c = V(), n = V();
@@ -181,8 +184,8 @@ export function crear({ THREE, g }) {
     part(cajaUV(alza(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45))), rojoG, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = xo, xi = xo - 3.4, ri = xi,   /* fuera y dentro, medio círculo exacto alrededor del mismo centro: sin tramo recto ni codo (nota de Jancel) */ yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
-      s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yo + ro);
-      s.absarc(0, -yo + ro, ri, 0, -Math.PI, true); s.lineTo(-xi, yT - 1.1); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
+      s.moveTo(-xo, yT - 1.1 - (RC - bv)); s.lineTo(-xo, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); s.lineTo(xo, yT - 1.1 - (RC - bv)); s.lineTo(xi, yT - 1.1 - (RC - bv)); s.lineTo(xi, -yo + ro);
+      s.absarc(0, -yo + ro, ri, 0, -Math.PI, true); s.lineTo(-xi, yT - 1.1 - (RC - bv)); s.closePath();   /* el marco acaba bajo la punta azul: sin cuadradito blanco encima (nota de Jancel) */
       { const G = new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelThickness: .25, bevelSize: .25, bevelSegments: 4, curveSegments: 72 }).translate(0, BY, ZF - .75);
         part(G, metalU(), R); }   /* gris oscuro metálico (nota de Jancel) */
       /* sin las puntas azules (nota de Jancel) */ }
@@ -192,7 +195,7 @@ export function crear({ THREE, g }) {
     for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
     for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
-    for (const q of ruta) q[0] += pesoY(q[0]) * rampa(q[1]);   /* la cinta sigue la rampa de arriba */
+    for (const q of ruta) { const [y, z] = redondea(q[0], q[1]); q[0] = y + pesoY(y) * rampa(z); q[1] = z; }   /* la cinta sigue la rampa de arriba */
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
     for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0x8d949e, R, false); }   /* rayas más gruesas (nota de Jancel) */
