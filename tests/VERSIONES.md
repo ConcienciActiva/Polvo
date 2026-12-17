@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v267 | 50556ed | v267: Diseños: ojal de la mochila blanca más grande y concéntrico con la curva de la U (nota de Jancel) |
+| v266 | 0271ca4 | Registro de versiones |
 | v266 | ce2473e | v266: Diseños: sin los cuadrados azules de arriba en la mochila blanca (nota de Jancel) |
 | v265 | fab3875 | Registro de versiones |
 | v265 | 288d267 | v265: Diseños: barras de la U de la mochila blanca más anchas hacia dentro (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v202 | b23d795 | Pulido de animación de fauna pequeña y cotorras sin teletransportes (ESTUDIO-18 Bloque A) |
 | v203 | 38c7d74 | Registro de versiones |
 | v203 | 5f7a44b | v203: ciervos más naturales: no desaparecen de lejos, mastican a su ritmo y miran alrededor al descansar |
-| v202 | c8da93d | Ciervos (ESTUDIO-18 bloque B): no se cortan de golpe en la vista lejana ni desde los balcones |
-| v202 | 4cc203d | Registro de versiones |
