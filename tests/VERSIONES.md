@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
+| v234 | 30b3163 | Registro de versiones |
 | v234 | a4d70ce | v234: Taller: los zapatos recuperan el contorno, más fino que el del alien |
 | v233 | f19ab33 | Registro de versiones |
 | v233 | e68b96b | v233: Mochilas del dial: el panel en U es más bajo y con el hombro más suave |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
 | v184 | be54889 | Registro de versiones |
 | v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
-| v183 | 3c79fc5 | Cámara (ESTUDIO-12 de Antigravity): las hojas entre el alien y la cámara se abren también a su altura |
-| v183 | c3b34c2 | Registro de versiones |
