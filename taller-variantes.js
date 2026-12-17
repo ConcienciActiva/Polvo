@@ -166,10 +166,11 @@ export function crear({ THREE, g }) {
           for (let k = 0; k < 3; k++) { const x = P.getX(i + k), y = P.getY(i + k), z = P.getZ(i + k); if (az >= ax && az >= ay) uv.setXY(i + k, x, y); else if (ax >= ay) uv.setXY(i + k, z, y); else uv.setXY(i + k, x, z); } }
         uv.needsUpdate = true; return G; };
     /* rojo gastado como el de la magnética (nota de Jancel): la misma textura de grano y rozaduras, a una escala que se ve igual que en la concha */
-    const rojoG = (() => { const m = rojo().clone(); m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return m; })();
+    const rojoG = (() => { const m0 = rojo(), m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return m; })();
     part(cajaUV(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0)), rojoG, R);   /* la base, en el rojo de las correas (nota de Jancel) */
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
-    { const fm = carbonoR().clone(); fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
+    { const f0 = carbonoR(), fm = f0.clone(); fm.onBeforeCompile = f0.onBeforeCompile; fm.customProgramCacheKey = f0.customProgramCacheKey;   /* el clon no copia el sombreado del juego: sin esto salían sombras raras (nota de Jancel) */
+      fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
    /* faldón con la misma fibra de carbono que el collar del dial, a la misma escala de trama (nota de Jancel) */
       part(cajaUV(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1)), fm, R); }   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
