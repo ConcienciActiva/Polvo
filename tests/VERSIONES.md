@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
+| v237 | d81cb22 | Registro de versiones |
 | v237 | 13d2e16 | v237: Notas del Taller: varias marcas en una misma nota (cada toque añade una chincheta |
 | v236 | a2e55c1 | Registro de versiones |
 | v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v186 | 4618043 | v186: miradores: la ceiba y la cima del mogote ya no tapan al alien |
 | v185 | eaff78c | Vistas: en los balcones Observar esquiva troncos gruesos pegados (ceiba) y mira más alto |
 | v185 | fd3a031 | Despejar cono del balcón de la ceiba y eje del Mirador sin objetos nuevos |
-| v185 | 900c636 | Registro de versiones |
-| v185 | fc16fbb | v185: Observar: arrastra para girar |
