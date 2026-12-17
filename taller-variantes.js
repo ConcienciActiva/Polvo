@@ -245,12 +245,7 @@ export function crear({ THREE, g }) {
         for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, big = i % 5 === 0; q.lineWidth = big ? 7 : 4; q.beginPath(); q.moveTo(c + Math.cos(a) * 226, c + Math.sin(a) * 226); q.lineTo(c + Math.cos(a) * (big ? 180 : 198), c + Math.sin(a) * (big ? 180 : 198)); q.stroke(); }
         q.lineWidth = 3; q.beginPath(); q.arc(c, c, 168, 0, Math.PI * 2); q.stroke();
         q.strokeStyle = 'rgba(255,238,238,.35)'; q.lineWidth = 2; q.beginPath(); q.arc(c, c, 160, 0, Math.PI * 2); q.stroke();
-        /* logo */
-        q.strokeStyle = 'rgba(255,240,240,.97)'; q.lineWidth = 8; q.beginPath(); q.arc(c, 168, 30, 0, Math.PI * 2); q.stroke();
-        q.lineWidth = 8; q.lineJoin = 'round'; q.beginPath(); q.moveTo(c - 15, 186); q.lineTo(c, 150); q.lineTo(c + 15, 186); q.stroke(); q.lineWidth = 5; q.beginPath(); q.moveTo(c - 8, 175); q.lineTo(c + 8, 175); q.stroke();
-        q.fillStyle = '#ffeded'; q.font = 'bold 25px sans-serif'; q.textAlign = 'center'; q.fillText('SYSTEM', 160, 262); q.fillText('UNLOCK', 160, 290); q.fillText('SECURITY', 354, 262); q.fillText('PRESSURE', 354, 290);
-        q.fillRect(118, 300, 84, 2); q.fillRect(312, 300, 84, 2);
-        for (const [dx, dy] of [[-18, 0], [-6, 0], [6, 0], [18, 0], [-12, 11], [0, 11], [12, 11], [-6, 22], [6, 22]]) { q.beginPath(); q.arc(c + dx, 362 + dy, 3.6, 0, Math.PI * 2); q.fill(); }
+        /* sin logo, sin letras y sin el rombo de puntitos (nota de Jancel: "elimina los elementos del reloj"): queda la esfera limpia con sus rayitas */
         /* viñeta del cristal (más oscuro en el borde) */
         const vg = q.createRadialGradient(c, c, 170, c, c, 256); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,0,0,.45)'); q.fillStyle = vg; q.fillRect(0, 0, w, w); });
       const fm = new THREE.MeshBasicMaterial({ map: tx, fog: false });
