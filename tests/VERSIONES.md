@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v266 | ce2473e | v266: Diseños: sin los cuadrados azules de arriba en la mochila blanca (nota de Jancel) |
+| v265 | fab3875 | Registro de versiones |
 | v265 | 288d267 | v265: Diseños: barras de la U de la mochila blanca más anchas hacia dentro (nota de Jancel) |
 | v264 | 632e184 | Registro de versiones |
 | v264 | 8d13c24 | v264: Diseños: las correas de la mochila blanca van pegadas al cuerpo bajo los brazos (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v203 | 5f7a44b | v203: ciervos más naturales: no desaparecen de lejos, mastican a su ritmo y miran alrededor al descansar |
 | v202 | c8da93d | Ciervos (ESTUDIO-18 bloque B): no se cortan de golpe en la vista lejana ni desde los balcones |
 | v202 | 4cc203d | Registro de versiones |
-| v202 | 87a6365 | v202: el humo de la nave ya no tapa el juego con manchas blancas |
-| v201 | 200bf38 | Humo de la nave: cuando queda entre la cámara y el alien se aparta (antes, con el viento real, bajaba delante como grandes manchas blancas sobre la hierba) |
