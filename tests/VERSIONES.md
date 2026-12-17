@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v233 | e68b96b | v233: Mochilas del dial: el panel en U es más bajo y con el hombro más suave |
+| v232 | bd6a5d4 | Registro de versiones |
 | v232 | a37ae0c | v232: Taller: la mochila y los zapatos nuevos van sin contorno negro |
 | v231 | da62e12 | Registro de versiones |
 | v231 | 93e43ef | v231: Mochilas del dial: el panel en U se corta siguiendo el círculo del reloj y ya no sobresale (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v183 | c3b34c2 | Registro de versiones |
 | v183 | 45c7d0b | v183: la pared de los mogotes se abre alrededor del alien al girar |
 | v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
-| v182 | 702069c | Cámara (mediciones en todo el valle): la pared de los mogotes se abre con tramado alrededor del alien cuando lo tapa al girar |
-| v182 | 34ab51d | Reubicación de spots existentes para los 5 recorridos y líneas de vista (ESTUDIO-11 §3) |
