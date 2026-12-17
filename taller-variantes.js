@@ -162,7 +162,7 @@ export function crear({ THREE, g }) {
     /* cuerpo */
     part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), ROJO_B, R);   /* la base, en el rojo de las correas (nota de Jancel) */
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
-    part(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1), ROJO_B, R);   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
+    part(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1), 0x1e2126, R);   /* faldón negro (nota de Jancel) */   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
     part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), ROJO_B, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
