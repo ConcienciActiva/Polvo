@@ -216,8 +216,8 @@ export function crear({ THREE, g }) {
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
     const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
-      part(lado(extr(forma(1.7, 11.6, .7, .7), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), NARANJA, R, false);   /* naranja (nota de Jancel) */   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
-      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY + .9 + k * 2.5, Z0 + .25), NARANJA_OSC, R, false);
+      part(lado(extr(forma(1.25, 8, .55, .55), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), NARANJA, R, false);   /* más pequeña (nota de Jancel) */   /* naranja (nota de Jancel) */   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
+      for (let k = 0; k < 3; k++) part(new THREE.BoxGeometry(.1, .09, .85).translate(s * (XS + .37), BY + 2.6 + k * 2, Z0 + .25), NARANJA_OSC, R, false);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), metalU(), D, false);   /* el mismo metal cepillado que la U (nota de Jancel) */
