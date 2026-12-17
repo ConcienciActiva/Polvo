@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v293 | 6962884 | v293: Diseños: la U de la mochila blanca sigue por la curva de arriba hasta atrás (nota de Jancel) |
+| v292 | e0747ec | Registro de versiones |
 | v292 | c504797 | v292: Diseños: piezas naranjas de la mochila blanca más pequeñas (nota de Jancel) |
 | v291 | 4d90902 | Registro de versiones |
 | v291 | 4a0a048 | v291: Diseños: mochila blanca un poco más abajo, correas igual (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v223 | 6ed89c6 | Registro de versiones |
 | v223 | f38a599 | v223: Taller: mochila magnética se abre en diafragma y saca un ojo escáner que recoge cosas del suelo y las enseña en holograma |
 | v222 | 3ac084a | Registro de versiones |
-| v222 | 84287b7 | v222: Taller: las notas con chincheta funcionan sobre los diseños (mochilas con dial, cápsula, zapatos nuevos) |
-| v221 | bbc309f | Registro de versiones |
