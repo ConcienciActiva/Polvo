@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v234 | a4d70ce | v234: Taller: los zapatos recuperan el contorno, más fino que el del alien |
+| v233 | f19ab33 | Registro de versiones |
 | v233 | e68b96b | v233: Mochilas del dial: el panel en U es más bajo y con el hombro más suave |
 | v232 | bd6a5d4 | Registro de versiones |
 | v232 | a37ae0c | v232: Taller: la mochila y los zapatos nuevos van sin contorno negro |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
 | v183 | 3c79fc5 | Cámara (ESTUDIO-12 de Antigravity): las hojas entre el alien y la cámara se abren también a su altura |
 | v183 | c3b34c2 | Registro de versiones |
-| v183 | 45c7d0b | v183: la pared de los mogotes se abre alrededor del alien al girar |
-| v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
