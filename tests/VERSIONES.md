@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v225 | d5a0cb7 | v225: Mochilas del dial (notas de Jancel): sin asa ni cinchas, concha abombada hasta el dial, panel de abajo sin colores pisados, ganchos más grandes y anchos |
+| v224 | 44de41b | Registro de versiones |
 | v224 | d9345e6 | v224: Alien: hombros redondos en pendiente |
 | v223 | 6ed89c6 | Registro de versiones |
 | v223 | f38a599 | v223: Taller: mochila magnética se abre en diafragma y saca un ojo escáner que recoge cosas del suelo y las enseña en holograma |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v178 | a4dfe4d | v178: relieve tanda 3 de Antigravity (bajada en bucle del mirador, cauces con hombros en las cañadas) |
 | v177 | bfd4524 | Merge branch 'antigravity' into prueba-ag |
 | v176 | a17da58 | Relieve tanda 3 (ESTUDIO-10 #4 y #6): bajada en bucle del Mirador y cauce con hombros en cañadas |
-| v177 | b4ca516 | Registro de versiones |
-| v177 | 1fe5a28 | v177: hierba que nace del suelo real, ola de viento más legible, helechos variados |
