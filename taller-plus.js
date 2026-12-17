@@ -18,7 +18,7 @@ export function montar(X) {
 #tl .rf{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0}#tl .rf .h{display:flex;justify-content:space-between;align-items:center;gap:6px}#tl .rf .h b{font-size:14px}
 #tl .rf .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center}#tl .rf img{max-width:64px;max-height:64px;border-radius:6px;background:#fff}
 #tl .rf .row span{width:62px}#tl .rf .chk{margin-right:8px}
-#tl .nt{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0;font-size:12px}#tl .nt.hecha{opacity:.7}
+#tl .nt{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0;font-size:12px;cursor:pointer}#tl .nt.hecha{opacity:.8}#tl .nt.nuevo{outline:2px solid #8fd47e;opacity:1}#tl .nt .nv{background:#8fd47e;color:#1d2a1a;border-radius:8px;padding:0 5px;font-weight:700;margin-left:4px}#tl .nt textarea{width:100%;min-height:54px;margin-top:5px}#tl .tabs .nv{background:#8fd47e;color:#1d2a1a;border-radius:8px;padding:0 5px;margin-left:3px}
 #tl .nt .m{opacity:.75;font-size:11px}#tl .nt .tx{white-space:pre-wrap;margin:4px 0;font-size:13px}#tl .nt .rs{background:rgba(120,190,110,.25);border-radius:8px;padding:5px 7px;margin:4px 0;white-space:pre-wrap}
 #tl .nt img{max-width:100%;border-radius:8px;margin-top:4px}#tl .nt .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 #tl .nt .num{display:inline-block;min-width:18px;text-align:center;background:#e05a50;border-radius:9px;padding:0 5px;margin-right:4px;font-weight:700}
@@ -130,7 +130,10 @@ export function montar(X) {
 
   /* ======================= NOTAS PARA CLAUDE ======================= */
   const TIPOS = { forma: '🔧 Forma', color: '🎨 Color', anim: '🏃 Movimiento', idea: '💡 Idea' };
-  let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {};
+  let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {}, RESP = null;
+  /* respuestas de Claude que aún no has visto: se recuerda la hora de la última respuesta leída de cada nota */
+  const VISTAS = (() => { try { return JSON.parse(localStorage.getItem('polvo-notas-vistas') || '{}'); } catch (e) { return {}; } })();
+  const nueva = n => !!(n.resp && n.rts && (VISTAS[n.id] || 0) < n.rts), leida = n => { if (!nueva(n)) return; VISTAS[n.id] = n.rts; try { localStorage.setItem('polvo-notas-vistas', JSON.stringify(VISTAS)); } catch (e) {} };
   const PINS = new THREE.Group(); PINS.name = 'chinchetas'; g.scene.add(PINS); KEEP.add(PINS);
   /* la pieza se guarda por su lugar en la lista del modelo (o el número de la forma añadida), y el punto en su propio espacio */
   const claveDe = o => { if (!o) return ''; if (GAL() && o === GAL()) return 'v:0'; if (o.userData.tlAdd) return 'a:' + o.userData.tlAdd.id; const i = L.indexOf(o); return i >= 0 ? 'p:' + i : X.varClave ? X.varClave(o) : ''; };
@@ -139,13 +142,16 @@ export function montar(X) {
     x.fillStyle = col; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.scale.setScalar(.042); s.renderOrder = 95; return s; }
   function pinta() { for (const s of [...PINS.children]) { PINS.remove(s); s.material.map.dispose(); s.material.dispose(); }
-    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.pos && n.modelo === MM());
-    vis.forEach(n => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n }; PINS.add(s); });
-    if (NUEVA && NUEVA.pos) { const s = sprite('+', '#f0973a'); s.userData = { n: NUEVA }; PINS.add(s); } }
+    /* cada nota puede llevar varias marcas: la primera en pieza/pos y las demás en cam.extra (nota de Jancel: varias cosas a la vez en una nota) */
+    const marcas = n => [...(n.pos ? [{ pieza: n.pieza, pos: n.pos }] : []), ...((n.cam && n.cam.extra) || n.extra || [])];
+    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.modelo === MM());
+    vis.forEach(n => marcas(n).forEach(m => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n, pieza: m.pieza, pos: m.pos }; PINS.add(s); }));
+    if (NUEVA) marcas(NUEVA).forEach((m, i) => { const s = sprite(i ? String(i + 1) : '+', '#f0973a'); s.userData = { n: NUEVA, pieza: m.pieza, pos: m.pos }; PINS.add(s); }); }
   const numero = n => { const ab = NOTAS.filter(x => x.modelo === MM()).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
   const _w = V();
-  function cadaFotoPins() { for (const s of PINS.children) { const n = s.userData.n, o = objDe(n.pieza); if (!o || !shown(o)) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(n.pos)).applyMatrix4(o.matrixWorld); } }
-  async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length; $('tlnb').textContent = ab ? String(ab) : ''; pinta(); panelNotas(); }
+  function cadaFotoPins() { for (const s of PINS.children) { const U = s.userData, o = objDe(U.pieza); if (!o || !shown(o) || !U.pos) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(U.pos)).applyMatrix4(o.matrixWorld); } }
+  async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; pinta(); if (!RESP) panelNotas(); /* sin borrar lo que estás escribiendo */ }
+  function cargaBadge() { const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; }
   setInterval(() => { if (!document.hidden) cargaNotas(); }, 45000); cargaNotas();
 
   /* foto de lo que se ve ahora (sin los paneles): se dibuja y se copia en el mismo momento */
@@ -154,45 +160,103 @@ export function montar(X) {
   const camAhora = () => ({ yaw: +OR.yaw.toFixed(4), pitch: +OR.pitch.toFixed(4), dist: +OR.dist.toFixed(2), tx: +OR.tx.toFixed(2), ty: +OR.ty.toFixed(2), tz: +OR.tz.toFixed(2), vista: X.vista(), anim: X.anim() });
   /* tocar el modelo con la herramienta 📝: chincheta nueva y a escribir */
   HOOK.tap = h => { if (!h) return toast('Toca el modelo donde está lo que hay que arreglar'); const o = h.object, c = claveDe(o); if (!c) return toast('Esa pieza no se puede marcar');
-    o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()); NUEVA = { pieza: c, pn: nm(o), pos: lp.toArray().map(v => +v.toFixed(3)), tipo: 'forma', texto: '' }; pinta(); abrir(); };
+    o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()), pos = lp.toArray().map(v => +v.toFixed(3));
+    /* con una nota a medio escribir, cada toque añade otra marca a la misma nota */
+    if (NUEVA && NUEVA.pos) { if (NUEVA.extra.length >= 11) return toast('Como mucho 12 marcas por nota'); NUEVA.extra.push({ pieza: c, pn: nm(o), pos }); toast(`📍 Marca ${NUEVA.extra.length + 1} añadida a la nota`); }
+    else if (NUEVA) Object.assign(NUEVA, { pieza: c, pn: nm(o), pos });
+    else { NUEVA = { pieza: c, pn: nm(o), pos, tipo: 'forma', texto: '', extra: [] }; TRAZOS = []; }
+    pinta(); abrir(); };
   HOOK.frame = () => { cadaFoto(); cadaFotoPins(); };
   /* después de dibujar el juego: se borra la profundidad, se vuelve a marcar solo la del modelo y encima van las referencias */
   HOOK.post = (scene, R0r) => { if (GAL() || !G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
     r.autoClear = false; r.shadowMap.autoUpdate = false; r.clearDepth(); TC.layers.set(g.L_ALIEN); scene.overrideMaterial = SOLOZ; scene.background = null; R0r(scene, TC);
     scene.overrideMaterial = null; scene.background = bg; TC.layers.mask = mask; R0r(RS, TC); r.autoClear = ac; r.shadowMap.autoUpdate = sa; };
+  /* ✏️ dibujar sobre la foto (para formas difíciles de explicar con palabras): pantalla entera con la foto, se pinta con el dedo o el ratón;
+     colores, grosor, deshacer y borrar. Lo pintado se queda guardado como trazos, así «Cambiar el dibujo» parte de la foto limpia y vuelve a pintarlos */
+  let TRAZOS = [];
+  function dibujar(src, listo) { if (!src) return toast('No se pudo sacar la foto');
+    const im = new Image(); im.onload = () => {
+      const ov = document.createElement('div'); ov.id = 'tldw';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,14,12,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;touch-action:none;font:14px system-ui,sans-serif;color:#fff';
+      const cols = ['#ff3b30', '#ffd60a', '#ffffff', '#30d158', '#0a84ff'], B = (id, t, x = '') => `<button data-d="${id}" style="border:0;border-radius:10px;padding:8px 11px;background:#2c3430;color:#fff;font-size:14px;${x}">${t}</button>`;
+      ov.innerHTML = `<div style="font-weight:700">✏️ Dibuja encima: rodea, tacha o marca con flechas lo que hay que cambiar</div>
+        <canvas style="max-width:100%;max-height:calc(100vh - 140px);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair"></canvas>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center">${cols.map((c, i) => `<button data-c="${c}" style="width:30px;height:30px;border-radius:15px;border:3px solid ${i ? 'transparent' : '#fff'};background:${c}"></button>`).join('')}
+        ${B('g1', 'Fino')}${B('g2', 'Medio', 'outline:2px solid #fff')}${B('g3', 'Gordo')}${B('undo', '↶ Deshacer')}${B('clr', '🗑 Borrar todo')}${B('ok', '✔ Listo', 'background:#3a8f4a')}${B('no', 'Cancelar')}</div>`;
+      document.body.appendChild(ov);
+      const cv2 = ov.querySelector('canvas'), q = cv2.getContext('2d'); cv2.width = im.width; cv2.height = im.height;
+      let col = cols[0], gro = 2, cur = null;
+      const W = () => Math.max(cv2.width, cv2.height) / 960 * [0, 3.5, 7, 13][gro];
+      const redibuja = () => { q.drawImage(im, 0, 0); q.lineCap = q.lineJoin = 'round';
+        for (const t of TRAZOS) { q.strokeStyle = t.c; q.lineWidth = t.w; q.beginPath(); t.p.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); if (t.p.length === 1) q.lineTo(t.p[0][0] + .1, t.p[0][1]); q.stroke(); } };
+      const pt = e => { const r = cv2.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv2.width, (e.clientY - r.top) / r.height * cv2.height]; };
+      cv2.onpointerdown = e => { e.preventDefault(); cv2.setPointerCapture(e.pointerId); cur = { c: col, w: W(), p: [pt(e)] }; TRAZOS.push(cur); redibuja(); };
+      cv2.onpointermove = e => { if (!cur) return; e.preventDefault(); cur.p.push(pt(e)); redibuja(); };
+      cv2.onpointerup = cv2.onpointercancel = () => { cur = null; };
+      const cerrar = () => { ov.remove(); document.removeEventListener('keydown', tecla, true); };
+      const tecla = e => { e.stopPropagation(); if (e.key === 'Escape') cerrar(); if ((e.ctrlKey || e.metaKey) && e.key === 'z') { TRAZOS.pop(); redibuja(); } };
+      document.addEventListener('keydown', tecla, true);
+      ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { col = b.dataset.c; ov.querySelectorAll('[data-c]').forEach(x => x.style.borderColor = x === b ? '#fff' : 'transparent'); });
+      ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const a = b.dataset.d;
+        if (a[0] === 'g') { gro = +a[1]; ov.querySelectorAll('[data-d^="g"]').forEach(x => x.style.outline = x === b ? '2px solid #fff' : ''); }
+        else if (a === 'undo') { TRAZOS.pop(); redibuja(); } else if (a === 'clr') { TRAZOS = []; redibuja(); }
+        else if (a === 'ok') { const out = TRAZOS.length ? cv2.toDataURL('image/jpeg', .85) : ''; cerrar(); listo(out || src, src); if (TRAZOS.length) toast('✏️ Dibujo guardado: va con la nota'); }
+        else cerrar(); });
+      redibuja(); };
+    im.src = src; }
   function abrir() { const b = $('tln'); b.classList.remove('hide'); $('tlr').classList.add('hide'); $('tlc').classList.add('hide'); panelNotas(); }
   function irA(n) { if (n.cam) { OR.t = { yaw: n.cam.yaw, pitch: n.cam.pitch, dist: n.cam.dist, tx: n.cam.tx, ty: n.cam.ty, tz: n.cam.tz }; OR.follow = false; if (n.cam.vista && n.cam.vista !== X.vista()) X.setVista(n.cam.vista); }
     const o = objDe(n.pieza); if (o) select(o); }
   function panelNotas() { const box = $('tln'); if (box.classList.contains('hide')) return; const yo = NUBE.cuenta() || {};
-    if (NUEVA) { box.innerHTML = `<h3>📝 Nota para Claude</h3><p>${NUEVA.pos ? `Sobre: <b>${esc(NUEVA.pn)}</b> (la chincheta naranja)` : 'Nota general (sin chincheta)'}</p>
+    if (NUEVA) { const MS = [...(NUEVA.pos ? [{ pn: NUEVA.pn }] : []), ...NUEVA.extra];
+      box.innerHTML = `<h3>📝 Nota para Claude</h3><p>${MS.length ? (MS.length > 1 ? `<b>${MS.length} marcas</b> (chinchetas naranjas):` : 'Sobre (la chincheta naranja):') : 'Nota general (sin chincheta)'}</p>
+      ${MS.map((m, i) => `<div class="m" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>${i ? i + 1 : '+'} · <b>${esc(m.pn || '')}</b></span>${MS.length > 1 ? `<button data-x="${i}" title="Quitar esta marca">✕</button>` : ''}</div>`).join('')}
+      <div class="r" style="display:flex;gap:5px;margin:4px 0"><button id="nta">📍 ${MS.length ? 'Añadir otra marca' : 'Marcar en el modelo'}</button></div>
       <div class="tabs">${Object.entries(TIPOS).map(([k, t]) => `<button data-tp="${k}" class="${NUEVA.tipo === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <textarea id="ntt" placeholder="¿Qué hay que cambiar? Por ejemplo: la oreja más fina y un poco hacia atrás, como en el dibujo de referencia">${esc(NUEVA.texto)}</textarea>
-      <label class="chk"><input type="checkbox" id="ntf" checked> Mandar una foto de esta vista</label>
+      <label class="chk"><input type="checkbox" id="ntf" ${NUEVA.sinFoto ? '' : 'checked'}> Mandar una foto de esta vista</label>
+      <div class="r" style="display:flex;gap:5px;align-items:center;margin-top:4px"><button id="ntd">✏️ ${NUEVA.img ? 'Cambiar el dibujo' : 'Dibujar sobre la foto'}</button>${NUEVA.img ? `<button id="ntdx" title="Quitar el dibujo">✕</button>` : ''}</div>
+      ${NUEVA.img ? `<img src="${NUEVA.img}" alt="" style="max-width:100%;border-radius:8px;margin-top:5px">` : ''}
       <div class="r" style="display:flex;gap:5px;margin-top:6px"><button id="nts" class="on">📨 Mandar a Claude</button><button id="ntc">Cancelar</button></div><p id="ntm"></p>`;
       stopK(box); const t = $('ntt'); setTimeout(() => t.focus(), 30); t.oninput = () => NUEVA.texto = t.value;
       box.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { NUEVA.tipo = b.dataset.tp; panelNotas(); });
       $('ntc').onclick = () => { NUEVA = null; pinta(); panelNotas(); };
+      $('ntf').onchange = e => { NUEVA.sinFoto = !e.target.checked; if (NUEVA.sinFoto) NUEVA.img = ''; panelNotas(); };
+      $('ntd').onclick = () => dibujar(NUEVA.img0 || foto(), (img, img0) => { NUEVA.img = img; NUEVA.img0 = img0; NUEVA.sinFoto = false; panelNotas(); });
+      if ($('ntdx')) $('ntdx').onclick = () => { NUEVA.img = ''; NUEVA.img0 = ''; TRAZOS = []; panelNotas(); };
+      $('nta').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo: cada toque añade una marca a esta nota'); };
+      box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x; if (i === 0) { const nx = NUEVA.extra.shift(); Object.assign(NUEVA, { pieza: nx.pieza, pn: nx.pn, pos: nx.pos }); } else NUEVA.extra.splice(i - 1, 1); pinta(); panelNotas(); });
       $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
-        const img = $('ntf').checked ? foto() : '', E = X.ESP();
-        try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: camAhora(), texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
+        const img = NUEVA.img || ($('ntf').checked ? foto() : ''), E = X.ESP();
+        try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: { ...camAhora(), ...(NUEVA.extra.length ? { extra: NUEVA.extra.map(m => ({ pieza: m.pieza, pn: m.pn, pos: m.pos })) } : {}) }, texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
         catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
       return; }
     const L2 = NOTAS.filter(n => n.modelo === MM()), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
     box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
       <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
-      <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})</button></div>
-      ${V2.map(n => `<div class="nt ${n.estado}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b> <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc(nm(objDe(n.pieza) || {}) || '') : ''}</span></div>
+      <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})${he.some(nueva) ? `<span class="nv">🆕 ${he.filter(nueva).length}</span>` : ''}</button></div>
+      ${V2.map(n => `<div class="nt ${n.estado}${nueva(n) ? ' nuevo' : ''}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b>${nueva(n) ? '<span class="nv">🆕 Claude te contestó</span>' : ''} <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc((objDe(n.pieza) && nm(objDe(n.pieza))) || 'pieza que ya cambió') : ''}${n.cam && n.cam.extra && n.cam.extra.length ? ` · 📍 ${n.cam.extra.length + 1} marcas` : ''}</span></div>
         <div class="tx">${esc(n.texto)}</div>${n.resp ? `<div class="rs">🤖 <b>Claude:</b> ${esc(n.resp)}</div>` : ''}${n.estado === 'hecha' && n.quien ? `<div class="m">✔ hecha por ${esc(n.quien)} · ${NUBE.hace(n.rts)}</div>` : ''}
-        ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}
+        ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}${RESP && RESP.id === n.id ? `<textarea id="nrt" placeholder="Contesta a Claude: qué falta, qué no te gusta o qué más cambiar…">${esc(RESP.t)}</textarea><div class="r"><button data-n="rsend" class="on">📨 Mandar respuesta</button><button data-n="rno">Cancelar</button></div>` : ''}
         <div class="r">${n.cam || n.pieza ? '<button data-n="ir">👁 Ir</button>' : ''}${n.foto ? `<button data-n="foto">${abiertaFoto[n.id] ? '🖼 Ocultar foto' : '🖼 Foto'}</button>` : ''}
-          ${n.estado === 'abierta' ? '<button data-n="ok">✔ Hecha</button>' : '<button data-n="re">↺ Reabrir</button>'}${n.autor === yo.nick || yo.nivel === 'admin' ? '<button data-n="del">🗑</button>' : ''}</div></div>`).join('') || `<p>${FILTRO === 'abierta' ? 'No hay nada pendiente.' : 'Todavía no hay notas hechas.'}</p>`}
+          ${(n.autor === yo.nick || yo.nivel === 'admin') && !(RESP && RESP.id === n.id) ? '<button data-n="resp">💬 Responder</button>' : ''}${n.estado === 'abierta' ? '<button data-n="ok">✔ Hecha</button>' : '<button data-n="re">↺ Reabrir</button>'}${n.autor === yo.nick || yo.nivel === 'admin' ? '<button data-n="del">🗑</button>' : ''}</div></div>`).join('') || `<p>${FILTRO === 'abierta' ? 'No hay nada pendiente.' : 'Todavía no hay notas hechas.'}</p>`}
       <div class="r" style="display:flex;justify-content:flex-end"><button id="ntx">Cerrar</button></div>`;
     $('ntx').onclick = () => box.classList.add('hide');
     $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
-    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '' }; panelNotas(); };
+    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '', extra: [] }; TRAZOS = []; panelNotas(); };
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
-    box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); c.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const a = b.dataset.n;
-      if (a === 'ir') irA(n);
+    box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); if (!n) return;
+      /* tocar la tarjeta (fuera de los botones): va a la vista de la nota y enseña su foto; la respuesta nueva queda leída */
+      c.onclick = async e => { if (e.target.closest('button,textarea')) return; leida(n); irA(n); if (n.foto && !abiertaFoto[n.id]) { try { abiertaFoto[n.id] = (await NUBE.imgNota(n.id)).img; } catch (er) {} } panelNotas(); cargaBadge(); };
+      const t = c.querySelector('#nrt'); if (t) { stopK(c); t.oninput = () => RESP.t = t.value; setTimeout(() => t.focus(), 30); }
+      c.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const a = b.dataset.n;
+      if (a === 'ir') { leida(n); irA(n); cargaBadge(); }
+      else if (a === 'resp') { leida(n); RESP = { id: n.id, t: '' }; panelNotas(); cargaBadge(); }
+      else if (a === 'rno') { RESP = null; panelNotas(); }
+      else if (a === 'rsend') { const r = (RESP.t || '').trim(); if (!r) return toast('Escribe tu respuesta'); b.disabled = true;
+        /* la respuesta se añade a la nota (con la de Claude delante, para que se lea como una conversación) y la nota vuelve a «Por hacer» */
+        const hilo = n.texto + (n.resp ? `\n\n🤖 Claude: ${n.resp}` : '') + `\n\n💬 ${yo.nick || 'Respuesta'}: ${r}`;
+        try { await NUBE.cambiarNota(n.id, { texto: hilo.slice(-2000), estado: 'abierta' }); RESP = null; FILTRO = 'abierta'; toast('📨 Respuesta mandada: Claude la verá'); await cargaNotas(); } catch (er) { b.disabled = false; toast('⚠ ' + er.message); } }
       else if (a === 'foto') { if (abiertaFoto[n.id]) delete abiertaFoto[n.id]; else { b.textContent = '…'; try { abiertaFoto[n.id] = (await NUBE.imgNota(n.id)).img; } catch (e) { toast('⚠ ' + e.message); } } panelNotas(); }
       else if (a === 'ok' || a === 're') { try { await NUBE.cambiarNota(n.id, { estado: a === 'ok' ? 'hecha' : 'abierta' }); await cargaNotas(); } catch (e) { toast('⚠ ' + e.message); } }
       else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Borrar?'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.sure; b.textContent = '🗑'; b.classList.remove('warn'); }, 2500); return; }

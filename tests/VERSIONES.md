@@ -4,6 +4,24 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
+| v237 | d81cb22 | Registro de versiones |
+| v237 | 13d2e16 | v237: Notas del Taller: varias marcas en una misma nota (cada toque añade una chincheta |
+| v236 | a2e55c1 | Registro de versiones |
+| v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
+| v235 | ed71ff9 | Registro de versiones |
+| v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
+| v234 | 30b3163 | Registro de versiones |
+| v234 | a4d70ce | v234: Taller: los zapatos recuperan el contorno, más fino que el del alien |
+| v233 | f19ab33 | Registro de versiones |
+| v233 | e68b96b | v233: Mochilas del dial: el panel en U es más bajo y con el hombro más suave |
+| v232 | bd6a5d4 | Registro de versiones |
+| v232 | a37ae0c | v232: Taller: la mochila y los zapatos nuevos van sin contorno negro |
+| v231 | da62e12 | Registro de versiones |
+| v231 | 93e43ef | v231: Mochilas del dial: el panel en U se corta siguiendo el círculo del reloj y ya no sobresale (nota de Jancel) |
+| v230 | 26f8b2a | Registro de versiones |
+| v230 | f683d50 | v230: Taller: fuera el botón 🖍 Línea y el contorno en pantalla |
+| v229 | 78bd9a0 | Registro de versiones |
 | v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
 | v228 | 990bcd1 | Merge branch 'antigravity' into valle-blender |
 | v228 | 82b479f | Registro de versiones |
@@ -136,21 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v186 | 4618043 | v186: miradores: la ceiba y la cima del mogote ya no tapan al alien |
 | v185 | eaff78c | Vistas: en los balcones Observar esquiva troncos gruesos pegados (ceiba) y mira más alto |
 | v185 | fd3a031 | Despejar cono del balcón de la ceiba y eje del Mirador sin objetos nuevos |
-| v185 | 900c636 | Registro de versiones |
-| v185 | fc16fbb | v185: Observar: arrastra para girar |
-| v184 | df60172 | Observar: tras arrastrar, la altura elegida se respeta mientras dura la pausa |
-| v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
-| v184 | be54889 | Registro de versiones |
-| v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
-| v183 | 3c79fc5 | Cámara (ESTUDIO-12 de Antigravity): las hojas entre el alien y la cámara se abren también a su altura |
-| v183 | c3b34c2 | Registro de versiones |
-| v183 | 45c7d0b | v183: la pared de los mogotes se abre alrededor del alien al girar |
-| v182 | bb06a5f | Merge branch 'antigravity' into valle-blender |
-| v182 | 702069c | Cámara (mediciones en todo el valle): la pared de los mogotes se abre con tramado alrededor del alien cuando lo tapa al girar |
-| v182 | 34ab51d | Reubicación de spots existentes para los 5 recorridos y líneas de vista (ESTUDIO-11 §3) |
-| v182 | 4243d22 | Registro de versiones |
-| v182 | f9fe4d3 | v182: vida pequeña con vida propia (Antigravity: mariposas, cocuyos, libélulas, chipojos, cotorras) y ciervos que dejan anillos al beber |
-| v181 | 0dfdaa1 | Merge branch 'antigravity' into valle-blender |
-| v181 | 38489fa | Ciervos (ESTUDIO-9 B.7.1): al beber en el vado, con el hocico en el agua, cada poco un anillo pequeño |
-| v180 | d089e68 | Vida privada estilo Alba y curvas amables en bichos y cotorras (ESTUDIO-9 B.7) |
-| v181 | 432a869 | Registro de versiones |

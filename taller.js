@@ -41,7 +41,7 @@ g.scene.background = new THREE.Color(0xdfe6dc);
 const TC = new THREE.PerspectiveCamera(35, 1, .5, 4000);
 const OR = { yaw: .5, pitch: .18, dist: 105, tx: 0, ty: 21, tz: 0, t: null, follow: true };
 const R0r = g.renderer.render.bind(g.renderer);
-g.renderer.render = (s, c) => { if (c === g.camera && LISTO) { TC.layers.mask = c.layers.mask; const r = R0r(s, TC); LINEA && LINEA.pasar(s); HOOK.post && HOOK.post(s, R0r); return r; } return R0r(s, c); };
+g.renderer.render = (s, c) => { if (c === g.camera && LISTO) { TC.layers.mask = c.layers.mask; const r = R0r(s, TC); HOOK.post && HOOK.post(s, R0r); return r; } return R0r(s, c); };
 function camTick(dt) {
   if (OR.t) { const k = Math.min(1, dt * 8); for (const q of ['tx', 'ty', 'tz', 'dist', 'pitch']) if (OR.t[q] != null) OR[q] += (OR.t[q] - OR[q]) * k;
     if (OR.t.yaw != null) { let d = OR.t.yaw - OR.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); OR.yaw += d * k; }
@@ -105,7 +105,7 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
+const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
 const ALL = () => L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
@@ -151,13 +151,7 @@ const WIRE = { on: false, ms: [] }, WM = new THREE.MeshBasicMaterial({ color: 0x
 function wire(on) { WIRE.on = on; for (const m of WIRE.ms) m.parent && m.parent.remove(m); WIRE.ms = [];
   if (on) for (const o of [...ALL(), ...VAR.mallas()]) if (o.isMesh) { const w = new THREE.Mesh(o.geometry, WM); w.userData.tlOv = 1; w.layers.mask = o.layers.mask; w.renderOrder = 21; w.frustumCulled = false; w.raycast = () => {}; o.add(w); WIRE.ms.push(w); } }
 let hullsOn = true;
-/* tipo de contorno: 'casco' (copia negra vuelta del revés detrás de cada pieza, el del juego) o 'pantalla' (bordes calculados en pantalla, taller-contorno.js) */
-const LINEA = (await import('./taller-contorno.js?v=' + ((document.getElementById('verv') || {}).textContent || ''))).montar({ THREE, g, TC });
-let lineaTipo = localStorage.getItem('polvo-taller-linea') === 'pantalla' ? 'pantalla' : 'casco';
-function hullsAll(on) { hullsOn = on; const casco = on && lineaTipo === 'casco'; LINEA.poner(on && lineaTipo === 'pantalla');
-  VAR.contornos(casco); for (const o of ALL()) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, casco ? E.h : false); } }
-function cambiarLinea() { lineaTipo = lineaTipo === 'casco' ? 'pantalla' : 'casco'; localStorage.setItem('polvo-taller-linea', lineaTipo); hullsAll(true);
-  toast(lineaTipo === 'pantalla' ? 'Contorno en pantalla: bordes calculados de la forma, sin copias negras' : 'Contorno de casco: el del juego'); }
+function hullsAll(on) { hullsOn = on; VAR.contornos(on); for (const o of ALL()) if (o.isMesh) { const E = o.userData.tlE || {}; CORE.setHull(o, on ? E.h : false); } }
 
 /* ---------- pinceles ---------- */
 const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0', st: 'bola', scol: '#e05a50' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
@@ -355,10 +349,10 @@ function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<b
     B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b; if (a.startsWith('v:')) view(a.slice(2)); else frameSel(); }); return; }
   B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('sit', '🪑<i class="tx"> Sentarse</i>', m === 'sit') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
    '<span class="sep"></span>' + b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯') +
-   '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('ltipo', lineaTipo === 'pantalla' ? '🖍<i class="tx"> Línea: pantalla</i>' : '🖍<i class="tx"> Línea: casco</i>', lineaTipo === 'pantalla') + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
+   '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
   B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b;
     if (a === 'pause') LAB.paused = !LAB.paused; else if (['idle', 'walk', 'run', 'sneak', 'sit'].includes(a)) setAnim(a); else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
-    else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'ltipo') cambiarLinea(); else if (a === 'follow') OR.follow = !OR.follow;
+    else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'follow') OR.follow = !OR.follow;
     syncBottom(); }); }
 function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
 UI.querySelector('.top').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
@@ -379,7 +373,7 @@ $('tlf').onchange = async e => { const f = e.target.files[0]; if (!f) return; tr
    - Mi taller: lo de siempre (se ve en tu juego si "Usar en el juego"); además se guarda en tu cuenta y se recupera en otro aparato.
    - Espacio: lo que cualquiera cambia llega a los demás al momento (pieza a pieza: si tú tocas la mochila y él la cabeza, se juntan).
      No toca tu taller ni tu juego hasta que pulsas "Llevar a mi taller". */
-function applyData(D) { clearAll(); const r = CORE.load(L, D && D.m && D.m[MODEL], A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); if (!hullsOn || lineaTipo !== 'casco') hullsAll(hullsOn); renderPart(); renderList(); return r; }
+function applyData(D) { clearAll(); const r = CORE.load(L, D && D.m && D.m[MODEL], A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); if (!hullsOn) hullsAll(false); renderPart(); renderList(); return r; }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let mioT = 0; function subirMio() { const c = NUBE.cuenta(); if (!c || ESP) return; clearTimeout(mioT); mioT = setTimeout(() => NUBE.guardarMio('taller', DATA).catch(() => {}), 4000); }
 /* al abrir: si este aparato no tiene nada del Taller pero tu cuenta sí, se trae */

@@ -15,6 +15,10 @@ export function crear({ THREE, g }) {
   const base = (() => { const m = A.knob.userData.tlM0 || A.knob.material; return m; })();
   const hb = (() => { const h = A.knob.children.find(back); return h.userData.tlH0 || h.material; })();
   const shm = (() => { for (const c of A.shoes[0].children) { const h = c.children.find(back); if (h && c.geometry.attributes.hk) return h.userData.tlH0 || h.material; } return hb; })();
+  /* contorno fino para los zapatos (nota de Jancel: "un poco menos gruesos que los del alien"): el mismo casco con menos grosor en el mundo (.5 → .3) y en pantalla (×.65) */
+  const hbF = hb.clone(); hbF.onBeforeCompile = (sh, r) => { hb.onBeforeCompile(sh, r);
+    sh.vertexShader = sh.vertexShader.replace('normal*.5;', 'normal*.3;').replace("-.5*sc)*(1.)", '-.3*sc)*(.65)'); };
+  hbF.customProgramCacheKey = () => 'casco-fino-zapatos';
   const MC = new Map();
   const mat = c => { if (!MC.has(c)) { const m = base.clone(); if (Object.prototype.hasOwnProperty.call(base, 'onBeforeCompile')) m.onBeforeCompile = base.onBeforeCompile;
       m.color.setHex(c); if (m.emissive) m.emissive.setHex(c).multiplyScalar(AEM); MC.set(c, m); } return MC.get(c); };
@@ -212,14 +216,11 @@ export function crear({ THREE, g }) {
     linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R, t => Math.sin(t) < .2);
     for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fueraD(x, y) - .13)); }
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
-    /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
-    const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: 1.75, k: 4, e: .4, hu: .85, hr: .68 };
-    /* la U va un poco levantada: así tapa el contorno del escalón de la concha que pasa por debajo (asomaba como una raya negra cruzando el filo) */
-    const fueraU = (x, y) => fueraD(x, y) - .3;
-    capa(U, fueraU, rojo(), R);
-    const surfU = (x, y) => fueraU(x, y) - Math.max(0, alto(U, rho(U, x, y)));
+    /* panel en U: sin reborde rojo (nota de Jancel: "elimina por completo esta protuberancia"); la fibra de carbono y su filo plateado van
+       directamente sobre la concha, apenas levantados para que no se mezclen con ella */
+    const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: .95, k: 3, e: .75, hu: .5, hr: .68 };
+    const surfU = (x, y) => fueraD(x, y) - .06;
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
-    /* la fibra queda claramente por encima del fondo de la U (a .03 el rojo se colaba a trozos por su borde: nota de Jancel) */
     capa(Ui, (x, y) => surfU(x, y) - .14, carbonoR(), R, false);
     linea(Ui, 1.02, surfU, .26, .17, cromo(), R);
     /* sin cinchas (nota de Jancel: "elimina por completo estas bandas negras con sus texturas y contornos"): la concha queda lisa;
@@ -376,7 +377,7 @@ export function crear({ THREE, g }) {
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
     if (f && !SH[k]) SH[k] = A.shoes.map(s => { const z = f(); s.parent.add(z); return z; });
-    for (const [q, L] of Object.entries(SH)) L.forEach(z => z.visible = q === k); A.shoes.forEach(s => s.visible = !f);
+    for (const [q, L] of Object.entries(SH)) L.forEach(z => { z.visible = q === k; z.traverse(m => { if (m.isMesh && (m.material === hb || m.material === shm)) m.material = hbF; }); }); A.shoes.forEach(s => s.visible = !f);
     const cap = ST.mochila === 'capsula';
     if (cap && !MO) { MO = mochila(); A.pack.parent.add(MO.R); A.UB.add(MO.back); }
     const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
@@ -483,10 +484,14 @@ export function crear({ THREE, g }) {
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
   const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : [];
   const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : [])];
-  let hullOn = true; const esHull = m => m.material === hb || m.material === shm;
-  function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
+  let hullOn = true; const esHull = m => m.material === hb || m.material === shm || m.material === hbF;
+  /* la mochila va sin contorno negro (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos");
+     los zapatos lo recuperan pero más fino que el del alien (nota siguiente de Jancel) */
+  const SIN_CONTORNO = true, zap = () => Object.values(SH).flat();
+  function contornos(on) { hullOn = on; const Z = new Set(zap()); for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on && (Z.has(G) || !SIN_CONTORNO); }); }
+  contornos(true);
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
-  const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); if (!hullOn) contornos(false); };
+  const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); contornos(hullOn); };
   /* notas con chincheta sobre una variante: cada pieza se nombra por su variante y su número dentro de ella (w:dial:12), así la chincheta se guarda y vuelve a su sitio */
   const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : [];
   const lista = (t, k) => { const out = []; for (const G of grupos(t, k)) G.traverse(m => { if (m.isMesh && !esHull(m) && m.userData.tlVar) out.push(m); /* tlVar: las piezas propias (las mallas y marcas que añade el Taller no lo llevan) */ }); return out; };
