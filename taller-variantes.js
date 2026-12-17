@@ -160,17 +160,20 @@ export function crear({ THREE, g }) {
   function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* cuerpo */
-    part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), ROJO_B, R);   /* la base, en el rojo de las correas (nota de Jancel) */
-    /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
-    { const fm = carbonoR().clone(); fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
-      /* trama uniforme en todas las caras (nota de Jancel): cada triángulo toma la textura desde el eje hacia el que mira (proyección de caja), así los cantos no estiran la fibra */
+    /* trama uniforme en todas las caras (nota de Jancel): cada triángulo toma la textura desde el eje hacia el que mira (proyección de caja), así los cantos no estiran la fibra */
       const cajaUV = G => { const P = G.attributes.position, uv = G.attributes.uv, a = V(), b = V(), c = V(), n = V();
         for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1); c.fromBufferAttribute(P, i + 2); n.copy(c).sub(b).cross(V().copy(a).sub(b)); const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
           for (let k = 0; k < 3; k++) { const x = P.getX(i + k), y = P.getY(i + k), z = P.getZ(i + k); if (az >= ax && az >= ay) uv.setXY(i + k, x, y); else if (ax >= ay) uv.setXY(i + k, z, y); else uv.setXY(i + k, x, z); } }
-        uv.needsUpdate = true; return G; };   /* faldón con la misma fibra de carbono que el collar del dial, a la misma escala de trama (nota de Jancel) */
+        uv.needsUpdate = true; return G; };
+    /* rojo gastado como el de la magnética (nota de Jancel): la misma textura de grano y rozaduras, a una escala que se ve igual que en la concha */
+    const rojoG = (() => { const m = rojo().clone(); m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return m; })();
+    part(cajaUV(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0)), rojoG, R);   /* la base, en el rojo de las correas (nota de Jancel) */
+    /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
+    { const fm = carbonoR().clone(); fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
+   /* faldón con la misma fibra de carbono que el collar del dial, a la misma escala de trama (nota de Jancel) */
       part(cajaUV(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1)), fm, R); }   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
-    part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), ROJO_B, R, false);
+    part(cajaUV(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45)), rojoG, R, false);
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = xo, xi = xo - 3.4, ri = xi,   /* fuera y dentro, medio círculo exacto alrededor del mismo centro: sin tramo recto ni codo (nota de Jancel) */ yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       s.moveTo(-xo, yT - 1.1); s.lineTo(-xo, -yo + ro); s.absarc(0, -yo + ro, ro, Math.PI, Math.PI * 2, false); s.lineTo(xo, yT - 1.1); s.lineTo(xi, yT - 1.1); s.lineTo(xi, -yo + ro);
@@ -296,7 +299,7 @@ export function crear({ THREE, g }) {
   /* metal gris oscuro cepillado (marco en U de la blanca): degradado de arriba abajo con una franja de brillo, rayitas horizontales finas */
   let TXU = null;
   const metalU = () => TXU || (TXU = (() => { const tx = lienzo(1024, 1024, (q, w) => { const g = q.createLinearGradient(0, 0, 0, w);
-      g.addColorStop(0, '#8d939b'); g.addColorStop(.32, '#5d636b'); g.addColorStop(.46, '#a9afb7'); g.addColorStop(.54, '#6a7078'); g.addColorStop(1, '#474c53'); q.fillStyle = g; q.fillRect(0, 0, w, w);
+      g.addColorStop(0, '#a5abb3'); g.addColorStop(.32, '#777d85'); g.addColorStop(.46, '#c2c7ce'); g.addColorStop(.54, '#848a92'); g.addColorStop(1, '#60656c');   /* un poco más claro (nota de Jancel) */ q.fillStyle = g; q.fillRect(0, 0, w, w);
       let s = 23; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 1400; i++) { const y = rnd() * w; q.strokeStyle = rnd() < .55 ? 'rgba(255,255,255,.09)' : 'rgba(20,24,30,.1)'; q.lineWidth = .6; q.beginPath(); q.moveTo(rnd() * w, y); q.lineTo(rnd() * w, y + (rnd() - .5) * 1.5); q.stroke(); } });
     tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(1 / 16, 1 / 26); tx.offset.set(.5, .5); return matTx(0x6b7178, tx); })());
