@@ -6,7 +6,7 @@
 // ============================================================
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
-  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca y azul (referencia de Jancel)']]]];
+  ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca y azul (referencia de Jancel)'], ['blancamag', 'Blanca magnética (flota, sin correas)']]]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -165,7 +165,35 @@ export function crear({ THREE, g }) {
       if (D[m] > L2 && (dentro(t[0][1]) || dentro(t[1][1]) || dentro(t[2][1]))) { const a = t[m], b = t[(m + 1) % 3], c = t[(m + 2) % 3], q = mid(a, b); cola.push([a, q, c], [q, b, c]); }
       else for (const v of t) { P.push(v[0], v[1], v[2]); UV.push(v[3], v[4]); } }
     G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); G.deleteAttribute('normal'); G.clearGroups(); return G; };
-  function blanca() { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
+  /* imanes de las mochilas magnéticas (la del dial y la blanca): en T.mz los sitios de los de la mochila; hace esos, los anillos de campo,
+     los de la espalda del alien y la separación T.gap0 para que nada toque la piel */
+  function imanes(T, R) { T.rings = [];
+      for (const p of T.mz) {
+        /* imanes más finos (nota de Jancel) */
+        /* pegados a la placa (nota de Jancel: estaban separados de la mochila): el cuerpo arranca dentro de la placa y asoma solo medio dedo */
+        part(new THREE.CylinderGeometry(2.05, 2.2, .55, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .03), DK, R);
+        part(new THREE.TorusGeometry(1.75, .17, 10, 32).translate(p.x, p.y, p.z + .3), cromo(), R, false);
+        part(new THREE.CylinderGeometry(1.25, 1.25, .2, 28).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .34), glow(CYAN), R, false);
+        for (let k = 0; k < 3; k++) { const m = part(new THREE.TorusGeometry(1.35, .12, 6, 28), glow(CYAN, .6), R, false); m.position.set(p.x, p.y, 0); m.userData.k = k / 3; m.userData.p = p; T.rings.push(m); } }
+      /* los de la espalda se hacen en el mismo sitio que la placa (en reposo la placa toca la espalda) y luego se pasan a la espalda del alien */
+      /* dónde está la piel detrás de cada imán (en reposo): el punto más atrás del cuerpo cerca de ese sitio */
+      A.pack.updateWorldMatrix(true, false); A.UB.updateWorldMatrix(true, false); A.body.updateWorldMatrix(true, false);
+      const inv = A.pack.matrixWorld.clone().invert(), bp = A.body.geometry.attributes.position, w = V();
+      const piel = (x, y) => { let z = Infinity; for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (Math.abs(w.x - x) < 1.6 && Math.abs(w.y - y) < 2.2) z = Math.min(z, w.z); } return isFinite(z) ? z : -9; };
+      T.back = new THREE.Group(); T.gap0 = 0;
+      for (const p of T.mz) { const zs = piel(p.x, p.y); p.zs = zs;
+        part(new THREE.CylinderGeometry(1.9, 1.9, .5, 28).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .15), cromo(), T.back);
+        part(new THREE.CylinderGeometry(1.45, 1.45, .2, 24).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .45), DK, T.back, false);
+        part(new THREE.CylinderGeometry(.9, .9, .12, 20).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .56), glow(CYAN), T.back, false);
+        /* separación para que entre el imán de la mochila y el de la espalda quede un hueco de aire de 1,3 (flota, pero cerca: nota de Jancel) */
+        T.gap0 = Math.max(T.gap0, p.z + .4 - (zs - .62 - 1.3)); }
+      /* y que ninguna parte de la mochila quede a menos de 1,3 de la piel (la placa y las cinchas, no solo los imanes) */
+      { const cel = new Map(); for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (w.z > -2) continue; const k = Math.round(w.x) + ',' + Math.round(w.y); cel.set(k, Math.min(cel.get(k) ?? Infinity, w.z)); }
+        R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
+          for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 1.3); } }); }
+      T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
+      A.UB.add(T.back); tag(T.back); }
+  function blanca(mag = false) { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
        solo se levanta la parte de arriba del cuerpo (los últimos 9 de alto), el resto queda igual */
@@ -254,7 +282,7 @@ export function crear({ THREE, g }) {
     /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
        cara de fuera azul sobre un alma blanca que asoma por los cantos. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
        vuelven por debajo del brazo y entran abajo en la mochila. */
-    for (const s of [1, -1]) { const C = new THREE.CatmullRomCurve3([[4.6, 55, -10.4], [5.2, 56.6, -8], [5.6, 57.6, -4.5], [5.8, 57.9, -.5], [5.7, 57.4, 3.4], [5.6, 55.6, 6.6], [5.6, 52.4, 8.6],
+    if (!mag) for (const s of [1, -1]) { const C = new THREE.CatmullRomCurve3([[4.6, 55, -10.4], [5.2, 56.6, -8], [5.6, 57.6, -4.5], [5.8, 57.9, -.5], [5.7, 57.4, 3.4], [5.6, 55.6, 6.6], [5.6, 52.4, 8.6],
         [5.8, 49, 9], [6.4, 46.6, 8.1], [7.3, 45, 5.9], [8.3, 44.4, 2.4], [8.4, 44.2, -1.2], [8, 42.6, -4.6], [7.6, 39.8, -6.3], [7.2, 37.4, -7.6], [6.9, 35.9, -8.9], [6.6, 35.3, -10.1], [6.4, 35.1, -11.6]]   /* bajo el brazo pegada al cuerpo (nota de Jancel) */.map(([x, y, z]) => V(s * x, y, z)), false, 'centripetal');
       const tira = (u0, u1, w, a, b, col, N = 90) => { const P = [], F = [];
         for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, p = C.getPointAt(u), t = C.getTangentAt(u), c = V(s * 3, Math.min(51, Math.max(40, p.y)), 0), n = p.clone().sub(c).normalize().lerp(V(p.x, 0, p.z * .35).normalize(), 1 - sst(44, 50, p.y));   /* abajo la cara mira hacia fuera, de lado: entra plana en la mochila (nota de Jancel) */
@@ -267,6 +295,9 @@ export function crear({ THREE, g }) {
       tira(0, 1, 3.1, -.42, .12, 0x1e2126, 160);   /* correas: alma negra y cara roja (nota de Jancel) */
       tira(0, 1, 2.55, .06, .4, ROJO_B, 160);   /* casi C.red: el rojo exacto lo cambia el Taller por la textura de la mochila roja */
       /* sin fundas ni lazos más gruesos (nota de Jancel): la correa tiene el mismo grosor de punta a punta */ }
+    /* versión magnética (nota de Jancel): sin correas; flota a un dedo de la espalda con el mismo sistema de imanes que la magnética del dial:
+       dos imanes en la placa de atrás, uno encima del otro, dos en la espalda del alien y anillos de campo entre ellos */
+    if (mag) { T.mag = true; T.mz = [V(0, BY + 5.5, zb + .15), V(0, BY - 4.5, zb + .15)]; imanes(T, R); }
     tag(R); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
@@ -463,31 +494,8 @@ export function crear({ THREE, g }) {
        con anillos de campo que van de unos a otros. Los imanes: aro de cromo, cuerpo oscuro y núcleo de luz */
     if (mag) { T.mz = []; T.rings = [];
       /* en vertical, uno encima del otro por el centro (nota de Jancel); los de la espalda salen enfrente, así que también van en vertical */
-      for (const s of [1, -1]) { const p = V(0, DY + 1 + s * 4.4, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p);
-        /* imanes más finos (nota de Jancel) */
-        /* pegados a la placa (nota de Jancel: estaban separados de la mochila): el cuerpo arranca dentro de la placa y asoma solo medio dedo */
-        part(new THREE.CylinderGeometry(2.05, 2.2, .55, 32).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .03), DK, R);
-        part(new THREE.TorusGeometry(1.75, .17, 10, 32).translate(p.x, p.y, p.z + .3), cromo(), R, false);
-        part(new THREE.CylinderGeometry(1.25, 1.25, .2, 28).rotateX(Math.PI / 2).translate(p.x, p.y, p.z + .34), glow(CYAN), R, false);
-        for (let k = 0; k < 3; k++) { const m = part(new THREE.TorusGeometry(1.35, .12, 6, 28), glow(CYAN, .6), R, false); m.position.set(p.x, p.y, 0); m.userData.k = k / 3; m.userData.p = p; T.rings.push(m); } }
-      /* los de la espalda se hacen en el mismo sitio que la placa (en reposo la placa toca la espalda) y luego se pasan a la espalda del alien */
-      /* dónde está la piel detrás de cada imán (en reposo): el punto más atrás del cuerpo cerca de ese sitio */
-      A.pack.updateWorldMatrix(true, false); A.UB.updateWorldMatrix(true, false); A.body.updateWorldMatrix(true, false);
-      const inv = A.pack.matrixWorld.clone().invert(), bp = A.body.geometry.attributes.position, w = V();
-      const piel = (x, y) => { let z = Infinity; for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (Math.abs(w.x - x) < 1.6 && Math.abs(w.y - y) < 2.2) z = Math.min(z, w.z); } return isFinite(z) ? z : -9; };
-      T.back = new THREE.Group(); T.gap0 = 0;
-      for (const p of T.mz) { const zs = piel(p.x, p.y); p.zs = zs;
-        part(new THREE.CylinderGeometry(1.9, 1.9, .5, 28).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .15), cromo(), T.back);
-        part(new THREE.CylinderGeometry(1.45, 1.45, .2, 24).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .45), DK, T.back, false);
-        part(new THREE.CylinderGeometry(.9, .9, .12, 20).rotateX(Math.PI / 2).translate(p.x, p.y, zs - .56), glow(CYAN), T.back, false);
-        /* separación para que entre el imán de la mochila y el de la espalda quede un hueco de aire de 1,3 (flota, pero cerca: nota de Jancel) */
-        T.gap0 = Math.max(T.gap0, p.z + .4 - (zs - .62 - 1.3)); }
-      /* y que ninguna parte de la mochila quede a menos de 1,3 de la piel (la placa y las cinchas, no solo los imanes) */
-      { const cel = new Map(); for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (w.z > -2) continue; const k = Math.round(w.x) + ',' + Math.round(w.y); cel.set(k, Math.min(cel.get(k) ?? Infinity, w.z)); }
-        R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
-          for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 1.3); } }); }
-      T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
-      A.UB.add(T.back); tag(T.back);
+      for (const s of [1, -1]) { const p = V(0, DY + 1 + s * 4.4, ZB + 1.5).applyMatrix4(TF); p.z += curva(p.x); T.mz.push(p); }
+      imanes(T, R);
       T.fx = escaner(); g.scene.add(T.fx.G); }
     tag(R); return T; }
 
@@ -520,7 +528,7 @@ export function crear({ THREE, g }) {
   const ST = { calzado: 'calcetin', mochila: 'dialmag', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   ST.mochila = 'dialmag'; /* al abrir el Taller siempre sale la magnética */
-  const SH = {}; let MO = null, MD = null, MM = null, MB = null;
+  const SH = {}; let MO = null, MD = null, MM = null, MB = null, MBM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   function aplicar() {
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
@@ -531,8 +539,9 @@ export function crear({ THREE, g }) {
     const di = ST.mochila === 'dial'; if (di && !MD) { MD = dial(); A.pack.parent.add(MD.R); tag(MD.hooks); }
     const dm = ST.mochila === 'dialmag'; if (dm && !MM) { MM = dial(true); A.pack.parent.add(MM.R); }
     const bl = ST.mochila === 'blanca'; if (bl && !MB) { MB = blanca(); A.pack.parent.add(MB.R); }
-    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm; if (MB) MB.R.visible = bl;
-    const otra = cap || di || dm || bl; A.pack.visible = !otra;
+    const bm = ST.mochila === 'blancamag'; if (bm && !MBM) { MBM = blanca(true); A.pack.parent.add(MBM.R); }
+    if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm; if (MB) MB.R.visible = bl; if (MBM) MBM.R.visible = MBM.back.visible = bm;
+    const otra = cap || di || dm || bl || bm; A.pack.visible = !otra;
     /* la blanca lleva sus propias correas (dentro de blanca()): las del juego se esconden como con las demás */
     for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
@@ -614,7 +623,10 @@ export function crear({ THREE, g }) {
       if (ST.cam) { const p = T.R.worldToLocal(ST.cam.position.clone()).sub(T.dc).normalize(); lx = Math.max(-1, Math.min(1, p.x * 1.6)) * .32; ly = Math.max(-1, Math.min(1, p.y * 1.6)) * .22; }
       for (const e of T.eyes) { e.scale.y = bl; e.position.set(e.userData.p0.x + lx, e.userData.p0.y + ly, e.userData.p0.z); }
       if (T.mag) escanea(T); }
-    if (MB && MB.R.visible) { MB.R.position.copy(A.pack.position); MB.R.quaternion.copy(A.pack.quaternion); const k = sst(0, 1, ST.open); for (const D of MB.door) D.position.set(D.userData.s * .4 * k, 0, 3.4 * k); }
+    for (const T of [MB, MBM]) if (T && T.R.visible) { T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); const k = sst(0, 1, ST.open); for (const D of T.door) D.position.set(D.userData.s * .4 * k, 0, 3.4 * k);
+      /* la magnética flota como la del dial: separada de la espalda, sube y baja despacio, y los anillos van de sus imanes a los de la espalda */
+      if (T.mag) { const t = ST.t, gap = T.gap0 + .6 * k, hov = .32 * Math.sin(t * 2.1); T.R.translateZ(-gap); T.R.translateY(hov); T.R.rotateZ(.025 * Math.sin(t * 1.3));
+        for (const m of T.rings) { const f = (t * (.8 + 1.2 * k) + m.userData.k) % 1, z0 = m.userData.p.z + .45, z1 = m.userData.p.zs - .62 + gap; m.position.z = z0 + f * (z1 - z0); m.position.y = m.userData.p.y - hov * f; m.scale.setScalar(.75 + .45 * f); m.material.opacity = .7 * Math.sin(f * Math.PI); } } }
     if (MO && MO.R.visible) { const T = MO, k = ST.open, t = ST.t, hov = .35 * Math.sin(t * 2.3);
       T.R.position.copy(A.pack.position); T.R.quaternion.copy(A.pack.quaternion); T.R.position.y += hov; T.R.position.z += .25 * Math.sin(t * 1.7);
       T.half.forEach(H => { const s = H.userData.s; H.position.set(s * 4.2 * k, -.6 * k, .3 * k); });
@@ -634,8 +646,8 @@ export function crear({ THREE, g }) {
   let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
   aplicar();
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
-  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : ST.mochila === 'blanca' && MB ? [MB.R] : [];
-  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : []), ...(MB ? [MB.R] : [])];
+  const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : ST.mochila === 'blanca' && MB ? [MB.R] : ST.mochila === 'blancamag' && MBM ? [MBM.R, MBM.back] : [];
+  const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : []), ...(MB ? [MB.R] : []), ...(MBM ? [MBM.R, MBM.back] : [])];
   let hullOn = true; const esHull = m => m.material === hb || m.material === shm || m.material === hbF;
   /* la mochila va sin contorno negro (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos");
      los zapatos lo recuperan pero más fino que el del alien (nota siguiente de Jancel) */
@@ -645,7 +657,7 @@ export function crear({ THREE, g }) {
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
   const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); contornos(hullOn); };
   /* notas con chincheta sobre una variante: cada pieza se nombra por su variante y su número dentro de ella (w:dial:12), así la chincheta se guarda y vuelve a su sitio */
-  const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : k === 'blanca' ? (MB ? [MB.R] : []) : [];
+  const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : k === 'blanca' ? (MB ? [MB.R] : []) : k === 'blancamag' ? (MBM ? [MBM.R, MBM.back] : []) : [];
   const lista = (t, k) => { const out = []; for (const G of grupos(t, k)) G.traverse(m => { if (m.isMesh && !esHull(m) && m.userData.tlVar) out.push(m); /* tlVar: las piezas propias (las mallas y marcas que añade el Taller no lo llevan) */ }); return out; };
   const cual = m => { for (const [t, , ls] of TIPOS) for (const [k] of ls) { const i = lista(t, k).indexOf(m); if (i >= 0) return { t, k, i }; } return null; };
   const clave = m => { const q = m && cual(m); return q ? `w:${q.k}:${q.i}` : ''; };
