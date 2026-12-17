@@ -182,7 +182,7 @@ export function crear({ THREE, g }) {
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, NEGRO_C, R, false);   /* cinta negra con rayas gris claro (nota de Jancel) */
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), NEGRO_C, R, false);
-    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0xc9ced6, R, false); }   /* rayas más gruesas (nota de Jancel) */
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 11.6) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .15, 6), 0x8d949e, R, false); }   /* rayas más gruesas (nota de Jancel) */
     /* el dial con la brújula de la magnética, en lugar del ojal (nota de Jancel): base, collar de carbono, aro de cromo con brillo,
        bisel oscuro y el cristal azul abombado con sus rayitas, a escala .6 para que quepa en la curva de la U sin tocarla */
     { const D = new THREE.Group(); D.position.set(0, BY - top - .1 + RB.rb + .1, ZF - CT - .1); D.scale.setScalar(.88);   /* U más estrecha y dial más grande, concéntrico con su curva (nota de Jancel) */ R.add(D); T.dial = D;
