@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v268 | 94191c2 | v268: Diseños: curvas de abajo de la mochila blanca corregidas, medio círculo exacto y concéntricas (nota de Jancel) |
+| v267 | c8cbc18 | Registro de versiones |
 | v267 | 50556ed | v267: Diseños: ojal de la mochila blanca más grande y concéntrico con la curva de la U (nota de Jancel) |
 | v266 | 0271ca4 | Registro de versiones |
 | v266 | ce2473e | v266: Diseños: sin los cuadrados azules de arriba en la mochila blanca (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v203 | 1cd19de | Cocuyos: al ponerse a rondar al alien llegan flotando (tope 5 m/s), no cruzando el valle de golpe |
 | v203 | 7ae75f2 | Merge branch 'antigravity' into valle-blender |
 | v202 | b23d795 | Pulido de animación de fauna pequeña y cotorras sin teletransportes (ESTUDIO-18 Bloque A) |
-| v203 | 38c7d74 | Registro de versiones |
-| v203 | 5f7a44b | v203: ciervos más naturales: no desaparecen de lejos, mastican a su ritmo y miran alrededor al descansar |
