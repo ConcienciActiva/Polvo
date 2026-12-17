@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
+| v235 | ed71ff9 | Registro de versiones |
 | v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
 | v234 | 30b3163 | Registro de versiones |
 | v234 | a4d70ce | v234: Taller: los zapatos recuperan el contorno, más fino que el del alien |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v185 | fc16fbb | v185: Observar: arrastra para girar |
 | v184 | df60172 | Observar: tras arrastrar, la altura elegida se respeta mientras dura la pausa |
 | v184 | 4cbe178 | Observar con arrastre, pausa de órbita 3 s y encuadre en los 5 balcones (ESTUDIO-12 P3.7) |
-| v184 | be54889 | Registro de versiones |
-| v184 | f579b97 | v184: cámara: las vistas no tapan al alien al girar ni detrás de grupos de árboles (ESTUDIO-12) |
