@@ -486,9 +486,12 @@ export function crear({ THREE, g }) {
   const piezas = t => t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : [];
   const todos = () => [...Object.values(SH).flat(), ...(MO ? [MO.R, MO.back] : []), ...(MD ? [MD.R, MD.hooks] : []), ...(MM ? [MM.R, MM.back, MM.hooks] : [])];
   let hullOn = true; const esHull = m => m.material === hb || m.material === shm;
-  function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on; }); }
+  /* la mochila y los zapatos van sin contorno negro; solo el alien lo lleva (nota de Jancel: "elimina los contornos negros de la mochila y de los zapatos") */
+  const SIN_CONTORNO = true;
+  function contornos(on) { hullOn = on; for (const G of todos()) G.traverse(m => { if (m.isMesh && esHull(m)) m.visible = on && !SIN_CONTORNO; }); }
+  contornos(true);
   const mallas = () => { const out = []; for (const G of todos()) G.traverse(m => { if (m.isMesh && !esHull(m) && m.geometry.attributes.position.count > 8) out.push(m); }); return out; };
-  const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); if (!hullOn) contornos(false); };
+  const elegir0 = elegir; elegir = (t, k) => { elegir0(t, k); contornos(hullOn); };
   /* notas con chincheta sobre una variante: cada pieza se nombra por su variante y su número dentro de ella (w:dial:12), así la chincheta se guarda y vuelve a su sitio */
   const grupos = (t, k) => t === 'calzado' ? (SH[k] || []) : k === 'capsula' ? (MO ? [MO.R, MO.back] : []) : k === 'dial' ? (MD ? [MD.R, MD.hooks] : []) : k === 'dialmag' ? (MM ? [MM.R, MM.back] : []) : [];
   const lista = (t, k) => { const out = []; for (const G of grupos(t, k)) G.traverse(m => { if (m.isMesh && !esHull(m) && m.userData.tlVar) out.push(m); /* tlVar: las piezas propias (las mallas y marcas que añade el Taller no lo llevan) */ }); return out; };
