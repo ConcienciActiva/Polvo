@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v298 | 4ae4a89 | v298: Cuenta: ya no se queda en «👤 undefined». El service worker no toca las llamadas al servidor de cuentas, una respuesta rara no se guarda como cuenta y una cuenta guardada sin apodo se repara o pide el código |
+| v297 | 41076cf | Registro de versiones |
 | v297 | 3057373 | v297: Diseños: nueva mochila «Blanca magnética» sin correas, con los imanes de la magnética (nota de Jancel) |
 | v296 | beadb18 | Registro de versiones |
 | v296 | 6891c10 | v296: Diseños: borde de arriba de las puertas laterales de la mochila blanca un poco más bajo (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
 | v226 | bd68b72 | Merge branch 'antigravity' into valle-blender |
 | v226 | 1513b28 | Registro de versiones |
-| v226 | bb087de | Merge branch 'main' into antigravity |
-| v226 | 4d31cc6 | v226: Mochilas del dial: sin cono |
