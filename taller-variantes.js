@@ -291,8 +291,8 @@ export function crear({ THREE, g }) {
     /* proporción con el cuerpo: arriba queda entre los hombros (donde salen los ganchos) y crece hacia abajo, hacia la espalda baja
        (nota de Jancel: "más grande y más alargada hacia la espalda baja"); algo más gruesa, y con los lados curvados hacia la espalda
        para que se apoye en ella (el centro, con el dial, no se dobla) */
-    /* la magnética, más grande en general (nota de Jancel) */
-    const SX = mag ? 1.09 : .95, SY = mag ? 1.24 : 1.08, SZ = mag ? 1.43 : 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
+    /* la magnética, más grande en general (notas de Jancel, v246 y v250); los imanes no se escalan, mantienen su tamaño */
+    const SX = mag ? 1.25 : .95, SY = mag ? 1.42 : 1.08, SZ = mag ? 1.58 : 1.3, YT = DY + 1.6 + DH * .84, TF = new THREE.Matrix4().makeTranslation(0, YT, ZB).multiply(new THREE.Matrix4().makeScale(SX, SY, SZ)).multiply(new THREE.Matrix4().makeTranslation(0, -(DY + DH), -ZB));
     const curva = x => (mag ? 0 : .075) * Math.max(0, Math.abs(x) - 3) ** 2, hechas = new Set();
     const piv = [T.ring, T.scan, ...T.eyes, ...(T.pet || [])], delOjo = m => { for (let o = m; o; o = o.parent) if (o === T.eye) return true; return false; };
     R.traverse(m => { if (!m.isMesh || hechas.has(m.geometry) || (T.eye && delOjo(m))) return; hechas.add(m.geometry); const G = m.geometry;
