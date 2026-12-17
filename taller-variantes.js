@@ -142,7 +142,7 @@ export function crear({ THREE, g }) {
      una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda
      (sin asa: nota de Jancel); en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
      abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
-  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
+  const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, ROJO_B = 0xdf5a50, NARANJA = 0xf2962f, NARANJA_OSC = 0xb5621b, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
   const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 7.5 };   /* abajo medio círculo exacto (nota de Jancel: curvas) */
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
@@ -188,8 +188,8 @@ export function crear({ THREE, g }) {
     /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
     const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
-      part(lado(extr(forma(1.7, 11.6, .7, .7), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), AZUL, R, false);   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
-      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY + .9 + k * 2.5, Z0 + .25), AZUL_OSC, R, false);
+      part(lado(extr(forma(1.7, 11.6, .7, .7), .4, .14, 2)).translate(xs, BY + 4.6, Z0 + .25), NARANJA, R, false);   /* naranja (nota de Jancel) */   /* acaba encima del bolsillo, sin montarse (nota de Jancel) */
+      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY + .9 + k * 2.5, Z0 + .25), NARANJA_OSC, R, false);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), GRIS, D, false);
