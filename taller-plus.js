@@ -142,12 +142,14 @@ export function montar(X) {
     x.fillStyle = col; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, sizeAttenuation: false, fog: false, toneMapped: false })); s.scale.setScalar(.042); s.renderOrder = 95; return s; }
   function pinta() { for (const s of [...PINS.children]) { PINS.remove(s); s.material.map.dispose(); s.material.dispose(); }
-    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.pos && n.modelo === MM());
-    vis.forEach(n => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n }; PINS.add(s); });
-    if (NUEVA && NUEVA.pos) { const s = sprite('+', '#f0973a'); s.userData = { n: NUEVA }; PINS.add(s); } }
+    /* cada nota puede llevar varias marcas: la primera en pieza/pos y las demás en cam.extra (nota de Jancel: varias cosas a la vez en una nota) */
+    const marcas = n => [...(n.pos ? [{ pieza: n.pieza, pos: n.pos }] : []), ...((n.cam && n.cam.extra) || n.extra || [])];
+    const vis = NOTAS.filter(n => n.estado === 'abierta' && n.modelo === MM());
+    vis.forEach(n => marcas(n).forEach(m => { const s = sprite(String(numero(n)), '#e05a50'); s.userData = { n, pieza: m.pieza, pos: m.pos }; PINS.add(s); }));
+    if (NUEVA) marcas(NUEVA).forEach((m, i) => { const s = sprite(i ? String(i + 1) : '+', '#f0973a'); s.userData = { n: NUEVA, pieza: m.pieza, pos: m.pos }; PINS.add(s); }); }
   const numero = n => { const ab = NOTAS.filter(x => x.modelo === MM()).slice().sort((a, b) => a.ts - b.ts); return ab.indexOf(n) + 1 || '+'; };
   const _w = V();
-  function cadaFotoPins() { for (const s of PINS.children) { const n = s.userData.n, o = objDe(n.pieza); if (!o || !shown(o)) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(n.pos)).applyMatrix4(o.matrixWorld); } }
+  function cadaFotoPins() { for (const s of PINS.children) { const U = s.userData, o = objDe(U.pieza); if (!o || !shown(o) || !U.pos) { s.visible = false; continue; } s.visible = true; o.updateMatrixWorld(); s.position.copy(_w.fromArray(U.pos)).applyMatrix4(o.matrixWorld); } }
   async function cargaNotas() { try { const mo = MM(); NOTAS = await NUBE.notas(mo); if (mo !== MM()) return; } catch (e) { return; } const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; pinta(); if (!RESP) panelNotas(); /* sin borrar lo que estás escribiendo */ }
   function cargaBadge() { const ab = NOTAS.filter(n => n.estado === 'abierta').length, nv = NOTAS.filter(nueva).length; $('tlnb').textContent = nv ? '🆕' + nv : ab ? String(ab) : ''; }
   setInterval(() => { if (!document.hidden) cargaNotas(); }, 45000); cargaNotas();
@@ -158,7 +160,12 @@ export function montar(X) {
   const camAhora = () => ({ yaw: +OR.yaw.toFixed(4), pitch: +OR.pitch.toFixed(4), dist: +OR.dist.toFixed(2), tx: +OR.tx.toFixed(2), ty: +OR.ty.toFixed(2), tz: +OR.tz.toFixed(2), vista: X.vista(), anim: X.anim() });
   /* tocar el modelo con la herramienta 📝: chincheta nueva y a escribir */
   HOOK.tap = h => { if (!h) return toast('Toca el modelo donde está lo que hay que arreglar'); const o = h.object, c = claveDe(o); if (!c) return toast('Esa pieza no se puede marcar');
-    o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()); NUEVA = { pieza: c, pn: nm(o), pos: lp.toArray().map(v => +v.toFixed(3)), tipo: 'forma', texto: '' }; pinta(); abrir(); };
+    o.updateMatrixWorld(); const lp = o.worldToLocal(h.point.clone()), pos = lp.toArray().map(v => +v.toFixed(3));
+    /* con una nota a medio escribir, cada toque añade otra marca a la misma nota */
+    if (NUEVA && NUEVA.pos) { if (NUEVA.extra.length >= 11) return toast('Como mucho 12 marcas por nota'); NUEVA.extra.push({ pieza: c, pn: nm(o), pos }); toast(`📍 Marca ${NUEVA.extra.length + 1} añadida a la nota`); }
+    else if (NUEVA) Object.assign(NUEVA, { pieza: c, pn: nm(o), pos });
+    else NUEVA = { pieza: c, pn: nm(o), pos, tipo: 'forma', texto: '', extra: [] };
+    pinta(); abrir(); };
   HOOK.frame = () => { cadaFoto(); cadaFotoPins(); };
   /* después de dibujar el juego: se borra la profundidad, se vuelve a marcar solo la del modelo y encima van las referencias */
   HOOK.post = (scene, R0r) => { if (GAL() || !G.children.some(m => m.visible)) return; const r = g.renderer, ac = r.autoClear, mask = TC.layers.mask, bg = scene.background, sa = r.shadowMap.autoUpdate;
@@ -168,7 +175,10 @@ export function montar(X) {
   function irA(n) { if (n.cam) { OR.t = { yaw: n.cam.yaw, pitch: n.cam.pitch, dist: n.cam.dist, tx: n.cam.tx, ty: n.cam.ty, tz: n.cam.tz }; OR.follow = false; if (n.cam.vista && n.cam.vista !== X.vista()) X.setVista(n.cam.vista); }
     const o = objDe(n.pieza); if (o) select(o); }
   function panelNotas() { const box = $('tln'); if (box.classList.contains('hide')) return; const yo = NUBE.cuenta() || {};
-    if (NUEVA) { box.innerHTML = `<h3>📝 Nota para Claude</h3><p>${NUEVA.pos ? `Sobre: <b>${esc(NUEVA.pn)}</b> (la chincheta naranja)` : 'Nota general (sin chincheta)'}</p>
+    if (NUEVA) { const MS = [...(NUEVA.pos ? [{ pn: NUEVA.pn }] : []), ...NUEVA.extra];
+      box.innerHTML = `<h3>📝 Nota para Claude</h3><p>${MS.length ? (MS.length > 1 ? `<b>${MS.length} marcas</b> (chinchetas naranjas):` : 'Sobre (la chincheta naranja):') : 'Nota general (sin chincheta)'}</p>
+      ${MS.map((m, i) => `<div class="m" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0"><span>${i ? i + 1 : '+'} · <b>${esc(m.pn || '')}</b></span>${MS.length > 1 ? `<button data-x="${i}" title="Quitar esta marca">✕</button>` : ''}</div>`).join('')}
+      <div class="r" style="display:flex;gap:5px;margin:4px 0"><button id="nta">📍 ${MS.length ? 'Añadir otra marca' : 'Marcar en el modelo'}</button></div>
       <div class="tabs">${Object.entries(TIPOS).map(([k, t]) => `<button data-tp="${k}" class="${NUEVA.tipo === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <textarea id="ntt" placeholder="¿Qué hay que cambiar? Por ejemplo: la oreja más fina y un poco hacia atrás, como en el dibujo de referencia">${esc(NUEVA.texto)}</textarea>
       <label class="chk"><input type="checkbox" id="ntf" checked> Mandar una foto de esta vista</label>
@@ -176,16 +186,18 @@ export function montar(X) {
       stopK(box); const t = $('ntt'); setTimeout(() => t.focus(), 30); t.oninput = () => NUEVA.texto = t.value;
       box.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { NUEVA.tipo = b.dataset.tp; panelNotas(); });
       $('ntc').onclick = () => { NUEVA = null; pinta(); panelNotas(); };
+      $('nta').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo: cada toque añade una marca a esta nota'); };
+      box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x; if (i === 0) { const nx = NUEVA.extra.shift(); Object.assign(NUEVA, { pieza: nx.pieza, pn: nx.pn, pos: nx.pos }); } else NUEVA.extra.splice(i - 1, 1); pinta(); panelNotas(); });
       $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
         const img = $('ntf').checked ? foto() : '', E = X.ESP();
-        try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: camAhora(), texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
+        try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: { ...camAhora(), ...(NUEVA.extra.length ? { extra: NUEVA.extra.map(m => ({ pieza: m.pieza, pn: m.pn, pos: m.pos })) } : {}) }, texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
         catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
       return; }
     const L2 = NOTAS.filter(n => n.modelo === MM()), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
     box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
       <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
       <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})${he.some(nueva) ? `<span class="nv">🆕 ${he.filter(nueva).length}</span>` : ''}</button></div>
-      ${V2.map(n => `<div class="nt ${n.estado}${nueva(n) ? ' nuevo' : ''}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b>${nueva(n) ? '<span class="nv">🆕 Claude te contestó</span>' : ''} <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc((objDe(n.pieza) && nm(objDe(n.pieza))) || 'pieza que ya cambió') : ''}</span></div>
+      ${V2.map(n => `<div class="nt ${n.estado}${nueva(n) ? ' nuevo' : ''}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b>${nueva(n) ? '<span class="nv">🆕 Claude te contestó</span>' : ''} <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc((objDe(n.pieza) && nm(objDe(n.pieza))) || 'pieza que ya cambió') : ''}${n.cam && n.cam.extra && n.cam.extra.length ? ` · 📍 ${n.cam.extra.length + 1} marcas` : ''}</span></div>
         <div class="tx">${esc(n.texto)}</div>${n.resp ? `<div class="rs">🤖 <b>Claude:</b> ${esc(n.resp)}</div>` : ''}${n.estado === 'hecha' && n.quien ? `<div class="m">✔ hecha por ${esc(n.quien)} · ${NUBE.hace(n.rts)}</div>` : ''}
         ${abiertaFoto[n.id] ? `<img src="${abiertaFoto[n.id]}" alt="">` : ''}${RESP && RESP.id === n.id ? `<textarea id="nrt" placeholder="Contesta a Claude: qué falta, qué no te gusta o qué más cambiar…">${esc(RESP.t)}</textarea><div class="r"><button data-n="rsend" class="on">📨 Mandar respuesta</button><button data-n="rno">Cancelar</button></div>` : ''}
         <div class="r">${n.cam || n.pieza ? '<button data-n="ir">👁 Ir</button>' : ''}${n.foto ? `<button data-n="foto">${abiertaFoto[n.id] ? '🖼 Ocultar foto' : '🖼 Foto'}</button>` : ''}
@@ -193,7 +205,7 @@ export function montar(X) {
       <div class="r" style="display:flex;justify-content:flex-end"><button id="ntx">Cerrar</button></div>`;
     $('ntx').onclick = () => box.classList.add('hide');
     $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
-    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '' }; panelNotas(); };
+    $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '', extra: [] }; panelNotas(); };
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
     box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); if (!n) return;
       /* tocar la tarjeta (fuera de los botones): va a la vista de la nota y enseña su foto; la respuesta nueva queda leída */
