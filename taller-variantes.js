@@ -216,17 +216,11 @@ export function crear({ THREE, g }) {
     linea(CAPAS[0], .955, fueraD, .05, .12, cromo(), R, t => Math.sin(t) < .2);
     for (const s of [1, -1]) { const pts = []; for (let y = DY - DH * .74; y <= DY + DH * .08; y += .7) { const v = (y - DY) / DH, x = s * DW * .865 * tp(v) * (1 - Math.abs(v) ** 2.5) ** (1 / 2.5); pts.push(V(x, y, fueraD(x, y) - .13)); }
       part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, .3, 8), cromo(), R, false); }
-    /* panel en U: reborde rojo y el centro hundido con fibra de carbono y filo plateado */
-    /* más baja y con el hombro más suave para que siga la curva de la concha (nota de Jancel: "menos protuberante"; antes d 1.75, k 4, e .4, hu .85) */
+    /* panel en U: sin reborde rojo (nota de Jancel: "elimina por completo esta protuberancia"); la fibra de carbono y su filo plateado van
+       directamente sobre la concha, apenas levantados para que no se mezclen con ella */
     const U = { cx: 0, cy: DY - 4.7, a: 3.95, b: 7.3, n: 2.6, d: .95, k: 3, e: .75, hu: .5, hr: .68 };
-    /* la U va un poco levantada: así tapa el contorno del escalón de la concha que pasa por debajo (asomaba como una raya negra cruzando el filo) */
-    /* y se corta siguiendo el círculo del reloj (nota de Jancel: "sobresale por fuera del reloj"): al llegar al collar del dial se hunde en la concha */
-    const corteD = (x, y) => { const q = Math.min(1, Math.max(0, (Math.hypot(x, y - DY - 1.6) - 4.2) / 1.3)); return 1 - q * q * (3 - 2 * q); },
-      fueraU = (x, y) => fueraD(x, y) - .3 + 2.4 * corteD(x, y);
-    capa(U, fueraU, rojo(), R);
-    const surfU = (x, y) => fueraU(x, y) - Math.max(0, alto(U, rho(U, x, y)));
+    const surfU = (x, y) => fueraD(x, y) - .06;
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
-    /* la fibra queda claramente por encima del fondo de la U (a .03 el rojo se colaba a trozos por su borde: nota de Jancel) */
     capa(Ui, (x, y) => surfU(x, y) - .14, carbonoR(), R, false);
     linea(Ui, 1.02, surfU, .26, .17, cromo(), R);
     /* sin cinchas (nota de Jancel: "elimina por completo estas bandas negras con sus texturas y contornos"): la concha queda lisa;
