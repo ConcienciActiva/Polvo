@@ -7,6 +7,8 @@
 export const URL_NUBE = 'https://polvo-nube.iluminationlife.workers.dev';
 const K = 'polvo-cuenta';
 export const cuenta = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } };
+/* cuenta guardada a medias (sin apodo): pasaba cuando una respuesta rara del navegador se tomaba por la del servidor */
+export const rota = c => !!c && !c.nick;
 export const setCuenta = c => { if (c) localStorage.setItem(K, JSON.stringify(c)); else localStorage.removeItem(K); };
 export const esEquipo = c => !!c && (c.nivel === 'equipo' || c.nivel === 'admin');
 
@@ -16,13 +18,15 @@ async function req(path, opt = {}) {
     headers: Object.assign({ 'Content-Type': 'application/json' }, code ? { 'X-Cuenta': code } : {}) }); }
   catch (e) { throw new Error('sin conexión'); }
   const j = await r.json().catch(() => null);
+  /* una respuesta que no es del servidor (p. ej. una página guardada) no vale: así no se guarda una cuenta vacía */
+  if (r.ok && (j === null || typeof j !== 'object')) throw new Error('sin conexión con el servidor');
   if (!r.ok) { const e = new Error((j && j.error) || 'error ' + r.status); e.status = r.status; throw e; }
   return j;
 }
 /* crear cuenta: devuelve el código de recuperación (solo se ve una vez aquí; luego en "Mi cuenta") */
 export async function crear(nick) { const r = await req('/cuenta', { method: 'POST', body: { nick } }); const c = Object.assign({ code: r.code }, r.yo); setCuenta(c); return c; }
 /* entrar con un código de recuperación */
-export async function entrar(code) { code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{1,4}/g)?.join('-') || ''; const yo = await req('/yo', { code }); const c = Object.assign({ code }, yo); setCuenta(c); return c; }
+export async function entrar(code) { code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{1,4}/g)?.join('-') || ''; const yo = await req('/yo', { code }); if (!yo || !yo.nick) throw new Error('sin conexión con el servidor'); const c = Object.assign({ code }, yo); setCuenta(c); return c; }
 /* refresca nivel y espacios; si el código ya no vale, cierra la sesión */
 export async function yo() { const c = cuenta(); if (!c) return null; try { const y = await req('/yo'); const n = Object.assign({}, c, y); setCuenta(n); return n; } catch (e) { if (e.status === 401) setCuenta(null); throw e; } }
 export const salir = () => setCuenta(null);

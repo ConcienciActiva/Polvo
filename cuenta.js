@@ -13,7 +13,7 @@ const stop = f => e => { e.stopPropagation(); f(e); };
 
 export function montar({ T, $, info, SAVE, go }) {
   const acc = $('tacc'), cta = $('tctab');
-  const pinta = () => { const c = N.cuenta(); $('tlab').style.display = N.esEquipo(c) ? '' : 'none'; const v3 = $('tlab3'); if (v3) v3.style.display = c && c.nivel === 'admin' ? '' : 'none'; $('tcta').textContent = c ? '👤 ' + c.nick : '👤 Entrar'; };
+  const pinta = () => { const c = N.cuenta(); $('tlab').style.display = N.esEquipo(c) ? '' : 'none'; const v3 = $('tlab3'); if (v3) v3.style.display = c && c.nivel === 'admin' ? '' : 'none'; $('tcta').textContent = c && c.nick ? '👤 ' + c.nick : '👤 Entrar'; };
   const copiar = (t, b) => { try { navigator.clipboard.writeText(t); b.textContent = '✔ Copiado'; } catch (e) { b.textContent = 'Mantén pulsado el código para copiarlo'; } };
 
   /* ---- pantalla de entrada ---- */
@@ -107,6 +107,8 @@ export function montar({ T, $, info, SAVE, go }) {
   addEventListener('pagehide', () => subir(false, true));
 
   /* al abrir: si no hay cuenta ni se eligió jugar sin ella, se ofrece entrar; si la hay, se refresca y se trae la partida */
+  /* cuenta guardada sin apodo (se quedaba en «👤 undefined» y no dejaba entrar): se intenta reparar con su código; si no se puede, se borra y se pide entrar otra vez */
+  if (N.rota(N.cuenta())) { const r = N.cuenta(); if (r.code) N.yo().then(y => { if (!y || !y.nick) throw 0; pinta(); }).catch(() => { N.salir(); pinta(); puerta('entrar', 'Vuelve a escribir tu código'); }); else N.salir(); }
   pinta();
   const c = N.cuenta();
   if (go) { if (c) N.yo().then(pinta).catch(() => {}); }
