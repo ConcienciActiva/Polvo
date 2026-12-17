@@ -224,7 +224,8 @@ export function crear({ THREE, g }) {
     const surfU = (x, y) => fueraD(x, y) - .06;
     const Ui = { ...U, a: U.a * .71, b: U.b * .8, cy: U.cy - .55, d: .06, k: 8, e: .3, hu: 0 };
     capa(Ui, (x, y) => surfU(x, y) - .14, carbonoR(), R, false);
-    linea(Ui, 1.02, surfU, .26, .17, cromo(), R);
+    /* filo del panel encajado en la concha: antes flotaba y de lado se veía el rojo por debajo (nota de Jancel) */
+    linea(Ui, 1.02, surfU, .14, .2, cromo(), R);
     /* sin cinchas (nota de Jancel: "elimina por completo estas bandas negras con sus texturas y contornos"): la concha queda lisa;
        con ellas se fueron sus remaches y las flechas ‹‹‹ ››› que llevaban encima */
     const YB = DY + 1.6; T.chev = [];
