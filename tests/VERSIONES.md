@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v274 | 4236630 | v274: Diseños: cinta central de la mochila blanca negra con rayas gris claro (nota de Jancel) |
+| v273 | 71d1b40 | Registro de versiones |
 | v273 | 3d808c0 | v273: Diseños: bandas laterales de la mochila blanca en naranja (nota de Jancel) |
 | v272 | 664213a | Registro de versiones |
 | v272 | 9d69f6a | v272: Diseños: pieza ancha de abajo de la mochila blanca en negro (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v206 | ca97357 | Yagruma: el envés plateado solo con la cámara por debajo de la hoja (desde arriba, por el hueco de ver a través, salían cristales blancos) |
 | v206 | bdf1234 | Luz 24 h más suave, NIGHT unificado y RIM sin hueco crepuscular (ESTUDIO-20) |
 | v206 | 471d52b | Agua pulida: cascadita nocturna, orilla suave, hebras y poza sin esquinas (ESTUDIO-20) |
-| v206 | 5ee1b71 | Registro de versiones |
-| v206 | 0518432 | v206: limpieza visual del valle: sin restos de maqueta, río despejado, troncos apoyados, surco orgánico, franja fósil en la roca (Antigravity) |
