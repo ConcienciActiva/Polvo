@@ -189,9 +189,9 @@ export function crear({ THREE, g }) {
     const ZC = Z0 + d / 2 + .9, YD = BY + 4.6;   /* puertas subidas (nota de Jancel) */
     T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
       part(lado(extr(forma(1.7, 14.2, .7, .7), .4, .14, 2)).translate(xs, BY + 3.3, Z0 + .25), AZUL, R, false);
-      part(lado(extr(forma(d + .4, 1.6, .7, .7), .4, .14, 2)).translate(xs, BY - 3.2, Z0 + d / 2 + .2), AZUL, R, false);
+      part(lado(extr(forma(d - 1.2, 1.6, .7, .7), .4, .14, 2)).translate(xs, BY - 3.2, Z0 + d / 2 - .4), AZUL, R, false);   /* acaba antes del canto de atrás: sin el circulito azul (nota de Jancel) */
       for (let k = 0; k < 5; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY - 1.4 + k * 2.6, Z0 + .25), AZUL_OSC, R, false);
-      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, 1.1, .09).translate(s * (XS + .37), BY - 3.2, Z0 + 2.4 + k * 2.4), AZUL_OSC, R, false);
+      for (let k = 0; k < 3; k++) part(new THREE.BoxGeometry(.1, 1.1, .09).translate(s * (XS + .37), BY - 3.2, Z0 + 2.4 + k * 2.4), AZUL_OSC, R, false);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
       part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), GRIS, D, false);
