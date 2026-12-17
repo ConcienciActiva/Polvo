@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v263 | 3a73ba3 | v263: Diseños: la banda azul vertical de los lados de la mochila blanca acaba encima del bolsillo (nota de Jancel) |
+| v262 | 352f8db | Registro de versiones |
 | v262 | 305bc4a | v262: Diseños: sin el circulito azul en los lados de la mochila blanca (nota de Jancel) |
 | v261 | 4866ab0 | Registro de versiones |
 | v261 | 80b3fc0 | v261: Diseños: la correa de la mochila blanca entra plana y limpia en la mochila (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v201 | b349a52 | v201: nuevo encuadre del mirador de la ceiba (Antigravity) |
 | v200 | 035ee8c | Mejor encuadre del balcón de la ceiba en Observar (ceiba + surco + pradera) |
 | v200 | 3f57f6a | Registro de versiones |
-| v200 | 4a3e72a | v200: hongos que respiran de noche, esporas sobre la torre y hormigas de ida y vuelta (ESTUDIO-17, Antigravity) |
-| v199 | 52d1cdb | Torre de hormigas: halo cian nocturno más tenue y solo en la base, para que se siga leyendo el barro |
