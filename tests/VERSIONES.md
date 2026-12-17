@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v223 | f38a599 | v223: Taller: mochila magnética se abre en diafragma y saca un ojo escáner que recoge cosas del suelo y las enseña en holograma |
+| v222 | 3ac084a | Registro de versiones |
 | v222 | 84287b7 | v222: Taller: las notas con chincheta funcionan sobre los diseños (mochilas con dial, cápsula, zapatos nuevos) |
 | v221 | bbc309f | Registro de versiones |
 | v221 | eda6d41 | v221: Taller: mochila roja con dial magnética (flota con imanes y anillos), dial redibujado, collar de carbono, cinchas cosidas y cromo gastado |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v177 | 1fe5a28 | v177: hierba que nace del suelo real, ola de viento más legible, helechos variados |
 | v176 | b4f180e | Hierba y helechos (ESTUDIO-9 B.3): la base de cada mata nace del suelo real (seca, húmeda, dolina, vereda, borde del surco) |
 | v176 | f1799db | Registro de versiones |
-| v176 | eabc6c1 | v176: paseo con ritmo (sombra fresca bajo las copas, mirar desde los balcones) |
-| v175 | 639d70c | Paseo con ritmo (ESTUDIO-11 §2.4, §2.6): bajo las copas el alien se refresca un poco más frío de día |
