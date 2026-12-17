@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v276 | 8b060cd | v276: Diseños: rayas de la cinta de la mochila blanca más gruesas (nota de Jancel) |
+| v275 | 8a0c2b1 | Registro de versiones |
 | v275 | bfd1f31 | v275: Diseños: el dial con brújula de la magnética sustituye al ojal de la mochila blanca (nota de Jancel) |
 | v274 | 1bde6ec | Registro de versiones |
 | v274 | 4236630 | v274: Diseños: cinta central de la mochila blanca negra con rayas gris claro (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v208 | 256da87 | v208: taller al día: mochila nueva con nombres y piezas del valle para ver y pedir cambios |
 | v207 | 2c1325b | Taller al día: nombres de la mochila nueva y piezas del valle (plantas, rocas, nave, hormigas, ciervos) para mirarlas y dejar notas a Claude |
 | v207 | 8e0dea8 | Registro de versiones |
-| v207 | 59b9bb6 | v207: agua y luz pulidas: cascadita y espuma de noche, orillas suaves, atardecer y alba sin saltos (Antigravity) |
-| v206 | ca97357 | Yagruma: el envés plateado solo con la cámara por debajo de la hoja (desde arriba, por el hueco de ver a través, salían cristales blancos) |
