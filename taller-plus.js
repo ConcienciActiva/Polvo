@@ -129,7 +129,21 @@ export function montar(X) {
       c.querySelectorAll('[data-v]').forEach(i => i.oninput = () => cambia(k, { [i.dataset.v]: +i.value })); }); }
 
   /* ======================= NOTAS PARA CLAUDE ======================= */
-  const TIPOS = { forma: '🔧 Forma', color: '🎨 Color', anim: '🏃 Movimiento', idea: '💡 Idea' };
+  const TIPOS = { forma: '🔧 Forma', color: '🎨 Color', anim: '🏃 Movimiento', idea: '💡 Idea', ref: '🖼️ Referencia' };
+  /* imágenes de referencia (nota de Jancel: "enviarte imágenes de referencia para que generes nuevos modelos 3d"):
+     se eligen del móvil u ordenador, se achican aquí y al mandar se juntan en una sola lámina (el servidor guarda una imagen por nota) */
+  const leeRef = f => new Promise(ok => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const M = 1200, k = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); q.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .9)); }; im.onerror = () => ok(''); im.src = r.result; }; r.onerror = () => ok(''); r.readAsDataURL(f); });
+  const carga = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  async function lamina(srcs) { const ims = (await Promise.all(srcs.map(carga))).filter(Boolean); if (!ims.length) return '';
+    const n = ims.length, cols = n === 1 ? 1 : n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), T = n === 1 ? 1400 : cols === 2 ? 760 : 560, G = 8, c = document.createElement('canvas');
+    c.width = cols * T + (cols + 1) * G; c.height = rows * T + (rows + 1) * G; const q = c.getContext('2d'); q.fillStyle = '#26292f'; q.fillRect(0, 0, c.width, c.height);
+    ims.forEach((im, i) => { const x = G + (i % cols) * (T + G), y = G + Math.floor(i / cols) * (T + G), k = Math.min(T / im.width, T / im.height), w = im.width * k, h = im.height * k;
+      q.fillStyle = '#fff'; q.fillRect(x, y, T, T); q.drawImage(im, x + (T - w) / 2, y + (T - h) / 2, w, h);
+      q.fillStyle = 'rgba(0,0,0,.65)'; q.fillRect(x, y, 34, 30); q.fillStyle = '#fff'; q.font = 'bold 20px sans-serif'; q.fillText(String(i + 1), x + 10, y + 22); });
+    if (n === 1) { const k = Math.min(1, 1400 / Math.max(ims[0].width, ims[0].height)); c.width = Math.round(ims[0].width * k); c.height = Math.round(ims[0].height * k); const q2 = c.getContext('2d'); q2.fillStyle = '#fff'; q2.fillRect(0, 0, c.width, c.height); q2.drawImage(ims[0], 0, 0, c.width, c.height); }
+    for (let ql = .88; ql > .3; ql -= .08) { const d = c.toDataURL('image/jpeg', ql); if (d.length < 580000) return d; }
+    const k = .7, c2 = document.createElement('canvas'); c2.width = c.width * k; c2.height = c.height * k; c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); return c2.toDataURL('image/jpeg', .6); }
   let NOTAS = [], FILTRO = 'abierta', NUEVA = null, abiertaFoto = {}, RESP = null;
   /* respuestas de Claude que aún no has visto: se recuerda la hora de la última respuesta leída de cada nota */
   const VISTAS = (() => { try { return JSON.parse(localStorage.getItem('polvo-notas-vistas') || '{}'); } catch (e) { return {}; } })();
@@ -217,6 +231,9 @@ export function montar(X) {
       <label class="chk"><input type="checkbox" id="ntf" ${NUEVA.sinFoto ? '' : 'checked'}> Mandar una foto de esta vista</label>
       <div class="r" style="display:flex;gap:5px;align-items:center;margin-top:4px"><button id="ntd">✏️ ${NUEVA.img ? 'Cambiar el dibujo' : 'Dibujar sobre la foto'}</button>${NUEVA.img ? `<button id="ntdx" title="Quitar el dibujo">✕</button>` : ''}</div>
       ${NUEVA.img ? `<img src="${NUEVA.img}" alt="" style="max-width:100%;border-radius:8px;margin-top:5px">` : ''}
+      <div class="r" style="display:flex;gap:5px;align-items:center;margin-top:6px"><button id="ntr">🖼️ ${NUEVA.refs && NUEVA.refs.length ? 'Añadir más referencias' : 'Imágenes de referencia'}</button><input type="file" id="ntri" accept="image/*" multiple style="display:none"></div>
+      ${NUEVA.refs && NUEVA.refs.length ? `<p class="m" style="margin:4px 0">${NUEVA.refs.length} ${NUEVA.refs.length > 1 ? 'imágenes' : 'imagen'} de referencia: le llegan a Claude juntas en una lámina${NUEVA.img || !NUEVA.sinFoto ? ', con la foto de la vista al final' : ''}.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${NUEVA.refs.map((r, i) => `<div style="position:relative"><img src="${r}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:6px;display:block"><button data-rx="${i}" title="Quitar esta imagen" style="position:absolute;top:-6px;right:-6px;padding:0 5px">✕</button></div>`).join('')}</div>` : ''}
       <div class="r" style="display:flex;gap:5px;margin-top:6px"><button id="nts" class="on">📨 Mandar a Claude</button><button id="ntc">Cancelar</button></div><p id="ntm"></p>`;
       stopK(box); const t = $('ntt'); setTimeout(() => t.focus(), 30); t.oninput = () => NUEVA.texto = t.value;
       box.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { NUEVA.tipo = b.dataset.tp; panelNotas(); });
@@ -224,16 +241,24 @@ export function montar(X) {
       $('ntf').onchange = e => { NUEVA.sinFoto = !e.target.checked; if (NUEVA.sinFoto) NUEVA.img = ''; panelNotas(); };
       $('ntd').onclick = () => dibujar(NUEVA.img0 || foto(), (img, img0) => { NUEVA.img = img; NUEVA.img0 = img0; NUEVA.sinFoto = false; panelNotas(); });
       if ($('ntdx')) $('ntdx').onclick = () => { NUEVA.img = ''; NUEVA.img0 = ''; TRAZOS = []; panelNotas(); };
+      $('ntr').onclick = () => $('ntri').click();
+      $('ntri').onchange = async e => { const fs = [...e.target.files].filter(f => f.type.startsWith('image/')); if (!fs.length) return; const yaHay = (NUEVA.refs || []).length, libres = 8 - yaHay;
+        if (libres <= 0) return toast('Como mucho 8 imágenes por nota'); toast('🖼️ Preparando las imágenes…');
+        const nuevas = (await Promise.all(fs.slice(0, libres).map(leeRef))).filter(Boolean); if (!NUEVA) return;
+        NUEVA.refs = [...(NUEVA.refs || []), ...nuevas]; if (!yaHay && (NUEVA.tipo === 'idea' || NUEVA.tipo === 'forma') && !NUEVA.pos) NUEVA.tipo = 'ref';
+        if (fs.length > libres) toast('Como mucho 8 imágenes por nota: he cogido las primeras'); panelNotas(); };
+      box.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { NUEVA.refs.splice(+b.dataset.rx, 1); panelNotas(); });
       $('nta').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo: cada toque añade una marca a esta nota'); };
       box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x; if (i === 0) { const nx = NUEVA.extra.shift(); Object.assign(NUEVA, { pieza: nx.pieza, pn: nx.pn, pos: nx.pos }); } else NUEVA.extra.splice(i - 1, 1); pinta(); panelNotas(); });
       $('nts').onclick = async () => { if (!NUEVA.texto.trim()) { $('ntm').textContent = 'Escribe qué hay que hacer'; return; } const b = $('nts'); b.disabled = true; $('ntm').textContent = 'Mandando…';
-        const img = NUEVA.img || ($('ntf').checked ? foto() : ''), E = X.ESP();
+        let img = NUEVA.img || ($('ntf').checked ? foto() : ''); const E = X.ESP();
+        if (NUEVA.refs && NUEVA.refs.length) { $('ntm').textContent = 'Juntando las imágenes…'; img = await lamina([...NUEVA.refs, ...(img ? [img] : [])]); $('ntm').textContent = 'Mandando…'; }
         try { await NUBE.crearNota({ modelo: MM(), esp: E ? E.id : '', pieza: NUEVA.pieza || '', pos: NUEVA.pos || null, cam: { ...camAhora(), ...(NUEVA.extra.length ? { extra: NUEVA.extra.map(m => ({ pieza: m.pieza, pn: m.pn, pos: m.pos })) } : {}) }, texto: NUEVA.texto.trim(), tipo: NUEVA.tipo, img }); NUEVA = null; FILTRO = 'abierta'; toast('📨 Nota mandada: Claude la verá'); await cargaNotas(); }
         catch (e) { b.disabled = false; $('ntm').textContent = '⚠ ' + e.message; } };
       return; }
     const L2 = NOTAS.filter(n => n.modelo === MM()), ab = L2.filter(n => n.estado === 'abierta'), he = L2.filter(n => n.estado !== 'abierta'), V2 = FILTRO === 'abierta' ? ab : he;
     box.innerHTML = `<h3>📝 Notas para Claude</h3><p>Marca en el modelo lo que hay que arreglar y explícalo. Las ve todo el equipo; Claude las lee, lo arregla y te contesta aquí.</p>
-      <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button></div>
+      <div class="r" style="display:flex;gap:5px;flex-wrap:wrap"><button id="ntp" class="on">📍 Marcar en el modelo</button><button id="ntg">📝 Nota general</button><button id="ntrf">🖼️ Referencias</button></div>
       <div class="tabs"><button data-f="abierta" class="${FILTRO === 'abierta' ? 'on' : ''}">Por hacer (${ab.length})</button><button data-f="hecha" class="${FILTRO !== 'abierta' ? 'on' : ''}">Hechas (${he.length})${he.some(nueva) ? `<span class="nv">🆕 ${he.filter(nueva).length}</span>` : ''}</button></div>
       ${V2.map(n => `<div class="nt ${n.estado}${nueva(n) ? ' nuevo' : ''}" data-id="${n.id}"><div><span class="num">${numero(n)}</span><b>${TIPOS[n.tipo] || esc(n.tipo)}</b>${nueva(n) ? '<span class="nv">🆕 Claude te contestó</span>' : ''} <span class="m">· ${esc(n.autor)} · ${NUBE.hace(n.ts)}${n.pieza ? ' · ' + esc((objDe(n.pieza) && nm(objDe(n.pieza))) || 'pieza que ya cambió') : ''}${n.cam && n.cam.extra && n.cam.extra.length ? ` · 📍 ${n.cam.extra.length + 1} marcas` : ''}</span></div>
         <div class="tx">${esc(n.texto)}</div>${n.resp ? `<div class="rs">🤖 <b>Claude:</b> ${esc(n.resp)}</div>` : ''}${n.estado === 'hecha' && n.quien ? `<div class="m">✔ hecha por ${esc(n.quien)} · ${NUBE.hace(n.rts)}</div>` : ''}
@@ -244,6 +269,8 @@ export function montar(X) {
     $('ntx').onclick = () => box.classList.add('hide');
     $('ntp').onclick = () => { X.setTool('nota'); toast('📍 Toca el modelo donde está lo que hay que arreglar'); };
     $('ntg').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'idea', texto: '', extra: [] }; TRAZOS = []; panelNotas(); };
+    /* empezar directamente una nota de referencias para un modelo nuevo: abre el selector de imágenes (sin foto de la vista) */
+    $('ntrf').onclick = () => { NUEVA = { pieza: '', pn: '', pos: null, tipo: 'ref', texto: '', extra: [], refs: [], sinFoto: true }; TRAZOS = []; panelNotas(); setTimeout(() => $('ntri') && $('ntri').click(), 30); };
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; panelNotas(); });
     box.querySelectorAll('.nt').forEach(c => { const n = NOTAS.find(x => x.id === c.dataset.id); if (!n) return;
       /* tocar la tarjeta (fuera de los botones): va a la vista de la nota y enseña su foto; la respuesta nueva queda leída */
