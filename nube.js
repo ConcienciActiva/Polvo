@@ -44,6 +44,8 @@ export const crearNota = b => req('/notas', { method: 'POST', body: b });
 export const imgNota = id => req(`/notas/${id}/img`);
 export const cambiarNota = (id, b) => req(`/notas/${id}`, { method: 'PUT', body: b });
 export const borrarNota = id => req(`/notas/${id}`, { method: 'DELETE' });
+/* consumo de Claude (el semáforo del Taller) */
+export const usoClaude = () => req('/notas/_uso');
 export const cambiarNivel = (id, nivel) => req('/admin/nivel', { method: 'PUT', body: { id, nivel } });
 
 /* canal en vivo de un espacio: on.doc(data) al entrar (todo); on.patch(parche, autor) cuando otro cambia algo; on.gente(lista); on.estado(texto) */
