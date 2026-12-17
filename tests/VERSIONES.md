@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v270 | 50337d0 | v270: Diseños: marco en U de la mochila blanca en el rojo de las correas (nota de Jancel) |
+| v269 | 89d8623 | Registro de versiones |
 | v269 | 3e22c17 | v269: Diseños: correas de la mochila blanca en rojo con alma negra (nota de Jancel) |
 | v268 | 8e357da | Registro de versiones |
 | v268 | 94191c2 | v268: Diseños: curvas de abajo de la mochila blanca corregidas, medio círculo exacto y concéntricas (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v205 | a62364f | v205: mochila nueva del alien: roja, con bolsillo delantero, bolsillos laterales y hebillas |
 | v204 | 7e7a14a | Mochila nueva del alien (pedida por Conciencia, con fotos de referencia): roja, bolsillo delantero grande de arriba redondeada con cremallera en arco y tirador, bolsillos laterales con la boca abierta, tapa sin U negra ni botón (costura de cremallera), hebillas grises abajo donde se cosen las correas |
 | v204 | 1a40725 | Registro de versiones |
-| v204 | d128231 | v204: bichos sin teletransportes: hormigas que dan la vuelta, grillos que caminan, cocuyos y libélulas más suaves (Antigravity) |
-| v203 | 1cd19de | Cocuyos: al ponerse a rondar al alien llegan flotando (tope 5 m/s), no cruzando el valle de golpe |
