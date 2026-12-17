@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v280 | c0d01e7 | v280: Diseños: rayas de la cinta de la mochila blanca más oscuras (nota de Jancel) |
+| v279 | 3e17c9a | Registro de versiones |
 | v279 | 65bbd24 | v279: Diseños: faldón de la mochila blanca con la fibra de carbono del collar del dial (nota de Jancel) |
 | v278 | f37a2b6 | Registro de versiones |
 | v278 | 2f73da8 | v278: Diseños: U de la mochila blanca en gris oscuro metálico y curva corregida (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v210 | b328f3e | Registro de versiones |
 | v210 | 28940ef | v210: interfaz acogedora: reloj arriba y plegable, botones grandes para el dedo, mismo estilo que el menú (Antigravity) |
 | v209 | fbdd6e3 | Estilo cozy unificado en HUD del valle y 2 ajustes del menú (ESTUDIO-22 Commit 2) |
-| v209 | ef9f02f | HUD dentro de #game, reloj plegable 4 s, toque >=44 px y 🎮 corto (ESTUDIO-22 Commit 1) |
-| v209 | 402ca06 | Registro de versiones |
