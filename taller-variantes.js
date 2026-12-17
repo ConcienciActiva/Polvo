@@ -141,9 +141,9 @@ export function crear({ THREE, g }) {
      delante un marco en U abierto por arriba que sobresale y acaba en dos pestañas por encima de la tapa;
      una cinta azul segmentada que nace en un ojal ovalado abajo, sube por delante y pasa por encima hacia la espalda;
      asa blanca arriba; en cada lado una puerta gris en relieve sobre un marco azul segmentado, con dos puntitos;
-     bajo cada puerta un bolsillo abombado; correas azules. Medidas: 18 de ancho, 27 de alto, 11 de fondo. */
+     abajo un faldón más ancho que hace de bolsillos; placa en la espalda; correas propias. Medidas: 18 (20 abajo) de ancho, 27 de alto, 13 de fondo. */
   const BLANCO = 0xf1f3f6, BLANCO2 = 0xe2e6ec, AZUL = 0x3f86d6, AZUL_OSC = 0x24569a, GRIS = 0xaeb4bc;
-  const RB = { y: 43.4, zb: -10.4, w: 15, h: 24, d: 8, bv: 1.5, rt: 2.4, rb: 6.3 };
+  const RB = { y: 43.6, zb: -10.4, w: 15, h: 24, d: 10, bv: 1.5, rt: 2.4, rb: 6.3 };
   const forma = (w, h, rt, rb) => { const s = new THREE.Shape(), x = w / 2, y = h / 2;
     s.moveTo(-x, -y + rb); s.lineTo(-x, y - rt); s.absarc(-x + rt, y - rt, rt, Math.PI, Math.PI / 2, true); s.lineTo(x - rt, y);
     s.absarc(x - rt, y - rt, rt, Math.PI / 2, 0, true); s.lineTo(x, -y + rb); s.absarc(x - rb, -y + rb, rb, 0, -Math.PI / 2, true);
@@ -161,38 +161,64 @@ export function crear({ THREE, g }) {
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* cuerpo */
     part(extr(forma(w, h, rt, rb), d, bv, 6).translate(0, BY, Z0), BLANCO, R);
-    /* marco en U delante (abierto arriba, con pestañas que asoman por encima) */
+    /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
+    part(extr(forma(w + 5, 10, .8, 9.6), d - 2, 1.2, 5).translate(0, BY - top + 3.7, Z0 + 1), BLANCO2, R);
+    /* placa de la espalda */
+    part(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45), BLANCO2, R, false);
+    /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = rb + .1, xi = xo - 1.7, yi = yo - 1.7, ri = ro - 1.7, yT = top + 1.1, s = new THREE.Shape();
       s.moveTo(-xo, yT); s.lineTo(-xo, -yo + ro); s.absarc(-xo + ro, -yo + ro, ro, Math.PI, Math.PI * 1.5, false); s.lineTo(xo - ro, -yo);
       s.absarc(xo - ro, -yo + ro, ro, Math.PI * 1.5, Math.PI * 2, false); s.lineTo(xo, yT); s.lineTo(xi, yT - .5); s.lineTo(xi, -yi + ri);
       s.absarc(xi - ri, -yi + ri, ri, 0, -Math.PI / 2, true); s.lineTo(-xi + ri, -yi); s.absarc(-xi + ri, -yi + ri, ri, -Math.PI / 2, -Math.PI, true); s.lineTo(-xi, yT - .5); s.closePath();
-      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R); }
-    /* cinta azul: ojal abajo delante → sube → canto → por encima → canto de atrás */
+      part(extr(s, .6, .25, 3).translate(0, BY, ZF - .75), BLANCO2, R);
+      for (const sx of [1, -1]) part(extr(forma(1.9, .9, .3, .3), .9, .12, 2).translate(sx * (xo - .85), BY + yT - .45, ZF - .95), AZUL, R, false); }
+    /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
-    for (let y = -top + 3.4; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
+    for (let y = -top + 3.0; y < top - .01; y += .6) ruta.push([BY + y, ZF]);
     for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.sin(a), Z0 - bv * Math.cos(a)]); }
     for (let z = Z0 + .5; z < Z0 + d; z += .6) ruta.push([BY + top + bv, z]);
     for (let k = 0; k <= 7; k++) { const a = k / 10 * Math.PI / 2; ruta.push([BY + top + bv * Math.cos(a), Z0 + d + bv * Math.sin(a)]); }
     const { G: gc, Q: qc } = cinta(ruta, CW, CT); part(gc, AZUL, R, false);
     for (const sx of [-1, 1]) part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(qc.map(q => V(sx * CW / 2, ...q[2].slice(1)).lerp(V(sx * CW / 2, ...q[0].slice(1)), .35))), 160, .13, 6), AZUL_OSC, R, false);
-    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
-    /* ojal ovalado abajo */
-    { const O = new THREE.Group(); O.position.set(0, BY - top + 4.9, ZF - CT - .02); R.add(O);
-      part(new THREE.CylinderGeometry(1, 1, .3, 32).rotateX(Math.PI / 2).scale(.95, 1.55, 1), 0x262c35, O, false);
-      part(new THREE.TorusGeometry(1, .22, 8, 36).scale(1.1, 1.7, 1).translate(0, 0, -.12), BLANCO, O, false); }
+    for (let i = 6; i < qc.length - 3; i += 5) { const q = qc[i]; if (q[2][1] < BY - top + 7.2) continue; part(new THREE.TubeGeometry(new THREE.LineCurve3(V(-CW / 2, q[2][1], q[2][2]), V(CW / 2, q[2][1], q[2][2])), 1, .05, 4), AZUL_OSC, R, false); }
+    /* ojal redondo abajo, con aro blanco */
+    { const O = new THREE.Group(); O.position.set(0, BY - top + 5.2, ZF - CT - .02); R.add(O);
+      part(new THREE.CylinderGeometry(1.45, 1.45, .3, 36).rotateX(Math.PI / 2), 0x262c35, O, false);
+      part(new THREE.TorusGeometry(1.6, .26, 10, 40).translate(0, 0, -.12), BLANCO, O, false); }
     /* asa arriba */
-    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, BY + top + bv - .2, Z0 + 1.6), V(0, BY + top + 3.2, Z0 + 2.6), V(0, BY + top + 3.9, Z0 + d / 2), V(0, BY + top + 3.2, Z0 + d - 2.6), V(0, BY + top + bv - .2, Z0 + d - 1.6)]), 40, .6, 10), BLANCO, R);
-    /* lados: marco azul segmentado, puerta gris en relieve con dos puntitos, hueco oscuro detrás y bolsillo abombado debajo */
-    const ZC = Z0 + d / 2, YD = BY + 2.2;
-    T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2);
-      part(lado(extr(forma(6.8, 12.6, 1.4, 1.4), .4, .15, 2)).translate(s * (XS - .2), YD, ZC), AZUL, R, false);
-      for (const dz of [-3.05, 3.05]) for (let k = -2; k <= 2; k++) part(new THREE.BoxGeometry(.1, .09, .6).translate(s * (XS + .37), YD + k * 2.6, ZC + dz), AZUL_OSC, R, false);
-      part(lado(extr(forma(5.2, 10.8, 1, 1), .2, 0)).translate(s * (XS + .1), YD, ZC), 0x1d2229, R, false);
+    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, BY + top + bv - .2, Z0 + 2.2), V(0, BY + top + 3.2, Z0 + 3.4), V(0, BY + top + 3.9, Z0 + d / 2 + 1), V(0, BY + top + 3.2, Z0 + d - 1.6), V(0, BY + top + bv - .2, Z0 + d - .4)]), 40, .6, 10), BLANCO, R);
+    /* lados: banda azul en L (baja por el canto delantero y gira por debajo de la puerta), puerta gris grande con dos puntitos */
+    const ZC = Z0 + d / 2 + .9, YD = BY + 3.4;
+    T.door = [1, -1].map(s => { const lado = g => g.rotateY(s * Math.PI / 2), xs = s * (XS - .2);
+      part(lado(extr(forma(1.7, 14.2, .7, .7), .4, .14, 2)).translate(xs, BY + 3.3, Z0 + .25), AZUL, R, false);
+      part(lado(extr(forma(d + .4, 1.6, .7, .7), .4, .14, 2)).translate(xs, BY - 3.2, Z0 + d / 2 + .2), AZUL, R, false);
+      for (let k = 0; k < 5; k++) part(new THREE.BoxGeometry(.1, .09, 1.2).translate(s * (XS + .37), BY - 1.4 + k * 2.6, Z0 + .25), AZUL_OSC, R, false);
+      for (let k = 0; k < 4; k++) part(new THREE.BoxGeometry(.1, 1.1, .09).translate(s * (XS + .37), BY - 3.2, Z0 + 2.4 + k * 2.4), AZUL_OSC, R, false);
+      part(lado(extr(forma(7.2, 10.6, 1, 1), .2, 0)).translate(s * (XS + .05), YD, ZC), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
-      part(lado(extr(forma(5.2, 10.8, 1, 1), .35, .14, 2)).translate(s * (XS + .3), YD, ZC), GRIS, D, false);
-      for (const dy of [2.4, 1.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .82), YD + dy, ZC - 1.6), AZUL_OSC, D, false);
-      part(new THREE.SphereGeometry(1, 28, 18).scale(1.5, 3.4, 4).translate(s * (XS - 1.6), BY - 7.8, ZC), BLANCO2, R, false);
+      part(lado(extr(forma(7.2, 10.6, 1, 1), .35, .14, 2)).translate(s * (XS + .2), YD, ZC), GRIS, D, false);
+      for (const dy of [3.4, 2.1]) part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), YD + dy, ZC - 2.4), AZUL_OSC, D, false);
       D.userData.s = s; return D; });
+    /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
+       cara de fuera azul sobre un alma blanca que asoma por los cantos, una funda blanca abajo (el tramo blanco del dibujo)
+       y un lazo azul donde entra en la mochila. Salen por arriba de la espalda, pasan por el hombro, bajan por el pecho,
+       vuelven por debajo del brazo y entran abajo en la mochila. */
+    for (const s of [1, -1]) { const C = new THREE.CatmullRomCurve3([[4.6, 55, -10.4], [5.2, 56.6, -8], [5.6, 57.6, -4.5], [5.8, 57.9, -.5], [5.7, 57.4, 3.4], [5.6, 55.6, 6.6], [5.6, 52.4, 8.6],
+        [5.8, 49, 9], [6.8, 46.6, 8.2], [8.4, 45, 6], [9.5, 44.4, 2.4], [9.6, 44.2, -1.2], [9.3, 42.6, -4.6], [9, 39.6, -6.4], [8.9, 36.6, -7.4], [8.4, 34.4, -9.4], [7, 33.6, -11.2]].map(([x, y, z]) => V(s * x, y, z)), false, 'centripetal');
+      const tira = (u0, u1, w, a, b, col, N = 90) => { const P = [], F = [];
+        for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, p = C.getPointAt(u), t = C.getTangentAt(u), c = V(s * 3, Math.min(51, Math.max(40, p.y)), 0), n = p.clone().sub(c);
+          n.addScaledVector(t, -n.dot(t)).normalize(); const bi = V().crossVectors(t, n).normalize();
+          F.push([-1, 1].flatMap(k => [-1, 1].map(j => p.clone().addScaledVector(bi, k * w / 2).addScaledVector(n, j < 0 ? a : b)))); }
+        const q = (A1, B1, C1, D1) => P.push(...A1.toArray(), ...B1.toArray(), ...C1.toArray(), ...C1.toArray(), ...B1.toArray(), ...D1.toArray());
+        for (let i = 0; i < N; i++) { const [a0, a1, b0, b1] = F[i], [c0, c1, d0, d1] = F[i + 1]; q(a1, c1, b1, d1); q(b0, d0, a0, c0); q(a0, c0, a1, c1); q(b1, d1, b0, d0); }
+        const [a0, a1, b0, b1] = F[0], [c0, c1, d0, d1] = F[N]; q(a0, a1, b0, b1); q(c1, c0, d1, d0);
+        const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return part(G, col, R, false); };
+      tira(0, 1, 3.1, -.42, .12, BLANCO, 160);
+      tira(0, 1, 2.55, .06, .4, AZUL, 160);
+      tira(.68, .79, 3.45, -.55, .55, BLANCO, 16);
+      for (const u of [.675, .795]) tira(u, u + .012, 3.6, -.6, .6, AZUL_OSC, 2);
+      tira(.9, .985, 3.6, -.62, .62, AZUL, 12);
+      tira(.0, .06, 3.5, -.55, .55, AZUL, 8); }
     tag(R); return T; }
 
   /* ---------------- 🎒 roja con dial (el modelo de Conciencia): concha en forma de huevo en dos capas sobre una placa oscura,
@@ -450,9 +476,8 @@ export function crear({ THREE, g }) {
     const bl = ST.mochila === 'blanca'; if (bl && !MB) { MB = blanca(); A.pack.parent.add(MB.R); }
     if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm; if (MB) MB.R.visible = bl;
     const otra = cap || di || dm || bl; A.pack.visible = !otra;
-    /* la blanca usa las correas de siempre, pero blancas */
-    for (const o of straps()) { o.visible = !otra || bl; const m0 = o.userData.blM0 || o.material, roja = m0.color && (o.userData.tlC0 ?? m0.color.getHex()) === C.red;
-      if (bl && roja) { o.userData.blM0 = m0; o.material = mat(AZUL); } else if (!bl && o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
+    /* la blanca lleva sus propias correas (dentro de blanca()): las del juego se esconden como con las demás */
+    for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
