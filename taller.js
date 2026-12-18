@@ -218,6 +218,7 @@ function animTick() { if (ANIM.mode === 'idle' || ANIM.mode === 'sit') { P.run =
    «en el sitio»: anda en línea recta hacia donde mira, pero el suelo corre por debajo como una cinta: cada fotograma se le devuelve a su sitio
    y los pies apoyados (que guardan su punto en el mundo para no patinar) se mueven lo mismo, así el paso es el real y no se desplaza */
 function cinta() { const L = ANIM.lab; if (L.x0 == null) { L.x0 = P.x; L.y0 = P.y; L.yaw = P.yaw; }
+  /* en curva: la dirección gira (giro, rad/s) pero sigue en el sitio, para estudiar cómo se inclina */ if (L.giro) L.yaw += L.giro * (L.dt || 0);
   const fx = -Math.sin(L.yaw), fz = Math.cos(L.yaw); P.path = null; P.tx = P.x + fx * 400; P.ty = P.y + fz * 400; P.tyaw = L.yaw;
   const dx = P.x - L.x0, dy = P.y - L.y0; if (dx || dy) { P.x -= dx; P.y -= dy; P.tx -= dx; P.ty -= dy; for (const F of (A.fl || [])) if (F.wx != null) { F.wx -= dx; F.wz -= dy; } } }
 const GESTO = { scratch: 1.9, stretch: 2.6, hand: 3.4, sneeze: 1.7, giggle: 1.6 };
@@ -226,16 +227,17 @@ const gesto = k => () => { P.act = { k, t: 0, d: GESTO[k] }; };
 const CLIPS = [
   ['Ciclos', [['idle', '🧍 Quieto (respira)', [[0, () => setAnim('idle')]], 1], ['walk', '🚶 Andar', [[0, () => setAnim('walk')]], 1], ['run', '🏃 Correr', [[0, () => setAnim('run')]], 1], ['sneak', '🤫 Sigilo', [[0, () => setAnim('sneak')]], 1]]],
   ['Transiciones', [['arr', '▶️ Arrancar a correr', [[0, () => setAnim('idle')], [.8, () => setAnim('run')]]], ['fre', '⏹ Frenar en seco', [[0, () => setAnim('run')], [2.2, () => setAnim('idle')]]],
+    ['cur', '🌀 Curva corriendo', [[0, () => { setAnim('run'); ANIM.lab.giro = 0; }], [1.6, () => { ANIM.lab.giro = 1.4; }], [4.6, () => { ANIM.lab.giro = -1.4; }], [7.6, () => { ANIM.lab.giro = 0; }]]],
     ['gir', '↩️ Girar en el sitio', [[0, () => setAnim('idle')], [.7, () => { P.tyaw = P.yaw + Math.PI; }]]], ['sen', '🪑 Sentarse', [[0, () => setAnim('idle')], [.6, () => setAnim('sit')]]],
     ['lev', '🧍 Levantarse', [[0, () => setAnim('sit')], [3.2, () => setAnim('idle')]]], ['ate', '🪂 Aterrizar', [[0, () => setAnim('idle')], [.6, () => { P.land = 1; }]]]]],
   ['Gestos', [['stl', '😱 Susto', [[0, () => setAnim('idle')], [.6, () => { P.stl = 1; }]]], ['scratch', '🤔 Rascarse', [[0, () => setAnim('idle')], [.4, gesto('scratch')]]], ['stretch', '🙆 Estirarse', [[0, () => setAnim('idle')], [.4, gesto('stretch')]]],
     ['hand', '✋ Mirarse la mano', [[0, () => setAnim('idle')], [.4, gesto('hand')]]], ['sneeze', '🤧 Estornudo', [[0, () => setAnim('idle')], [.4, gesto('sneeze')]]], ['giggle', '😆 Risa', [[0, () => setAnim('idle')], [.4, gesto('giggle')]]]]]];
 const CLIPK = Object.fromEntries(CLIPS.flatMap(([, l]) => l.map(c => [c[0], c])));
 ANIM.sitio = false; ANIM.lab = { on: false, k: null, ct: 0, i: 0 };
-function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
+function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.giro = 0; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
   if (ANIM.sitio) { if (L.x0 != null) { P.x = L.x0; P.y = L.y0; } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
 /* avanza la animación elegida con el tiempo del juego (se para con la pausa y va lenta a cámara lenta) */
-function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */ if (g.GUST) g.GUST.on = false;   /* ni ráfagas de viento (se sujetaba la antena tapándose la cara) */
+function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; L.dt = dt; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */ if (g.GUST) g.GUST.on = false;   /* ni ráfagas de viento (se sujetaba la antena tapándose la cara) */
   if (!L.k) return; const c = CLIPK[L.k]; L.ct += dt; while (L.i < c[2].length && c[2][L.i][0] <= L.ct) c[2][L.i++][1](); }
 function labRender() { const D = $('tlan'), L = ANIM.lab; if (!D) return; D.classList.toggle('hide', !L.on); if (!L.on) return;
   const vb = (v, t) => `<button data-l="v:${v}" class="${LAB.ts === v ? 'on' : ''}">${t}</button>`;
