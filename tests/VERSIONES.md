@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v318 | fe5d8d5 | v318: Animaciones (Antigravity, tanda CORRER): el Taller ya corre de verdad |
+| v317 | 8956c6b | Animaciones Tanda CORRER: arregla 🏃 en Taller y pule vuelo, impacto, brazos, cabeza, antena y mochila |
+| v317 | 0043bd9 | Registro de versiones |
 | v317 | bc67011 | v317: Animaciones (Antigravity, tanda ANDAR): apoyo doble real, cadera alta sin cuclillas, cadera que se mece y gira contra los hombros, brazos con retraso y variación por paso |
 | v316 | 46b1ede | Animaciones Tanda ANDAR: apoyo doble real, 4 poses sin cuclillas, cadera↔hombros y brazos con retraso |
 | v316 | 3c68ca6 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v246 | 6eecbc2 | v246: Mochila magnética más grande, imanes más finos y más cerca de la espalda (nota de Jancel) |
 | v245 | 00cca56 | Registro de versiones |
 | v245 | bbb93a4 | v245: Taller: solo la mochila magnética del dial (fuera la de asas, sale siempre la magnética) y su filo plateado cierra liso arriba (nota de Jancel) |
-| v244 | 3c1de57 | Registro de versiones |
-| v244 | 18c2408 | v244: Mochila magnética del dial: los imanes van en vertical, uno encima del otro, en la mochila y en la espalda (nota de Jancel) |
-| v243 | 4c64f47 | Registro de versiones |
