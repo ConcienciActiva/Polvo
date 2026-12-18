@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v301 | 6097d4f | v301: Traje buzo: ya no sale la silueta azul translúcida encima (marca el stencil como el resto del alien) — nota de Jancel xun6dxu5 |
+| v300 | c3e347d | Registro de versiones |
 | v300 | 813f781 | v300: Traje buzo: puños, manos y botas siguen al brazo y a la pierna (con los brazos arriba la mano salía gris) — nota de Jancel 65wumlws |
 | v299 | 7e1e792 | Registro de versiones |
 | v299 | 5e9e043 | v299: Taller: sección 🧑‍🚀 Traje en ✨ Diseños con el Buzo del polvo (sin casco, sin guantes, sin manguera) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
 | v228 | 990bcd1 | Merge branch 'antigravity' into valle-blender |
 | v228 | 82b479f | Registro de versiones |
-| v228 | 5188995 | v228: Taller: botón 🖍 Línea para comparar el contorno de casco con el contorno en pantalla (bordes por profundidad y normales) |
-| v227 | 410acaf | Peso en paso andar→correr, frenada y rebote elástico al parar en poseAlien |
