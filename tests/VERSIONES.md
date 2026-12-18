@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v329 | d8e89ca | v329: Andar y correr (Antigravity): variación sutil entre pasos — dos zancadas seguidas ya no son idénticas (altura de cadera, amplitud de cada pierna, punta del pie), sin cambiar el ritmo medio |
+| v328 | 16998bc | Animaciones ANDAR/CORRER: variacion organica sutil entre pasos en piernas y cadera sin cambiar cadencia media |
+| v328 | 3b01a08 | Registro de versiones |
 | v328 | 241da23 | v328: Correr (Claude): la mochila pesa — toca fondo un poco después de la cadera (antes a la vez) y el aplastar del cuerpo no la arrastra en el mismo instante |
 | v327 | e0b53d5 | Registro de versiones |
 | v327 | 7eb7fdd | v327: Andar y correr (Antigravity): la pierna libre acelera al pasar y frena antes de pisar, instante de vuelo al correr y piernas que se leen mejor desde la cámara |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v262 | 305bc4a | v262: Diseños: sin el circulito azul en los lados de la mochila blanca (nota de Jancel) |
 | v261 | 4866ab0 | Registro de versiones |
 | v261 | 80b3fc0 | v261: Diseños: la correa de la mochila blanca entra plana y limpia en la mochila (nota de Jancel) |
-| v260 | 3d159ce | Registro de versiones |
-| v260 | 208c6e0 | v260: Diseños: sin cuadraditos blancos sobre las puntas azules de la mochila blanca (nota de Jancel) |
-| v259 | e4bd334 | Registro de versiones |
