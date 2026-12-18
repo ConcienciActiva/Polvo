@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v313 | 06701e1 | v313: Traje buzo: contorno negro en el collarín — nota de Jancel jkp8kw4n |
+| v312 | 051fd5a | Registro de versiones |
 | v312 | 0c1e559 | v312: Traje buzo: el reloj azul sube al peto gris del pecho — nota de Jancel 284teqdj |
 | v311 | c7e77b0 | Registro de versiones |
 | v311 | 2a5b53f | v311: Traje buzo: los hombros llevan las mismas rayas que la parte gris del pecho — nota de Jancel ehq3ujmt |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v240 | efa8bb8 | v240: Mochilas del dial: fuera las rayas grises de los lados y los puntitos blancos de abajo (nota de Jancel) |
 | v239 | 54e7ea1 | Merge branch 'main' into antigravity |
 | v239 | 588346d | Registro de versiones |
-| v229 | 528d952 | Giro en el sitio en poseAlien: cabeza lidera, brazos con inercia y pasos cortos de ajuste |
-| v239 | 07ac5d2 | v239: Notas del Taller: ✏️ dibujar sobre la foto (colores, grosor, deshacer) antes de mandarla |
