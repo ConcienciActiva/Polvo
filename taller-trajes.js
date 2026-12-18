@@ -69,7 +69,8 @@ export function crear({ THREE, g }) {
 
   /* ======== BUZO DEL POLVO ======== */
   /* naranja vivo de la referencia de Jancel (nota 7ccjqbuf); antes mostaza 0xd6a548 / 0xb98a35 */
-  const LONA = v3(0xffa53c), COSTURA = v3(0xdf8524), METAL = v3(0xa7aeb7), METAL2 = v3(0x8c939c);
+  /* segunda nota: más saturada y más clara, y el collarín del mismo color que la lona */
+  const LONA_HEX = 0xffaa2a, LONA_K = 1.12, LONA = `(${v3(LONA_HEX)}*${LONA_K})`, COSTURA = `(${v3(0xf08a14)}*1.05)`, METAL = v3(0xa7aeb7), METAL2 = v3(0x8c939c);
   function buzo() {
     piel(torso, `
       if (p.y > ${NECK + 1.3}) return vec4(0.);
@@ -77,7 +78,7 @@ export function crear({ THREE, g }) {
       if (p.y > 44.) return vec4(fr(a*4.) < .5 ? ${METAL} : ${METAL2}, 1.);   // peto de metal
       if (p.y > 43.) return vec4(${v3(0x5d6168)},1.);
       if (p.y > 26. && p.y < 29.5) return vec4(${v3(0x5a3a26)},1.);   // cinturón de cuero
-      if (abs(p.x) < .35 && p.z > 0.) return vec4(${v3(0xd27a1c)},1.);   // costura
+      if (abs(p.x) < .35 && p.z > 0.) return vec4(${v3(0xe27c10)},1.);   // costura
       return vec4(fr(p.y/4.5) < .07 ? ${COSTURA} : ${LONA}, 1.);`, .6, y => y <= NECK + 1.3);
     for (const b of brazos) piel(b, `
       if (t < .15) return vec4(0.);   // sin guantes: la mano verde al aire (la muñeca está en t≈.15)
@@ -89,7 +90,7 @@ export function crear({ THREE, g }) {
       if (t < .45) return vec4(${METAL},1.);
       return vec4(fr(t*6.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, () => true);
     for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, R = 8.95; const m = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), toon(0xd8b25a)); m.position.set(Math.sin(a) * R, 44.6, Math.cos(a) * R * .93 + .2); pon(m, torso); }
-    anillo(6.6, 2.2, NECK - .7, 0xc9a14a, .8);   // collarín de latón
+    anillo(6.6, 2.2, NECK - .7, 0xffffff, .8).material.color.set(LONA_HEX).multiplyScalar(LONA_K);   // collarín, del color de la lona
     reloj(V(4.6, 38.6, 9.6), .45, 2.6, 0xc9a14a);   // reloj de presión
     for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 2.3, 1.3), toon(0x5d6168)); w.position.set(s * 6.4, 27.8, 7.9); w.rotation.y = s * .6; pon(w, torso); }   // plomos
   }
