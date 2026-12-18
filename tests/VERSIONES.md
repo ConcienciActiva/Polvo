@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v334 | f92dae6 | v334: Laboratorio de animación (Claude): trote a la velocidad que elijas (barra de 40 a 120) y «Andar → correr poco a poco», para estudiar el paso de andar a correr |
+| v333 | 0d84255 | Registro de versiones |
 | v333 | a9f659d | v333: Correr (Antigravity): el pie baja más en vertical al llegar al suelo — peor resbalón 1,4→1,2 y el pie avanza menos al tocar |
 | v332 | 87f8854 | Animaciones CORRER: llegada u .95 y u 0 mas alta y con mayor clawback en curva b de foot() (+1/-1) |
 | v332 | 07f1bf6 | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v269 | 3e22c17 | v269: Diseños: correas de la mochila blanca en rojo con alma negra (nota de Jancel) |
 | v268 | 8e357da | Registro de versiones |
 | v268 | 94191c2 | v268: Diseños: curvas de abajo de la mochila blanca corregidas, medio círculo exacto y concéntricas (nota de Jancel) |
-| v267 | c8cbc18 | Registro de versiones |
-| v267 | 50556ed | v267: Diseños: ojal de la mochila blanca más grande y concéntrico con la curva de la U (nota de Jancel) |
