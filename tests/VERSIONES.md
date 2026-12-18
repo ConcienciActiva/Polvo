@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v314 | 41dc34d | v314: Taller: la blanca magnética es la mochila predeterminada (nota lcablgkp) |
+| v313 | a755402 | Registro de versiones |
 | v313 | 06701e1 | v313: Traje buzo: contorno negro en el collarín — nota de Jancel jkp8kw4n |
 | v312 | 051fd5a | Registro de versiones |
 | v312 | 0c1e559 | v312: Traje buzo: el reloj azul sube al peto gris del pecho — nota de Jancel 284teqdj |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v240 | a823e4b | Merge branch 'antigravity' into valle-blender |
 | v240 | 9104cae | Registro de versiones |
 | v240 | efa8bb8 | v240: Mochilas del dial: fuera las rayas grises de los lados y los puntitos blancos de abajo (nota de Jancel) |
-| v239 | 54e7ea1 | Merge branch 'main' into antigravity |
-| v239 | 588346d | Registro de versiones |
