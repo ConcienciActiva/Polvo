@@ -209,9 +209,10 @@ RING.renderOrder = 50; RING.visible = false; g.scene.add(RING); KEEP.add(RING);
 /* ---------- animación del modelo ---------- */
 const ANIM = { mode: 'idle' };
 /* 🧍 Quieto se queda de pie (antes, a los 26 s se sentaba solo); 🪑 Sentarse es su propio botón (nota de Jancel) */
-function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; if (k === 'sit') P.sit = 1; else if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } if (k === 'idle' || k === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
-function animTick() { if (ANIM.mode === 'idle' || ANIM.mode === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; if (ANIM.mode === 'sit') P.sit = 1; else { P.idle = Math.min(P.idle || 0, 20); if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } } return; }
-  const a = Math.atan2(P.y, P.x), R = 80, ah = ANIM.mode === 'run' ? 1.7 : .85; P.path = null; P.tx = Math.cos(a + ah) * R; P.ty = Math.sin(a + ah) * R; }
+function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; P.run = k === 'run'; if (k === 'sit') P.sit = 1; else if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } if (k === 'idle' || k === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
+function animTick() { if (ANIM.mode === 'idle' || ANIM.mode === 'sit') { P.run = false; P.tx = P.x; P.ty = P.y; P.path = null; if (ANIM.mode === 'sit') P.sit = 1; else { P.idle = Math.min(P.idle || 0, 20); if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } } return; }
+  P.run = ANIM.mode === 'run'; if (P.run) { P.stam = 1; P.exh = 0; }
+  const a = Math.atan2(P.y, P.x), R = P.run ? 130 : 80, ah = P.run ? 1.5 : .85; P.path = null; P.tx = Math.cos(a + ah) * R; P.ty = Math.sin(a + ah) * R; }
 
 /* ---------- interfaz ---------- */
 const css = document.createElement('style'); css.textContent = `
