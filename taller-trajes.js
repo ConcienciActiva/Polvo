@@ -101,7 +101,7 @@ export function crear({ THREE, g }) {
       return vec4(fr(t*6.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, () => true);
     for (let k = 0; k < 16; k++) { if ([3, 4, 5, 11, 12, 13].includes(k)) continue;   /* sin los tres remaches de cada lado (nota de Jancel pczex7r2) */ const a = k / 16 * Math.PI * 2, R = 8.95; const m = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), toon(0xd8b25a)); m.position.set(Math.sin(a) * R, 44.6, Math.cos(a) * R * .93 + .2); pon(m, torso); }
     anillo(6.6, 2.2, NECK - .7, 0xffffff, .8, .32).material.color.set(LONA_HEX).multiplyScalar(LONA_K);   // collarín, del color de la lona
-    reloj(V(4.6, 49.6, 8.4), V(.51, .14, .85), 2.6, 0xc9a14a);   // reloj de presión, arriba en el peto (nota de Jancel 284teqdj)
+    reloj(V(4.6, 49.6, 8.4), V(.51, .14, .85), 2.6, 0x1c201c);   // reloj de presión; aro negro (nota de Jancel veze7zqp), arriba en el peto (nota de Jancel 284teqdj)
     for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 2.3, 1.3), toon(0x5d6168)); w.position.set(s * 6.4, 27.8, 7.9); w.rotation.y = s * .6; pon(w, torso); }   // plomos
   }
 

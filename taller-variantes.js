@@ -527,9 +527,9 @@ export function crear({ THREE, g }) {
 
   /* ---------------- poner y quitar ---------------- */
   /* desde la v245 se trabaja solo con la magnética del dial: sale siempre por defecto, y la de asas ('dial') ya no se ofrece (Conciencia) */
-  const ST = { calzado: 'calcetin', mochila: 'dialmag', traje: 'ninguno', t: 0, open: 0, blink: 2, bl: 0 };
+  const ST = { calzado: 'calcetin', mochila: 'blancamag', traje: 'ninguno', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  ST.mochila = 'dialmag'; /* al abrir el Taller siempre sale la magnética */
+  ST.mochila = 'blancamag'; /* al abrir el Taller sale la blanca magnética: la predeterminada (nota de Jancel lcablgkp) */
   const SH = {}; let MO = null, MD = null, MM = null, MB = null, MBM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
   const TRJ = TRAJES.crear({ THREE, g });
