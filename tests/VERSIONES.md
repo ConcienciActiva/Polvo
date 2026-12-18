@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v315 | 109265d | v315: Taller: segundo traje «Rojo de la mochila» (metal cepillado, fibra de carbono, dial cian y aros que flotan), elegido por Conciencia |
+| v314 | 8ad8aa8 | Registro de versiones |
 | v314 | 41dc34d | v314: Taller: la blanca magnética es la mochila predeterminada (nota lcablgkp) |
 | v313 | a755402 | Registro de versiones |
 | v313 | 06701e1 | v313: Traje buzo: contorno negro en el collarín — nota de Jancel jkp8kw4n |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v241 | 73b7212 | Registro de versiones |
 | v241 | 0b4645e | v241: Giro en el sitio con la cabeza por delante y los hombros detrás, con pasos cortos (Antigravity) |
 | v240 | a823e4b | Merge branch 'antigravity' into valle-blender |
-| v240 | 9104cae | Registro de versiones |
-| v240 | efa8bb8 | v240: Mochilas del dial: fuera las rayas grises de los lados y los puntitos blancos de abajo (nota de Jancel) |
