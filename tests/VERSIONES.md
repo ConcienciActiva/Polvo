@@ -4,6 +4,10 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v324 | e7ee71d | v324: Andar y correr: pie talón→punta y cuestas (Antigravity) + al correr la cabeza se estabiliza (cabeceo 12°→2,4°) y ya no se aplasta con el cuerpo: la antena pasa de 11,6 a 5,5 de latigazo (Claude) |
+| v323 | 9e0c8b6 | Merge commit '5aa1a93' into valle-blender |
+| v322 | 5aa1a93 | Animaciones P0 #1 FOOT ROLL + P0 #2 CUESTAS en foot/gaitSpec y piernas de poseAlien |
+| v323 | 720cb59 | Registro de versiones |
 | v323 | d70c6ae | v323: Animación (Claude): ola de seguimiento medida en el laboratorio — la mochila bota un cuarto de paso después de la cadera y la antena llega la última (antes bajaba a la vez) |
 | v322 | 03ef44a | Registro de versiones |
 | v322 | 837c3d1 | v322: Animación (Claude, medido en el laboratorio): correr con pasos cortos y rápidos de chibi (5,7 pasos/s, antes 3,7 — más lento que andar) y andar 4,6 con apoyo doble |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v254 | 25f82d5 | v254: Diseños: mochila blanca con franja azul, modelada desde cero con la referencia de Jancel |
 | v253 | 149f587 | Registro de versiones |
 | v253 | 4cb7527 | v253: Notas del Taller: 🖼️ imágenes de referencia (hasta 8, llegan en una lámina) para pedir modelos nuevos (nota de Jancel) |
-| v252 | 7f3e1ed | Registro de versiones |
-| v252 | 732c5c3 | v252: Mochila magnética: el filo plateado del panel de carbono va encajado en la concha, sin hueco (nota de Jancel) |
-| v251 | 5d1cfbb | Registro de versiones |
-| v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
