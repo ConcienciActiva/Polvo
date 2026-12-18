@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v322</div>
+  <div id="verv">v323</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1408,7 +1408,7 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
     const dS=Math.max(0,Math.min(.05,t-(A.pkt??t)));A.pkt=t;if(dS>0){const acc=((P.speed||0)-(A.pkv??(P.speed||0)))/dS;A.pkv=P.speed||0;
       const vm=Math.max(P.speed||0,A.pkm||0),lim=.04+.14*Math.min(1,vm/100);A.pkm=Math.max(P.speed||0,(A.pkm||0)-dS*90);const kw=Math.min(1,(P.speed||0)/40),tx=Math.max(-lim*.3,Math.min(lim,acc*.0016))+.02*kw,tz=Math.max(-.2,Math.min(.2,-(P.yv||0)*.03*Math.min(1,(P.speed||0)/40)));
       A.pr=A.pr||{x:0,z:0,vx:0,vz:0};const R=A.pr;R.vx+=((tx-R.x)*95-R.vx*8.5)*dS;R.vz+=((tz-R.z)*80-R.vz*8)*dS;R.x+=R.vx*dS;R.z+=R.vz*dS;}
-      if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+(.045+.055*G.g)*kw2*Math.sin(2*(P.ph||0)-1.35)-.018*bb,0,A.pr.z+(.025+.035*G.g)*kw2*Math.sin((P.ph||0)-1.0));/* al botar, la parte de abajo se mece (cuelga de las correas) */const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);}
+      if(A.pr){const kw2=Math.min(1,(P.speed||0)/40)*(1-SC);A.pack.rotation.set(A.pr.x+(.045+.055*G.g)*kw2*Math.sin(2*(P.ph||0)-1.35)-.018*bb,0,A.pr.z+(.025+.035*G.g)*kw2*Math.sin((P.ph||0)-1.0));/* al botar, la parte de abajo se mece (cuelga de las correas) */const Pv=V(0,54,-11),q=Pv.clone().applyEuler(A.pack.rotation);A.pack.position.copy(Pv).sub(q);/* bote con retraso: la mochila toca su punto más bajo ~¼ de paso después que la cadera (al correr se adelantaba) */A.pack.position.y-=(.3+1.3*G.g)*kw2*Math.cos(2*(P.ph||0)-2*Math.PI*(.3+.1*G.g));}
     A.pack.position.y+=bb+1.4*(ITEMS.pb||0)*Math.sin((1-(ITEMS.pb||0))*18);
     {/* abrir la mochila: sale de la espalda girando por la derecha del alien y queda delante, algo inclinada hacia él */const G2=A.bgN;A.bgS=0;A.bgD=0;
      if(G2&&G2.w>0){const w2=G2.w,a=G2.c('PACK'),sa=Math.max(0,Math.min(1,a)),phi=Math.PI*(1+a),r=10.5+3.5*a+7.5*Math.sin(Math.PI*sa),Pt=V(r*Math.sin(phi)-3*a,54-(9*a+2.5*Math.sin(Math.PI*sa)),r*Math.cos(phi));
@@ -1700,7 +1700,7 @@ function antennaStep(dt,lift){const vx=Math.cos(P.yaw+Math.PI/2)*P.speed,vy=Math
   const k=70,d=4.2,fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),side=Math.sin(P.ph)*P.w*26,idle=Math.sin(t*1.7)*9+Math.sin(t*.63)*6;
   const gr=Math.max(0,Math.min(1,(P.speed-45)/45)),pt=P.pt||0,curL=P.look!=null?(1-pt)*(.35+.65*(P.curio||0)):0,kp=k+260*pt,dp=d+14*pt,Tx=(P.pdx||0)*5.6*pt-Math.sin(P.look||0)*2.1*curL,Ty=(P.pdy||0)*5.6*pt+Math.cos(P.look||0)*2.1*curL,fr=1-.75*pt,stT=Math.sin(t*36)*34*(P.stl||0);
   ANT.vx+=(-kp*(ANT.x-Tx)-dp*ANT.vx-(ax*.22+vx*(.9+.45*gr)-fy*(side+idle))*2.6*fr+stT)*dt;ANT.vy+=(-kp*(ANT.y-Ty)-dp*ANT.vy-(ay*.22+vy*(.9+.45*gr)+fx*(side+idle))*2.6*fr-stT*.7)*dt;
-  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)+1.3*(P.snk||0)-1.4*(P.curio||0)-1.6*(P.stl||0)-(SHD.on?2.4:0))-d*ANT.vz+P.w*Math.cos(2*P.ph)*(140+95*gr)-180*(P.land||0))*dt;
+  ANT.vz+=(-k*1.4*(ANT.z+2.3*(P.droop||0)+1.3*(P.snk||0)-1.4*(P.curio||0)-1.6*(P.stl||0)-(SHD.on?2.4:0))-d*ANT.vz+P.w*Math.cos(2*P.ph-1.76)*(140+40*gr)/* empuje retrasado ~¼ de paso: la antena llega la última de la ola cadera→cabeza→mochila→antena (medido en el laboratorio: bajaba a la vez que la cadera) */-180*(P.land||0))*dt;
   {const wv=(P.wind||0)*(1-.75*(P.holdA||0)),fl=1+.35*Math.sin(t*13)+.2*Math.sin(t*21);ANT.vx+=GUST.dir.x*wv*190*fl*dt;ANT.vy+=GUST.dir.y*wv*190*fl*dt;ANT.vz+=((P.sky>0?1.2:0)*40-wv*24*(.5+.5*Math.sin(t*7)))*dt;}
   ANT.x+=ANT.vx*dt;ANT.y+=ANT.vy*dt;ANT.z+=ANT.vz*dt;
   const m=Math.hypot(ANT.x,ANT.y);const mm=4.5+1.5*(P.pt||0);if(m>mm){ANT.x*=mm/m;ANT.y*=mm/m;}ANT.z=Math.max(-2.5,Math.min(2.5,ANT.z));}

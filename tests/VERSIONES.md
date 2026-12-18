@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v323 | d70c6ae | v323: Animación (Claude): ola de seguimiento medida en el laboratorio — la mochila bota un cuarto de paso después de la cadera y la antena llega la última (antes bajaba a la vez) |
+| v322 | 03ef44a | Registro de versiones |
 | v322 | 837c3d1 | v322: Animación (Claude, medido en el laboratorio): correr con pasos cortos y rápidos de chibi (5,7 pasos/s, antes 3,7 — más lento que andar) y andar 4,6 con apoyo doble |
 | v321 | 147a85a | Registro de versiones |
 | v321 | b67090c | v321: Taller: 🎬 Laboratorio de animación — cada animación por separado (ciclos, transiciones y gestos), en el sitio como en una cinta, cámara lenta, fotograma a fotograma, barra de fase y medidas (pasos por segundo, pie de apoyo) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v252 | 732c5c3 | v252: Mochila magnética: el filo plateado del panel de carbono va encajado en la concha, sin hueco (nota de Jancel) |
 | v251 | 5d1cfbb | Registro de versiones |
 | v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
-| v250 | f20c88f | Registro de versiones |
-| v250 | a93ee3c | v250: Mochila magnética aún más grande |
