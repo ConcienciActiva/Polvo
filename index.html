@@ -1612,7 +1612,7 @@ function foot(u,G){const{g,S,f}=G;u-=Math.floor(u);const h=S/2,pe=.50+.14*g,hs=.
     return[h-q*S+dz,dy,pt];}
   const v0=(u-f)/(1-f),v=v0-.052*Math.sin(2*Math.PI*v0)+.018*Math.sin(Math.PI*v0),[dza,ea]=footPiv(.50),[z0a,y0a]=footPiv(-.22),[dzb,eb]=footPiv(.64),[z0b,y0b]=footPiv(-.10);
   const a=keysAt([[0,-h+dza,ea,.50],[.24,-h+3.0,6.8,.38],[.62,h-.8,4.6,.02],[.88,h+z0a+2.5,3.5,-.18],[1,h+z0a,y0a,-.22]],v),
-        b=keysAt([[0,-h+dzb,eb,.64],[.20,-h-2.5,9.5,.92],[.45,-1.0,12.6,.58],[.74,h+z0b+7.2,8.4,.04],[.90,h+z0b+5.2,4.8,-.08],[1,h+z0b,y0b,-.10]],v);
+        b=keysAt([[0,-h+dzb,eb,.64],[.20,-h-2.5,9.5,.92],[.45,-1.0,12.6,.58],[.74,h+z0b+7.8,9.8,.04],[.90,h+z0b+6.4,6.8,-.08],[1,h+z0b,y0b,-.10]],v);
   return a.map((x,i)=>x+(b[i]-x)*g);}
 /* altura de la cadera: al caminar cumple las 4 poses (contacto→bajada de peso→paso alto→empuje sin cuclillas); al correr se comprime al pisar y vuela con instante de hang-time */
 function hipY(ph,G){const{g,f,v,Ls}=G,s=(ph/Math.PI)%1,f2=Math.min(1,2*f);
