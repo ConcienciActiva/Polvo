@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v335 | 006c10e | v335: Trote (Antigravity): entre andar y correr cada velocidad intermedia es un trote creíble — el vuelo, la rodilla y la zancada aparecen poco a poco |
+| v334 | 457d67e | Animaciones ZONA DE TROTE (50-90): mezcla suave en curva S, empalme C0 exacto en foot() y vuelo/bote progresivo en hipY() |
+| v334 | c106b12 | Registro de versiones |
 | v334 | f92dae6 | v334: Laboratorio de animación (Claude): trote a la velocidad que elijas (barra de 40 a 120) y «Andar → correr poco a poco», para estudiar el paso de andar a correr |
 | v333 | 0d84255 | Registro de versiones |
 | v333 | a9f659d | v333: Correr (Antigravity): el pie baja más en vertical al llegar al suelo — peor resbalón 1,4→1,2 y el pie avanza menos al tocar |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v270 | 90253c5 | Registro de versiones |
 | v270 | 50337d0 | v270: Diseños: marco en U de la mochila blanca en el rojo de las correas (nota de Jancel) |
 | v269 | 89d8623 | Registro de versiones |
-| v269 | 3e22c17 | v269: Diseños: correas de la mochila blanca en rojo con alma negra (nota de Jancel) |
-| v268 | 8e357da | Registro de versiones |
-| v268 | 94191c2 | v268: Diseños: curvas de abajo de la mochila blanca corregidas, medio círculo exacto y concéntricas (nota de Jancel) |
