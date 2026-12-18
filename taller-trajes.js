@@ -70,7 +70,7 @@ export function crear({ THREE, g }) {
   /* ======== BUZO DEL POLVO ======== */
   /* naranja vivo de la referencia de Jancel (nota 7ccjqbuf); antes mostaza 0xd6a548 / 0xb98a35 */
   /* segunda nota: más saturada y más clara, y el collarín del mismo color que la lona */
-  const LONA_HEX = 0xffa94a, LONA_K = 1.22, LONA = `(${v3(LONA_HEX)}*${LONA_K})`, COSTURA = `(${v3(0xf28d2c)}*1.1)`,   /* 5ª vuelta: claro pero mucho más saturado (menos gris/beige) */ METAL = v3(0xa7aeb7), METAL2 = v3(0x8c939c);
+  const LONA_HEX = 0xffb243, LONA_K = 1.22, LONA = `(${v3(LONA_HEX)}*${LONA_K})`, COSTURA = `(${v3(0xf29a2a)}*1.1)`,   /* 6ª vuelta: el mismo naranja claro y saturado con un poco más de amarillo */ METAL = v3(0xa7aeb7), METAL2 = v3(0x8c939c);
   function buzo() {
     piel(torso, `
       if (p.y > ${NECK + 1.3}) return vec4(0.);
@@ -78,7 +78,7 @@ export function crear({ THREE, g }) {
       if (p.y > 44.) return vec4(fr(a*4.) < .5 ? ${METAL} : ${METAL2}, 1.);   // peto de metal
       if (p.y > 43.) return vec4(${v3(0x5d6168)},1.);
       if (p.y > 26. && p.y < 29.5) return vec4(${v3(0x5a3a26)},1.);   // cinturón de cuero
-      if (abs(p.x) < .35 && p.z > 0.) return vec4(${v3(0xe8841e)},1.);   // costura
+      if (abs(p.x) < .35 && p.z > 0.) return vec4(${v3(0xe8901c)},1.);   // costura
       return vec4(fr(p.y/4.5) < .07 ? ${COSTURA} : ${LONA}, 1.);`, .6, y => y <= NECK + 1.3);
     for (const b of brazos) piel(b, `
       if (t < .15) return vec4(0.);   // sin guantes: la mano verde al aire (la muñeca está en t≈.15)
