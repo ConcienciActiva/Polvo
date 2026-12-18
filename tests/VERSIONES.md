@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v317 | bc67011 | v317: Animaciones (Antigravity, tanda ANDAR): apoyo doble real, cadera alta sin cuclillas, cadera que se mece y gira contra los hombros, brazos con retraso y variación por paso |
+| v316 | 46b1ede | Animaciones Tanda ANDAR: apoyo doble real, 4 poses sin cuclillas, cadera↔hombros y brazos con retraso |
+| v316 | 3c68ca6 | Registro de versiones |
 | v316 | bf449d9 | v316: Animaciones (Antigravity, tanda A): sentarse y levantarse con peso, sueño y gestos con aplastar y estirar |
 | v315 | d02a0f8 | Animaciones Tanda A (poseAlien): sentarse/levantarse con peso, sueño vivo y gestos con squash-and-stretch |
 | v315 | 3f26575 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v244 | 3c1de57 | Registro de versiones |
 | v244 | 18c2408 | v244: Mochila magnética del dial: los imanes van en vertical, uno encima del otro, en la mochila y en la espalda (nota de Jancel) |
 | v243 | 4c64f47 | Registro de versiones |
-| v243 | 843ec01 | v243: Mochilas del dial: esfera del reloj limpia, sin logo, letras ni puntitos (nota de Jancel) |
-| v242 | 81694c3 | Registro de versiones |
-| v242 | a872a49 | v242: Mochilas del dial: el filo plateado da la vuelta entera a la mochila (nota de Jancel) |
