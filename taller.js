@@ -225,8 +225,8 @@ const GESTO = { scratch: 1.9, stretch: 2.6, hand: 3.4, sneeze: 1.7, giggle: 1.6 
 const gesto = k => () => { P.act = { k, t: 0, d: GESTO[k] }; };
 /* cada animación: pasos [segundo de juego, acción]; los ciclos se repiten solos, las demás se repiten con ↻ */
 const CLIPS = [
-  ['Ciclos', [['idle', '🧍 Quieto (respira)', [[0, () => setAnim('idle')]], 1], ['walk', '🚶 Andar', [[0, () => setAnim('walk')]], 1], ['run', '🏃 Correr', [[0, () => setAnim('run')]], 1], ['sneak', '🤫 Sigilo', [[0, () => setAnim('sneak')]], 1]]],
-  ['Transiciones', [['arr', '▶️ Arrancar a correr', [[0, () => setAnim('idle')], [.8, () => setAnim('run')]]], ['fre', '⏹ Frenar en seco', [[0, () => setAnim('run')], [2.2, () => setAnim('idle')]]],
+  ['Ciclos', [['idle', '🧍 Quieto (respira)', [[0, () => setAnim('idle')]], 1], ['walk', '🚶 Andar', [[0, () => setAnim('walk')]], 1], ['run', '🏃 Correr', [[0, () => setAnim('run')]], 1], ['trot', '🏃‍♂️ Trote (a la velocidad de abajo)', [[0, () => { setAnim('run'); ANIM.lab.vel = ANIM.lab.vel || 65; }]], 1], ['sneak', '🤫 Sigilo', [[0, () => setAnim('sneak')]], 1]]],
+  ['Transiciones', [['ram', '📈 Andar → correr poco a poco', [[0, () => { setAnim('run'); ANIM.lab.rampa = 1; }]]], ['arr', '▶️ Arrancar a correr', [[0, () => setAnim('idle')], [.8, () => setAnim('run')]]], ['fre', '⏹ Frenar en seco', [[0, () => setAnim('run')], [2.2, () => setAnim('idle')]]],
     ['cur', '🌀 Curva corriendo', [[0, () => { setAnim('run'); ANIM.lab.giro = 0; }], [1.6, () => { ANIM.lab.giro = 1.4; }], [4.6, () => { ANIM.lab.giro = -1.4; }], [7.6, () => { ANIM.lab.giro = 0; }]]],
     ['gir', '↩️ Girar en el sitio', [[0, () => setAnim('idle')], [.7, () => { P.tyaw = P.yaw + Math.PI; }]]], ['sen', '🪑 Sentarse', [[0, () => setAnim('idle')], [.6, () => setAnim('sit')]]],
     ['lev', '🧍 Levantarse', [[0, () => setAnim('sit')], [3.2, () => setAnim('idle')]]], ['ate', '🪂 Aterrizar', [[0, () => setAnim('idle')], [.6, () => { P.land = 1; }]]]]],
@@ -234,18 +234,19 @@ const CLIPS = [
     ['hand', '✋ Mirarse la mano', [[0, () => setAnim('idle')], [.4, gesto('hand')]]], ['sneeze', '🤧 Estornudo', [[0, () => setAnim('idle')], [.4, gesto('sneeze')]]], ['giggle', '😆 Risa', [[0, () => setAnim('idle')], [.4, gesto('giggle')]]]]]];
 const CLIPK = Object.fromEntries(CLIPS.flatMap(([, l]) => l.map(c => [c[0], c])));
 ANIM.sitio = false; ANIM.lab = { on: false, k: null, ct: 0, i: 0 };
-function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.giro = 0; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
+function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.giro = 0; L.rampa = 0; if (k !== 'trot') L.vel = 0; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
   if (ANIM.sitio) { if (L.x0 != null) { P.x = L.x0; P.y = L.y0; } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
 /* avanza la animación elegida con el tiempo del juego (se para con la pausa y va lenta a cámara lenta) */
 function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; L.dt = dt; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */ if (g.GUST) g.GUST.on = false;   /* ni ráfagas de viento (se sujetaba la antena tapándose la cara) */
+  /* velocidad elegida (trote) o rampa de andar a correr en 8 s: tope de velocidad solo del laboratorio */ P.capL = L.rampa ? 40 + 65 * Math.min(1, (L.ct || 0) / 8) : (L.vel || 0);
   if (!L.k) return; const c = CLIPK[L.k]; L.ct += dt; while (L.i < c[2].length && c[2][L.i][0] <= L.ct) c[2][L.i++][1](); }
 function labRender() { const D = $('tlan'), L = ANIM.lab; if (!D) return; D.classList.toggle('hide', !L.on); if (!L.on) return;
   const vb = (v, t) => `<button data-l="v:${v}" class="${LAB.ts === v ? 'on' : ''}">${t}</button>`;
   D.innerHTML = `<b>🎬 Laboratorio de animación</b><button class="x" data-l="x">✕</button>` + CLIPS.map(([t, l]) => `<p>${t}</p><div class="g">` + l.map(c => `<button data-l="c:${c[0]}" class="${L.k === c[0] ? 'on' : ''}">${c[1]}</button>`).join('') + '</div>').join('') +
     `<div class="ctl"><button data-l="re" title="Repetir desde el principio">↻</button><button data-l="pp" class="${LAB.paused ? 'on' : ''}">${LAB.paused ? '▶' : '⏸'}</button><button data-l="st" title="Un fotograma">⏭</button>
      <span class="sep"></span>${vb(1, '1×')}${vb(.5, '½')}${vb(.25, '¼')}${vb(.1, '⅒')}<span class="sep"></span><label><input type="checkbox" data-l="sitio" ${ANIM.sitio ? 'checked' : ''}> En el sitio</label></div>
-     <div class="fa"><span>Fase del paso</span><input type="range" min="0" max="1000" value="0" data-l="fase"><i id="tlanf"></i></div><div class="inf" id="tlani"></div>`; }
-function labAbrir(on) { const L = ANIM.lab; L.on = on; document.body.classList.toggle('tlab', on); if (on) { ANIM.sitio = true; L.x0 = L.y0 = null; if (!L.k) clip('idle'); } else { ANIM.sitio = false; LAB.ts = 1; } labRender(); syncBottom(); }
+     <div class="fa"><span>Velocidad del trote</span><input type="range" min="40" max="120" value="${L.vel || 65}" data-l="vel"><i id="tlanv">${L.vel || 65}</i></div><div class="fa"><span>Fase del paso</span><input type="range" min="0" max="1000" value="0" data-l="fase"><i id="tlanf"></i></div><div class="inf" id="tlani"></div>`; }
+function labAbrir(on) { const L = ANIM.lab; L.on = on; document.body.classList.toggle('tlab', on); if (on) { ANIM.sitio = true; L.x0 = L.y0 = null; if (!L.k) clip('idle'); } else { ANIM.sitio = false; LAB.ts = 1; P.capL = 0; } labRender(); syncBottom(); }
 function labInfo() { const L = ANIM.lab; if (!L.on) return; const u = ((P.ph / (2 * Math.PI)) % 1 + 1) % 1, f = $('tlanf'), r = $('tlan')?.querySelector('[data-l=fase]'), i = $('tlani');
   if (r && document.activeElement !== r) r.value = Math.round(u * 1000); if (f) f.textContent = Math.round(u * 100) + ' %';
   /* pasos por segundo (cadencia), medidos con el reloj del juego: un paso = medio ciclo */
@@ -318,7 +319,7 @@ setTimeout(() => { const D = $('tlan'); if (!D) return;
     else if (d === 'st') { LAB.paused = true; LAB.stepN = (LAB.stepN || 0) + 1; } else if (d.startsWith('v:')) LAB.ts = +d.slice(2); labRender(); syncBottom(); });
   D.addEventListener('change', e => { if (e.target.dataset.l === 'sitio') { ANIM.sitio = e.target.checked; ANIM.lab.x0 = null; } });
   /* arrastrar la fase: se pausa y se coloca el paso en ese punto del ciclo */
-  D.addEventListener('input', e => { if (e.target.dataset.l !== 'fase') return; LAB.paused = true; const u = e.target.value / 1000, b = Math.floor(P.ph / (2 * Math.PI)); P.ph = (b + u) * 2 * Math.PI; labRender(); }); }, 0);
+  D.addEventListener('input', e => { if (e.target.dataset.l === 'vel') { const L = ANIM.lab; L.vel = +e.target.value; $('tlanv').textContent = L.vel; if (L.k !== 'trot') clip('trot'); return; } if (e.target.dataset.l !== 'fase') return; LAB.paused = true; const u = e.target.value / 1000, b = Math.floor(P.ph / (2 * Math.PI)); P.ph = (b + u) * 2 * Math.PI; labRender(); }); }, 0);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
 $('tlm').onchange = e => elegirModelo(e.target.value);
