@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v299 | 5e9e043 | v299: Taller: sección 🧑‍🚀 Traje en ✨ Diseños con el Buzo del polvo (sin casco, sin guantes, sin manguera) |
+| v298 | 4b9d23a | Registro de versiones |
 | v298 | 4ae4a89 | v298: Cuenta: ya no se queda en «👤 undefined». El service worker no toca las llamadas al servidor de cuentas, una respuesta rara no se guarda como cuenta y una cuenta guardada sin apodo se repara o pide el código |
 | v297 | 41076cf | Registro de versiones |
 | v297 | 3057373 | v297: Diseños: nueva mochila «Blanca magnética» sin correas, con los imanes de la magnética (nota de Jancel) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v227 | 410acaf | Peso en paso andar→correr, frenada y rebote elástico al parar en poseAlien |
 | v227 | 61442da | Registro de versiones |
 | v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
-| v226 | bd68b72 | Merge branch 'antigravity' into valle-blender |
-| v226 | 1513b28 | Registro de versiones |
