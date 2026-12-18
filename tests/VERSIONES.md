@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v316 | bf449d9 | v316: Animaciones (Antigravity, tanda A): sentarse y levantarse con peso, sueño y gestos con aplastar y estirar |
+| v315 | d02a0f8 | Animaciones Tanda A (poseAlien): sentarse/levantarse con peso, sueño vivo y gestos con squash-and-stretch |
+| v315 | 3f26575 | Registro de versiones |
 | v315 | 109265d | v315: Taller: segundo traje «Rojo de la mochila» (metal cepillado, fibra de carbono, dial cian y aros que flotan), elegido por Conciencia |
 | v314 | 8ad8aa8 | Registro de versiones |
 | v314 | 41dc34d | v314: Taller: la blanca magnética es la mochila predeterminada (nota lcablgkp) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v243 | 843ec01 | v243: Mochilas del dial: esfera del reloj limpia, sin logo, letras ni puntitos (nota de Jancel) |
 | v242 | 81694c3 | Registro de versiones |
 | v242 | a872a49 | v242: Mochilas del dial: el filo plateado da la vuelta entera a la mochila (nota de Jancel) |
-| v241 | 73b7212 | Registro de versiones |
-| v241 | 0b4645e | v241: Giro en el sitio con la cabeza por delante y los hombros detrás, con pasos cortos (Antigravity) |
-| v240 | a823e4b | Merge branch 'antigravity' into valle-blender |
