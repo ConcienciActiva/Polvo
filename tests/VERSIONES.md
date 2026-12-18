@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v308 | 6e1abcc | v308: Traje buzo: se pinta con la forma de reposo del cuerpo |
+| v307 | f94ec23 | Registro de versiones |
 | v307 | 71bc679 | v307: Traje buzo: naranja con un poco más de amarillo — 6ª respuesta de Jancel en la nota 7ccjqbuf |
 | v306 | 37fe787 | Registro de versiones |
 | v306 | 62005c4 | v306: Traje buzo: naranja claro y mucho más saturado — 5ª respuesta de Jancel en la nota 7ccjqbuf |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
 | v235 | ed71ff9 | Registro de versiones |
 | v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
-| v234 | 30b3163 | Registro de versiones |
-| v234 | a4d70ce | v234: Taller: los zapatos recuperan el contorno, más fino que el del alien |
