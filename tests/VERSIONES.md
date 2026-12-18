@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v312 | 0c1e559 | v312: Traje buzo: el reloj azul sube al peto gris del pecho — nota de Jancel 284teqdj |
+| v311 | c7e77b0 | Registro de versiones |
 | v311 | 2a5b53f | v311: Traje buzo: los hombros llevan las mismas rayas que la parte gris del pecho — nota de Jancel ehq3ujmt |
 | v310 | 5555166 | Registro de versiones |
 | v310 | 92c7ff4 | v310: Traje buzo: sin los tres remaches de cada lado del peto — nota de Jancel pczex7r2 |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v239 | 588346d | Registro de versiones |
 | v229 | 528d952 | Giro en el sitio en poseAlien: cabeza lidera, brazos con inercia y pasos cortos de ajuste |
 | v239 | 07ac5d2 | v239: Notas del Taller: ✏️ dibujar sobre la foto (colores, grosor, deshacer) antes de mandarla |
-| v238 | 82e882b | Registro de versiones |
-| v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
