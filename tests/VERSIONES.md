@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v311 | 2a5b53f | v311: Traje buzo: los hombros llevan las mismas rayas que la parte gris del pecho — nota de Jancel ehq3ujmt |
+| v310 | 5555166 | Registro de versiones |
 | v310 | 92c7ff4 | v310: Traje buzo: sin los tres remaches de cada lado del peto — nota de Jancel pczex7r2 |
 | v309 | 1ec01f4 | Registro de versiones |
 | v309 | 849e41a | v309: Traje buzo: más amarillo y más luminoso — 7ª respuesta de Jancel en la nota 7ccjqbuf |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v239 | 07ac5d2 | v239: Notas del Taller: ✏️ dibujar sobre la foto (colores, grosor, deshacer) antes de mandarla |
 | v238 | 82e882b | Registro de versiones |
 | v238 | bdee2ff | v238: De pie las piernas quedan rectas, sin doblar las rodillas (nota de Jancel) |
-| v237 | d81cb22 | Registro de versiones |
-| v237 | 13d2e16 | v237: Notas del Taller: varias marcas en una misma nota (cada toque añade una chincheta |
