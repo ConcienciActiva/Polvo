@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v322 | 837c3d1 | v322: Animación (Claude, medido en el laboratorio): correr con pasos cortos y rápidos de chibi (5,7 pasos/s, antes 3,7 — más lento que andar) y andar 4,6 con apoyo doble |
+| v321 | 147a85a | Registro de versiones |
 | v321 | b67090c | v321: Taller: 🎬 Laboratorio de animación — cada animación por separado (ciclos, transiciones y gestos), en el sitio como en una cinta, cámara lenta, fotograma a fotograma, barra de fase y medidas (pasos por segundo, pie de apoyo) |
 | v320 | 5bbf287 | Registro de versiones |
 | v320 | f65759c | v320: Animaciones (Antigravity): ojos y antena vivos — parpadeo reflejo al girar o aterrizar, mirada que se adelanta al giro, párpados expresivos y antena que reacciona a curiosidad, susto, risa y viento |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v251 | 2f75fb9 | v251: Mochila magnética un poco más arriba, con sus imanes (nota de Jancel) |
 | v250 | f20c88f | Registro de versiones |
 | v250 | a93ee3c | v250: Mochila magnética aún más grande |
-| v249 | 9379da0 | Registro de versiones |
-| v249 | 5826b52 | v249: Contornos del alien: cuello y hombros en curva suave por delante y a los lados, coronilla sin esquinas (nota de Jancel) |
