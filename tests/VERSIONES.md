@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v302 | 15bc2d0 | v302: Traje buzo: color naranja vivo de la referencia de Jancel (antes mostaza) — nota 7ccjqbuf |
+| v301 | 73a9a7e | Registro de versiones |
 | v301 | 6097d4f | v301: Traje buzo: ya no sale la silueta azul translúcida encima (marca el stencil como el resto del alien) — nota de Jancel xun6dxu5 |
 | v300 | c3e347d | Registro de versiones |
 | v300 | 813f781 | v300: Traje buzo: puños, manos y botas siguen al brazo y a la pierna (con los brazos arriba la mano salía gris) — nota de Jancel 65wumlws |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v230 | f683d50 | v230: Taller: fuera el botón 🖍 Línea y el contorno en pantalla |
 | v229 | 78bd9a0 | Registro de versiones |
 | v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
-| v228 | 990bcd1 | Merge branch 'antigravity' into valle-blender |
-| v228 | 82b479f | Registro de versiones |
