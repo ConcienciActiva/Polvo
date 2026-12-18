@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v327 | 7eb7fdd | v327: Andar y correr (Antigravity): la pierna libre acelera al pasar y frena antes de pisar, instante de vuelo al correr y piernas que se leen mejor desde la cámara |
+| v326 | 8ac6ff5 | Animaciones ANDAR/CORRER: timing no lineal del paso, hang-time en vuelo al correr y silueta limpia de piernas sin cruzarse |
+| v326 | e16551f | Registro de versiones |
 | v326 | bbd07d1 | v326: Ritmo del paso (Claude): al correr el cuerpo se aplasta de golpe justo tras pisar y se recupera despacio (antes el pico iba a mitad del apoyo) |
 | v325 | 1d0a670 | Registro de versiones |
 | v325 | d96eecc | v325: Andar y correr: se inclina en las curvas al correr (~18°) y arranca y frena con paso de transición sin resbalar (Antigravity) |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v259 | e4bd334 | Registro de versiones |
 | v259 | f1f5bfc | v259: Diseños: puertas grises de la mochila blanca más arriba en los dos lados (nota de Jancel) |
 | v258 | ccfc0d5 | Registro de versiones |
-| v258 | c6004f7 | v258: Diseños: correas de la mochila blanca del mismo grosor de punta a punta, sin fundas ni lazos (nota de Jancel) |
-| v257 | 20ca2ea | Registro de versiones |
-| v257 | 45bd786 | v257: Diseños: la mochila blanca y azul ya no tiene asa (nota de Jancel) |
