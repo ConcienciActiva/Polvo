@@ -35,11 +35,16 @@ export function crear({ THREE, g }) {
   function piel(mesh, glsl, off, zona) {
     mesh.geometry.computeBoundingBox(); const B = mesh.geometry.boundingBox, m0 = mesh.material;
     const tubo = !!(mesh.geometry.userData && mesh.geometry.userData.nSeg), AL = tubo ? largo(mesh.geometry) : null;
+    /* el cuerpo se deforma cada fotograma (la cabeza se inclina y tuerce el cuello): el traje se pinta con la forma de reposo (A.base),
+       si no, al bajar la cabeza la barbilla bajaba de la línea del cuello y salía pintada de metal (nota de Jancel sjutujuc) */
+    const reposo = !tubo && mesh === torso && A.base && A.base.length === mesh.geometry.attributes.position.array.length;
+    const aR = () => { const G = mesh.geometry; if (!G.attributes.aR || G.attributes.aR.array !== A.base) G.setAttribute('aR', new THREE.BufferAttribute(A.base, 3)); };
+    if (reposo) aR();
     const U = { uOff: { value: off }, uB0: { value: B.min.clone() }, uB1: { value: B.max.clone() } };
     const fn = `uniform vec3 uB0; uniform vec3 uB1; varying vec3 vP; varying float vL;
       float fr(float v){ return fract(v); }
       vec4 pinta(vec3 p){ float t = ${tubo ? 'vL' : 'clamp((p.y-uB0.y)/(uB1.y-uB0.y),0.,1.)'}; float cx = (uB0.x+uB1.x)*.5; float w = (uB1.x-uB0.x); ${glsl} }`;
-    const vs = s => 'uniform float uOff; varying vec3 vP; varying float vL;' + (tubo ? ' attribute float aL;' : '') + '\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vL = ' + (tubo ? 'aL' : '0.') + '; transformed += normal * uOff;');
+    const vs = s => 'uniform float uOff; varying vec3 vP; varying float vL;' + (tubo ? ' attribute float aL;' : '') + (reposo ? ' attribute vec3 aR;' : '') + '\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = ' + (reposo ? 'aR' : 'position') + '; vL = ' + (tubo ? 'aL' : '0.') + '; transformed += normal * uOff;');
     const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: m0.gradientMap });
     m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = vs(sh.vertexShader);
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( pc.rgb, opacity );'); };
@@ -50,10 +55,10 @@ export function crear({ THREE, g }) {
     const salta = (o, sc, G) => { if (sc && sc.overrideMaterial) { o.userData.trDR = G.drawRange.count; G.drawRange.count = 0; } };
     const vuelve = (o, G) => { if (o.userData.trDR != null) { G.drawRange.count = o.userData.trDR; o.userData.trDR = null; } };
     S.onAfterRender = (r, sc, cam, G) => vuelve(S, G);
-    S.onBeforeRender = (r, sc, cam, G0) => { salta(S, sc, G0); const G = mesh.geometry; G.computeBoundingBox(); U.uB0.value.copy(G.boundingBox.min); U.uB1.value.copy(G.boundingBox.max); };
+    S.onBeforeRender = (r, sc, cam, G0) => { salta(S, sc, G0); if (reposo) aR(); const G = mesh.geometry; G.computeBoundingBox(); U.uB0.value.copy(G.boundingBox.min); U.uB1.value.copy(G.boundingBox.max); };
     const r0 = THREE.Mesh.prototype.raycast;
     S.raycast = function (rc, hits) { const L = []; r0.call(this, rc, L); const G = mesh.geometry; G.computeBoundingBox(); const b = G.boundingBox, inv = this.matrixWorld.clone().invert();
-      for (const h of L) { const p = h.point.clone().applyMatrix4(inv), t = AL && h.face ? (AL[h.face.a] + AL[h.face.b] + AL[h.face.c]) / 3 : (p.y - b.min.y) / Math.max(1e-6, b.max.y - b.min.y); if (zona(p.y, t)) { h.distance -= off; h.object = this; hits.push(h); } } };   /* el traje va por fuera: gana al cuerpo que tiene debajo */
+      for (const h of L) { const p = h.point.clone().applyMatrix4(inv); if (reposo && h.face) p.y = (A.base[h.face.a * 3 + 1] + A.base[h.face.b * 3 + 1] + A.base[h.face.c * 3 + 1]) / 3; const t = AL && h.face ? (AL[h.face.a] + AL[h.face.b] + AL[h.face.c]) / 3 : (p.y - b.min.y) / Math.max(1e-6, b.max.y - b.min.y); if (zona(p.y, t)) { h.distance -= off; h.object = this; hits.push(h); } } };   /* el traje va por fuera: gana al cuerpo que tiene debajo */
     /* contorno negro propio, solo donde hay traje */
     const h = new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide });
     h.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { uOff: { value: off + .32 } }); sh.vertexShader = vs(sh.vertexShader);
