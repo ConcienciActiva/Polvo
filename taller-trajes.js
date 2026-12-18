@@ -68,7 +68,10 @@ export function crear({ THREE, g }) {
     h.customProgramCacheKey = () => 'trajeH:' + glsl.length + ':' + off;
     const H = new THREE.Mesh(mesh.geometry, h); H.onBeforeRender = (r, sc, cam, G) => salta(H, sc, G); H.onAfterRender = (r, sc, cam, G) => vuelve(H, G); H.userData.trHull = 1; H.userData.trPiel = 1; H.frustumCulled = false; H.raycast = () => {}; S.add(H);
     return pon(S, mesh); }
-  const anillo = (R, t, y, c, sy = 1) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 14, 48).rotateX(Math.PI / 2), toon(c)); m.position.set(0, y, 1); m.scale.set(1, sy, 1); return pon(m, torso); };
+  const anillo = (R, t, y, c, sy = 1, borde = 0) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 14, 48).rotateX(Math.PI / 2), toon(c)); m.position.set(0, y, 1); m.scale.set(1, sy, 1);
+    /* contorno negro como el del alien: el mismo aro un poco más grueso, por dentro (cara de atrás) */
+    if (borde) { const h = new THREE.Mesh(new THREE.TorusGeometry(R, t + borde, 14, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide })); h.userData.trHull = 1; h.raycast = () => {}; m.add(h); }
+    return pon(m, torso); };
   const reloj = (pos, ry, R, aro) => { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, .6, 32).rotateX(Math.PI / 2), toon(aro)));
     const f = new THREE.Mesh(new THREE.CylinderGeometry(R * .76, R * .76, .65, 32).rotateX(Math.PI / 2), brillo(0x4fc7ff)); f.position.z = .1; d.add(f);
     const n = new THREE.Mesh(new THREE.BoxGeometry(.22, R * .65, .2), brillo(0xffffff)); n.position.set(.25, .25, .5); n.rotation.z = -.6; d.add(n);
@@ -97,7 +100,7 @@ export function crear({ THREE, g }) {
       if (t < .45) return vec4(${METAL},1.);
       return vec4(fr(t*6.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, () => true);
     for (let k = 0; k < 16; k++) { if ([3, 4, 5, 11, 12, 13].includes(k)) continue;   /* sin los tres remaches de cada lado (nota de Jancel pczex7r2) */ const a = k / 16 * Math.PI * 2, R = 8.95; const m = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), toon(0xd8b25a)); m.position.set(Math.sin(a) * R, 44.6, Math.cos(a) * R * .93 + .2); pon(m, torso); }
-    anillo(6.6, 2.2, NECK - .7, 0xffffff, .8).material.color.set(LONA_HEX).multiplyScalar(LONA_K);   // collarín, del color de la lona
+    anillo(6.6, 2.2, NECK - .7, 0xffffff, .8, .32).material.color.set(LONA_HEX).multiplyScalar(LONA_K);   // collarín, del color de la lona
     reloj(V(4.6, 49.6, 8.4), V(.51, .14, .85), 2.6, 0xc9a14a);   // reloj de presión, arriba en el peto (nota de Jancel 284teqdj)
     for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 2.3, 1.3), toon(0x5d6168)); w.position.set(s * 6.4, 27.8, 7.9); w.rotation.y = s * .6; pon(w, torso); }   // plomos
   }
