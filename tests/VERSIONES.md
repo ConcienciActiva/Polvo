@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v305 | acac033 | v305: Traje buzo: naranja con más blanco (más pastel), lona y collarín — 4ª respuesta de Jancel en la nota 7ccjqbuf |
+| v304 | ab9ac3d | Registro de versiones |
 | v304 | 38d1a77 | v304: Traje buzo: naranja más claro (lona y collarín) — 3ª respuesta de Jancel en la nota 7ccjqbuf |
 | v303 | e360808 | Registro de versiones |
 | v303 | 6f9044e | v303: Traje buzo: lona más saturada y más clara, collarín del mismo color que la lona — respuesta de Jancel en la nota 7ccjqbuf |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v233 | e68b96b | v233: Mochilas del dial: el panel en U es más bajo y con el hombro más suave |
 | v232 | bd6a5d4 | Registro de versiones |
 | v232 | a37ae0c | v232: Taller: la mochila y los zapatos nuevos van sin contorno negro |
-| v231 | da62e12 | Registro de versiones |
-| v231 | 93e43ef | v231: Mochilas del dial: el panel en U se corta siguiendo el círculo del reloj y ya no sobresale (nota de Jancel) |
