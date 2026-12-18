@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v309 | 849e41a | v309: Traje buzo: más amarillo y más luminoso — 7ª respuesta de Jancel en la nota 7ccjqbuf |
+| v308 | 4c905a6 | Registro de versiones |
 | v308 | 6e1abcc | v308: Traje buzo: se pinta con la forma de reposo del cuerpo |
 | v307 | f94ec23 | Registro de versiones |
 | v307 | 71bc679 | v307: Traje buzo: naranja con un poco más de amarillo — 6ª respuesta de Jancel en la nota 7ccjqbuf |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v237 | 13d2e16 | v237: Notas del Taller: varias marcas en una misma nota (cada toque añade una chincheta |
 | v236 | a2e55c1 | Registro de versiones |
 | v236 | f9dea1b | v236: Mochilas del dial: fuera el reborde rojo de la U |
-| v235 | ed71ff9 | Registro de versiones |
-| v235 | 241fea5 | v235: Notas del Taller: ya se abren las hechas (fallaba con piezas que cambiaron) |
