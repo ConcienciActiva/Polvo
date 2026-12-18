@@ -4,8 +4,14 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v325 | d96eecc | v325: Andar y correr: se inclina en las curvas al correr (~18°) y arranca y frena con paso de transición sin resbalar (Antigravity) |
+| v324 | 83f5f5b | Laboratorio: clip Curva corriendo (gira en el sitio para estudiar la inclinación) |
+| v324 | e3359c2 | Animaciones ANDAR/CORRER P0 #4: banking en curvas al correr y arranque/frenada con paso de transicion sin deslizar pies |
+| v324 | 5d32175 | Merge branch 'main' into antigravity |
+| v324 | 9d85ca7 | Registro de versiones |
 | v324 | e7ee71d | v324: Andar y correr: pie talón→punta y cuestas (Antigravity) + al correr la cabeza se estabiliza (cabeceo 12°→2,4°) y ya no se aplasta con el cuerpo: la antena pasa de 11,6 a 5,5 de latigazo (Claude) |
 | v323 | 9e0c8b6 | Merge commit '5aa1a93' into valle-blender |
+| v323 | f854675 | Merge branch 'main' into antigravity |
 | v322 | 5aa1a93 | Animaciones P0 #1 FOOT ROLL + P0 #2 CUESTAS en foot/gaitSpec y piernas de poseAlien |
 | v323 | 720cb59 | Registro de versiones |
 | v323 | d70c6ae | v323: Animación (Claude): ola de seguimiento medida en el laboratorio — la mochila bota un cuarto de paso después de la cadera y la antena llega la última (antes bajaba a la vez) |
@@ -148,9 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v257 | 45bd786 | v257: Diseños: la mochila blanca y azul ya no tiene asa (nota de Jancel) |
 | v256 | 481a973 | Registro de versiones |
 | v256 | 0e936ae | v256: Diseños: mochila blanca y azul con las 6 vistas de Jancel (más fondo, faldón ancho abajo, ojal redondo, banda en L en los lados, placa de espalda) y correas propias hechas desde cero |
-| v255 | becffe2 | Registro de versiones |
-| v255 | e82ee73 | v255: Diseños: mochila blanca y azul rehecha desde cero solo con la referencia de Jancel (cuerpo extruido en U, marco en U, cinta con ojal, asa, puertas laterales) |
-| v254 | 5724ab0 | Registro de versiones |
-| v254 | 25f82d5 | v254: Diseños: mochila blanca con franja azul, modelada desde cero con la referencia de Jancel |
-| v253 | 149f587 | Registro de versiones |
-| v253 | 4cb7527 | v253: Notas del Taller: 🖼️ imágenes de referencia (hasta 8, llegan en una lámina) para pedir modelos nuevos (nota de Jancel) |
