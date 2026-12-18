@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v303 | 6f9044e | v303: Traje buzo: lona más saturada y más clara, collarín del mismo color que la lona — respuesta de Jancel en la nota 7ccjqbuf |
+| v302 | 7da0a3d | Registro de versiones |
 | v302 | 15bc2d0 | v302: Traje buzo: color naranja vivo de la referencia de Jancel (antes mostaza) — nota 7ccjqbuf |
 | v301 | 73a9a7e | Registro de versiones |
 | v301 | 6097d4f | v301: Traje buzo: ya no sale la silueta azul translúcida encima (marca el stencil como el resto del alien) — nota de Jancel xun6dxu5 |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v231 | 93e43ef | v231: Mochilas del dial: el panel en U se corta siguiendo el círculo del reloj y ya no sobresale (nota de Jancel) |
 | v230 | 26f8b2a | Registro de versiones |
 | v230 | f683d50 | v230: Taller: fuera el botón 🖍 Línea y el contorno en pantalla |
-| v229 | 78bd9a0 | Registro de versiones |
-| v229 | a724524 | v229: Peso al arrancar, al pasar de andar a correr y al frenar, con un pequeño rebote al parar (Antigravity) |
