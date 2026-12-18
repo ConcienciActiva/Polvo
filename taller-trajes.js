@@ -18,7 +18,9 @@ export function crear({ THREE, g }) {
   const NECK = 57.5;
 
   let puesto = [];
-  const pon = (o, par) => { o.traverse(m => { m.layers.mask = LAY; if (m.isMesh && !m.userData.trHull) m.userData.tlVar = 1; }); par.add(o); puesto.push(o); return o; };
+  /* como el resto del alien (markAlien del juego): marca el stencil, así la silueta azul de "alien detrás de algo" no sale encima del traje */
+  const marca = m => { m.renderOrder = 10; Object.assign(m.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); };
+  const pon = (o, par) => { o.traverse(m => { m.layers.mask = LAY; if (m.isMesh) { marca(m); if (!m.userData.trHull) m.userData.tlVar = 1; } }); par.add(o); puesto.push(o); return o; };
   const quita = () => { for (const o of puesto) o.parent && o.parent.remove(o); puesto = []; };
 
   /* la piel: glsl recibe p (posición en la pieza) y t (0 abajo, 1 arriba); a<.5 = ahí no hay traje.
@@ -43,7 +45,12 @@ export function crear({ THREE, g }) {
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( pc.rgb, opacity );'); };
     m.customProgramCacheKey = () => 'traje:' + glsl.length + ':' + off;
     const S = new THREE.Mesh(mesh.geometry, m); S.userData.trPiel = 1; S.frustumCulled = false;
-    S.onBeforeRender = () => { const G = mesh.geometry; G.computeBoundingBox(); U.uB0.value.copy(G.boundingBox.min); U.uB1.value.copy(G.boundingBox.max); };
+    /* las pasadas con material único (la silueta azul del alien detrás de las cosas, la profundidad del Taller) no saben que el traje va
+       por fuera: dibujarían el cuerpo debajo y la silueta salía encima del traje (nota de Jancel xun6dxu5). Ahí el traje no se dibuja */
+    const salta = (o, sc, G) => { if (sc && sc.overrideMaterial) { o.userData.trDR = G.drawRange.count; G.drawRange.count = 0; } };
+    const vuelve = (o, G) => { if (o.userData.trDR != null) { G.drawRange.count = o.userData.trDR; o.userData.trDR = null; } };
+    S.onAfterRender = (r, sc, cam, G) => vuelve(S, G);
+    S.onBeforeRender = (r, sc, cam, G0) => { salta(S, sc, G0); const G = mesh.geometry; G.computeBoundingBox(); U.uB0.value.copy(G.boundingBox.min); U.uB1.value.copy(G.boundingBox.max); };
     const r0 = THREE.Mesh.prototype.raycast;
     S.raycast = function (rc, hits) { const L = []; r0.call(this, rc, L); const G = mesh.geometry; G.computeBoundingBox(); const b = G.boundingBox, inv = this.matrixWorld.clone().invert();
       for (const h of L) { const p = h.point.clone().applyMatrix4(inv), t = AL && h.face ? (AL[h.face.a] + AL[h.face.b] + AL[h.face.c]) / 3 : (p.y - b.min.y) / Math.max(1e-6, b.max.y - b.min.y); if (zona(p.y, t)) { h.distance -= off; h.object = this; hits.push(h); } } };   /* el traje va por fuera: gana al cuerpo que tiene debajo */
@@ -52,7 +59,7 @@ export function crear({ THREE, g }) {
     h.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { uOff: { value: off + .32 } }); sh.vertexShader = vs(sh.vertexShader);
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( diffuse, opacity );'); };
     h.customProgramCacheKey = () => 'trajeH:' + glsl.length + ':' + off;
-    const H = new THREE.Mesh(mesh.geometry, h); H.userData.trHull = 1; H.userData.trPiel = 1; H.frustumCulled = false; H.raycast = () => {}; S.add(H);
+    const H = new THREE.Mesh(mesh.geometry, h); H.onBeforeRender = (r, sc, cam, G) => salta(H, sc, G); H.onAfterRender = (r, sc, cam, G) => vuelve(H, G); H.userData.trHull = 1; H.userData.trPiel = 1; H.frustumCulled = false; H.raycast = () => {}; S.add(H);
     return pon(S, mesh); }
   const anillo = (R, t, y, c, sy = 1) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 14, 48).rotateX(Math.PI / 2), toon(c)); m.position.set(0, y, 1); m.scale.set(1, sy, 1); return pon(m, torso); };
   const reloj = (pos, ry, R, aro) => { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, .6, 32).rotateX(Math.PI / 2), toon(aro)));
