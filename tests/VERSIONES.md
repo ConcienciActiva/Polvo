@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v300 | 813f781 | v300: Traje buzo: puños, manos y botas siguen al brazo y a la pierna (con los brazos arriba la mano salía gris) — nota de Jancel 65wumlws |
+| v299 | 7e1e792 | Registro de versiones |
 | v299 | 5e9e043 | v299: Taller: sección 🧑‍🚀 Traje en ✨ Diseños con el Buzo del polvo (sin casco, sin guantes, sin manguera) |
 | v298 | 4b9d23a | Registro de versiones |
 | v298 | 4ae4a89 | v298: Cuenta: ya no se queda en «👤 undefined». El service worker no toca las llamadas al servidor de cuentas, una respuesta rara no se guarda como cuenta y una cuenta guardada sin apodo se repara o pide el código |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v228 | 82b479f | Registro de versiones |
 | v228 | 5188995 | v228: Taller: botón 🖍 Línea para comparar el contorno de casco con el contorno en pantalla (bordes por profundidad y normales) |
 | v227 | 410acaf | Peso en paso andar→correr, frenada y rebote elástico al parar en poseAlien |
-| v227 | 61442da | Registro de versiones |
-| v227 | 05313f3 | v227: Animaciones del cuerpo (Antigravity): cabeza que compensa la inclinación y respira, quieto con contrapposto, brazos más expresivos |
