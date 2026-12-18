@@ -1,0 +1,87 @@
+// ============================================================
+//  TRAJES DEL TALLER — trajes puestos encima del alien para probarlos (solo el Taller; el juego no se toca)
+//  Cada traje es una "piel" que usa la MISMA geometría del alien (brazos y piernas se rehacen cada fotograma),
+//  empujada un poco hacia fuera en el shader y pintada zona a zona con una función de la posición.
+//  1 · Buzo del polvo (elegido por Conciencia): lona mostaza acolchada, peto de metal con remaches, collarín de latón,
+//      cinturón de cuero con plomos, reloj de presión azul, puños de metal y botas; sin casco, sin guantes y sin manguera.
+// ============================================================
+export const LISTA = [['ninguno', 'Sin traje'], ['buzo', 'Buzo del polvo (lona mostaza y peto de metal)']];
+
+export function crear({ THREE, g }) {
+  const A = g.AL, LAY = A.body.layers.mask;
+  const C = h => new THREE.Color(h), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+  const v3 = h => { const c = C(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
+  const toon = c => new THREE.MeshToonMaterial({ color: c, gradientMap: A.body.material.gradientMap });
+  const brillo = c => new THREE.MeshBasicMaterial({ color: c, fog: false });
+  const mallas = qué => { const out = []; A.root.traverse(o => { if (o.isMesh && qué.includes(o.geometry) && o.material.type !== 'MeshBasicMaterial' && !o.userData.trPiel) out.push(o); }); return out; };
+  const torso = A.body, brazos = mallas(A.arms), piernas = mallas(A.legs);
+  const NECK = 57.5;
+
+  let puesto = [];
+  const pon = (o, par) => { o.traverse(m => { m.layers.mask = LAY; if (m.isMesh && !m.userData.trHull) m.userData.tlVar = 1; }); par.add(o); puesto.push(o); return o; };
+  const quita = () => { for (const o of puesto) o.parent && o.parent.remove(o); puesto = []; };
+
+  /* la piel: glsl recibe p (posición en la pieza) y t (0 abajo, 1 arriba); a<.5 = ahí no hay traje.
+     zona(y, t) dice lo mismo en JavaScript para que al tocar la cabeza o las manos no se elija el traje */
+  function piel(mesh, glsl, off, zona) {
+    mesh.geometry.computeBoundingBox(); const B = mesh.geometry.boundingBox, m0 = mesh.material;
+    const U = { uOff: { value: off }, uB0: { value: B.min.clone() }, uB1: { value: B.max.clone() } };
+    const fn = `uniform vec3 uB0; uniform vec3 uB1; varying vec3 vP;
+      float fr(float v){ return fract(v); }
+      vec4 pinta(vec3 p){ float t = clamp((p.y-uB0.y)/(uB1.y-uB0.y),0.,1.); float cx = (uB0.x+uB1.x)*.5; float w = (uB1.x-uB0.x); ${glsl} }`;
+    const vs = s => 'uniform float uOff; varying vec3 vP;\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; transformed += normal * uOff;');
+    const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: m0.gradientMap });
+    m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = vs(sh.vertexShader);
+      sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( pc.rgb, opacity );'); };
+    m.customProgramCacheKey = () => 'traje:' + glsl.length + ':' + off;
+    const S = new THREE.Mesh(mesh.geometry, m); S.userData.trPiel = 1; S.frustumCulled = false;
+    S.onBeforeRender = () => { const G = mesh.geometry; G.computeBoundingBox(); U.uB0.value.copy(G.boundingBox.min); U.uB1.value.copy(G.boundingBox.max); };
+    const r0 = THREE.Mesh.prototype.raycast;
+    S.raycast = function (rc, hits) { const L = []; r0.call(this, rc, L); const G = mesh.geometry; G.computeBoundingBox(); const b = G.boundingBox, inv = this.matrixWorld.clone().invert();
+      for (const h of L) { const p = h.point.clone().applyMatrix4(inv), t = (p.y - b.min.y) / Math.max(1e-6, b.max.y - b.min.y); if (zona(p.y, t)) { h.distance -= off; h.object = this; hits.push(h); } } };   /* el traje va por fuera: gana al cuerpo que tiene debajo */
+    /* contorno negro propio, solo donde hay traje */
+    const h = new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide });
+    h.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { uOff: { value: off + .32 } }); sh.vertexShader = vs(sh.vertexShader);
+      sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( diffuse, opacity );'); };
+    h.customProgramCacheKey = () => 'trajeH:' + glsl.length + ':' + off;
+    const H = new THREE.Mesh(mesh.geometry, h); H.userData.trHull = 1; H.userData.trPiel = 1; H.frustumCulled = false; H.raycast = () => {}; S.add(H);
+    return pon(S, mesh); }
+  const anillo = (R, t, y, c, sy = 1) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 14, 48).rotateX(Math.PI / 2), toon(c)); m.position.set(0, y, 1); m.scale.set(1, sy, 1); return pon(m, torso); };
+  const reloj = (pos, ry, R, aro) => { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, .6, 32).rotateX(Math.PI / 2), toon(aro)));
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(R * .76, R * .76, .65, 32).rotateX(Math.PI / 2), brillo(0x4fc7ff)); f.position.z = .1; d.add(f);
+    const n = new THREE.Mesh(new THREE.BoxGeometry(.22, R * .65, .2), brillo(0xffffff)); n.position.set(.25, .25, .5); n.rotation.z = -.6; d.add(n);
+    d.position.copy(pos); d.rotation.y = ry; return pon(d, torso); };
+
+  /* ======== BUZO DEL POLVO ======== */
+  const LONA = v3(0xd6a548), COSTURA = v3(0xb98a35), METAL = v3(0xa7aeb7), METAL2 = v3(0x8c939c);
+  function buzo() {
+    piel(torso, `
+      if (p.y > ${NECK + 1.3}) return vec4(0.);
+      float a = atan(p.x, p.z);
+      if (p.y > 44.) return vec4(fr(a*4.) < .5 ? ${METAL} : ${METAL2}, 1.);   // peto de metal
+      if (p.y > 43.) return vec4(${v3(0x5d6168)},1.);
+      if (p.y > 26. && p.y < 29.5) return vec4(${v3(0x5a3a26)},1.);   // cinturón de cuero
+      if (abs(p.x) < .35 && p.z > 0.) return vec4(${v3(0xa47a2e)},1.);   // costura
+      return vec4(fr(p.y/4.5) < .07 ? ${COSTURA} : ${LONA}, 1.);`, .6, y => y <= NECK + 1.3);
+    for (const b of brazos) piel(b, `
+      if (t < .12) return vec4(0.);   // sin guantes: la mano verde al aire
+      if (t < .19) return vec4(fr(atan(p.x-cx, p.z)*4.) < .5 ? ${METAL} : ${METAL2},1.);   // puño de metal
+      if (t > .8) return vec4(${METAL},1.);
+      return vec4(fr(t*7.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, (y, t) => t >= .12);
+    for (const l of piernas) piel(l, `
+      if (t < .28) return vec4(${v3(0x2c2f35)},1.);   // bota
+      if (t < .33) return vec4(${METAL},1.);
+      return vec4(fr(t*6.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, () => true);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, R = 8.95; const m = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), toon(0xd8b25a)); m.position.set(Math.sin(a) * R, 44.6, Math.cos(a) * R * .93 + .2); pon(m, torso); }
+    anillo(6.6, 2.2, NECK - .7, 0xc9a14a, .8);   // collarín de latón
+    reloj(V(4.6, 38.6, 9.6), .45, 2.6, 0xc9a14a);   // reloj de presión
+    for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 2.3, 1.3), toon(0x5d6168)); w.position.set(s * 6.4, 27.8, 7.9); w.rotation.y = s * .6; pon(w, torso); }   // plomos
+  }
+
+  const TRAJES = { buzo };
+  let actual = 'ninguno';
+  function poner(k) { if (k === actual && (k === 'ninguno' || puesto.length)) return; quita(); actual = TRAJES[k] ? k : 'ninguno'; if (TRAJES[k]) TRAJES[k](); }
+  /* las piezas del traje puesto (para aislar, el alambre y las notas con chincheta); vacío si se pide otro traje */
+  const piezas = k => (k == null || k === actual) ? puesto.slice() : [];
+  return { poner, piezas, actual: () => actual };
+}
