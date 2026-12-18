@@ -19,7 +19,7 @@ const g = window.__game, THREE = g.THREE, P = g.P, A = g.AL, cam = g.cam, V = (x
 /* el juego llama a tick desde el primer fotograma: hasta que el taller termina de cargar (lleva varias esperas) no se anima nada */
 let LISTO = false;
 const LAB = window.__lab = { paused: false, ts: 1, free: false, lidOpen: false,
-  time(dt) { return this.paused ? 0 : dt * this.ts; }, tick(dt, rdt) { if (LISTO) tick(dt, rdt); } };
+  time(dt) { if (this.paused) { if (this.stepN > 0) { this.stepN--; return 1 / 60; } return 0; } return dt * this.ts; }, tick(dt, rdt) { if (LISTO) tick(dt, rdt); } };
 document.body.classList.add('lab', 'taller');
 for (const h of g.ANI.herds) for (const a of h.list) a.m.parent && a.m.parent.remove(a.m);
 g.ANI.herds.length = 0; g.ANI.list.length = 0; g.ANI.home = []; g.ANI.cd = 1e9;
@@ -212,7 +212,44 @@ const ANIM = { mode: 'idle' };
 function setAnim(k) { ANIM.mode = k; P.sneak = k === 'sneak'; P.run = k === 'run'; if (k === 'sit') P.sit = 1; else if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } if (k === 'idle' || k === 'sit') { P.tx = P.x; P.ty = P.y; P.path = null; } LAB.paused = false; syncBottom(); }
 function animTick() { if (ANIM.mode === 'idle' || ANIM.mode === 'sit') { P.run = false; P.tx = P.x; P.ty = P.y; P.path = null; if (ANIM.mode === 'sit') P.sit = 1; else { P.idle = Math.min(P.idle || 0, 20); if (P.sit) { P.sit = 0; P.sleep = 0; P.nodT = 0; } } return; }
   P.run = ANIM.mode === 'run'; if (P.run) { P.stam = 1; P.exh = 0; }
+  if (ANIM.sitio) { cinta(); return; }
   const a = Math.atan2(P.y, P.x), R = P.run ? 130 : 80, ah = P.run ? 1.5 : .85; P.path = null; P.tx = Math.cos(a + ah) * R; P.ty = Math.sin(a + ah) * R; }
+/* ---------- 🎬 laboratorio de animación: cada animación por separado, en el sitio, a cámara lenta y fotograma a fotograma (Conciencia, 2026-12-18) ----------
+   «en el sitio»: anda en línea recta hacia donde mira, pero el suelo corre por debajo como una cinta: cada fotograma se le devuelve a su sitio
+   y los pies apoyados (que guardan su punto en el mundo para no patinar) se mueven lo mismo, así el paso es el real y no se desplaza */
+function cinta() { const L = ANIM.lab; if (L.x0 == null) { L.x0 = P.x; L.y0 = P.y; L.yaw = P.yaw; }
+  const fx = -Math.sin(L.yaw), fz = Math.cos(L.yaw); P.path = null; P.tx = P.x + fx * 400; P.ty = P.y + fz * 400; P.tyaw = L.yaw;
+  const dx = P.x - L.x0, dy = P.y - L.y0; if (dx || dy) { P.x -= dx; P.y -= dy; P.tx -= dx; P.ty -= dy; for (const F of (A.fl || [])) if (F.wx != null) { F.wx -= dx; F.wz -= dy; } } }
+const GESTO = { scratch: 1.9, stretch: 2.6, hand: 3.4, sneeze: 1.7, giggle: 1.6 };
+const gesto = k => () => { P.act = { k, t: 0, d: GESTO[k] }; };
+/* cada animación: pasos [segundo de juego, acción]; los ciclos se repiten solos, las demás se repiten con ↻ */
+const CLIPS = [
+  ['Ciclos', [['idle', '🧍 Quieto (respira)', [[0, () => setAnim('idle')]], 1], ['walk', '🚶 Andar', [[0, () => setAnim('walk')]], 1], ['run', '🏃 Correr', [[0, () => setAnim('run')]], 1], ['sneak', '🤫 Sigilo', [[0, () => setAnim('sneak')]], 1]]],
+  ['Transiciones', [['arr', '▶️ Arrancar a correr', [[0, () => setAnim('idle')], [.8, () => setAnim('run')]]], ['fre', '⏹ Frenar en seco', [[0, () => setAnim('run')], [2.2, () => setAnim('idle')]]],
+    ['gir', '↩️ Girar en el sitio', [[0, () => setAnim('idle')], [.7, () => { P.tyaw = P.yaw + Math.PI; }]]], ['sen', '🪑 Sentarse', [[0, () => setAnim('idle')], [.6, () => setAnim('sit')]]],
+    ['lev', '🧍 Levantarse', [[0, () => setAnim('sit')], [3.2, () => setAnim('idle')]]], ['ate', '🪂 Aterrizar', [[0, () => setAnim('idle')], [.6, () => { P.land = 1; }]]]]],
+  ['Gestos', [['stl', '😱 Susto', [[0, () => setAnim('idle')], [.6, () => { P.stl = 1; }]]], ['scratch', '🤔 Rascarse', [[0, () => setAnim('idle')], [.4, gesto('scratch')]]], ['stretch', '🙆 Estirarse', [[0, () => setAnim('idle')], [.4, gesto('stretch')]]],
+    ['hand', '✋ Mirarse la mano', [[0, () => setAnim('idle')], [.4, gesto('hand')]]], ['sneeze', '🤧 Estornudo', [[0, () => setAnim('idle')], [.4, gesto('sneeze')]]], ['giggle', '😆 Risa', [[0, () => setAnim('idle')], [.4, gesto('giggle')]]]]]];
+const CLIPK = Object.fromEntries(CLIPS.flatMap(([, l]) => l.map(c => [c[0], c])));
+ANIM.sitio = false; ANIM.lab = { on: false, k: null, ct: 0, i: 0 };
+function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
+  if (ANIM.sitio) { if (L.x0 != null) { P.x = L.x0; P.y = L.y0; } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
+/* avanza la animación elegida con el tiempo del juego (se para con la pausa y va lenta a cámara lenta) */
+function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */
+  if (!L.k) return; const c = CLIPK[L.k]; L.ct += dt; while (L.i < c[2].length && c[2][L.i][0] <= L.ct) c[2][L.i++][1](); }
+function labRender() { const D = $('tlan'), L = ANIM.lab; if (!D) return; D.classList.toggle('hide', !L.on); if (!L.on) return;
+  const vb = (v, t) => `<button data-l="v:${v}" class="${LAB.ts === v ? 'on' : ''}">${t}</button>`;
+  D.innerHTML = `<b>🎬 Laboratorio de animación</b><button class="x" data-l="x">✕</button>` + CLIPS.map(([t, l]) => `<p>${t}</p><div class="g">` + l.map(c => `<button data-l="c:${c[0]}" class="${L.k === c[0] ? 'on' : ''}">${c[1]}</button>`).join('') + '</div>').join('') +
+    `<div class="ctl"><button data-l="re" title="Repetir desde el principio">↻</button><button data-l="pp" class="${LAB.paused ? 'on' : ''}">${LAB.paused ? '▶' : '⏸'}</button><button data-l="st" title="Un fotograma">⏭</button>
+     <span class="sep"></span>${vb(1, '1×')}${vb(.5, '½')}${vb(.25, '¼')}${vb(.1, '⅒')}<span class="sep"></span><label><input type="checkbox" data-l="sitio" ${ANIM.sitio ? 'checked' : ''}> En el sitio</label></div>
+     <div class="fa"><span>Fase del paso</span><input type="range" min="0" max="1000" value="0" data-l="fase"><i id="tlanf"></i></div><div class="inf" id="tlani"></div>`; }
+function labAbrir(on) { const L = ANIM.lab; L.on = on; document.body.classList.toggle('tlab', on); if (on) { ANIM.sitio = true; L.x0 = L.y0 = null; if (!L.k) clip('idle'); } else { ANIM.sitio = false; LAB.ts = 1; } labRender(); syncBottom(); }
+function labInfo() { const L = ANIM.lab; if (!L.on) return; const u = ((P.ph / (2 * Math.PI)) % 1 + 1) % 1, f = $('tlanf'), r = $('tlan')?.querySelector('[data-l=fase]'), i = $('tlani');
+  if (r && document.activeElement !== r) r.value = Math.round(u * 1000); if (f) f.textContent = Math.round(u * 100) + ' %';
+  /* pasos por segundo (cadencia), medidos con el reloj del juego: un paso = medio ciclo */
+  { const tg = performance.now() / 1000; if (!LAB.paused && L.cT != null) { const d = tg - L.cT; if (d > 0 && d < .2) { const r = (P.ph - L.cP) / Math.PI / (d * LAB.ts); L.cad = (L.cad ?? r) + (r - (L.cad ?? r)) * Math.min(1, d * 3); } } L.cT = tg; L.cP = P.ph; }
+  if (i) { const fh = A.fh || [9, 9], ap = [fh[0] < .6 ? 'izq.' : '', fh[1] < .6 ? 'der.' : ''].filter(Boolean).join(' + ') || 'en el aire';
+    i.textContent = `velocidad ${Math.round(P.speed)} · ${P.speed > 3 ? (L.cad || 0).toFixed(1) + ' pasos/s · ' : ''}pie de apoyo: ${ap} · ${LAB.paused ? 'en pausa' : LAB.ts === 1 ? 'a velocidad real' : 'a cámara lenta ×' + LAB.ts}`; } }
 
 /* ---------- interfaz ---------- */
 const css = document.createElement('style'); css.textContent = `
@@ -225,7 +262,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl button:hover{background:rgba(255,255,255,.18)}#tl button.on{background:#f0973a;color:#2a1a0e}#tl button:disabled{opacity:.35}
 #tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
 #tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
-#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}#tlcarga{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(22,28,24,.9);backdrop-filter:blur(4px);font:600 15px 'Fredoka',system-ui,sans-serif;color:#fff;animation:tlci .25s ease}#tlcarga>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}#tlcarga .al{font-size:44px;animation:tlcb 1s ease-in-out infinite}#tlcarga i{display:block;width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}#tlcarga s{display:block;height:100%;width:40%;border-radius:6px;background:#f0a040;animation:tlcs 1.1s ease-in-out infinite}#tlcarga small{opacity:.7;font-weight:500}@keyframes tlci{from{opacity:0}}@keyframes tlcb{50%{transform:translateY(-8px)}}@keyframes tlcs{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+#tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tlan{position:absolute;top:58px;left:8px;width:min(290px,60vw);max-height:calc(100% - 170px);overflow:auto;padding:10px 12px;z-index:31}#tlan p{margin:8px 0 4px;font-size:12px;opacity:.75}#tlan .g{display:flex;flex-wrap:wrap;gap:5px}#tlan .g button,#tlan .ctl button{padding:5px 9px}#tlan button.on{background:#f0a040;color:#2a1a08}#tlan .x{position:absolute;right:8px;top:6px}body.tlab #tlt,body.tlab #tl .side,body.tlab #tlh{display:none}#tlan .ctl{display:flex;align-items:center;gap:5px;margin-top:10px;flex-wrap:wrap}#tlan .ctl .sep{width:8px}#tlan .fa{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}#tlan .fa input{flex:1}#tlan .inf{font-size:11.5px;opacity:.8;margin-top:6px}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}#tlcarga{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(22,28,24,.9);backdrop-filter:blur(4px);font:600 15px 'Fredoka',system-ui,sans-serif;color:#fff;animation:tlci .25s ease}#tlcarga>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}#tlcarga .al{font-size:44px;animation:tlcb 1s ease-in-out infinite}#tlcarga i{display:block;width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}#tlcarga s{display:block;height:100%;width:40%;border-radius:6px;background:#f0a040;animation:tlcs 1.1s ease-in-out infinite}#tlcarga small{opacity:.7;font-weight:500}@keyframes tlci{from{opacity:0}}@keyframes tlcb{50%{transform:translateY(-8px)}}@keyframes tlcs{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 #tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
 #tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
 #tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
@@ -271,8 +308,15 @@ UI.innerHTML = `
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
 <div class="pn cloud hide" id="tlc"></div><div class="pn cloud hide" id="tlr"></div><div class="pn cloud hide" id="tln"></div><div class="pn viewing hide" id="tlv"></div>
-<div class="pn hide" id="tldis"></div><div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
+<div class="pn hide" id="tldis"></div><div class="pn hide" id="tlan"></div><div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
+setTimeout(() => { const D = $('tlan'); if (!D) return;
+  D.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; const d = b.dataset.l, L = ANIM.lab;
+    if (d === 'x') return labAbrir(false); if (d.startsWith('c:')) clip(d.slice(2)); else if (d === 're') clip(L.k || 'idle'); else if (d === 'pp') LAB.paused = !LAB.paused;
+    else if (d === 'st') { LAB.paused = true; LAB.stepN = (LAB.stepN || 0) + 1; } else if (d.startsWith('v:')) LAB.ts = +d.slice(2); labRender(); syncBottom(); });
+  D.addEventListener('change', e => { if (e.target.dataset.l === 'sitio') { ANIM.sitio = e.target.checked; ANIM.lab.x0 = null; } });
+  /* arrastrar la fase: se pausa y se coloca el paso en ese punto del ciclo */
+  D.addEventListener('input', e => { if (e.target.dataset.l !== 'fase') return; LAB.paused = true; const u = e.target.value / 1000, b = Math.floor(P.ph / (2 * Math.PI)); P.ph = (b + u) * 2 * Math.PI; labRender(); }); }, 0);
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
 $('tlm').onchange = e => elegirModelo(e.target.value);
@@ -348,11 +392,11 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
 function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<button data-b="${a}" class="${on ? 'on' : ''}">${t}</button>`;
   if (GAL.k) { B.innerHTML = b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯');
     B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b; if (a.startsWith('v:')) view(a.slice(2)); else frameSel(); }); return; }
-  B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('sit', '🪑<i class="tx"> Sentarse</i>', m === 'sit') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) +
+  B.innerHTML = b('pause', LAB.paused ? '▶<i class="tx"> Seguir</i>' : '⏸<i class="tx"> Pausa</i>', LAB.paused) + b('idle', '🧍<i class="tx"> Quieto</i>', m === 'idle') + b('walk', '🚶<i class="tx"> Andar</i>', m === 'walk') + b('run', '🏃<i class="tx"> Correr</i>', m === 'run') + b('sneak', '🤫<i class="tx"> Sigilo</i>', m === 'sneak') + b('sit', '🪑<i class="tx"> Sentarse</i>', m === 'sit') + b('lid', '🎒<i class="tx"> Tapa</i>', LAB.lidOpen) + b('lab', '🎬<i class="tx"> Laboratorio</i>', ANIM.lab.on) +
    '<span class="sep"></span>' + b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯') +
    '<span class="sep"></span>' + b('wire', '🕸<i class="tx"> Malla</i>', WIRE.on) + b('hulls', '✏️<i class="tx"> Contornos</i>', hullsOn) + b('follow', '📌<i class="tx"> Seguir</i>', OR.follow);
   B.querySelectorAll('[data-b]').forEach(e => e.onclick = () => { const a = e.dataset.b;
-    if (a === 'pause') LAB.paused = !LAB.paused; else if (['idle', 'walk', 'run', 'sneak', 'sit'].includes(a)) setAnim(a); else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
+    if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'lab') return labAbrir(!ANIM.lab.on); else if (['idle', 'walk', 'run', 'sneak', 'sit'].includes(a)) { if (ANIM.lab.on) { clip(a); syncBottom(); return; } setAnim(a); } else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
     else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'follow') OR.follow = !OR.follow;
     syncBottom(); }); }
 function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
@@ -518,7 +562,7 @@ addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(
 
 /* ---------- cada fotograma ---------- */
 let lastT = performance.now();
-function tick(dt, rdt) { animTick(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
+function tick(dt, rdt) { labPaso(dt); animTick(); labInfo(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
 /* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
 window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
