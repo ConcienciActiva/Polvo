@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v321 | b67090c | v321: Taller: 🎬 Laboratorio de animación — cada animación por separado (ciclos, transiciones y gestos), en el sitio como en una cinta, cámara lenta, fotograma a fotograma, barra de fase y medidas (pasos por segundo, pie de apoyo) |
+| v320 | 5bbf287 | Registro de versiones |
 | v320 | f65759c | v320: Animaciones (Antigravity): ojos y antena vivos — parpadeo reflejo al girar o aterrizar, mirada que se adelanta al giro, párpados expresivos y antena que reacciona a curiosidad, susto, risa y viento |
 | v319 | 769d27d | Animaciones Tanda MICRO-EXPRESIONES DE OJOS Y ANTENA en poseAlien y antennaStep |
 | v319 | 570bfdd | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v250 | a93ee3c | v250: Mochila magnética aún más grande |
 | v249 | 9379da0 | Registro de versiones |
 | v249 | 5826b52 | v249: Contornos del alien: cuello y hombros en curva suave por delante y a los lados, coronilla sin esquinas (nota de Jancel) |
-| v248 | 6a2ef82 | Registro de versiones |
-| v248 | 5f52fbb | v248: Mochila magnética: sus imanes salen pegados a la placa, sin hueco (nota de Jancel) |
