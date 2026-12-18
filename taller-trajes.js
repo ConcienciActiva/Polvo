@@ -27,7 +27,9 @@ export function crear({ THREE, g }) {
      zona(y, t) dice lo mismo en JavaScript para que al tocar la cabeza o las manos no se elija el traje */
   /* brazos y piernas son tubos (anillo a anillo desde el hombro o la cadera hasta la mano o el pie): aL = 1 arriba, 0 en la punta.
      Así puños, manos y botas siguen al brazo aunque se levante (nota de Jancel 65wumlws: con los brazos arriba la mano salía gris) */
-  function largo(G) { if (G.attributes.aL) return G.attributes.aL.array; const { nSeg, nRad } = G.userData, n = G.attributes.position.count, P = G.attributes.position.array, a = new Float32Array(n);
+  function largo(G) { if (G.attributes.aL) return G.attributes.aL.array; const { nSeg, nRad } = G.userData, n = G.attributes.position.count, P = G.attributes.position.array, a = new Float32Array(n), an = new Float32Array(n);
+    for (let v = 0; v < n; v++) an[v] = (v % nRad) / nRad;   /* aA: vuelta alrededor del tubo (0..1), para rayas a lo largo del brazo */
+    G.setAttribute('aA', new THREE.BufferAttribute(an, 1));
     const ring = (i, j) => (i * nRad + j) * 3;
     for (let v = 0; v < n; v++) { const i = Math.floor(v / nRad); if (i <= nSeg) { a[v] = 1 - i / nSeg; continue; }
       const d0 = Math.hypot(P[v * 3] - P[ring(0, 0)], P[v * 3 + 1] - P[ring(0, 0) + 1], P[v * 3 + 2] - P[ring(0, 0) + 2]), d1 = Math.hypot(P[v * 3] - P[ring(nSeg, 0)], P[v * 3 + 1] - P[ring(nSeg, 0) + 1], P[v * 3 + 2] - P[ring(nSeg, 0) + 2]); a[v] = d0 < d1 ? 1 : 0; }
@@ -41,10 +43,10 @@ export function crear({ THREE, g }) {
     const aR = () => { const G = mesh.geometry; if (!G.attributes.aR || G.attributes.aR.array !== A.base) G.setAttribute('aR', new THREE.BufferAttribute(A.base, 3)); };
     if (reposo) aR();
     const U = { uOff: { value: off }, uB0: { value: B.min.clone() }, uB1: { value: B.max.clone() } };
-    const fn = `uniform vec3 uB0; uniform vec3 uB1; varying vec3 vP; varying float vL;
+    const fn = `uniform vec3 uB0; uniform vec3 uB1; varying vec3 vP; varying float vL; varying float vA;
       float fr(float v){ return fract(v); }
       vec4 pinta(vec3 p){ float t = ${tubo ? 'vL' : 'clamp((p.y-uB0.y)/(uB1.y-uB0.y),0.,1.)'}; float cx = (uB0.x+uB1.x)*.5; float w = (uB1.x-uB0.x); ${glsl} }`;
-    const vs = s => 'uniform float uOff; varying vec3 vP; varying float vL;' + (tubo ? ' attribute float aL;' : '') + (reposo ? ' attribute vec3 aR;' : '') + '\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = ' + (reposo ? 'aR' : 'position') + '; vL = ' + (tubo ? 'aL' : '0.') + '; transformed += normal * uOff;');
+    const vs = s => 'uniform float uOff; varying vec3 vP; varying float vL; varying float vA;' + (tubo ? ' attribute float aL; attribute float aA;' : '') + (reposo ? ' attribute vec3 aR;' : '') + '\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = ' + (reposo ? 'aR' : 'position') + '; vL = ' + (tubo ? 'aL; vA = aA' : '0.; vA = 0.') + '; transformed += normal * uOff;');
     const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: m0.gradientMap });
     m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = vs(sh.vertexShader);
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( pc.rgb, opacity );'); };
@@ -88,7 +90,7 @@ export function crear({ THREE, g }) {
     for (const b of brazos) piel(b, `
       if (t < .15) return vec4(0.);   // sin guantes: la mano verde al aire (la muñeca está en t≈.15)
       if (t < .22) return vec4(fr(atan(p.x-cx, p.z)*4.) < .5 ? ${METAL} : ${METAL2},1.);   // puño de metal
-      if (t > .8) return vec4(${METAL},1.);
+      if (t > .8) return vec4(fr(vA*7.) < .5 ? ${METAL} : ${METAL2},1.);   // hombro con las mismas rayas que el peto (nota de Jancel ehq3ujmt)
       return vec4(fr(t*7.) < .1 ? ${COSTURA} : ${LONA},1.);`, .75, (y, t) => t >= .15);
     for (const l of piernas) piel(l, `
       if (t < .39) return vec4(${v3(0x2c2f35)},1.);   // bota (t a lo largo de la pierna: .39 ≈ media espinilla)
