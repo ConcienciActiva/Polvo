@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v336 | 1a33003 | v336: Ojos: sin verde asomando por el borde (la cabeza vuelve a aplastarse con su piel) — nota de Conciencia |
+| v335 | 6bf7df4 | Registro de versiones |
 | v335 | 006c10e | v335: Trote (Antigravity): entre andar y correr cada velocidad intermedia es un trote creíble — el vuelo, la rodilla y la zancada aparecen poco a poco |
 | v334 | 457d67e | Animaciones ZONA DE TROTE (50-90): mezcla suave en curva S, empalme C0 exacto en foot() y vuelo/bote progresivo en hipY() |
 | v334 | c106b12 | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v271 | 2ffb479 | Registro de versiones |
 | v271 | bf63634 | v271: Diseños: base de la mochila blanca en rojo y marco en U otra vez blanco (nota de Jancel) |
 | v270 | 90253c5 | Registro de versiones |
-| v270 | 50337d0 | v270: Diseños: marco en U de la mochila blanca en el rojo de las correas (nota de Jancel) |
-| v269 | 89d8623 | Registro de versiones |
