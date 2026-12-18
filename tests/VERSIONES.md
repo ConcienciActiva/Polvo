@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v332 | aea567b | v332: Andar y correr (Antigravity): el pie se fija al suelo con un fundido más suave — al correr el resbalón al apoyar se reduce a la mitad |
+| v331 | 4e3f2ac | Animaciones ANDAR/CORRER: fundido suave de entrada/salida de FL (12/14) sobre v331 sin tocar foot() |
+| v331 | e2e787d | Registro de versiones |
 | v331 | 57ec9c0 | v331: Andar y correr (Antigravity): el pie baja al suelo sin llegar rasante — resbalón máximo andando 0,88→0,61 y corriendo 2,02→1,40 |
 | v330 | 573ae23 | Animaciones ANDAR/CORRER: llegada limpia del pie con clawback y altura en .88-1 de foot() sin resbalon rasante |
 | v330 | dbbe8d7 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v266 | 0271ca4 | Registro de versiones |
 | v266 | ce2473e | v266: Diseños: sin los cuadrados azules de arriba en la mochila blanca (nota de Jancel) |
 | v265 | fab3875 | Registro de versiones |
-| v265 | 288d267 | v265: Diseños: barras de la U de la mochila blanca más anchas hacia dentro (nota de Jancel) |
-| v264 | 632e184 | Registro de versiones |
-| v264 | 8d13c24 | v264: Diseños: las correas de la mochila blanca van pegadas al cuerpo bajo los brazos (nota de Jancel) |
