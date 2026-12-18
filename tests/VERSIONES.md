@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v319 | afc7135 | v319: Animaciones (Antigravity): sigilo de puntillas con cabeza alerta y antena agachada |
+| v318 | 62cc2f3 | Animaciones Tanda SIGILO + SALTAR/ATERRIZAR + QUIETO en poseAlien y antennaStep |
+| v318 | 18bb0a6 | Registro de versiones |
 | v318 | fe5d8d5 | v318: Animaciones (Antigravity, tanda CORRER): el Taller ya corre de verdad |
 | v317 | 8956c6b | Animaciones Tanda CORRER: arregla 🏃 en Taller y pule vuelo, impacto, brazos, cabeza, antena y mochila |
 | v317 | 0043bd9 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v247 | 337468c | Registro de versiones |
 | v247 | 900bd17 | v247: Reloj de la mochila azul claro y brillante |
 | v246 | 66f57f0 | Registro de versiones |
-| v246 | 6eecbc2 | v246: Mochila magnética más grande, imanes más finos y más cerca de la espalda (nota de Jancel) |
-| v245 | 00cca56 | Registro de versiones |
-| v245 | bbb93a4 | v245: Taller: solo la mochila magnética del dial (fuera la de asas, sale siempre la magnética) y su filo plateado cierra liso arriba (nota de Jancel) |
