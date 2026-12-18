@@ -4,8 +4,10 @@
 //  empujada un poco hacia fuera en el shader y pintada zona a zona con una función de la posición.
 //  1 · Buzo del polvo (elegido por Conciencia): lona mostaza acolchada, peto de metal con remaches, collarín de latón,
 //      cinturón de cuero con plomos, reloj de presión azul, puños de metal y botas; sin casco, sin guantes y sin manguera.
+//  2 · Rojo de la mochila (Conciencia, 2026-12-18): los materiales de la mochila magnética en el traje — rojo con grano, metal gris
+//      cepillado, fibra de carbono negra, ranura naranja, un dial cian pequeño — y aros grises que flotan en el cuello y las muñecas.
 // ============================================================
-export const LISTA = [['ninguno', 'Sin traje'], ['buzo', 'Buzo del polvo (lona mostaza y peto de metal)']];
+export const LISTA = [['ninguno', 'Sin traje'], ['buzo', 'Buzo del polvo (lona mostaza y peto de metal)'], ['rojo', 'Rojo de la mochila (metal, carbono y aros que flotan)']];
 
 export function crear({ THREE, g }) {
   const A = g.AL, LAY = A.body.layers.mask;
@@ -45,12 +47,15 @@ export function crear({ THREE, g }) {
     const U = { uOff: { value: off }, uB0: { value: B.min.clone() }, uB1: { value: B.max.clone() } };
     const fn = `uniform vec3 uB0; uniform vec3 uB1; varying vec3 vP; varying float vL; varying float vA;
       float fr(float v){ return fract(v); }
+      float h1(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
       vec4 pinta(vec3 p){ float t = ${tubo ? 'vL' : 'clamp((p.y-uB0.y)/(uB1.y-uB0.y),0.,1.)'}; float cx = (uB0.x+uB1.x)*.5; float w = (uB1.x-uB0.x); ${glsl} }`;
     const vs = s => 'uniform float uOff; varying vec3 vP; varying float vL; varying float vA;' + (tubo ? ' attribute float aL; attribute float aA;' : '') + (reposo ? ' attribute vec3 aR;' : '') + '\n' + s.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = ' + (reposo ? 'aR' : 'position') + '; vL = ' + (tubo ? 'aL; vA = aA' : '0.; vA = 0.') + '; transformed += normal * uOff;');
     const m = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: m0.gradientMap });
     m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = vs(sh.vertexShader);
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( pc.rgb, opacity );'); };
-    m.customProgramCacheKey = () => 'traje:' + glsl.length + ':' + off;
+    /* clave por el contenido del código, no por su largo: con dos trajes, si sus códigos medían lo mismo, compartían programa y salían con los colores del otro */
+    const hk = [...glsl].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
+    m.customProgramCacheKey = () => 'traje:' + hk + ':' + off;
     const S = new THREE.Mesh(mesh.geometry, m); S.userData.trPiel = 1; S.frustumCulled = false;
     /* las pasadas con material único (la silueta azul del alien detrás de las cosas, la profundidad del Taller) no saben que el traje va
        por fuera: dibujarían el cuerpo debajo y la silueta salía encima del traje (nota de Jancel xun6dxu5). Ahí el traje no se dibuja */
@@ -65,7 +70,7 @@ export function crear({ THREE, g }) {
     const h = new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide });
     h.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { uOff: { value: off + .32 } }); sh.vertexShader = vs(sh.vertexShader);
       sh.fragmentShader = fn + '\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 pc = pinta(vP); if (pc.a < .5) discard; vec4 diffuseColor = vec4( diffuse, opacity );'); };
-    h.customProgramCacheKey = () => 'trajeH:' + glsl.length + ':' + off;
+    h.customProgramCacheKey = () => 'trajeH:' + hk + ':' + off;
     const H = new THREE.Mesh(mesh.geometry, h); H.onBeforeRender = (r, sc, cam, G) => salta(H, sc, G); H.onAfterRender = (r, sc, cam, G) => vuelve(H, G); H.userData.trHull = 1; H.userData.trPiel = 1; H.frustumCulled = false; H.raycast = () => {}; S.add(H);
     return pon(S, mesh); }
   const anillo = (R, t, y, c, sy = 1, borde = 0) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, t, 14, 48).rotateX(Math.PI / 2), toon(c)); m.position.set(0, y, 1); m.scale.set(1, sy, 1);
@@ -105,7 +110,65 @@ export function crear({ THREE, g }) {
     for (const s of [1, -1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(3, 2.3, 1.3), toon(0x5d6168)); w.position.set(s * 6.4, 27.8, 7.9); w.rotation.y = s * .6; pon(w, torso); }   // plomos
   }
 
-  const TRAJES = { buzo };
+
+  /* ======== ROJO DE LA MOCHILA ========
+     el mismo rojo con grano de la mochila; hombros y parte alta del pecho de metal cepillado con un filo oscuro; cintura, puños y botas altas
+     de fibra de carbono (como el faldón de la mochila); franja negra con rejilla delante y detrás (como su columna); ranura naranja y un dial cian
+     pequeño en el pecho (el de la mochila, en chico); collarín de metal; aros grises que flotan en el cuello y en las muñecas (firma magnética) */
+  const RJ = `(${v3(0xe05a50)}*1.12)`, GR = v3(0xb7bcc4), GR2 = v3(0x8d939b), GRO = v3(0x5d636b), NE = v3(0x2c3036), NE2 = v3(0x3d434c), NAR = v3(0xf2962f);
+  const CARB = `((mod(floor(q.x*1.6)+floor(q.y*1.6),4.) < 2.) ? ${NE2} : ${NE})`, GRANO = `(h1(floor(p*3.)) < .5 ? 1.03 : .97)`,
+    CEPI = `(fr(p.y*1.1 + h1(vec3(floor(p.y*1.1)))*.3) < .5 ? ${GR} : mix(${GR},${GR2},.55))`;
+  /* aro gris con contorno negro; quieto = sin animación */
+  const aroG = R => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.TorusGeometry(R, .4, 10, 72), toon(0xb7bcc4)); g.add(m);
+    const h = new THREE.Mesh(new THREE.TorusGeometry(R, .68, 10, 72), new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide })); h.userData.trHull = 1; h.raycast = () => {}; g.add(h); return g; };
+  function rojo() {
+    piel(torso, `
+      if (p.y > ${NECK + .2}) return vec4(0.);
+      float th = atan(p.x, p.z - .85); vec2 q = vec2(th*9., p.y);
+      vec3 c = ${RJ} * ${GRANO};
+      if (p.y > 46.) c = ${CEPI};                                               // metal cepillado arriba
+      if (abs(p.y - 46.) < .45) c = ${GRO};                                     // filo oscuro del metal
+      if (p.y > 25. && p.y < 29.5) c = ${CARB};                                 // cintura de carbono
+      if (abs(p.y - 29.6) < .2 || abs(p.y - 24.9) < .2) c = ${GR};
+      if (p.z > 2. && abs(p.x) < 1.6 && p.y > 29.5 && p.y < 45.) c = fr(p.y*.7) < .14 ? ${GR2} : ${NE};   // franja negra con rejilla, como la columna de la mochila
+      if (p.z < -2. && abs(p.x) < 2.2 && p.y > 29.5 && p.y < 46.) c = ${NE};
+      if (p.x > 4. && p.x < 5.6 && p.y > 36. && p.y < 41.5 && p.z > 3.) c = ${NAR};   // ranura naranja
+      return vec4(c, 1.);`, .6, y => y <= NECK + .2);
+    for (const b of brazos) piel(b, `
+      if (t < .17) return vec4(0.);   // mano verde al aire
+      vec2 q = vec2(vA*30., t*40.); vec3 c = ${RJ} * ${GRANO};
+      if (t > .8) c = ${CEPI};
+      if (abs(t - .8) < .012) c = ${GRO};
+      if (t < .27) c = ${CARB};                                                 // puño de carbono
+      if (abs(t - .27) < .01) c = ${GR};
+      if (abs(t - .55) < .012) c = ${GR2};                                      // costura de metal en el codo
+      return vec4(c,1.);`, .75, (y, t) => t >= .17);
+    for (const l of piernas) piel(l, `
+      vec2 q = vec2(vA*30., t*40.); vec3 c = ${RJ} * ${GRANO};
+      if (t < .4) c = ${CARB};                                                  // bota alta de carbono
+      if (abs(t - .4) < .012) c = ${GR};
+      if (abs(t - .62) < .02) c = ${CEPI};                                      // rodillera de metal
+      return vec4(c,1.);`, .75, () => true);
+    /* collarín de metal */
+    { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(6.4, 1.5, 14, 56).rotateX(Math.PI / 2).scale(1, .75, 1), toon(0xb7bcc4)));
+      const h = new THREE.Mesh(new THREE.TorusGeometry(6.4, 1.82, 14, 56).rotateX(Math.PI / 2).scale(1, .75, 1), new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide })); h.userData.trHull = 1; h.raycast = () => {}; g.add(h);
+      g.position.set(0, NECK - .8, .9); pon(g, torso); }
+    /* dial cian pequeño en el pecho */
+    { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, .6, 32).rotateX(Math.PI / 2), toon(0x2c3036)));
+      d.add(new THREE.Mesh(new THREE.TorusGeometry(1.75, .32, 10, 40), toon(0xd5d9df)));
+      const gl = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .3, 28).rotateX(Math.PI / 2), brillo(0x6ff3ff)); gl.position.z = .25; d.add(gl);
+      d.position.set(-4.4, 41.5, 8.9); d.lookAt(V(-4.4, 41.5, 8.9).add(V(-.45, .05, .9))); pon(d, torso); }
+    /* aro del cuello: flota y se mece */
+    { const g = aroG(8.4); g.position.set(0, NECK + 1.2, .9); g.rotation.x = Math.PI / 2 + .2; const t0 = performance.now();
+      g.children[0].onBeforeRender = () => { const tt = (performance.now() - t0) / 1000; g.position.y = NECK + 1.2 + Math.sin(tt * 1.5) * .3; g.rotation.z = Math.sin(tt * .7) * .15; }; pon(g, torso); }
+    /* aros de las muñecas: siguen el anillo 27 del tubo del brazo (algo por encima de la muñeca), a su medida */
+    for (const b of brazos) { const { nRad } = b.geometry.userData, P = b.geometry.attributes.position, c = V(), c2 = V(), w = V(), g = aroG(2.3); pon(g, b);
+      const anillo = (i, out) => { out.set(0, 0, 0); for (let j = 0; j < nRad; j++) out.add(w.fromBufferAttribute(P, i * nRad + j)); return out.multiplyScalar(1 / nRad); };
+      g.children[0].onBeforeRender = () => { anillo(27, c); anillo(25, c2); let rad = 0; for (let j = 0; j < nRad; j++) rad += w.fromBufferAttribute(P, 27 * nRad + j).distanceTo(c);
+        g.scale.setScalar((rad / nRad + 1.1) / 2.3); g.position.copy(c); g.lookAt(c2.applyMatrix4(b.matrixWorld)); }; }
+  }
+
+  const TRAJES = { buzo, rojo };
   let actual = 'ninguno';
   function poner(k) { if (k === actual && (k === 'ninguno' || puesto.length)) return; quita(); actual = TRAJES[k] ? k : 'ninguno'; if (TRAJES[k]) TRAJES[k](); }
   /* las piezas del traje puesto (para aislar, el alambre y las notas con chincheta); vacío si se pide otro traje */
