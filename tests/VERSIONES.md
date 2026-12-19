@@ -4,6 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v344 | 4e1568f | v344: Transiciones (Antigravity): andar↔correr de golpe en v≈60/55, primer paso corto, frenar en 2–3 pasos sin resbalar |
+| v343 | 037c6ff | M0 arranque: reset F.rel, bloqueo de giro del pie plantado (F.wy) y acople w/acel |
+| v343 | 7972c74 | Merge commit 'd3cb166' into antigravity |
+| v343 | d3cb166 | tests: medPies y dondeArr (resbalón por punto de la suela) para revisar las transiciones |
+| v343 | c8ddec4 | Merge branch 'main' into antigravity |
+| v342 | 2220a02 | Transiciones andar/correr (Froude ~0.5 con histeresis), arranque y frenada en 2-3 pasos |
+| v343 | d19ecc0 | Registro de versiones |
 | v343 | 2659ca3 | v343: Brazos: muelle a escala del alien (retraso 24–27 % → 10 % de zancada), balanceo andar 50°→36°, correr 85°→70°, codo al correr 112°→91° |
 | v342 | 07509b6 | Registro de versiones |
 | v342 | bae651f | v342: Andar/correr: cabeza y mochila al bote nuevo de la cadera (cabeza 2→1,2 y 3,6→1,3 veces la cadera |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v283 | f4337ed | v283: Diseños: rojo gastado y U más clara en la mochila blanca (notas de Jancel) |
 | v282 | 4d4fe97 | Registro de versiones |
 | v282 | edfefe5 | v282: Diseños: fibra uniforme en el faldón de la mochila blanca (nota de Jancel) |
-| v281 | 75e99dc | Registro de versiones |
-| v281 | b42a8e8 | v281: Diseños: U de la mochila blanca pulida, medio círculo exacto (nota de Jancel) |
-| v280 | 63f69c4 | Registro de versiones |
-| v280 | c0d01e7 | v280: Diseños: rayas de la cinta de la mochila blanca más oscuras (nota de Jancel) |
-| v279 | 3e17c9a | Registro de versiones |
-| v279 | 65bbd24 | v279: Diseños: faldón de la mochila blanca con la fibra de carbono del collar del dial (nota de Jancel) |
-| v278 | f37a2b6 | Registro de versiones |
