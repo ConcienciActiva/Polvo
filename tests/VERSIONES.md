@@ -4,8 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v364 | dfde8e2 | v364: Vadear: rodillas altas y paso corto de Antigravity — serie A1–A10 completa |
+| v363 | f9f14ec | Merge piernas A10 (7c2fc77) |
+| v362 | 7c2fc77 | A10 Vadear agua (piernas): rodillas altas sobre el agua, paso corto, apoyo largo y arrastre en vuelo |
+| v363 | fc6a283 | Registro de versiones |
 | v363 | cc09132 | v363: Viga: pies en línea y pierna de contrapeso de Antigravity |
 | v362 | 0574f19 | Merge piernas A9 (ce07c6e) |
+| v362 | d92821b | Merge branch 'main' into antigravity |
 | v362 | 49eabf3 | Registro de versiones |
 | v362 | aa27078 | v362: Animación nueva: vadear (ríos del valle, Charca en el laboratorio y clip 💧): más despacio, empuja el agua, manos por encima y ondas |
 | v361 | ce07c6e | A9 Equilibrio en viga (piernas): pies en linea, paso corto con apoyo largo y pierna de contrapeso en tambaleo |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v318 | fe5d8d5 | v318: Animaciones (Antigravity, tanda CORRER): el Taller ya corre de verdad |
 | v317 | 8956c6b | Animaciones Tanda CORRER: arregla 🏃 en Taller y pule vuelo, impacto, brazos, cabeza, antena y mochila |
 | v317 | 0043bd9 | Registro de versiones |
-| v317 | bc67011 | v317: Animaciones (Antigravity, tanda ANDAR): apoyo doble real, cadera alta sin cuclillas, cadera que se mece y gira contra los hombros, brazos con retraso y variación por paso |
-| v316 | 46b1ede | Animaciones Tanda ANDAR: apoyo doble real, 4 poses sin cuclillas, cadera↔hombros y brazos con retraso |
-| v316 | 3c68ca6 | Registro de versiones |
-| v316 | bf449d9 | v316: Animaciones (Antigravity, tanda A): sentarse y levantarse con peso, sueño y gestos con aplastar y estirar |
-| v315 | d02a0f8 | Animaciones Tanda A (poseAlien): sentarse/levantarse con peso, sueño vivo y gestos con squash-and-stretch |
