@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v357 | 95191d9 | v357: Animación nueva: gatear (Túnel bajo en Probar escenarios y clip 🐛 en el laboratorio): a cuatro patas bajo techos bajos |
+| v356 | beba99a | Registro de versiones |
 | v356 | 1797f7c | v356: Lanzar: paso con la pierna contraria y giro de cadera de Antigravity |
 | v355 | 0ae4b50 | Merge piernas A6 (2f25ba0) |
 | v354 | 2f25ba0 | A6 Lanzar (piernas): zancada contralateral a 0.36s, cadena pelvis 40ms antes y arrastre de punta trasera |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v304 | ab9ac3d | Registro de versiones |
 | v304 | 38d1a77 | v304: Traje buzo: naranja más claro (lona y collarín) — 3ª respuesta de Jancel en la nota 7ccjqbuf |
 | v303 | e360808 | Registro de versiones |
-| v303 | 6f9044e | v303: Traje buzo: lona más saturada y más clara, collarín del mismo color que la lona — respuesta de Jancel en la nota 7ccjqbuf |
-| v302 | 7da0a3d | Registro de versiones |
