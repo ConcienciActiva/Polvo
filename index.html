@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v347</div>
+  <div id="verv">v348</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1769,7 +1769,7 @@ function actEnv(){const a=P.act;if(!a)return{scratch:0,stretch:0,giggle:0,hand:0
 function playerLift(){return Math.sin(P.hop*Math.PI)*14+Math.sin((P.sHop||0)*Math.PI)*8+(P.clm?P.clm.tuck:0)+7*(P.fallK||0);}
 /* ---------- escalar: escalón alto, encaramarse a un borde y trepar un muro mano sobre mano ---------- */
 const CLIMB={max:80,step:16,mantle:36};
-function climbTry(mx,my){const h0=hgt(P.x,P.y);let e=-1;for(let k=0;k<=14;k+=.5)if(hgt(P.x+mx*k,P.y+my*k)-h0>6){e=k;break;}if(e<0)return;
+function climbTry(mx,my){if((P.clmCd||0)>0)return;/* recién bajado de un borde: no vuelve a trepar de cara a la pared */const h0=hgt(P.x,P.y);let e=-1;for(let k=0;k<=14;k+=.5)if(hgt(P.x+mx*k,P.y+my*k)-h0>6){e=k;break;}if(e<0)return;
   let top=-1e9;for(let k=e;k<=e+14;k+=1)top=Math.max(top,hgt(P.x+mx*k,P.y+my*k));const H=top-h0;
   if(H>CLIMB.max||(P.speed<6&&!P.joy&&Math.hypot(P.tx-P.x,P.ty-P.y)<4)){P.speed=0;return;}
   /* arriba tiene que haber sitio para ponerse de pie */
@@ -1779,7 +1779,20 @@ function climbTry(mx,my){const h0=hgt(P.x,P.y);let e=-1;for(let k=0;k<=14;k+=.5)
   const tA=kind==='step'?.26:.5,tB=kind==='wall'?(H-30)/38:0,tC=kind==='step'?.32:kind==='mantle'?.55+H/80:.85,tD=kind==='step'?.2:.4;
   P.clm={wk:0,kind,t:0,nx:mx,nz:my,ex,ez,h0,top,H,x0:P.x,y0:P.y,D,tA,tB,tC,tD,d:tA+tB+tC+tD,y:h0,reach:0,tuck:0,lean:0,hk:0,v0:P.speed};
   P.tyaw=Math.atan2(-mx,my);P.yv=0;if(kind!=='step')SFX&&SFX.boing&&SFX.boing(.7);}
-function climbStep(dt){const C=P.clm,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);C.t+=dt;const t=C.t,{tA,tB,tC,tD}=C;C.wk=Math.max(0,Math.min(1,C.wk+((t>=tA&&t<tA+tB)?1:-1)*dt*4));
+/* bajar de un borde (A3): se da la vuelta de espaldas al vacío, se agacha, baja el cuerpo sujeto al borde con las dos manos, se queda colgado un momento
+   y se deja caer (la caída y el aterrizaje son los de siempre). Como una persona bajando de un muro alto: nunca de cara al vacío. */
+function climbDown(mx,my){const h0=hgt(P.x,P.y);let e=-1;for(let k=0;k<=14;k+=.5)if(hgt(P.x+mx*k,P.y+my*k)<h0-6){e=k;break;}if(e<0)return false;
+  let lo=1e9,hi=-1e9;for(let k=e+8;k<=e+20;k+=3){const h=hgt(P.x+mx*k,P.y+my*k);lo=Math.min(lo,h);hi=Math.max(hi,h);}const H=h0-hi;if(H<30||H>CLIMB.max||hi-lo>8)return false;
+  const ex=P.x+mx*e,ez=P.y+my*e;P.clm={down:1,kind:'down',wk:0,t:0,nx:-mx,nz:-my,ex,ez,h0:hi,top:h0,H,x0:P.x,y0:P.y,D:9,tA:.5,tB:.7,tC:.4,tD:0,d:1.6,y:h0,reach:0,tuck:0,lean:0,hk:0,v0:0};
+  P.tyaw=Math.atan2(mx,-my);P.yv=0;P.edge=0;P.speed=0;return true;}
+function climbDownStep(C,dt,ss){const t=C.t,{tA,tB,tC}=C,sx=C.ex+C.nx*5,sz=C.ez+C.nz*5,bx=C.ex-C.nx*C.D,bz=C.ez-C.nz*C.D;C.wk=0;
+  if(t<tA){const u=ss(t/tA);P.x=C.x0+(sx-C.x0)*u;P.y=C.y0+(sz-C.y0)*u;C.y=C.top;C.reach=0;C.tuck=0;C.lean=.3*u;}
+  else if(t<tA+tB){const u=(t-tA)/tB,a=ss(u),f=ss(Math.min(1,u*1.4));P.x=sx+(bx-sx)*f;P.y=sz+(bz-sz)*f;C.y=C.top-30*ss(Math.max(0,(u-.15)/.85));
+    C.reach=ss(Math.min(1,u*2.2));C.tuck=9*Math.sin(Math.PI*u);C.lean=.3*(1-a)+.3*Math.sin(Math.PI*a);}
+  else if(t<C.d){const u=(t-tA-tB)/tC;P.x=bx;P.y=bz;C.y=C.top-30+Math.sin(u*Math.PI*2)*.6;C.reach=1;C.tuck=0;C.lean=-.06;}
+  else{P.clm=null;P.x=bx;P.y=bz;P.speed=0;P.w=0;P.stuck=0;if(AL)AL.vy=-8;P.clmCd=.9;P.yaw+=0;if(Math.hypot(P.tx-P.x,P.ty-P.y)<14){P.tx=P.x;P.ty=P.y;}}}
+function climbStep(dt){const C=P.clm,ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);C.t+=dt;if(C.down){climbDownStep(C,dt,ss);{let r=P.tyaw-P.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));P.yaw+=r*Math.min(1,dt*9);}P.mv=0;P.speed=0;P.w+=(0-P.w)*Math.min(1,dt*6);antennaStep(dt,playerLift());puppetStep(dt);return;}
+  const t=C.t,{tA,tB,tC,tD}=C;C.wk=Math.max(0,Math.min(1,C.wk+((t>=tA&&t<tA+tB)?1:-1)*dt*4));
   const bx=C.ex-C.nx*C.D,bz=C.ez-C.nz*C.D,yB=C.kind==='wall'?C.top-30:C.h0;
   if(t<tA){const u=ss(t/tA);P.x=C.x0+(bx-C.x0)*u;P.y=C.y0+(bz-C.y0)*u;C.y=C.h0;C.reach=ss(Math.min(1,t/tA*1.15));C.tuck=0;C.lean=-.05*u;}
   else if(t<tA+tB){const u=(t-tA)/tB;P.x=bx;P.y=bz;C.y=C.h0+(yB-C.h0)*u+Math.sin(u*tB*Math.PI*2.2)*1.2;C.reach=1;C.hk=u*tB*2.2;C.tuck=(6+5*Math.abs(Math.sin(u*tB*Math.PI*2.2)))*C.wk;C.lean=-.12*C.wk;}
@@ -1793,7 +1806,7 @@ function nearHot(){let best=null,bd=1e9;for(const g of HOT){const o=g.userData.o
 function sneakStep(dt){/* sigilo: agachado, pasos lentos y largos, casi sin ruido */const on=(!!P.sneak||(P.joy&&(P.jv||0)>1&&(P.jv||0)<20))&&!P.clm&&!(P.sitK>.1);P.snk=(P.snk||0)+((on?1:0)-(P.snk||0))*Math.min(1,dt*5);if(on)P.run=0;
   P.hid=(window.__tallGrass?window.__tallGrass(P.x,P.y):Math.min(1,tallAt(P.x,P.y)*1.5))*(.35+.65*P.snk);/* entre hierba alta: se oye menos y se ve menos (agachado, casi nada) */
   const nz=Math.min(1,P.speed/105)*(1-.75*P.snk)*(1-.45*(P.hid||0))+(P.land||0)*.6+(P.clm?.25:0);P.noise=(P.noise||0)+(nz-(P.noise||0))*Math.min(1,dt*(nz>(P.noise||0)?8:2));}
-function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
+function move(dt){sneakStep(dt);if(P.clmCd>0)P.clmCd-=dt;if(P.clm){climbStep(dt);return;}navStep();if(P.joy){const J=P.joy,kk=Math.min(1,dt*10);if(J.v){P.jx=(P.jx??J.dx)+(J.dx-(P.jx??J.dx))*kk;P.jy=(P.jy??J.dy)+(J.dy-(P.jy??J.dy))*kk;const n=Math.hypot(P.jx,P.jy)||1;P.jx/=n;P.jy/=n;
     P.jv=(P.jv??J.v)+(J.v-(P.jv??J.v))*Math.min(1,dt*6);P.tx=P.x+P.jx*90;P.ty=P.y+P.jy*90;P.run=P.jv>60;}else{P.tx=P.x;P.ty=P.y;}P.antic=0;}else{P.jx=P.jy=P.jv=undefined;}
   /* la antena apunta al lugar importante más cercano: empieza a notarlo a ~10 m y se queda fija al acercarse */
   const nh=nearHot();P.look=null;{const st=nh?Math.max(0,Math.min(1,(300-nh.d)/170)):0;P.pt=(P.pt||0)+(st-(P.pt||0))*Math.min(1,dt*3);
@@ -1888,7 +1901,7 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
     const st=Math.min(d,P.speed*dt*(P.speed>45?al:1)),ox=P.x,oy=P.y;if(!pulling)pushStep(mx,my,st,dt);[P.x,P.y]=collide(P.x+mx*st,P.y+my*st);if(pulling)pullPost(ox,oy);P.mv=Math.hypot(P.x-ox,P.y-oy);
     {const h0=hgt(ox,oy);/* el cuerpo ocupa ~9: el muro se nota con la cara, no con el ombligo */
      if(hgt(P.x+mx*9,P.y+my*9)-hgt(P.x,P.y)>6||hgt(P.x,P.y)-h0>6){P.x=ox;P.y=oy;P.mv=0;climbTry(mx,my);}
-     else if(!P.run&&hgt(P.x+mx*7,P.y+my*7)<hgt(P.x,P.y)-30){/* al borde de una caída alta, andando, se para y duda */P.x=ox;P.y=oy;P.mv=0;P.speed=0;P.tx=P.x;P.ty=P.y;P.path=null;if(!(P.edge>0))P.edge=1;}
+     else if(!P.run&&hgt(P.x+mx*7,P.y+my*7)<hgt(P.x,P.y)-30){/* al borde de una caída alta, andando, se para y duda; si el destino sigue abajo, baja colgándose (A3) */P.x=ox;P.y=oy;P.mv=0;P.speed=0;const goDown=d>20&&hgt(P.tx,P.ty)<hgt(P.x,P.y)-20;if(!(goDown&&climbDown(mx,my))){P.tx=P.x;P.ty=P.y;P.path=null;if(!(P.edge>0))P.edge=1;}}
      else{const hc=hgt(P.x,P.y);for(let k=0;k<8;k++){const a=k*Math.PI/4,cx=Math.cos(a),cy=Math.sin(a);for(let r=2;r<=9;r+=1)if(hgt(P.x+cx*r,P.y+cy*r)-hc>6){P.x-=cx*(9-r)*.6;P.y-=cy*(9-r)*.6;break;}}}}
     if(P.mv<st*.3&&!((P.pushK||0)>.3&&P.push)&&!pulling){P.stuck+=dt;if(P.stuck>.4){P.tx=P.x;P.ty=P.y;}}}
   else if(P.speed>2&&!P.clm&&!((P.sitK||0)>.16)&&!((P.pullK||0)>.1)){/* frenada con inercia: 2–3 pasos cortos hacia delante hasta plantar el último pie */const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw),st=P.speed*dt,ox=P.x,oy=P.y,[nx,ny]=collide(P.x+fx*st,P.y+fy*st);if(Math.abs(hgt(nx,ny)-hgt(ox,oy))<=6&&hgt(nx+fx*7,ny+fy*7)>=hgt(nx,ny)-30){P.x=nx;P.y=ny;P.tx=nx;P.ty=ny;P.mv=Math.hypot(P.x-ox,P.y-oy);}else P.speed=0;}
