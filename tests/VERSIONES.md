@@ -4,8 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v360 | 111d6d1 | v360: Caer y levantarse: piernas estiradas sentado y levantarse con el pie recogido, de Antigravity |
+| v359 | f0285b9 | Merge piernas A8 (814a2cb) |
+| v359 | b7f4cec | Registro de versiones |
+| v358 | 814a2cb | A8 Caer y levantarse (piernas): piernas estiradas sentado con talones en el suelo y levantada en 2 tiempos |
 | v359 | baf94f9 | v359: Gatear: rodillas en el suelo y espinillas planas de Antigravity |
 | v358 | 24148cf | Merge piernas A7 (985bb55) |
+| v358 | 84d1a15 | Merge branch 'main' into antigravity |
 | v357 | 985bb55 | A7 Gatear (piernas): rodillas en el suelo, espinillas atras con empeine apoyado y paso diagonal con las manos |
 | v358 | 6be9f5e | Registro de versiones |
 | v358 | d06e277 | v358: Animación nueva: caer y levantarse (aterrizaje muy fuerte o clip 🤕): de culo, mareado, se levanta empujando el suelo |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v311 | c7e77b0 | Registro de versiones |
 | v311 | 2a5b53f | v311: Traje buzo: los hombros llevan las mismas rayas que la parte gris del pecho — nota de Jancel ehq3ujmt |
 | v310 | 5555166 | Registro de versiones |
-| v310 | 92c7ff4 | v310: Traje buzo: sin los tres remaches de cada lado del peto — nota de Jancel pczex7r2 |
-| v309 | 1ec01f4 | Registro de versiones |
-| v309 | 849e41a | v309: Traje buzo: más amarillo y más luminoso — 7ª respuesta de Jancel en la nota 7ccjqbuf |
-| v308 | 4c905a6 | Registro de versiones |
-| v308 | 6e1abcc | v308: Traje buzo: se pinta con la forma de reposo del cuerpo |
