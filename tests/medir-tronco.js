@@ -28,3 +28,23 @@ window.medTronco = async function (seg = 4) {
   j.sort((a, b) => a - b); out.headJerk95 = Math.round(j[Math.floor(.95 * j.length)]);
   return out;
 };
+
+/* uso: await medBrazos(4) (apaga antes el roce de la hierba: __game.P.gzCd=999) */
+window.medBrazos = async function (seg = 4) {
+  const g = window.__game, A = g.AL, P = g.P, D = 57.2958;
+  const S = { ph: [], sh: [[], []], el: [[], []], hx: [[], []], hz: [[], []], lz: [[], []] };
+  await new Promise(ok => { const t0 = performance.now(); const fr = () => {
+    if (A.armJ && A.armJ[1]) for (let i = 0; i < 2; i++) { const J = A.armJ[i], s = i ? -1 : 1, u = J.el.clone().sub(J.sh), f = J.hd.clone().sub(J.el);
+      S.sh[i].push(Math.atan2(u.z, -u.y) * D); S.el[i].push(180 - u.clone().negate().angleTo(f) * D); S.hx[i].push(s * J.hd.x); S.hz[i].push(J.hd.z);
+      S.lz[i].push(A.shoes[1 - i].position.z); }
+    S.ph.push(P.ph); if (performance.now() - t0 < seg * 1000) requestAnimationFrame(fr); else ok(); }; requestAnimationFrame(fr); });
+  const N = S.ph.length, h1 = x0 => { const m = x0.reduce((s, y) => s + y, 0) / N; let a = 0, b = 0; for (let i = 0; i < N; i++) { a += (x0[i] - m) * Math.cos(S.ph[i]); b += (x0[i] - m) * Math.sin(S.ph[i]); } return Math.atan2(b, a); };
+  const mn = x => Math.min(...x), mx = x => Math.max(...x), av = x => x.reduce((s, y) => s + y, 0) / x.length, r1 = x => +x.toFixed(1);
+  const o = { n: N, sp: r1(P.speed) };
+  for (let i = 0; i < 2; i++) { const k = i ? 'I' : 'D';
+    o['hombro' + k] = [r1(mn(S.sh[i])), r1(mx(S.sh[i]))]; o['rango' + k] = r1(mx(S.sh[i]) - mn(S.sh[i]));
+    o['codo' + k] = [r1(mn(S.el[i])), r1(av(S.el[i])), r1(mx(S.el[i]))];
+    o['manoCentro' + k] = r1(mn(S.hx[i])); o['manoZ' + k] = [r1(mn(S.hz[i])), r1(mx(S.hz[i]))];
+    let d = (h1(S.sh[i]) - h1(S.lz[i])) / (2 * Math.PI); d -= Math.round(d); o['desfase' + k] = +d.toFixed(3); }
+  return o;
+};

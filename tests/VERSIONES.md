@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v343 | 2659ca3 | v343: Brazos: muelle a escala del alien (retraso 24–27 % → 10 % de zancada), balanceo andar 50°→36°, correr 85°→70°, codo al correr 112°→91° |
+| v342 | 07509b6 | Registro de versiones |
 | v342 | bae651f | v342: Andar/correr: cabeza y mochila al bote nuevo de la cadera (cabeza 2→1,2 y 3,6→1,3 veces la cadera |
 | v341 | 494d59c | Registro de versiones |
 | v341 | 602e9e9 | v341: Fuera el alien de Blender: pestaña del laboratorio, blender-alien.js y modelos/alien.glb |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v279 | 3e17c9a | Registro de versiones |
 | v279 | 65bbd24 | v279: Diseños: faldón de la mochila blanca con la fibra de carbono del collar del dial (nota de Jancel) |
 | v278 | f37a2b6 | Registro de versiones |
-| v278 | 2f73da8 | v278: Diseños: U de la mochila blanca en gris oscuro metálico y curva corregida (nota de Jancel) |
-| v277 | 1bafa12 | Registro de versiones |
