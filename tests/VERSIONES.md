@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v350 | 0653748 | v350: Animación nueva: resbalar (en suelo mojado corriendo: tronco atrás, reflejo de brazos arriba, paso de recuperación |
+| v349 | 94f4cab | Registro de versiones |
 | v349 | 35d473d | v349: Tirar/arrastrar: piernas de Antigravity (marcha atrás de verdad |
 | v348 | 430fb81 | Merge commit '738a36c' into valle-blender |
 | v348 | cccbd60 | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v291 | 4a0a048 | v291: Diseños: mochila blanca un poco más abajo, correas igual (nota de Jancel) |
 | v290 | 20d5f04 | Registro de versiones |
 | v290 | 753b987 | v290: Diseños: curva de arriba de la mochila blanca uniforme, sin hundido (nota de Jancel) |
-| v289 | ba372d4 | Registro de versiones |
-| v289 | cf87bd1 | v289: Diseños: esquina de arriba atrás de la mochila blanca más baja (nota de Jancel) |
