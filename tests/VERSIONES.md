@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v345 | 520b247 | v345: Animación nueva: empujar (caja y piedra empujables en Probar escenarios |
+| v344 | 4a4360c | Registro de versiones |
 | v344 | 4e1568f | v344: Transiciones (Antigravity): andar↔correr de golpe en v≈60/55, primer paso corto, frenar en 2–3 pasos sin resbalar |
 | v343 | 037c6ff | M0 arranque: reset F.rel, bloqueo de giro del pie plantado (F.wy) y acople w/acel |
 | v343 | 7972c74 | Merge commit 'd3cb166' into antigravity |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
 | v283 | 8b55bdd | Registro de versiones |
 | v283 | f4337ed | v283: Diseños: rojo gastado y U más clara en la mochila blanca (notas de Jancel) |
-| v282 | 4d4fe97 | Registro de versiones |
-| v282 | edfefe5 | v282: Diseños: fibra uniforme en el faldón de la mochila blanca (nota de Jancel) |
