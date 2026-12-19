@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v339 | 26f362e | v339: Correr: el pie aterriza bajo el cuerpo (avance al tocar .75→.40, Antigravity a7d1e8a) |
+| v338 | a7d1e8a | Animaciones CORRER: bajar avance al tocar en curva b de foot() (.84->.40) manteniendo DF .37 (+1/-1) |
+| v338 | 0777703 | Registro de versiones |
 | v338 | 2d35992 | v338: Andar y correr con medidas biomecánicas: doble apoyo .20, menos bote y menos vuelo (Antigravity c599d0f) |
 | v337 | c599d0f | Animaciones ANDAR/CORRER: calibracion biomecanica (DF .60/.37, doble apoyo .20, vuelo .26, bote .63/1.02, resbalon <=.56) |
 | v337 | ab98884 | Registro de versiones |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v275 | 8a0c2b1 | Registro de versiones |
 | v275 | bfd1f31 | v275: Diseños: el dial con brújula de la magnética sustituye al ojal de la mochila blanca (nota de Jancel) |
 | v274 | 1bde6ec | Registro de versiones |
-| v274 | 4236630 | v274: Diseños: cinta central de la mochila blanca negra con rayas gris claro (nota de Jancel) |
-| v273 | 71d1b40 | Registro de versiones |
-| v273 | 3d808c0 | v273: Diseños: bandas laterales de la mochila blanca en naranja (nota de Jancel) |
