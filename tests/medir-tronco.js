@@ -48,3 +48,31 @@ window.medBrazos = async function (seg = 4) {
     let d = (h1(S.sh[i]) - h1(S.lz[i])) / (2 * Math.PI); d -= Math.round(d); o['desfase' + k] = +d.toFixed(3); }
   return o;
 };
+
+/* resbalón por punto de la suela (talón, bola, medio): recorrido horizontal mientras ese punto está a <0,15 del suelo. Quitar la cinta: casilla «En el sitio» */
+window.medPies = async function (seg = 4) {
+  const g = window.__game, A = g.AL, T = g.THREE, v = new T.Vector3();
+  const pts = [new T.Vector3(0, -6, -5.4), new T.Vector3(0, -5.9, 11.5), new T.Vector3(0, -6, 3)];
+  const L = [], ank = [], last = [null, null];
+  await new Promise(ok => { const t0 = performance.now(); const fr = () => { const row = [];
+    for (let i = 0; i < 2; i++) { const sh = A.shoes[i]; sh.updateWorldMatrix(true, false);
+      for (const p of pts) { v.copy(p).applyMatrix4(sh.matrixWorld); row.push([v.x, v.y, v.z]); }
+      sh.getWorldPosition(v); if (last[i] != null) ank.push(Math.abs(v.y - last[i])); last[i] = v.y; }
+    L.push(row); if (performance.now() - t0 < seg * 1000) requestAnimationFrame(fr); else ok(); }; requestAnimationFrame(fr); });
+  const ys = L.flatMap(r => r.map(q => q[1])).sort((a, b) => a - b), gy = ys[Math.floor(.02 * ys.length)], ep = [];
+  for (let k = 0; k < 6; k++) { let s0 = null, n = 0, lq = null, mx = 0; for (const r of L) { const q = r[k]; if (q[1] - gy < .15) { if (!s0) { s0 = q; n = 0; mx = 0; } n++; mx = Math.max(mx, Math.hypot(q[0] - s0[0], q[2] - s0[2])); } else { if (s0 && n > 2) ep.push(mx); s0 = null; } } }
+  ep.sort((a, b) => a - b); ank.sort((a, b) => a - b);
+  return { apoyos: ep.length, max: +(ep[ep.length - 1] || 0).toFixed(2), p90: +(ep[Math.floor(.9 * ep.length)] || 0).toFixed(2), media: +(ep.reduce((s, x) => s + x, 0) / Math.max(1, ep.length)).toFixed(2), tobilloMax: +(ank[ank.length - 1] || 0).toFixed(2) };
+};
+/* dónde resbala al arrancar: cada apoyo con su momento (s desde el clic), velocidad, punto de la suela (0 talón, 1 bola, 2 medio) y pie */
+window.dondeArr = async function () { const clk = x => [...document.querySelectorAll('#tlan button')].find(b => b.textContent.includes(x)).click(), w = ms => new Promise(r => setTimeout(r, ms));
+  const g = window.__game, A = g.AL, T = g.THREE, v = new T.Vector3(), pts = [new T.Vector3(0, -6, -5.4), new T.Vector3(0, -5.9, 11.5), new T.Vector3(0, -6, 3)];
+  clk('Correr'); await w(3000); clk('Frenar'); await w(2500); clk('Arrancar'); const L = [], t0 = performance.now();
+  await new Promise(ok => { const fr = () => { const row = []; for (let i = 0; i < 2; i++) { const sh = A.shoes[i]; sh.updateWorldMatrix(true, false); for (const p of pts) { v.copy(p).applyMatrix4(sh.matrixWorld); row.push([v.x, v.y, v.z]); } }
+    L.push({ t: (performance.now() - t0) / 1000, sp: g.P.speed, w: g.P.w, row }); if (performance.now() - t0 < 2500) requestAnimationFrame(fr); else ok(); }; requestAnimationFrame(fr); });
+  const ys = L.flatMap(r => r.row.map(q => q[1])).sort((a, b) => a - b), gy = ys[Math.floor(.02 * ys.length)], ep = [];
+  for (let k = 0; k < 6; k++) { let s0 = null, mx = 0, n = 0; for (const r of L) { const q = r.row[k]; if (q[1] - gy < .15) { if (!s0) { s0 = { q, t: r.t, sp: r.sp, w: r.w }; mx = 0; n = 0; } n++; mx = Math.max(mx, Math.hypot(q[0] - s0.q[0], q[2] - s0.q[2])); } else { if (s0 && n > 2) ep.push({ pie: k < 3 ? 'D' : 'I', punto: k % 3, t0: +s0.t.toFixed(2), t1: +r.t.toFixed(2), v0: +s0.sp.toFixed(0), v1: +r.sp.toFixed(0), w0: +s0.w.toFixed(2), resb: +mx.toFixed(2) }); s0 = null; } } }
+  return ep.filter(e => e.resb > 1.2).sort((a, b) => b.resb - a.resb).slice(0, 6); };
+
+window.repArr = async function (n = 4) { const clk = x => [...document.querySelectorAll('#tlan button')].find(b => b.textContent.includes(x)).click(), w = ms => new Promise(r => setTimeout(r, ms)); window.__rep = null; const r = [];
+  for (let k = 0; k < n; k++) { clk('Correr'); await w(3000); clk('Frenar'); const f = await medPies(2.5); clk('Arrancar'); const a = await medPies(3); r.push({ fre: f.max, arr: a.max }); } window.__rep = r; return r; };
