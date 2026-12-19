@@ -119,6 +119,8 @@ const LABO = {
     for (const x of [-18.5, 18.5]) { const m = new THREE.Mesh(new THREE.BoxGeometry(3, 34, 40), MAT.wood); m.position.set(x, 17, 0); g0.add(m); }
     const t = new THREE.Mesh(new THREE.BoxGeometry(42, 4, 40), MAT.wood); t.position.y = 36; g0.add(t);
     g0.userData.cs = [[-18.5, -14, 3.5], [-18.5, 0, 3.5], [-18.5, 14, 3.5], [18.5, -14, 3.5], [18.5, 0, 3.5], [18.5, 14, 3.5]]; return g0; } },
+  charca: { n: 'Charca (vadear)', water: { hw: 45, hd: 45, y: 13 }, mk() { const g0 = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(90, 13, 90), new THREE.MeshLambertMaterial({ color: 0x4f8fbf, transparent: true, opacity: .5, depthWrite: false }));
+    m.position.y = 6.5; g0.add(m); g0.userData.cs = []; return g0; } },
   piedra: { n: 'Piedra pesada (se empuja)', push: 2.5, mk() { const g0 = new THREE.Group(), m = new THREE.Mesh(new THREE.DodecahedronGeometry(10, 0), MAT.rock); m.scale.set(1.1, .85, 1); m.position.y = 7; g0.add(m); g0.userData.cs = [[0, 0, 10]]; return g0; } },
   pino: { n: 'Pino', mk() { const g0 = new THREE.Group(), t = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 60, 7), MAT.bark); t.position.y = 30; const c = new THREE.Mesh(new THREE.ConeGeometry(28, 60, 7), MAT.leaf); c.position.y = 75; g0.add(t, c); g0.userData.cs = [[0, 0, 8]]; return g0; } },
 };
@@ -144,6 +146,8 @@ function placeObj(it) { const d = it.d, s = d.s ?? 1; for (const o of it.parts |
   const K = OBJK[d.k];
   /* techo bajo (gatear, A7): un rectángulo en g.LOWC con el techo a h sobre el suelo del sitio */
   if (it.low) { const j = g.LOWC.indexOf(it.low); if (j >= 0) g.LOWC.splice(j, 1); it.low = null; }
+  if (it.water) { const j = g.WATR.indexOf(it.water); if (j >= 0) g.WATR.splice(j, 1); it.water = null; }
+  if (K.water) { it.water = { x: d.x, z: d.z, hw: K.water.hw * s, hd: K.water.hd * s, y: labH(d.x, d.z) + K.water.y * s }; g.WATR.push(it.water); }
   if (K.low) { it.low = { x: d.x, z: d.z, c: Math.cos(d.yaw || 0), s: -Math.sin(d.yaw || 0), hw: K.low.hw * s, hd: K.low.hd * s, h: labH(d.x, d.z) + K.low.h * s }; g.LOWC.push(it.low); }
   for (const [a, b, r] of it.cs) { const p = it.grp.localToWorld(new THREE.Vector3(a, 0, b)); const o = { x: p.x, y: p.z, r: r * s, lab: 1, m: it.grp }; if (K.push) o.push = { m: K.push * s * s, mv: (dx, dz) => pushObj(it, dx, dz), hw: (K.hw || 9) * s, hh: (K.hh || 9.5) * s, carry: K.carry ? (on, gx, gz) => carryObj(it, on, gx, gz) : null, place: (x, y, z, yaw) => { it.grp.position.set(x, y, z); it.grp.rotation.y = yaw; } }; g.OBJ.push(o); it.parts.push(o); } }
 /* el alien lo empuja (index.html pushStep): se mueve si no choca con otra cosa, no se sale del recinto y el suelo no sube ni baja de golpe */
@@ -161,6 +165,7 @@ function addItem(type, d, tmp) { const it = { type, d, tmp: !!tmp }; LAB.items.p
 function delItem(it) { const i = LAB.items.indexOf(it); if (i < 0) return; LAB.items.splice(i, 1); if (LAB.esel === it) setEsel(null);
   for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); }
   if (it.low) { const j = g.LOWC.indexOf(it.low); if (j >= 0) g.LOWC.splice(j, 1); }
+  if (it.water) { const j = g.WATR.indexOf(it.water); if (j >= 0) g.WATR.splice(j, 1); }
   for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); }
   if (it.type === 'terr') { TERR.splice(TERR.indexOf(it.d), 1); rebuildGround(); } else { g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; rebuildRoutes(); } }
 function itemAt(p) { let best = null, bs = 1e18;
@@ -197,7 +202,7 @@ const DEFAULT = () => { const H = deg => +(80 * Math.tan(deg / D2R)).toFixed(2);
     { t: 'steps', x: -210, z: -245, L: 300, W: 160, H: 5, yaw: 0 }, { t: 'bumps', x: 210, z: -245, L: 300, W: 160, H: 5, yaw: 0 },
     { t: 'wall', x: 287.5, z: 0, L: 165, W: 140, H: 12, yaw: 0 }, { t: 'wall', x: 312.5, z: 0, L: 115, W: 140, H: 28, yaw: 0 }, { t: 'wall', x: 340, z: 0, L: 60, W: 140, H: 60, yaw: 0 },
     /* viga para el equilibrio (A9): un muro de 7 de ancho */ { t: 'wall', x: -60, z: 40, L: 7, W: 130, H: 12, yaw: 0 }],
-  plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [{ k: 'tunel', x: 90, z: -70, yaw: 0, s: 1 }, { k: 'cajita', x: 90, z: 40, yaw: 0, s: 1 }], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
+  plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [{ k: 'tunel', x: 90, z: -70, yaw: 0, s: 1 }, { k: 'cajita', x: 90, z: 40, yaw: 0, s: 1 }, { k: 'charca', x: -150, z: 80, yaw: 0, s: 1 }], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
 function getLayout() { const L = { terr: [], plant: [], obj: [], herds: [] }; for (const it of LAB.items) { if (it.tmp) continue; (it.type === 'terr' ? L.terr : it.type === 'plant' ? L.plant : L.obj).push({ ...it.d }); }
   for (const h of ANI.herds) if (h.list[0]) L.herds.push({ kinds: h.list.map(a => a.kind), x: +h.list[0].x.toFixed(1), z: +h.list[0].z.toFixed(1) }); return L; }
 function setLayout(L, noHerds, keepHerds) { setEsel(null); while (LAB.items.length) { const it = LAB.items.pop(); for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); } for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); } }
@@ -367,7 +372,7 @@ body.labctrl #labjoy,body.labctrl #labrun{display:block}
 #labesp{max-width:min(520px,60vw)}@media (max-width:900px){#labesp .gn{display:none}#labesp{font-size:12px;max-width:44vw}}`;
 document.head.appendChild(css);
 const B = (id, t, tip) => `<button data-a="${id}"${tip ? ` title="${tip}"` : ''}>${t}</button>`;
-const ICON = { caja: '📦', cajita: '📦', tunel: '🕳️', piedra: '🪨', ramp: '⛰️', wall: '🧱', steps: '🪜', bumps: '〰️', alta: '🌾', corta: '🌱', fina: '🍃', espiga: '🌾', helecho: '🌿', llanten: '🥬', trebol: '☘️', flores: '🌼',
+const ICON = { caja: '📦', cajita: '📦', tunel: '🕳️', charca: '💧', piedra: '🪨', ramp: '⛰️', wall: '🧱', steps: '🪜', bumps: '〰️', alta: '🌾', corta: '🌱', fina: '🍃', espiga: '🌾', helecho: '🌿', llanten: '🥬', trebol: '☘️', flores: '🌼',
   roca: '🪨', tronco: '🪵', pino: '🌲', arbol: '🌳', arbusto: '🫑', escombros: '🧱', muro: '🏚️', abedul: '🎋', costillar: '🦴', arcos: '🦴', craneo: '💀', huesos: '🦴', coche: '🚗', bloque: '⬜', senal: '🪧', aro: '⭕', postes: '🚧', fawn: '🦌', doe: '🦌', buck: '🦌', herd: '🦌🦌' };
 const CATS = { terr: { i: '⛰️', n: 'Terreno', l: Object.keys(TINFO).map(k => ['p:' + k, TINFO[k].n, ICON[k]]) },
   plant: { i: '🌿', n: 'Plantas', l: Object.entries(PLANTS).map(([k, v]) => ['pl:' + k, v.n, ICON[k]]) },
