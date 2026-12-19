@@ -1612,7 +1612,7 @@ function foot(u,G){const{g,S,f}=G;u-=Math.floor(u);const h=S/2,gs=g*g*(3-2*g),pe
     return[h-q*S+dz,dy,pt];}
   const v0=(u-f)/(1-f),v=v0-.052*Math.sin(2*Math.PI*v0)+.018*Math.sin(Math.PI*v0),[dze,ee]=footPiv(pe),[z0,y0]=footPiv(pa);
   const a=keysAt([[0,-h+dze,ee,pe],[.24,-h+3.0,6.8,.38],[.62,h-.8,4.6,.02],[.88,h+z0+1.8,3.6,-.18],[1,h+z0,y0,pa]],v),
-        b=keysAt([[0,-h+dze,ee,pe],[.20,-h-2.0,9.5,.92],[.45,-1.0,12.6,.58],[.74,h+z0+5.8,9.8,.04],[.90,h+z0+4.6,6.8,-.08],[1,h+z0,y0,pa]],v);
+        b=keysAt([[0,-h+dze,ee,pe],[.20,-h-2.0,9.5,.92],[.45,-1.0,12.6,.58],[.74,h+z0+6.0,9.8,.04],[.92,h+z0+5.4,7.2,-.08],[1,h+z0,y0,pa]],v);
   return a.map((x,i)=>x+(b[i]-x)*gs);}
 /* altura de la cadera calibrada a L=11,7: andar bote ~0,63 (5% L), correr a 95 bote ~1,03 (9% L), trote progresivo en curva S */
 function hipY(ph,G){const{g,f,v,Ls}=G,s=(ph/Math.PI)%1,f2=Math.min(1,2*f),gs=g*g*(3-2*g),tr=4*g*(1-g);
