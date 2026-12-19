@@ -4,12 +4,19 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v355 | 0718e80 | v355: Levantar y llevar: sentadilla y pasos cargados de Antigravity |
+| v354 | de62510 | Merge piernas A5 (a9b7e46) |
+| v354 | 407364f | Registro de versiones |
 | v354 | 47d9bf1 | v354: Animación nueva: lanzar una piedra (tecla F, y clip 🥏 en el laboratorio): arma detrás de la cabeza, gira el tronco, suelta y acompaña |
+| v353 | a9b7e46 | A5 Levantar y llevar (piernas): sentadilla real 110 deg con talones planos y paso -13% mas ancho |
+| v353 | 0546ff1 | Merge branch 'main' into antigravity |
 | v353 | de39cdc | Registro de versiones |
 | v353 | 0c80b76 | v353: Animación nueva: levantar y llevar (Caja pequeña en Probar escenarios, tecla E: se agacha con la espalda recta, la abraza, la lleva y la deja) |
+| v352 | 561a9e0 | Merge branch 'main' into antigravity |
 | v352 | 4f49270 | Registro de versiones |
 | v352 | 6026e90 | v352: Resbalar: piernas de Antigravity (el pie se va hacia delante, paso de recuperación más ancho) |
 | v351 | ab0d235 | Merge commit '689713b' into valle-blender |
+| v351 | 03559c8 | Merge branch 'main' into antigravity |
 | v351 | 4641d6d | Registro de versiones |
 | v351 | b89d7e7 | v351: Bajar colgándose y aterrizar: piernas de Antigravity (busca la pared con el pie, aterrizaje que absorbe) |
 | v350 | eb3ee3c | Merge commit '8edbb06' into valle-blender |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v301 | 6097d4f | v301: Traje buzo: ya no sale la silueta azul translúcida encima (marca el stencil como el resto del alien) — nota de Jancel xun6dxu5 |
 | v300 | c3e347d | Registro de versiones |
 | v300 | 813f781 | v300: Traje buzo: puños, manos y botas siguen al brazo y a la pierna (con los brazos arriba la mano salía gris) — nota de Jancel 65wumlws |
-| v299 | 7e1e792 | Registro de versiones |
-| v299 | 5e9e043 | v299: Taller: sección 🧑‍🚀 Traje en ✨ Diseños con el Buzo del polvo (sin casco, sin guantes, sin manguera) |
-| v298 | 4b9d23a | Registro de versiones |
-| v298 | 4ae4a89 | v298: Cuenta: ya no se queda en «👤 undefined». El service worker no toca las llamadas al servidor de cuentas, una respuesta rara no se guarda como cuenta y una cuenta guardada sin apodo se repara o pide el código |
-| v297 | 41076cf | Registro de versiones |
-| v297 | 3057373 | v297: Diseños: nueva mochila «Blanca magnética» sin correas, con los imanes de la magnética (nota de Jancel) |
-| v296 | beadb18 | Registro de versiones |
