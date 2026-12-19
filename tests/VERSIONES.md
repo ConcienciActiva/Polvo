@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v337 | ca31bd8 | v337: Carrera a la medida de sus piernas: 95 sostenida (Froude 1,24) en vez de 118 (1,94) |
+| v336 | 8672711 | Registro de versiones |
 | v336 | 1a33003 | v336: Ojos: sin verde asomando por el borde (la cabeza vuelve a aplastarse con su piel) — nota de Conciencia |
 | v335 | 6bf7df4 | Registro de versiones |
 | v335 | 006c10e | v335: Trote (Antigravity): entre andar y correr cada velocidad intermedia es un trote creíble — el vuelo, la rodilla y la zancada aparecen poco a poco |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v272 | 664213a | Registro de versiones |
 | v272 | 9d69f6a | v272: Diseños: pieza ancha de abajo de la mochila blanca en negro (nota de Jancel) |
 | v271 | 2ffb479 | Registro de versiones |
-| v271 | bf63634 | v271: Diseños: base de la mochila blanca en rojo y marco en U otra vez blanco (nota de Jancel) |
-| v270 | 90253c5 | Registro de versiones |
