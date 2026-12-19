@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v354 | 47d9bf1 | v354: Animación nueva: lanzar una piedra (tecla F, y clip 🥏 en el laboratorio): arma detrás de la cabeza, gira el tronco, suelta y acompaña |
+| v353 | de39cdc | Registro de versiones |
 | v353 | 0c80b76 | v353: Animación nueva: levantar y llevar (Caja pequeña en Probar escenarios, tecla E: se agacha con la espalda recta, la abraza, la lleva y la deja) |
 | v352 | 4f49270 | Registro de versiones |
 | v352 | 6026e90 | v352: Resbalar: piernas de Antigravity (el pie se va hacia delante, paso de recuperación más ancho) |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v297 | 41076cf | Registro de versiones |
 | v297 | 3057373 | v297: Diseños: nueva mochila «Blanca magnética» sin correas, con los imanes de la magnética (nota de Jancel) |
 | v296 | beadb18 | Registro de versiones |
-| v296 | 6891c10 | v296: Diseños: borde de arriba de las puertas laterales de la mochila blanca un poco más bajo (nota de Jancel) |
-| v295 | 063cbfc | Registro de versiones |
