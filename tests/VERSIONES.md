@@ -4,6 +4,9 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v338 | 2d35992 | v338: Andar y correr con medidas biomecánicas: doble apoyo .20, menos bote y menos vuelo (Antigravity c599d0f) |
+| v337 | c599d0f | Animaciones ANDAR/CORRER: calibracion biomecanica (DF .60/.37, doble apoyo .20, vuelo .26, bote .63/1.02, resbalon <=.56) |
+| v337 | ab98884 | Registro de versiones |
 | v337 | ca31bd8 | v337: Carrera a la medida de sus piernas: 95 sostenida (Froude 1,24) en vez de 118 (1,94) |
 | v336 | 8672711 | Registro de versiones |
 | v336 | 1a33003 | v336: Ojos: sin verde asomando por el borde (la cabeza vuelve a aplastarse con su piel) — nota de Conciencia |
@@ -151,6 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v274 | 4236630 | v274: Diseños: cinta central de la mochila blanca negra con rayas gris claro (nota de Jancel) |
 | v273 | 71d1b40 | Registro de versiones |
 | v273 | 3d808c0 | v273: Diseños: bandas laterales de la mochila blanca en naranja (nota de Jancel) |
-| v272 | 664213a | Registro de versiones |
-| v272 | 9d69f6a | v272: Diseños: pieza ancha de abajo de la mochila blanca en negro (nota de Jancel) |
-| v271 | 2ffb479 | Registro de versiones |
