@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v348 | fdf4518 | v348: Animación nueva: bajar de un borde alto colgándose (se da la vuelta, baja sujeto con las manos, cuelga y se deja caer) |
+| v347 | bdca55a | Registro de versiones |
 | v347 | e67467a | v347: Empujar: piernas de Antigravity (pasos cortos, pies detrás, cadera baja |
 | v346 | 0d2ab15 | Merge commit 'd9204bc' into valle-blender |
 | v346 | 823fe4d | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v288 | 6e5fab2 | v288: Diseños: esquina de arriba delante de la mochila blanca muy redondeada (nota de Jancel) |
 | v287 | 62694f7 | Registro de versiones |
 | v287 | 47be618 | v287: Diseños: parte de arriba de la mochila blanca en rampa, como la referencia (nota de Jancel) |
-| v286 | f35a9cb | Registro de versiones |
-| v286 | 6f17af4 | v286: Diseños: placas laterales de la mochila blanca en el metal de la U (nota de Jancel) |
