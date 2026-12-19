@@ -4,7 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v347 | e67467a | v347: Empujar: piernas de Antigravity (pasos cortos, pies detrás, cadera baja |
+| v346 | 0d2ab15 | Merge commit 'd9204bc' into valle-blender |
+| v346 | 823fe4d | Registro de versiones |
 | v346 | 04a2388 | v346: Animación nueva: tirar y arrastrar (de cara a una caja o piedra, mándalo hacia atrás: la agarra y tira |
+| v345 | d9204bc | A1 Empujar (piernas): paso corto 4.7-5.2, DF 0.74, pies -5.5 detras, cadera -3.2 |
 | v345 | 351b824 | Registro de versiones |
 | v345 | 520b247 | v345: Animación nueva: empujar (caja y piedra empujables en Probar escenarios |
 | v344 | 4a4360c | Registro de versiones |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v287 | 47be618 | v287: Diseños: parte de arriba de la mochila blanca en rampa, como la referencia (nota de Jancel) |
 | v286 | f35a9cb | Registro de versiones |
 | v286 | 6f17af4 | v286: Diseños: placas laterales de la mochila blanca en el metal de la U (nota de Jancel) |
-| v285 | 7627e60 | Registro de versiones |
-| v285 | 721676e | v285: Diseños: sombras de la mochila blanca corregidas (nota de Jancel) |
-| v284 | 50120bf | Registro de versiones |
-| v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
