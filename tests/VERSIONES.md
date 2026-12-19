@@ -4,7 +4,11 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v349 | 35d473d | v349: Tirar/arrastrar: piernas de Antigravity (marcha atrás de verdad |
+| v348 | 430fb81 | Merge commit '738a36c' into valle-blender |
+| v348 | cccbd60 | Registro de versiones |
 | v348 | fdf4518 | v348: Animación nueva: bajar de un borde alto colgándose (se da la vuelta, baja sujeto con las manos, cuelga y se deja caer) |
+| v347 | 738a36c | A2 Tirar/arrastrar (piernas): marcha atras punta-plano-talon, palanca delantera y cero moonwalk |
 | v347 | bdca55a | Registro de versiones |
 | v347 | e67467a | v347: Empujar: piernas de Antigravity (pasos cortos, pies detrás, cadera baja |
 | v346 | 0d2ab15 | Merge commit 'd9204bc' into valle-blender |
@@ -150,7 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v290 | 753b987 | v290: Diseños: curva de arriba de la mochila blanca uniforme, sin hundido (nota de Jancel) |
 | v289 | ba372d4 | Registro de versiones |
 | v289 | cf87bd1 | v289: Diseños: esquina de arriba atrás de la mochila blanca más baja (nota de Jancel) |
-| v288 | 6b69aea | Registro de versiones |
-| v288 | 6e5fab2 | v288: Diseños: esquina de arriba delante de la mochila blanca muy redondeada (nota de Jancel) |
-| v287 | 62694f7 | Registro de versiones |
-| v287 | 47be618 | v287: Diseños: parte de arriba de la mochila blanca en rampa, como la referencia (nota de Jancel) |
