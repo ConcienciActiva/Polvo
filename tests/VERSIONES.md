@@ -4,8 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v356 | 1797f7c | v356: Lanzar: paso con la pierna contraria y giro de cadera de Antigravity |
+| v355 | 0ae4b50 | Merge piernas A6 (2f25ba0) |
+| v354 | 2f25ba0 | A6 Lanzar (piernas): zancada contralateral a 0.36s, cadena pelvis 40ms antes y arrastre de punta trasera |
+| v355 | ffc6b8c | Registro de versiones |
 | v355 | 0718e80 | v355: Levantar y llevar: sentadilla y pasos cargados de Antigravity |
 | v354 | de62510 | Merge piernas A5 (a9b7e46) |
+| v354 | 592a03d | Merge branch 'main' into antigravity |
 | v354 | 407364f | Registro de versiones |
 | v354 | 47d9bf1 | v354: Animación nueva: lanzar una piedra (tecla F, y clip 🥏 en el laboratorio): arma detrás de la cabeza, gira el tronco, suelta y acompaña |
 | v353 | a9b7e46 | A5 Levantar y llevar (piernas): sentadilla real 110 deg con talones planos y paso -13% mas ancho |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v303 | e360808 | Registro de versiones |
 | v303 | 6f9044e | v303: Traje buzo: lona más saturada y más clara, collarín del mismo color que la lona — respuesta de Jancel en la nota 7ccjqbuf |
 | v302 | 7da0a3d | Registro de versiones |
-| v302 | 15bc2d0 | v302: Traje buzo: color naranja vivo de la referencia de Jancel (antes mostaza) — nota 7ccjqbuf |
-| v301 | 73a9a7e | Registro de versiones |
-| v301 | 6097d4f | v301: Traje buzo: ya no sale la silueta azul translúcida encima (marca el stencil como el resto del alien) — nota de Jancel xun6dxu5 |
-| v300 | c3e347d | Registro de versiones |
-| v300 | 813f781 | v300: Traje buzo: puños, manos y botas siguen al brazo y a la pierna (con los brazos arriba la mano salía gris) — nota de Jancel 65wumlws |
