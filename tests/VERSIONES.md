@@ -4,12 +4,19 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v363 | cc09132 | v363: Viga: pies en línea y pierna de contrapeso de Antigravity |
+| v362 | 0574f19 | Merge piernas A9 (ce07c6e) |
+| v362 | 49eabf3 | Registro de versiones |
 | v362 | aa27078 | v362: Animación nueva: vadear (ríos del valle, Charca en el laboratorio y clip 💧): más despacio, empuja el agua, manos por encima y ondas |
+| v361 | ce07c6e | A9 Equilibrio en viga (piernas): pies en linea, paso corto con apoyo largo y pierna de contrapeso en tambaleo |
+| v361 | f9e1fa5 | Merge branch 'main' into antigravity |
 | v361 | 220ae41 | Registro de versiones |
 | v361 | 1dfb149 | v361: Animación nueva: equilibrio en una viga (brazos abiertos, se tambalea y se recupera) |
+| v360 | 0b84676 | Merge branch 'main' into antigravity |
 | v360 | e5114d9 | Registro de versiones |
 | v360 | 111d6d1 | v360: Caer y levantarse: piernas estiradas sentado y levantarse con el pie recogido, de Antigravity |
 | v359 | f0285b9 | Merge piernas A8 (814a2cb) |
+| v359 | 5e0d884 | Merge branch 'main' into antigravity |
 | v359 | b7f4cec | Registro de versiones |
 | v358 | 814a2cb | A8 Caer y levantarse (piernas): piernas estiradas sentado con talones en el suelo y levantada en 2 tiempos |
 | v359 | baf94f9 | v359: Gatear: rodillas en el suelo y espinillas planas de Antigravity |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v316 | 3c68ca6 | Registro de versiones |
 | v316 | bf449d9 | v316: Animaciones (Antigravity, tanda A): sentarse y levantarse con peso, sueño y gestos con aplastar y estirar |
 | v315 | d02a0f8 | Animaciones Tanda A (poseAlien): sentarse/levantarse con peso, sueño vivo y gestos con squash-and-stretch |
-| v315 | 3f26575 | Registro de versiones |
-| v315 | 109265d | v315: Taller: segundo traje «Rojo de la mochila» (metal cepillado, fibra de carbono, dial cian y aros que flotan), elegido por Conciencia |
-| v314 | 8ad8aa8 | Registro de versiones |
-| v314 | 41dc34d | v314: Taller: la blanca magnética es la mochila predeterminada (nota lcablgkp) |
-| v313 | a755402 | Registro de versiones |
-| v313 | 06701e1 | v313: Traje buzo: contorno negro en el collarín — nota de Jancel jkp8kw4n |
-| v312 | 051fd5a | Registro de versiones |
