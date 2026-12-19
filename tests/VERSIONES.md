@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v346 | 04a2388 | v346: Animación nueva: tirar y arrastrar (de cara a una caja o piedra, mándalo hacia atrás: la agarra y tira |
+| v345 | 351b824 | Registro de versiones |
 | v345 | 520b247 | v345: Animación nueva: empujar (caja y piedra empujables en Probar escenarios |
 | v344 | 4a4360c | Registro de versiones |
 | v344 | 4e1568f | v344: Transiciones (Antigravity): andar↔correr de golpe en v≈60/55, primer paso corto, frenar en 2–3 pasos sin resbalar |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v285 | 721676e | v285: Diseños: sombras de la mochila blanca corregidas (nota de Jancel) |
 | v284 | 50120bf | Registro de versiones |
 | v284 | 3b0ce58 | v284: Taller: consumo de Claude, estado en vivo, preguntas con opciones, lista de peticiones, avisos, pincel de color, variantes A/B e historial en las notas |
-| v283 | 8b55bdd | Registro de versiones |
-| v283 | f4337ed | v283: Diseños: rojo gastado y U más clara en la mochila blanca (notas de Jancel) |
