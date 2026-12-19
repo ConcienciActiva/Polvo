@@ -647,7 +647,8 @@ export function crear({ THREE, g }) {
   function paso(dt, camera, abierta) { ST.t += dt; ST.dt = dt; ST.ab = !!abierta; ST.cam = camera; ST.open += ((abierta ? 1 : 0) - ST.open) * Math.min(1, dt * 5);
     ST.blink -= dt; if (ST.blink <= 0) { ST.bl = .14; ST.blink = 2.2 + Math.random() * 3; } if (ST.bl > 0) ST.bl = Math.max(0, ST.bl - dt);
     if (window.__tpost !== hook) { prev = window.__tpost; window.__tpost = hook; } }
-  let prev = window.__tpost; const hook = () => { prev && prev(); sync(); }; window.__tpost = hook;
+  /* con seguro: otro módulo (el alien de Blender del laboratorio) también se engancha a __tpost envolviendo al de antes; al reengancharse los dos se llamaban sin fin y se paraba el dibujo */
+  let prev = window.__tpost, dentro = false; const hook = () => { if (dentro) return; dentro = true; try { prev && prev(); sync(); } finally { dentro = false; } }; window.__tpost = hook;
   aplicar();
   /* para aislar en el Taller: qué grupos hay puestos de cada tipo, todas sus piezas (sin contornos) y encender/apagar sus contornos */
   const piezas = t => t === 'traje' ? TRJ.piezas() : t === 'calzado' ? (SH[ST.calzado] || []) : ST.mochila === 'capsula' && MO ? [MO.R, MO.back] : ST.mochila === 'dial' && MD ? [MD.R, MD.hooks] : ST.mochila === 'dialmag' && MM ? [MM.R, MM.back] : ST.mochila === 'blanca' && MB ? [MB.R] : ST.mochila === 'blancamag' && MBM ? [MBM.R, MBM.back] : [];

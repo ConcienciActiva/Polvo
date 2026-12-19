@@ -36,6 +36,9 @@ function pieceH(d, x, z) { const [u, v] = loc(d, x, z), du = d.L / 2 - Math.abs(
   if (d.t === 'bumps') return d.H * Math.sin(x * .09) * Math.sin(z * .1) * fz * sst(0, 20, du);
   return 0; }
 function labH(x, z) { let h = 0; for (const d of TERR) h += pieceH(d, x, z); if (VM) return h + VM.h(x, z); const r = Math.max(Math.abs(x), Math.abs(z)); if (r > 440) h += (r - 440) * .6; return h; }
+/* calzado, mochila y traje del Taller, y las piezas del valle: se cargan aquí, ANTES de dar LAB al juego (si se esperase más abajo, el bucle ya llamaría a LAB.tick sin estar todo listo y se pararía) */
+const VQ = '?v=' + ((document.getElementById('verv') || {}).textContent || '');
+const TV = await import('./taller-valle.js' + VQ), VARM = await import('./taller-variantes.js' + VQ), VAR = VARM.crear({ THREE, g });
 const LAB = window.__lab = {
   ts: 1, paused: false, stepN: 0, sel: null, follow: false, side: false, tool: null,
   xr: { bones: true, feet: true, col: false, ghost: false }, objs: [], fps: 60, ms: 16,
@@ -110,6 +113,17 @@ const LABO = {
   pino: { n: 'Pino', mk() { const g0 = new THREE.Group(), t = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 60, 7), MAT.bark); t.position.y = 30; const c = new THREE.Mesh(new THREE.ConeGeometry(28, 60, 7), MAT.leaf); c.position.y = 75; g0.add(t, c); g0.userData.cs = [[0, 0, 8]]; return g0; } },
 };
 const OBJK = { ...LABO, ...(g.PROPS || {}) };
+/* ---------- lo del Taller también aquí (Conciencia, 2026-12-18): las piezas del valle como objetos, y los calzados, mochilas y trajes puestos al alien ----------
+   las piezas del valle se sacan del valle de verdad (taller-valle.js): se carga la primera vez que se usa una; lo guardado con ellas se rehace al terminar de cargar */
+let TVV = null, tvPend = null;
+function tvCargar() { if (!tvPend) { TVV = TV.valle({ THREE, g }); toast('⏳ Cargando las piezas del valle…');
+    tvPend = TVV.cargar().then(() => { for (const it of LAB.items) if (it.type === 'obj' && String(it.d.k).startsWith('v_')) buildObj(it); toast('🏞️ Piezas del valle listas'); }, e => { console.warn('lab: valle', e); toast('⚠ No se pudo cargar el valle'); tvPend = null; }); }
+  return tvPend; }
+for (const [grp, L] of TV.LISTA) { if (grp.includes('Animales')) continue; const planta = grp.includes('Plantas'), ico = grp.split(' ')[0];
+  for (const [k, n] of L) { OBJK['v_' + k] = { n, sink: 0, ico, mk() { const g0 = new THREE.Group(); g0.userData.cs = [[0, 0, 4]]; if (!(TVV && TVV.listo())) { tvCargar(); return g0; }
+      const o = TVV.copia(k); if (!o) return g0; g0.add(o); const sz = new THREE.Box3().setFromObject(o, true).getSize(new THREE.Vector3()), m = Math.min(sz.x, sz.z);
+      /* choque: el tronco en los árboles (no la copa), el bulto entero en rocas, restos y lugares */
+      g0.userData.cs = [[0, 0, Math.max(2, planta ? Math.min(7, m * .12) : m * .4)]]; return g0; } }; } }
 function buildObj(it) { const d = it.d, K = OBJK[d.k]; if (it.grp) { g.scene.remove(it.grp); }
   const grp = new THREE.Group(), inner = K.mk(), sc = (K.s || 1); inner.scale.multiplyScalar(sc); grp.add(inner); g.scene.add(grp); KEEP.add(grp); it.grp = grp;
   grp.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -333,8 +347,10 @@ const ICON = { ramp: '⛰️', wall: '🧱', steps: '🪜', bumps: '〰️', alt
   roca: '🪨', tronco: '🪵', pino: '🌲', arbol: '🌳', arbusto: '🫑', escombros: '🧱', muro: '🏚️', abedul: '🎋', costillar: '🦴', arcos: '🦴', craneo: '💀', huesos: '🦴', coche: '🚗', bloque: '⬜', senal: '🪧', aro: '⭕', postes: '🚧', fawn: '🦌', doe: '🦌', buck: '🦌', herd: '🦌🦌' };
 const CATS = { terr: { i: '⛰️', n: 'Terreno', l: Object.keys(TINFO).map(k => ['p:' + k, TINFO[k].n, ICON[k]]) },
   plant: { i: '🌿', n: 'Plantas', l: Object.entries(PLANTS).map(([k, v]) => ['pl:' + k, v.n, ICON[k]]) },
-  obj: { i: '🪨', n: 'Objetos', l: Object.entries(OBJK).map(([k, v]) => ['o:' + k, v.n, ICON[k] || '📦']) },
-  crit: { i: '🦌', n: 'Criaturas', l: [['fawn', 'Cría', '🦌'], ['doe', 'Hembra', '🦌'], ['buck', 'Macho', '🦌'], ['herd', 'Manada', '🦌🦌']] } };
+  obj: { i: '🪨', n: 'Objetos', l: Object.entries(OBJK).filter(([k]) => !k.startsWith('v_')).map(([k, v]) => ['o:' + k, v.n, ICON[k] || '📦']) },
+  crit: { i: '🦌', n: 'Criaturas', l: [['fawn', 'Cría', '🦌'], ['doe', 'Hembra', '🦌'], ['buck', 'Macho', '🦌'], ['herd', 'Manada', '🦌🦌']] },
+  valle: { i: '🏞️', n: 'Piezas del valle', l: Object.entries(OBJK).filter(([k]) => k.startsWith('v_')).map(([k, v]) => ['o:' + k, v.n, v.ico]) },
+  alien: { i: '👕', n: 'Alien: calzado, mochila y traje (los del Taller)', l: VARM.TIPOS.flatMap(([t, ic, L]) => L.map(([k, n]) => ['v:' + t + ':' + k, n, ic])) } };
 LAB.cat = 'terr'; LAB.q = '';
 const top = document.createElement('div'); top.id = 'labtop'; top.className = 'lp';
 top.innerHTML = `<span class="ttl">🧪<span class="tx"> Lab</span></span>${B('lib', '📚', 'Biblioteca')}${B('ins', '🔍', 'Propiedades')}${B('avisar', '📣', 'Avisar a Claude: nota + captura + datos')}<span class="sep"></span>
@@ -456,7 +472,7 @@ async function blAct(a) {
 /* en el valle va siempre nuestro alien; el de Blender solo se prueba en el gimnasio */
 try { if (!VALLE && localStorage.getItem('polvo-lab-blender') === '1') setTimeout(() => blAct('bl:on'), 600); } catch (e) {}
 function syncButtons() { el.querySelectorAll('button[data-a]').forEach(b => { const a = b.dataset.a; let on = false;
-  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
+  if (a === 'pause') on = LAB.paused; else if (a.startsWith('ts')) on = !LAB.paused && LAB.ts === +a.slice(2); else if (a.startsWith('t:v:')) { const [, , t, k] = a.split(':'); on = VAR.estado()[t] === k; } else if (a.startsWith('t:')) on = LAB.tool === a.slice(2); else if (a.startsWith('x:')) on = LAB.xr[a.slice(2)];
   else if (a.startsWith('cat:')) on = LAB.cat === a.slice(4) && !LAB.q; else if (a.startsWith('pt:')) on = LAB.pane === a.slice(3); else if (a === 'help') on = document.body.classList.contains('lab-help');
   else if (a === 'lib') on = !document.body.classList.contains('lab-nolib'); else if (a === 'ins') on = !document.body.classList.contains('lab-noins');
   else if (a === 'hud') on = !!LAB.opt.hud; else if (a === 'set') on = document.body.classList.contains('lab-set'); else if (a.startsWith('ctl:')) on = g.CTL && g.CTL.mode === a.slice(4); else if (a === 'cam:spec') on = LAB.cam === 'spec'; else if (a === 'cam:game') on = LAB.cam === 'game'; else if (a === 'undo') b.disabled = !UNDO.length; else if (a === 'redo') b.disabled = !REDO.length;
@@ -480,6 +496,7 @@ function act(a, b) {
   else if (a === 'lib' || a === 'ins') { const open = document.body.classList.toggle('lab-no' + a) === false; if (open && compact()) document.body.classList.add('lab-no' + (a === 'lib' ? 'ins' : 'lib')); }
   else if (a === 'help') document.body.classList.toggle('lab-help'); else if (a === 'exit') { saveState(); location.href = location.pathname; } else if (a === 'valle') { saveState(); location.href = location.pathname + (VALLE ? '?lab' : '?lab&valle'); }
   else if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'step') { LAB.paused = true; LAB.stepN++; } else if (a.startsWith('ts')) { LAB.ts = +a.slice(2); LAB.paused = false; }
+  else if (a.startsWith('t:v:')) { const [, , t, k] = a.split(':'); VAR.elegir(t, k); const T = VARM.TIPOS.find(x => x[0] === t), n = ((T && T[2].find(x => x[0] === k)) || [, k])[1]; toast((T ? T[1] : '👕') + ' ' + n); syncButtons(); }
   else if (a.startsWith('t:')) { const t = a.slice(2); LAB.tool = LAB.tool === t ? null : t; }
   else if (a === 'undo') undo(); else if (a === 'redo') redo();
   else if (a.startsWith('cam:')) setCam(a.slice(4)); else if (a.startsWith('v:')) viewPreset(a.slice(2));
@@ -606,7 +623,7 @@ const toolName = t => t === 'pick' ? 'elegir y mover' : t === 'erase' ? 'borrar'
 function refreshSel() { const s = document.getElementById('labsel'); const a = LAB.sel; if (!a || !ANI.list.includes(a)) { LAB.sel = null; s.textContent = 'Toca un ciervo para elegirlo'; return; } }
 const NAMES = { fawn: 'Cría', doe: 'Hembra', buck: 'Macho' }, LEG = ['MI', 'MD', 'PI', 'PD'];
 let sweepT = 0, metT = 0, saveT = 3;
-function tick(dt, rdt) { clampBox(); if (VMT) VJ.tick(VMT, dt, rdt, LAB.cam === 'spec' ? { spec: 1, focus: { x: SP.fx, z: SP.fz }, dist: SP.dist } : {}); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
+function tick(dt, rdt) { VAR.paso(Math.min(.05, rdt || .016), g.camera, false); clampBox(); if (VMT) VJ.tick(VMT, dt, rdt, LAB.cam === 'spec' ? { spec: 1, focus: { x: SP.fx, z: SP.fz }, dist: SP.dist } : {}); ctrlInput(); if (edPend && performance.now() - edT > 90) editRefresh(edPend, true);
   LAB.fps = LAB.fps * .95 + (1 / Math.max(1e-3, rdt)) * .05; LAB.ms = LAB.ms * .95 + rdt * 1000 * .05;
   sweepT -= rdt; if (sweepT < 0) { sweepT = .5; hideWorld(); for (const it of LAB.items) if (it.label) it.label.visible = !!LAB.opt.names; }
   for (const a of ANI.list) if (!!a.__gh !== LAB.xr.ghost) ghost(a, LAB.xr.ghost);
