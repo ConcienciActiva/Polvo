@@ -195,8 +195,9 @@ function editRefresh(it, final) { if (it.type !== 'obj') { const now = performan
 const DEFAULT = () => { const H = deg => +(80 * Math.tan(deg / D2R)).toFixed(2); return {
   terr: [{ t: 'ramp', x: -255, z: 245, L: 210, W: 160, H: H(10), yaw: 0 }, { t: 'ramp', x: 0, z: 245, L: 210, W: 160, H: H(20), yaw: 0 }, { t: 'ramp', x: 255, z: 245, L: 210, W: 160, H: H(30), yaw: 0 },
     { t: 'steps', x: -210, z: -245, L: 300, W: 160, H: 5, yaw: 0 }, { t: 'bumps', x: 210, z: -245, L: 300, W: 160, H: 5, yaw: 0 },
-    { t: 'wall', x: 287.5, z: 0, L: 165, W: 140, H: 12, yaw: 0 }, { t: 'wall', x: 312.5, z: 0, L: 115, W: 140, H: 28, yaw: 0 }, { t: 'wall', x: 340, z: 0, L: 60, W: 140, H: 60, yaw: 0 }],
-  plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
+    { t: 'wall', x: 287.5, z: 0, L: 165, W: 140, H: 12, yaw: 0 }, { t: 'wall', x: 312.5, z: 0, L: 115, W: 140, H: 28, yaw: 0 }, { t: 'wall', x: 340, z: 0, L: 60, W: 140, H: 60, yaw: 0 },
+    /* viga para el equilibrio (A9): un muro de 7 de ancho */ { t: 'wall', x: -60, z: 40, L: 7, W: 130, H: 12, yaw: 0 }],
+  plant: [{ k: 'alta', x: -272.5, z: 0, L: 175, W: 170, dens: 1, hs: 1, yaw: 0, seed: 77 }], obj: [{ k: 'tunel', x: 90, z: -70, yaw: 0, s: 1 }, { k: 'cajita', x: 90, z: 40, yaw: 0, s: 1 }], herds: [{ kinds: ['doe', 'doe', 'fawn', 'buck'], x: -300, z: 0 }] }; };
 function getLayout() { const L = { terr: [], plant: [], obj: [], herds: [] }; for (const it of LAB.items) { if (it.tmp) continue; (it.type === 'terr' ? L.terr : it.type === 'plant' ? L.plant : L.obj).push({ ...it.d }); }
   for (const h of ANI.herds) if (h.list[0]) L.herds.push({ kinds: h.list.map(a => a.kind), x: +h.list[0].x.toFixed(1), z: +h.list[0].z.toFixed(1) }); return L; }
 function setLayout(L, noHerds, keepHerds) { setEsel(null); while (LAB.items.length) { const it = LAB.items.pop(); for (const k of ['box', 'label', 'mesh', 'grp']) if (it[k]) { g.scene.remove(it[k]); KEEP.delete(it[k]); } for (const o of it.parts || []) { const j = g.OBJ.indexOf(o); if (j >= 0) g.OBJ.splice(j, 1); } }

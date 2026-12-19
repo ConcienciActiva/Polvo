@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v361 | 1dfb149 | v361: Animación nueva: equilibrio en una viga (brazos abiertos, se tambalea y se recupera) |
+| v360 | e5114d9 | Registro de versiones |
 | v360 | 111d6d1 | v360: Caer y levantarse: piernas estiradas sentado y levantarse con el pie recogido, de Antigravity |
 | v359 | f0285b9 | Merge piernas A8 (814a2cb) |
 | v359 | b7f4cec | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v312 | 051fd5a | Registro de versiones |
 | v312 | 0c1e559 | v312: Traje buzo: el reloj azul sube al peto gris del pecho — nota de Jancel 284teqdj |
 | v311 | c7e77b0 | Registro de versiones |
-| v311 | 2a5b53f | v311: Traje buzo: los hombros llevan las mismas rayas que la parte gris del pecho — nota de Jancel ehq3ujmt |
-| v310 | 5555166 | Registro de versiones |
