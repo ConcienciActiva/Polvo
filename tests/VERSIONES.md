@@ -4,12 +4,19 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v359 | baf94f9 | v359: Gatear: rodillas en el suelo y espinillas planas de Antigravity |
+| v358 | 24148cf | Merge piernas A7 (985bb55) |
+| v357 | 985bb55 | A7 Gatear (piernas): rodillas en el suelo, espinillas atras con empeine apoyado y paso diagonal con las manos |
+| v358 | 6be9f5e | Registro de versiones |
 | v358 | d06e277 | v358: Animación nueva: caer y levantarse (aterrizaje muy fuerte o clip 🤕): de culo, mareado, se levanta empujando el suelo |
+| v357 | 9d5eb59 | Merge branch 'main' into antigravity |
 | v357 | de0fb4c | Registro de versiones |
 | v357 | 95191d9 | v357: Animación nueva: gatear (Túnel bajo en Probar escenarios y clip 🐛 en el laboratorio): a cuatro patas bajo techos bajos |
+| v356 | 5d8e2d9 | Merge branch 'main' into antigravity |
 | v356 | beba99a | Registro de versiones |
 | v356 | 1797f7c | v356: Lanzar: paso con la pierna contraria y giro de cadera de Antigravity |
 | v355 | 0ae4b50 | Merge piernas A6 (2f25ba0) |
+| v355 | cf7bccc | Merge branch 'main' into antigravity |
 | v354 | 2f25ba0 | A6 Lanzar (piernas): zancada contralateral a 0.36s, cadena pelvis 40ms antes y arrastre de punta trasera |
 | v355 | ffc6b8c | Registro de versiones |
 | v355 | 0718e80 | v355: Levantar y llevar: sentadilla y pasos cargados de Antigravity |
@@ -147,10 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v309 | 849e41a | v309: Traje buzo: más amarillo y más luminoso — 7ª respuesta de Jancel en la nota 7ccjqbuf |
 | v308 | 4c905a6 | Registro de versiones |
 | v308 | 6e1abcc | v308: Traje buzo: se pinta con la forma de reposo del cuerpo |
-| v307 | f94ec23 | Registro de versiones |
-| v307 | 71bc679 | v307: Traje buzo: naranja con un poco más de amarillo — 6ª respuesta de Jancel en la nota 7ccjqbuf |
-| v306 | 37fe787 | Registro de versiones |
-| v306 | 62005c4 | v306: Traje buzo: naranja claro y mucho más saturado — 5ª respuesta de Jancel en la nota 7ccjqbuf |
-| v305 | ab6e36e | Registro de versiones |
-| v305 | acac033 | v305: Traje buzo: naranja con más blanco (más pastel), lona y collarín — 4ª respuesta de Jancel en la nota 7ccjqbuf |
-| v304 | ab9ac3d | Registro de versiones |
