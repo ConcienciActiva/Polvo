@@ -140,7 +140,8 @@ function placeObj(it) { const d = it.d, s = d.s ?? 1; for (const o of it.parts |
 /* el alien lo empuja (index.html pushStep): se mueve si no choca con otra cosa, no se sale del recinto y el suelo no sube ni baja de golpe */
 function pushObj(it, dx, dz) { const d = it.d, nx = d.x + dx, nz = d.z + dz; if (Math.abs(nx) > BOX - 12 || Math.abs(nz) > BOX - 12) return false; if (Math.abs(labH(nx, nz) - labH(d.x, d.z)) > 2.5) return false;
   for (const o of g.OBJ) { if (it.parts.includes(o)) continue; for (const q of it.parts) if (Math.hypot(o.x - (q.x + dx), o.y - (q.y + dz)) < o.r + q.r - .5) return false; }
-  d.x = nx; d.z = nz; placeObj(it); return true; }
+  /* se mueve en su sitio (sin rehacer sus círculos de choque: el alien guarda el suyo mientras tira) */
+  d.x = nx; d.z = nz; it.grp.position.set(d.x, labH(d.x, d.z) - (OBJK[d.k].sink ?? (LABO[d.k] ? 0 : 1.2)), d.z); for (const q of it.parts) { q.x += dx; q.y += dz; } return true; }
 
 /* crear, quitar y elegir elementos */
 function addItem(type, d, tmp) { const it = { type, d, tmp: !!tmp }; LAB.items.push(it);
