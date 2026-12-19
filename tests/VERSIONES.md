@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v340 | 89c2cee | v340: Lab de escenarios: piezas del valle como objetos y calzado/mochila/traje del Taller puestos al alien |
+| v339 | 673a5c2 | Registro de versiones |
 | v339 | 26f362e | v339: Correr: el pie aterriza bajo el cuerpo (avance al tocar .75→.40, Antigravity a7d1e8a) |
 | v338 | a7d1e8a | Animaciones CORRER: bajar avance al tocar en curva b de foot() (.84->.40) manteniendo DF .37 (+1/-1) |
 | v338 | 0777703 | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v276 | 1112ec1 | Registro de versiones |
 | v276 | 8b060cd | v276: Diseños: rayas de la cinta de la mochila blanca más gruesas (nota de Jancel) |
 | v275 | 8a0c2b1 | Registro de versiones |
-| v275 | bfd1f31 | v275: Diseños: el dial con brújula de la magnética sustituye al ojal de la mochila blanca (nota de Jancel) |
-| v274 | 1bde6ec | Registro de versiones |
