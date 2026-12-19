@@ -4,8 +4,13 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v352 | 6026e90 | v352: Resbalar: piernas de Antigravity (el pie se va hacia delante, paso de recuperación más ancho) |
+| v351 | ab0d235 | Merge commit '689713b' into valle-blender |
+| v351 | 4641d6d | Registro de versiones |
 | v351 | b89d7e7 | v351: Bajar colgándose y aterrizar: piernas de Antigravity (busca la pared con el pie, aterrizaje que absorbe) |
 | v350 | eb3ee3c | Merge commit '8edbb06' into valle-blender |
+| v350 | 689713b | A4 Resbalar (piernas): patinazo delantero sin FL, paso rapido ancho de recuperacion y cadera -2.8 |
+| v350 | 6c74416 | Merge branch 'main' into antigravity |
 | v350 | 32b4e9b | Registro de versiones |
 | v350 | 0653748 | v350: Animación nueva: resbalar (en suelo mojado corriendo: tronco atrás, reflejo de brazos arriba, paso de recuperación |
 | v349 | 8edbb06 | A3 Bajar colgandose y aterrizaje (piernas): rodilla escalonada a pared, colgar suelto y absorcion elastica |
@@ -149,8 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v295 | 063cbfc | Registro de versiones |
 | v295 | ccbf67b | v295: Diseños: puertas de los lados de la mochila blanca suben siguiendo la curva de arriba (nota de Jancel) |
 | v294 | a54ddab | Registro de versiones |
-| v294 | 32b835c | v294: Diseños: la U de la mochila blanca ya no se mete en el cuerpo (nota de Jancel) |
-| v293 | 2659e37 | Registro de versiones |
-| v293 | 6962884 | v293: Diseños: la U de la mochila blanca sigue por la curva de arriba hasta atrás (nota de Jancel) |
-| v292 | e0747ec | Registro de versiones |
-| v292 | c504797 | v292: Diseños: piezas naranjas de la mochila blanca más pequeñas (nota de Jancel) |
