@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v336</div>
+  <div id="verv">v337</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1847,7 +1847,7 @@ function move(dt){sneakStep(dt);if(P.clm){climbStep(dt);return;}navStep();if(P.j
    P.slp=(P.slp||0)+((sl>.04||sl<-.04?tg:0)-(P.slp||0))*Math.min(1,dt*4);
    const ok=P.speed>20&&!P.soilWet&&(P.soilK||1)>.95&&Math.abs(P.slp)<.6&&!(P.duck>.3)&&!(P.snk>.3);P.cru=ok?Math.min(2,(P.cru||0)+dt):Math.max(0,(P.cru||0)-dt*3);
    P.walkK=(P.slp<0?1-.12*P.slp:1-.08*P.slp)*(1+.13*sst(1.2,2,P.cru));}
-  if(P.antic>0)P.antic-=dt;const cap=(P.walkK||1)*(P.soilK||1)*((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,(P.snk||0)>.5?24:999,P.joy?(P.jv??P.joy.v):P.run?(P.capL||105):40)/* capL: velocidad elegida en el laboratorio del Taller (trote, etc.) */,want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:(P.path?P.path.rem:d)*2.8+10):0;P.mv=0;
+  if(P.antic>0)P.antic-=dt;const cap=(P.walkK||1)*(P.soilK||1)*((P.sitK||0)>.16?0:1)*(P.stum>0?.55+.45*(1-Math.sin(P.stum/.75*Math.PI)):1)*Math.min(P.wallCap,P.exh?70:999,(P.snk||0)>.5?24:999,P.joy?(P.jv??P.joy.v):P.run?(P.capL||84):40)/* carrera 84 (con el +13 % de crucero, 95 sostenido = Froude 1,24, carrera suelta para una pierna de 11,7; antes 118 = Froude 1,94, casi esprint) — estudio-cursos/ANDAR-CORRER.md *//* capL: velocidad elegida en el laboratorio del Taller (trote, etc.) */,want=d>.6&&!(P.antic>0)?Math.min(cap,P.joy?1e9:(P.path?P.path.rem:d)*2.8+10):0;P.mv=0;
   {const v0=P.speed;if(want>P.speed)P.speed+=(want-P.speed)*Math.min(1,dt*(P.run?3.2:5));else P.speed=Math.max(want,P.speed-Math.max(260*dt,(P.speed-want)*Math.min(1,dt*2)));/* frena con peso: tarda ~0,4 s desde carrera y se echa atrás */const dec=dt>0?(v0-P.speed)/dt:0;P.brk=(P.brk||0)+(Math.max(0,Math.min(1,dec/240))*Math.min(1,v0/60)-(P.brk||0))*Math.min(1,dt*(dec>0?10:4));}if(P.speed>70)P.fast=1;
   if(P.fast&&P.speed<25){P.fast=0;P.bv=(P.bv||0)-24;}
   {const tg=P.antic>0?-3:0;P.bv=(P.bv||0)+(-170*((P.bo||0)-tg)-13*(P.bv||0))*dt;P.bo=(P.bo||0)+P.bv*dt;}

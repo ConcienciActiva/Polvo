@@ -238,7 +238,7 @@ function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; L.k = k; L.
   if (ANIM.sitio) { if (L.x0 != null) { P.x = L.x0; P.y = L.y0; } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
 /* avanza la animación elegida con el tiempo del juego (se para con la pausa y va lenta a cámara lenta) */
 function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; L.dt = dt; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */ if (g.GUST) g.GUST.on = false;   /* ni ráfagas de viento (se sujetaba la antena tapándose la cara) */
-  /* velocidad elegida (trote) o rampa de andar a correr en 8 s: tope de velocidad solo del laboratorio */ P.capL = L.rampa ? 40 + 65 * Math.min(1, (L.ct || 0) / 8) : (L.vel || 0);
+  /* velocidad elegida (trote) o rampa de andar a correr en 8 s: tope de velocidad solo del laboratorio */ P.capL = L.rampa ? 40 + 44 * Math.min(1, (L.ct || 0) / 8) : (L.vel || 0);
   if (!L.k) return; const c = CLIPK[L.k]; L.ct += dt; while (L.i < c[2].length && c[2][L.i][0] <= L.ct) c[2][L.i++][1](); }
 function labRender() { const D = $('tlan'), L = ANIM.lab; if (!D) return; D.classList.toggle('hide', !L.on); if (!L.on) return;
   const vb = (v, t) => `<button data-l="v:${v}" class="${LAB.ts === v ? 'on' : ''}">${t}</button>`;
