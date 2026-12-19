@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v342 | bae651f | v342: Andar/correr: cabeza y mochila al bote nuevo de la cadera (cabeza 2→1,2 y 3,6→1,3 veces la cadera |
+| v341 | 494d59c | Registro de versiones |
 | v341 | 602e9e9 | v341: Fuera el alien de Blender: pestaña del laboratorio, blender-alien.js y modelos/alien.glb |
 | v340 | 17b27c7 | Registro de versiones |
 | v340 | 89c2cee | v340: Lab de escenarios: piezas del valle como objetos y calzado/mochila/traje del Taller puestos al alien |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v278 | f37a2b6 | Registro de versiones |
 | v278 | 2f73da8 | v278: Diseños: U de la mochila blanca en gris oscuro metálico y curva corregida (nota de Jancel) |
 | v277 | 1bafa12 | Registro de versiones |
-| v277 | b670675 | v277: Diseños: U más estrecha y dial más grande en la mochila blanca (nota de Jancel) |
-| v276 | 1112ec1 | Registro de versiones |
