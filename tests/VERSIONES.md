@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v358 | d06e277 | v358: Animación nueva: caer y levantarse (aterrizaje muy fuerte o clip 🤕): de culo, mareado, se levanta empujando el suelo |
+| v357 | de0fb4c | Registro de versiones |
 | v357 | 95191d9 | v357: Animación nueva: gatear (Túnel bajo en Probar escenarios y clip 🐛 en el laboratorio): a cuatro patas bajo techos bajos |
 | v356 | beba99a | Registro de versiones |
 | v356 | 1797f7c | v356: Lanzar: paso con la pierna contraria y giro de cadera de Antigravity |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v305 | ab6e36e | Registro de versiones |
 | v305 | acac033 | v305: Traje buzo: naranja con más blanco (más pastel), lona y collarín — 4ª respuesta de Jancel en la nota 7ccjqbuf |
 | v304 | ab9ac3d | Registro de versiones |
-| v304 | 38d1a77 | v304: Traje buzo: naranja más claro (lona y collarín) — 3ª respuesta de Jancel en la nota 7ccjqbuf |
-| v303 | e360808 | Registro de versiones |
