@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v353 | 0c80b76 | v353: Animación nueva: levantar y llevar (Caja pequeña en Probar escenarios, tecla E: se agacha con la espalda recta, la abraza, la lleva y la deja) |
+| v352 | 4f49270 | Registro de versiones |
 | v352 | 6026e90 | v352: Resbalar: piernas de Antigravity (el pie se va hacia delante, paso de recuperación más ancho) |
 | v351 | ab0d235 | Merge commit '689713b' into valle-blender |
 | v351 | 4641d6d | Registro de versiones |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v296 | beadb18 | Registro de versiones |
 | v296 | 6891c10 | v296: Diseños: borde de arriba de las puertas laterales de la mochila blanca un poco más bajo (nota de Jancel) |
 | v295 | 063cbfc | Registro de versiones |
-| v295 | ccbf67b | v295: Diseños: puertas de los lados de la mochila blanca suben siguiendo la curva de arriba (nota de Jancel) |
-| v294 | a54ddab | Registro de versiones |
