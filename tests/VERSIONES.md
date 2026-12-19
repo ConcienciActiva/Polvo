@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v362 | aa27078 | v362: Animación nueva: vadear (ríos del valle, Charca en el laboratorio y clip 💧): más despacio, empuja el agua, manos por encima y ondas |
+| v361 | 220ae41 | Registro de versiones |
 | v361 | 1dfb149 | v361: Animación nueva: equilibrio en una viga (brazos abiertos, se tambalea y se recupera) |
 | v360 | e5114d9 | Registro de versiones |
 | v360 | 111d6d1 | v360: Caer y levantarse: piernas estiradas sentado y levantarse con el pie recogido, de Antigravity |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v313 | a755402 | Registro de versiones |
 | v313 | 06701e1 | v313: Traje buzo: contorno negro en el collarín — nota de Jancel jkp8kw4n |
 | v312 | 051fd5a | Registro de versiones |
-| v312 | 0c1e559 | v312: Traje buzo: el reloj azul sube al peto gris del pecho — nota de Jancel 284teqdj |
-| v311 | c7e77b0 | Registro de versiones |
