@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v364</div>
+  <div id="verv">v365</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -552,6 +552,11 @@ const $=id=>document.getElementById(id);
 const CTL={mode:(()=>{try{return localStorage.getItem('polvo-ctl')==='tap'?'tap':'joy';}catch(e){return 'joy';}})()};
 const game=$('game'),cv=$('c'),logEl=$('log'),chEl=$('choices');
 let THREE;try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');}catch(e){logEl.innerHTML='<p>No se pudo cargar el motor 3D. Revisa tu conexión y recarga la página.</p>';throw e;}
+/* rendimiento (2026-12-20): three recompone cada fotograma la matriz de los ~900 objetos del valle aunque casi ninguno se mueva, y eso obliga a
+   recalcular también la de todos sus hijos. Ahora solo se recompone si cambió la posición, el giro o la escala: mismo resultado, mucho menos trabajo */
+{const OP=THREE.Object3D.prototype;OP.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale;let c=this._mc;
+  if(c&&this._mp===this.parent&&c[0]===p.x&&c[1]===p.y&&c[2]===p.z&&c[3]===q.x&&c[4]===q.y&&c[5]===q.z&&c[6]===q.w&&c[7]===s.x&&c[8]===s.y&&c[9]===s.z)return;
+  if(!c)c=this._mc=new Float64Array(10);this.matrix.compose(p,q,s);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q.x;c[4]=q.y;c[5]=q.z;c[6]=q.w;c[7]=s.x;c[8]=s.y;c[9]=s.z;this._mp=this.parent;this.matrixWorldNeedsUpdate=true;};}   /* cambiar de padre (coger una caja, una pieza del taller) también cuenta */
 
 /* =================== VOCES Y ESTADO =================== */
 const SK={
@@ -1600,8 +1605,15 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
 const cam={x:-70*WS,y:20*WS,z:.62,tz:.62,k:-1,az:-Math.PI/4,taz:-Math.PI/4,drag:null};
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,1,6000);const EL=Math.atan(1/Math.SQRT2);
 let CW=1,CH=1,DPR=1;
-function resize(){const r=game.getBoundingClientRect();if(!r.width)return;DPR=Math.min(2,devicePixelRatio||1);renderer.setPixelRatio(DPR);renderer.setSize(r.width,r.height,false);OUTU.uVH.value=r.height;CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);}
-new ResizeObserver(resize).observe(game);
+/* resolución (2026-12-20): en una pantalla retina grande el juego dibujaba hasta 7,6 millones de píxeles por fotograma y la tarjeta llegaba justa
+   (11 ms de los 16,7). Ahora hay un tope de píxeles (casi no se nota: el dibujo es plano y con contornos) y, si aun así no llega a ~48 fps,
+   baja la resolución poco a poco; cuando va sobrado la sube. Así el alien se mueve fluido en vez de a saltos */
+const RQ=window.__RQ={k:1,fa:1/60,t:0,cool:0,up:0,MAXPX:2.8e6};   /* 2,8 Mpx: en un Mac retina a pantalla completa ≈1,5× (11 → 8 ms de tarjeta); en pantallas normales no cambia nada */
+function resStep(rdt){const Q=RQ;if(rdt>.25||document.hidden||window.__menuPause3d||window.__menuCam){Q.t=0;return;}Q.fa+=(rdt-Q.fa)*.05;Q.t+=rdt;Q.cool-=rdt;if(Q.t<1.5)return;Q.t=0;
+  if(Q.fa>1/48&&Q.k>.6){Q.k=+Math.max(.6,Q.k-.1).toFixed(2);Q.cool=Q.up?30:4;Q.up=0;resize();}
+  else if(Q.fa<1/57&&Q.k<1&&Q.cool<=0){Q.k=+Math.min(1,Q.k+.1).toFixed(2);Q.up=1;Q.cool=4;resize();}}
+function resize(){const r=game.getBoundingClientRect();if(!r.width)return;const base=Math.min(2,devicePixelRatio||1);DPR=Math.max(Math.min(1,base),Math.min(base,Math.sqrt(RQ.MAXPX/(r.width*r.height)))*RQ.k);renderer.setPixelRatio(DPR);renderer.setSize(r.width,r.height,false);OUTU.uVH.value=r.height;CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);}
+RQ.apply=resize;new ResizeObserver(resize).observe(game);
 function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=(.56-.06*camNear())*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
 /* 0 con la cámara lejos, 1 muy cerca */
 /* de cerca la cámara sigue al personaje casi sin retraso, para que no se salga del centro al moverse */
@@ -1632,7 +1644,8 @@ function render(){placeCam();if(window.__menuSun)window.__menuSun();renderer.set
   const silK=window.__silK??1;SIL.opacity=.72*silK;   /* el valle la apaga detrás de rocas, troncos y lomas (valle-camara.js) */
   if(silK>.03&&!window.__menuCam&&!window.__vistaCam&&AL.root.children.length){markAlien();const ac=renderer.autoClear,su=renderer.shadowMap.autoUpdate,bg=scene.background;
     renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;scene.background=null;scene.overrideMaterial=SIL;rc.layers.set(L_ALIEN);
-    renderer.render(scene,rc);scene.overrideMaterial=null;scene.background=bg;renderer.autoClear=ac;renderer.shadowMap.autoUpdate=su;}}
+    scene.matrixWorldAutoUpdate=false;   /* las matrices ya se calcularon en la primera pasada: no recorrer otra vez los ~900 objetos */
+    renderer.render(scene,rc);scene.matrixWorldAutoUpdate=true;scene.overrideMaterial=null;scene.background=bg;renderer.autoClear=ac;renderer.shadowMap.autoUpdate=su;}}
 
 /* ---------- movimiento y colisiones ---------- */
 /* largo de cada paso (mundo). Cadencia = velocidad / LsW. Medido en el 🎬 laboratorio del Taller (2026-12-18): andando daba 5 pasos/s y corriendo 3,7 — corría
@@ -2428,7 +2441,7 @@ const TUT={i:0,steps:[
   {t:'¡Listo!',b:()=>'<p>En el <b>📓 cuaderno</b> se apunta todo lo que descubres: lugares, detalles y cosas que encuentras. ¡Intenta llegar al 100%!</p><p>Puedes cambiar los controles o volver a ver esto cuando quieras con el botón <b>🎮</b> de abajo a la izquierda.</p><p style="color:#7a6254;font-size:.85em">En ordenador: <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> o flechas para andar, <span class="key">Mayús</span> para correr, <span class="key">E</span> para atraer, <span class="key">I</span> mochila, <span class="key">C</span> cuaderno.</p>'}]};
 function tutShow(i){TUT.i=Math.max(0,Math.min(TUT.steps.length-1,i));const S=TUT.steps[TUT.i],b=$('tutb');$('tutt').textContent=S.t;b.innerHTML=S.b();if(S.f)S.f(b);
   $('tutd').innerHTML=TUT.steps.map((_,k)=>`<i class="${k===TUT.i?'on':''}"></i>`).join('');$('tutp').style.visibility=TUT.i?'visible':'hidden';$('tutn').textContent=TUT.i===TUT.steps.length-1?'¡A jugar!':'Siguiente';}
-function tutOpen(on){$('tut').classList.toggle('on',on);if(on){ctlOpen(false);if(P.joy)endJoy();tutShow(0);}else try{localStorage.setItem('polvo-tut','1');}catch(e){}}
+function tutOpen(on){/* el valle y el laboratorio esconden el tutorial (lab.js): abierto e invisible bloqueaba el teclado de un jugador nuevo */if(on&&getComputedStyle($('tut')).display==='none')on=false;$('tut').classList.toggle('on',on);if(on){ctlOpen(false);if(P.joy)endJoy();tutShow(0);}else try{localStorage.setItem('polvo-tut','1');}catch(e){}}
 
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}$('tag').style.display='none';
@@ -3164,7 +3177,10 @@ $('stn').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarge
 $('start').addEventListener('pointerup',e=>e.stopPropagation());
 $('ngb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra todo (mochila y cuaderno)';b.classList.add('warn');clearTimeout(b.tm);b.tm=setTimeout(()=>{delete b.dataset.sure;b.textContent='🆕 Nueva partida';b.classList.remove('warn');},3500);return;}newGame();});
 startMenu();
-function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab||window.__valle;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
+/* sombreadores (2026-12-20): se compilaban la primera vez que cada cosa salía en pantalla, a mitad de partida (tirones de hasta 50 ms al entrar).
+   juego.js y taller.js llaman a esto cuando el escenario está montado: los prepara todos de una vez, sin bloquear si el navegador sabe hacerlo en paralelo */
+window.__warm=()=>{try{const p=renderer.compileAsync(scene,camera);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+function frame(now){if(window.__tpre)window.__tpre();const rdt=(now-last)/1000;/* el primer fotograma puede traer el reloj hacia atrás: nunca tiempo negativo (hacía estallar el muelle de la tapa) */let dt=P.freeze?0:Math.max(0,Math.min(.05,rdt));const LB=window.__lab||window.__valle;if(LB)dt=LB.time(dt);last=now;t+=dt;if(!LB)saveTick(dt);resStep(rdt);keyJoy();itemsStep(dt);repStep(dt);tapMarkStep(dt);
   /* calidad automática: si el móvil no llega a ~40 fps, aclara la hierba; si va sobrado, la recupera */
   if(rdt<.12&&!document.hidden){const Q=GRASS;Q.fa=(Q.fa??1/60)*.96+rdt*.04;Q.qt=(Q.qt||0)+rdt;
     if(Q.qt>2.5){Q.qt=0;let q=Q.q??1;if(Q.fa>1/40&&q>.4)q=+(q-.1).toFixed(2);else if(Q.fa<1/55&&q<1)q=+(q+.05).toFixed(2);if(q!==(Q.q??1)){Q.q=q;for(const c of Q.chunks)c.count=Math.floor(c.userData.full*q);}}}

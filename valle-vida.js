@@ -18,15 +18,20 @@ float windAt(vec2 xz,float t){vec2 p=xz*.0042-WD*t*.32;return (wn(p)*.62+wn(p*2.
    se cargan antes de montar el valle; cada uno queda como geometría con color por vértice (y 'aW' = 1 en las alas) */
 export async function cargar(THREE) {
   const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-  const gl = await new Promise((ok, ko) => new GLTFLoader().load('./modelos/valle/valle.glb?v=' + Date.now(), ok, undefined, ko));
+  const gl = await new Promise((ok, ko) => new GLTFLoader().load('./modelos/valle/valle.glb?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()), ok, undefined, ko));
   const M = {}; gl.scene.updateMatrixWorld(true);
-  gl.scene.traverse(o => { if (!o.isMesh) return; const src = o.geometry, gg = src.index ? src.toNonIndexed() : src.clone(); gg.applyMatrix4(o.matrixWorld);
+  /* copia directa de cada atributo por el índice (toNonIndexed de three hace lo mismo con un bucle genérico, más lento al cargar) */
+  const flat = src => { const ix = src.index.array, n = ix.length, out = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(src.attributes)) { if (a.isInterleavedBufferAttribute) return src.toNonIndexed(); const s = a.array, w = a.itemSize, d = new s.constructor(n * w);
+      for (let i = 0, o = 0; i < n; i++) { const j = ix[i] * w; for (let c = 0; c < w; c++) d[o++] = s[j + c]; } out.setAttribute(k, new THREE.BufferAttribute(d, w, a.normalized)); }
+    return out; };
+  gl.scene.traverse(o => { if (!o.isMesh) return; const src = o.geometry, gg = src.index ? flat(src) : src.clone(); gg.applyMatrix4(o.matrixWorld);
     const ca = gg.attributes.color, n = gg.attributes.position.count, C = new Float32Array(n * 3), A = new Float32Array(n), D = new Float32Array(n);
     for (let i = 0; i < n; i++) { C[i * 3] = ca ? ca.getX(i) : 1; C[i * 3 + 1] = ca ? ca.getY(i) : 1; C[i * 3 + 2] = ca ? ca.getZ(i) : 1; const w = ca && ca.itemSize === 4 ? ca.getW(i) : 1; A[i] = w < .25 ? 1 : 0; D[i] = w > .25 && w < .75 ? 1 : 0; }
     for (const k of Object.keys(gg.attributes)) if (!['position', 'normal'].includes(k)) gg.deleteAttribute(k);
     gg.setAttribute('color', new THREE.BufferAttribute(C, 3)); gg.setAttribute('aW', new THREE.BufferAttribute(A, 1)); gg.setAttribute('aD', new THREE.BufferAttribute(D, 1)); if (!gg.attributes.normal) gg.computeVertexNormals();
     const key = o.name.replace(/_\d+$/, ''); (M[key] = M[key] || []).push(gg); });
-  const v = '?v=' + Date.now(); M.__bichos = (await import('./valle-bichos.js' + v)).bichos; M.__ficha = (await import('./valle-ficha.js' + v)).ficha; M.__eco = (await import('./valle-eco.js' + v)).eco; M.__choques = (await import('./valle-choque.js' + v)).choques; return M; }
+  const v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()); M.__bichos = (await import('./valle-bichos.js' + v)).bichos; M.__ficha = (await import('./valle-ficha.js' + v)).ficha; M.__eco = (await import('./valle-eco.js' + v)).eco; M.__choques = (await import('./valle-choque.js' + v)).choques; return M; }
 
 export function vida(THREE, g, V, G, MODS = null) {
   const { segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, inPed, SHIP, nz2, sst, polyD, moist, FANS, ARROYO, SINK, SPRING, TRAILS, GULLY } = V._;
@@ -103,7 +108,14 @@ export function vida(THREE, g, V, G, MODS = null) {
 
   /* ---------- piezas: se juntan en una sola geometría por especie (con color por vértice) ---------- */
   const tmpC = new THREE.Color();
-  function part(geo, mtx, col) { const gg = geo.index ? geo.toNonIndexed() : geo.clone(); gg.applyMatrix4(mtx); const n = gg.attributes.position.count, c = new Float32Array(n * 3);
+  /* carga (2026-12-20): toNonIndexed de three copia también las uv (que part borra justo después) con un bucle genérico; montar el valle
+     se llevaba ~1,5 s solo en eso. Esta copia directa de posición y normal hace lo mismo más deprisa */
+  function flat(geo) { const ix = geo.index.array, n = ix.length, out = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal']) { const a = geo.attributes[k]; if (!a || a.itemSize !== 3 || a.isInterleavedBufferAttribute) continue; const s = a.array, d = new Float32Array(n * 3);
+      for (let i = 0, o = 0; i < n; i++, o += 3) { const j = ix[i] * 3; d[o] = s[j]; d[o + 1] = s[j + 1]; d[o + 2] = s[j + 2]; }
+      out.setAttribute(k, new THREE.BufferAttribute(d, 3)); }
+    return out.attributes.position ? out : geo.toNonIndexed(); }
+  function part(geo, mtx, col) { const gg = geo.index ? flat(geo) : geo.clone(); gg.applyMatrix4(mtx); const n = gg.attributes.position.count, c = new Float32Array(n * 3);
     tmpC.setHex(col); for (let i = 0; i < n; i++) { c[i * 3] = tmpC.r; c[i * 3 + 1] = tmpC.g; c[i * 3 + 2] = tmpC.b; } gg.setAttribute('color', new THREE.BufferAttribute(c, 3));
     for (const k of Object.keys(gg.attributes)) if (!['position', 'normal', 'color'].includes(k)) gg.deleteAttribute(k); return gg; }
   function merge(list) { let n = 0; for (const p of list) n += p.attributes.position.count; const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0;

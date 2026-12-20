@@ -7,7 +7,7 @@
 //  El mundo viejo del motor (index.html) aún se construye debajo; aquí se esconde (hideWorld) hasta que se quite del todo.
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
-  const THREE = g.THREE, v = '?v=' + Date.now();
+  const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
   const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v);
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
   const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();

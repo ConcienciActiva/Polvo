@@ -17,7 +17,7 @@ if (new URLSearchParams(location.search).has('valle')) { let c = null; try { c =
 const ADM = (() => { try { return (JSON.parse(localStorage.getItem('polvo-cuenta') || 'null') || {}).nivel === 'admin'; } catch (e) { return false; } })();
 const VALLE = new URLSearchParams(location.search).has('valle'), GRIS = new URLSearchParams(location.search).has('gris');
 /* el valle es el mismo que el del juego (valle-juego.js): módulos, modelos de Blender, choques, vida, cámara y ciervos */
-const VJ = VALLE ? await (await import('./valle-juego.js?v=' + Date.now())).preparar(g, { gris: GRIS }) : null, VM = VJ ? VJ.VM : null;
+const VJ = VALLE ? await (await import('./valle-juego.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()))).preparar(g, { gris: GRIS }) : null, VM = VJ ? VJ.VM : null;
 const SK = VALLE ? 'labStateValle' : 'labState', LK = VALLE ? 'labLayoutValle' : 'labLayout';
 const D2R = 180 / Math.PI, sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -838,3 +838,4 @@ if (LESP.id) { LESP.mio = getLayout(); /* se guarda lo tuyo antes de que llegue 
   LAB.esp = S; }
 syncButtons();
 console.log('[Laboratorio] listo');
+if (window.__warm) { window.__warm(); setTimeout(window.__warm, 5000); }

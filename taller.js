@@ -588,3 +588,4 @@ import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textCont
   ESP: () => ESP, varClave: o => VAR.clave(o), varObj: c => VAR.porClave(c), notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
 LISTO = true;
 window.__taller = { GAL, VAR, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+if (window.__warm) { window.__warm(); setTimeout(window.__warm, 4000); }   /* sombreadores listos de una vez: sin tirones al cambiar de vista o de diseño */

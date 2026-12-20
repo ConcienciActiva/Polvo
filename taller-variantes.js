@@ -193,7 +193,7 @@ export function crear({ THREE, g }) {
       { const cel = new Map(); for (let i = 0; i < bp.count; i++) { w.fromBufferAttribute(bp, i).applyMatrix4(A.body.matrixWorld).applyMatrix4(inv); if (w.z > -2) continue; const k = Math.round(w.x) + ',' + Math.round(w.y); cel.set(k, Math.min(cel.get(k) ?? Infinity, w.z)); }
         R.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material === hb) return; const q = m.geometry.attributes.position;
           for (let i = 0; i < q.count; i += 2) { const sk = cel.get(Math.round(q.getX(i)) + ',' + Math.round(q.getY(i))); if (sk !== undefined) T.gap0 = Math.max(T.gap0, q.getZ(i) - sk + 1.3); } }); }
-      T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld);
+      T.back.matrixAutoUpdate = false; T.back.matrix.copy(A.UB.matrixWorld).invert().multiply(A.pack.matrixWorld); T.back.matrixWorldNeedsUpdate = true;
       A.UB.add(T.back); tag(T.back); }
   function blanca(mag = false) { const R = new THREE.Group(), T = { R }, { y: BY, zb, w, h, d, bv, rt, rb } = RB;
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */

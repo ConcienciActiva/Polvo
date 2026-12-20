@@ -11,7 +11,12 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
   const cam = g.cam, P = g.P, EL0 = Math.atan(1 / Math.SQRT2), ELMAX = 62 * Math.PI / 180;
   /* árboles altos: posición, altura de la copa (arriba y abajo) y radio, sacados de la caja de cada modelo y su tamaño */
   const TALL = [];
-  for (const [key, list] of Object.entries(SPOTS)) for (const s of list) { if (!s.im) continue; const gm = s.im.geometry; if (!gm.boundingBox) gm.computeBoundingBox(); const b = gm.boundingBox;
+  /* la caja de cada modelo, leyendo las posiciones de golpe (computeBoundingBox va vértice a vértice y se notaba al entrar al valle) */
+  const caja = gm => { if (gm.boundingBox) return gm.boundingBox; const pa = gm.attributes.position; if (!pa || pa.isInterleavedBufferAttribute || pa.itemSize !== 3) { gm.computeBoundingBox(); return gm.boundingBox; }
+    const a = pa.array; let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    gm.boundingBox = new g.THREE.Box3(new g.THREE.Vector3(x0, y0, z0), new g.THREE.Vector3(x1, y1, z1)); return gm.boundingBox; };
+  for (const [key, list] of Object.entries(SPOTS)) for (const s of list) { if (!s.im) continue; const b = caja(s.im.geometry);
     const top = b.max.y * s.k; if (top < 2.6 * U) continue;   /* lo bajo (hierba, flores, piedras, marabú) no tapa */
     TALL.push({ key, palm: key === 'real' || key === 'cand', X: s.X, Z: s.Z, Y: s.Y, top: s.Y + top, low: s.Y + Math.max(0, b.min.y * s.k), r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k * .8 }); }
   /* ¿cuánto tapa la línea de vista con esta elevación? 0 = nada */
