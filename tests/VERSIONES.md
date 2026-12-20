@@ -4,6 +4,8 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v365 | 4288b16 | v365: v365: Rendimiento: resolución con tope y ajuste automático, solo se recalcula lo que se mueve, sombreadores preparados al cargar, módulos y modelo del valle guardados entre partidas, carga más rápida y arreglo del teclado bloqueado por el tutorial invisible |
+| v364 | 8cae848 | Registro de versiones |
 | v364 | dfde8e2 | v364: Vadear: rodillas altas y paso corto de Antigravity — serie A1–A10 completa |
 | v363 | f9f14ec | Merge piernas A10 (7c2fc77) |
 | v362 | 7c2fc77 | A10 Vadear agua (piernas): rodillas altas sobre el agua, paso corto, apoyo largo y arrastre en vuelo |
@@ -152,5 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v318 | 62cc2f3 | Animaciones Tanda SIGILO + SALTAR/ATERRIZAR + QUIETO en poseAlien y antennaStep |
 | v318 | 18bb0a6 | Registro de versiones |
 | v318 | fe5d8d5 | v318: Animaciones (Antigravity, tanda CORRER): el Taller ya corre de verdad |
-| v317 | 8956c6b | Animaciones Tanda CORRER: arregla 🏃 en Taller y pule vuelo, impacto, brazos, cabeza, antena y mochila |
-| v317 | 0043bd9 | Registro de versiones |
