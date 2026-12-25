@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v366 | 0b88ae5 | v366: notas de Jancel: aros de las muñecas del traje rojo más finos y ceñidos, fuera el aro fino del cuello, y 🔵 Esfera para esculpir desde cero |
 | v365 | 4288b16 | v365: v365: Rendimiento: resolución con tope y ajuste automático, solo se recalcula lo que se mueve, sombreadores preparados al cargar, módulos y modelo del valle guardados entre partidas, carga más rápida y arreglo del teclado bloqueado por el tutorial invisible |
 | v364 | 8cae848 | Registro de versiones |
 | v364 | dfde8e2 | v364: Vadear: rodillas altas y paso corto de Antigravity — serie A1–A10 completa |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v319 | afc7135 | v319: Animaciones (Antigravity): sigilo de puntillas con cabeza alerta y antena agachada |
 | v318 | 62cc2f3 | Animaciones Tanda SIGILO + SALTAR/ATERRIZAR + QUIETO en poseAlien y antennaStep |
 | v318 | 18bb0a6 | Registro de versiones |
-| v318 | fe5d8d5 | v318: Animaciones (Antigravity, tanda CORRER): el Taller ya corre de verdad |
