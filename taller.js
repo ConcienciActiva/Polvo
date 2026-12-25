@@ -62,6 +62,8 @@ const VALLE = await import('./taller-valle.js?v=' + ((document.getElementById('v
 const GAL = { k: null, obj: null, name: '', V: null };
 /* ---------- variantes (taller-variantes.js): otros calzados y mochilas para probar puestos; los de antes se quedan en la lista ---------- */
 const VARM = await import('./taller-variantes.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), VAR = VARM.crear({ THREE, g });
+/* 🔵 esfera para esculpir desde cero (taller-esfera.js, nota de Jancel ej9kx9g3) */
+const ESF = (await import('./taller-esfera.js?v=' + ((document.getElementById('verv') || {}).textContent || ''))).crear({ THREE, g, CORE, A, toast: s => toast(s) });
 const inGal = o => { for (let p = o; p; p = p.parent) if (p === GAL.obj) return true; return false; };
 async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(null); galSacar(); document.body.classList.add('tlgal');
   A.root.visible = false; setAnim('idle'); OR.follow = false; if (!['pick', 'nota'].includes(BR.tool)) { BR.tool = 'pick'; renderTools(); }
@@ -74,7 +76,11 @@ async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(nul
   OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(25, Math.max(sz.x, sz.y, sz.z) * 2.4), pitch: .2, yaw: OR.yaw + .6 }; renderPart(); HOOK.galeria && HOOK.galeria(); toast(GAL.name); }
 function galSacar() { const o = GAL.obj; if (!o) return; g.scene.remove(o); if (['buck', 'doe', 'fawn'].includes(o.userData.galeria)) o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); GAL.obj = null; }
 function galQuitar() { if (!GAL.k) return; galSacar(); GAL.k = null; document.body.classList.remove('tlgal'); A.root.visible = true; OR.follow = true; renderList(); renderPart(); syncBottom(); HOOK.galeria && HOOK.galeria(); }
-function elegirModelo(v) { $('tlm').value = v; if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
+function elegirModelo(v) { $('tlm').value = v; if (v !== 'esfera') esferaQuitar(); if (v === 'esfera') { galQuitar(); esferaMostrar(); } else if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
+function esferaMostrar() { if (VIEW.k !== 'full') setView('full'); select(null); setAnim('idle'); const c = ESF.encender(); document.body.classList.add('tlesf'); $('tlesf').classList.remove('hide'); syncTop();
+  if (['pick', 'shape', 'erase'].includes(BR.tool)) { BR.tool = 'up'; renderTools(); } OR.follow = false; OR.t = { tx: c.x, ty: c.y + ESF.R * .3, tz: c.z, dist: ESF.R * 7, pitch: .15, yaw: OR.yaw };
+  renderList(); renderPart(); syncBottom(); toast('🔵 Esfera: esculpe con 🫧 Inflar, 🔨 Hundir y 〰️ Suavizar'); }
+function esferaQuitar() { if (!ESF.on) return; ESF.apagar(); document.body.classList.remove('tlesf'); $('tlesf').classList.add('hide'); syncTop(); OR.follow = true; renderList(); renderPart(); syncBottom(); }
 let L = CORE.objList(A.root);
 const NAME = new Map();
 function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => { const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return 0; const c = b.getCenter(V()); A.root.updateMatrixWorld(true); A.root.worldToLocal(c); return c.x; },
@@ -107,7 +113,7 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
 nameParts();
 const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
-const ALL = () => L.concat(CORE.addList(A.root));
+const ALL = () => ESF.on ? ESF.list() : L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
 /* pareja del otro lado (para la simetría con "solo esta pieza") */
 const twin = o => { if (CORE.isAdd(o)) return null; const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
@@ -124,7 +130,7 @@ function actualizar() { if ($('tlcarga')) return; const ov = document.createElem
   const sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) : null;
   Promise.all([new Promise(r => setTimeout(r, saveT ? 1100 : 600)), Promise.race([sw, new Promise(r => setTimeout(r, 2500))])]).then(() => location.reload()); }
 let saveT = 0, ESP = null; /* ESP: espacio compartido abierto (lo hecho va al espacio, en vivo, y no a tu taller) */
-function save() { clearTimeout(saveT); if (ESP) { stat('👥 Enviando…'); saveT = setTimeout(() => { saveT = 0; espEnviar(); }, 500); return; }
+function save() { if (ESF.on) { ESF.despues(); stat('Guardado en este aparato ✓'); return; } clearTimeout(saveT); if (ESP) { stat('👥 Enviando…'); saveT = setTimeout(() => { saveT = 0; espEnviar(); }, 500); return; }
   stat('Guardando…'); saveT = setTimeout(() => { DATA.v = 1; DATA.m[MODEL] = CORE.serialize(L, A.root); try { localStorage.setItem(CORE.KEY, JSON.stringify(DATA)); stat('Guardado ✓'); } catch (e) { stat('⚠ No se pudo guardar (sin espacio)'); } subirMio(); }, 350); }
 CORE.installHooks();
 A.root.updateMatrixWorld(true); const nFollow = CORE.autoFollow(L);
@@ -133,12 +139,12 @@ const loaded = CORE.load(L, DATA.m[MODEL], A.root);
 /* ---------- deshacer ---------- */
 const UNDO = [], REDO = [];
 const snap = () => JSON.stringify(CORE.serialize(L, A.root));
-function pushUndo() { UNDO.push(snap()); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; syncTop(); }
+function pushUndo() { if (ESF.on) { ESF.antes(); return syncTop(); } UNDO.push(snap()); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; syncTop(); }
 function clearAll() { for (const m of CORE.addList(A.root).reverse()) if (m.parent && !CORE.isAdd(m.parent)) CORE.removeShape(m); for (const o of L) if (o.userData.tlE) { CORE.applyE(o, {}); delete o.userData.tlE; }
   for (const [G] of CORE.geoMeshes(L)) { const S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } const pc = G.attributes.pc; if (pc) { pc.array.fill(0); pc.needsUpdate = true; } } }
 function restore(str) { clearAll(); CORE.load(L, JSON.parse(str), A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); renderPart(); renderList(); save(); }
-function undo() { if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(snap()); restore(UNDO.pop()); toast('Deshecho'); syncTop(); }
-function redo() { if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(snap()); restore(REDO.pop()); toast('Rehecho'); syncTop(); }
+function undo() { if (ESF.on) { ESF.deshacer(); return syncTop(); } if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(snap()); restore(UNDO.pop()); toast('Deshecho'); syncTop(); }
+function redo() { if (ESF.on) { ESF.rehacer(); return syncTop(); } if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(snap()); restore(REDO.pop()); toast('Rehecho'); syncTop(); }
 
 /* ---------- selección (con un brillo naranja que respira) ---------- */
 const SEL = { o: null, ov: [] };
@@ -279,6 +285,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl .row{display:flex;gap:5px;align-items:center;margin:2px 0}#tl .row span{width:58px;font-size:11px;opacity:.8;flex:none}#tl .row output{width:36px;text-align:right;font-size:11px;opacity:.8;flex:none}
 #tl .bot{position:absolute;left:150px;right:270px;bottom:8px;display:flex;gap:5px;padding:6px;flex-wrap:wrap;justify-content:center}
 #tl .sep{width:1px;background:rgba(255,255,255,.2);margin:0 3px}
+#tl #tlesf{position:absolute;left:50%;top:104px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 10px;font-size:13px;z-index:3}#tl #tlesf.hide{display:none}@media (max-height:520px){#tl #tlesf{top:54px;padding:3px 8px;font-size:12px}}
 #tl .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(255,253,247,.96);color:#4a2f22;padding:6px 14px;border-radius:12px;opacity:0;transition:opacity .25s;font-weight:600}#tl .toast.on{opacity:1}
 #tl .warn{background:#b8452f!important}
 #tl .help{position:absolute;left:150px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
@@ -299,7 +306,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option value="acc:zapatos">👟 Zapatos (accesorio)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option value="acc:zapatos">👟 Zapatos (accesorio)</option><option value="esfera">🔵 Esfera (esculpir desde cero)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -312,7 +319,7 @@ UI.innerHTML = `
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
 <div class="pn cloud hide" id="tlc"></div><div class="pn cloud hide" id="tlr"></div><div class="pn cloud hide" id="tln"></div><div class="pn viewing hide" id="tlv"></div>
-<div class="pn hide" id="tldis"></div><div class="pn hide" id="tlan"></div><div class="toast" id="tlto"></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
+<div class="pn hide" id="tldis"></div><div class="pn hide" id="tlan"></div><div class="toast" id="tlto"></div><div class="pn hide" id="tlesf"><b>🔵 Esfera</b> <button data-e="otra" title="Empezar otra vez desde una bola lisa">🔄 Esfera nueva</button> <button data-e="obj" title="Descargar la malla para abrirla en Blender u otro programa">⬇ .obj</button></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
 setTimeout(() => { const D = $('tlan'); if (!D) return;
   D.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; const d = b.dataset.l, L = ANIM.lab;
@@ -324,6 +331,7 @@ setTimeout(() => { const D = $('tlan'); if (!D) return;
 let toT = 0; function toast(s) { const t = $('tlto'); t.textContent = s; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), 1600); }
 function stat(s) { $('tlst').textContent = s; }
 $('tlm').onchange = e => elegirModelo(e.target.value);
+$('tlesf').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; if (b.dataset.e === 'otra') ESF.otra(); else ESF.obj(); };
 /* ✨ Diseños: panel con botones grandes (en el teléfono los menús desplegables no se veían); los diseños de antes siempre se quedan */
 function disRender() { const E = VAR.estado(); $('tldis').innerHTML = `<b>✨ Diseños para probar</b><button class="x" data-d="x">✕</button>` + VARM.TIPOS.map(([t, ic, L]) => `<p>${ic} ${t === 'calzado' ? 'Calzado' : t === 'traje' ? 'Traje' : 'Mochila'}</p>` + L.map(([k, n]) => `<button data-d="${t}:${k}" class="${E[t] === k ? 'on' : ''}">${E[t] === k ? '✔ ' : ''}${n}</button>`).join('')).join('') + `<small>Solo cambia el Taller. Pulsa 🎒 Tapa para abrir la mochila.</small>`; }
 function disAbrir(on) { const P = $('tldis'); P.classList.toggle('on', on); P.classList.toggle('hide', !on); $('tl').querySelector('[data-a=dis]').classList.toggle('on', on); if (on) disRender(); }
@@ -350,6 +358,7 @@ function renderTools() { const t = BR.tool, brush = isBrush();
   const on = (id, f) => { const e = $(id); if (e) e.oninput = e.onchange = () => { f(e); saveUI(); }; };
   on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); on('tsr', e => BR.r = +e.value); on('tsc', e => BR.scol = e.value); on('tsy', e => BR.sym = e.checked); }
 function renderList() { const box = $('tll'), st = box.scrollTop;
+  if (ESF.on) { box.innerHTML = `<div class="on" style="cursor:default">🔵 Esfera (${ESF.nv} vértices)</div>`; return; }
   if (GAL.k) { box.innerHTML = GALL.map(([t, L2]) => `<div style="opacity:.7;cursor:default;margin-top:4px">${t}</div>` + L2.map(([k, n]) => `<div data-g="${k}" class="${GAL.k === k ? 'on' : ''}" style="padding-left:16px">${n}</div>`).join('')).join('');
     box.querySelectorAll('[data-g]').forEach(d => d.onclick = () => elegirModelo('v:' + d.dataset.g)); box.scrollTop = st; return; }
   const all = ALL(), adds = CORE.addList(A.root), row = o => `<div data-i="${all.indexOf(o)}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + (CORE.isAdd(o) ? 1 : depth(o)) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`;
@@ -403,7 +412,7 @@ function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<b
     if (a === 'pause') LAB.paused = !LAB.paused; else if (a === 'lab') return labAbrir(!ANIM.lab.on); else if (['idle', 'walk', 'run', 'sneak', 'sit'].includes(a)) { if (ANIM.lab.on) { clip(a); syncBottom(); return; } setAnim(a); } else if (a === 'lid') LAB.lidOpen = !LAB.lidOpen;
     else if (a.startsWith('v:')) view(a.slice(2)); else if (a === 'frame') frameSel(); else if (a === 'wire') wire(!WIRE.on); else if (a === 'hulls') hullsAll(!hullsOn); else if (a === 'follow') OR.follow = !OR.follow;
     syncBottom(); }); }
-function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = !UNDO.length; if (r) r.disabled = !REDO.length; }
+function syncTop() { const u = UI.querySelector('[data-a=undo]'), r = UI.querySelector('[data-a=redo]'); if (u) u.disabled = ESF.on ? !ESF.nu : !UNDO.length; if (r) r.disabled = ESF.on ? !ESF.nr : !REDO.length; }
 UI.querySelector('.top').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'dis') { disAbrir(!$('tldis').classList.contains('on')); return; }
   if (a === 'undo') undo(); else if (a === 'redo') redo();
@@ -549,6 +558,7 @@ cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove
 const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
   if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
   if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); if (GAL.obj) { if (h) toast(GAL.name + ' · para pedir un cambio: 📝 Nota para Claude'); } else select(h ? h.object : null); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'shape' && ESF.on) toast('En la esfera, saca la forma con los pinceles 🫧 🔨 〰️');
   else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
   else if (!q.moved && q.b === 0 && BR.tool === 'nota') { const h = pick(ev.clientX, ev.clientY); HOOK.tap && HOOK.tap(h); }
   else if (!q.moved && q.b === 0 && BR.tool === 'erase') { const h = pick(ev.clientX, ev.clientY); if (h && CORE.isAdd(h.object)) delShape(h.object); else if (h) toast('Esa pieza es del modelo: solo se borran las formas añadidas'); } };

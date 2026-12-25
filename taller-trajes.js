@@ -5,7 +5,7 @@
 //  1 · Buzo del polvo (elegido por Conciencia): lona mostaza acolchada, peto de metal con remaches, collarín de latón,
 //      cinturón de cuero con plomos, reloj de presión azul, puños de metal y botas; sin casco, sin guantes y sin manguera.
 //  2 · Rojo de la mochila (Conciencia, 2026-12-18): los materiales de la mochila magnética en el traje — rojo con grano, metal gris
-//      cepillado, fibra de carbono negra, ranura naranja, un dial cian pequeño — y aros grises que flotan en el cuello y las muñecas.
+//      cepillado, fibra de carbono negra, ranura naranja, un dial cian pequeño — y aros grises finos que flotan en las muñecas.
 // ============================================================
 export const LISTA = [['ninguno', 'Sin traje'], ['buzo', 'Buzo del polvo (lona mostaza y peto de metal)'], ['rojo', 'Rojo de la mochila (metal, carbono y aros que flotan)']];
 
@@ -114,13 +114,13 @@ export function crear({ THREE, g }) {
   /* ======== ROJO DE LA MOCHILA ========
      el mismo rojo con grano de la mochila; hombros y parte alta del pecho de metal cepillado con un filo oscuro; cintura, puños y botas altas
      de fibra de carbono (como el faldón de la mochila); franja negra con rejilla delante y detrás (como su columna); ranura naranja y un dial cian
-     pequeño en el pecho (el de la mochila, en chico); collarín de metal; aros grises que flotan en el cuello y en las muñecas (firma magnética) */
+     pequeño en el pecho (el de la mochila, en chico); collarín de metal; aros grises finos que flotan en las muñecas (firma magnética) */
   const RJ = `(${v3(0xe05a50)}*1.12)`, GR = v3(0xb7bcc4), GR2 = v3(0x8d939b), GRO = v3(0x5d636b), NE = v3(0x2c3036), NE2 = v3(0x3d434c), NAR = v3(0xf2962f);
   const CARB = `((mod(floor(q.x*1.6)+floor(q.y*1.6),4.) < 2.) ? ${NE2} : ${NE})`, GRANO = `(h1(floor(p*3.)) < .5 ? 1.03 : .97)`,
     CEPI = `(fr(p.y*1.1 + h1(vec3(floor(p.y*1.1)))*.3) < .5 ? ${GR} : mix(${GR},${GR2},.55))`;
   /* aro gris con contorno negro; quieto = sin animación */
-  const aroG = R => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.TorusGeometry(R, .4, 10, 72), toon(0xb7bcc4)); g.add(m);
-    const h = new THREE.Mesh(new THREE.TorusGeometry(R, .68, 10, 72), new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide })); h.userData.trHull = 1; h.raycast = () => {}; g.add(h); return g; };
+  const aroG = (R, T = .4, TH = .68) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.TorusGeometry(R, T, 10, 72), toon(0xb7bcc4)); g.add(m);
+    const h = new THREE.Mesh(new THREE.TorusGeometry(R, TH, 10, 72), new THREE.MeshBasicMaterial({ color: 0x1c201c, side: THREE.BackSide })); h.userData.trHull = 1; h.raycast = () => {}; g.add(h); return g; };
   function rojo() {
     piel(torso, `
       if (p.y > ${NECK + .2}) return vec4(0.);
@@ -158,14 +158,13 @@ export function crear({ THREE, g }) {
       d.add(new THREE.Mesh(new THREE.TorusGeometry(1.75, .32, 10, 40), toon(0xd5d9df)));
       const gl = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .3, 28).rotateX(Math.PI / 2), brillo(0x6ff3ff)); gl.position.z = .25; d.add(gl);
       d.position.set(-4.4, 41.5, 8.9); d.lookAt(V(-4.4, 41.5, 8.9).add(V(-.45, .05, .9))); pon(d, torso); }
-    /* aro del cuello: flota y se mece */
-    { const g = aroG(8.4); g.position.set(0, NECK + 1.2, .9); g.rotation.x = Math.PI / 2 + .2; const t0 = performance.now();
-      g.children[0].onBeforeRender = () => { const tt = (performance.now() - t0) / 1000; g.position.y = NECK + 1.2 + Math.sin(tt * 1.5) * .3; g.rotation.z = Math.sin(tt * .7) * .15; }; pon(g, torso); }
-    /* aros de las muñecas: siguen el anillo 27 del tubo del brazo (algo por encima de la muñeca), a su medida */
-    for (const b of brazos) { const { nRad } = b.geometry.userData, P = b.geometry.attributes.position, c = V(), c2 = V(), w = V(), g = aroG(2.3); pon(g, b);
+    /* (el aro fino que flotaba sobre el cuello se quitó: nota de Jancel qwejwax2) */
+    /* aros de las muñecas: siguen el anillo 27 del tubo del brazo (algo por encima de la muñeca), a su medida;
+       más ceñidos y más finos (nota de Jancel 893nnalm: antes separados 1,1 del brazo y de 0,4 de grosor) */
+    for (const b of brazos) { const { nRad } = b.geometry.userData, P = b.geometry.attributes.position, c = V(), c2 = V(), w = V(), g = aroG(2.3, .24, .42); pon(g, b);
       const anillo = (i, out) => { out.set(0, 0, 0); for (let j = 0; j < nRad; j++) out.add(w.fromBufferAttribute(P, i * nRad + j)); return out.multiplyScalar(1 / nRad); };
       g.children[0].onBeforeRender = () => { anillo(27, c); anillo(25, c2); let rad = 0; for (let j = 0; j < nRad; j++) rad += w.fromBufferAttribute(P, 27 * nRad + j).distanceTo(c);
-        g.scale.setScalar((rad / nRad + 1.1) / 2.3); g.position.copy(c); g.lookAt(c2.applyMatrix4(b.matrixWorld)); }; }
+        g.scale.setScalar((rad / nRad + .75) / 2.3); g.position.copy(c); g.lookAt(c2.applyMatrix4(b.matrixWorld)); }; }
   }
 
   const TRAJES = { buzo, rojo };

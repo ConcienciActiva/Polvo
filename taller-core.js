@@ -156,9 +156,9 @@ function mergeV(g) { const p = g.attributes.position, ix = g.index ? g.index.arr
   for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; let j = H.get(k); if (j == null) { j = pos.length / 3; H.set(k, j); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } remap[i] = j; }
   const idx = []; for (let t = 0; t < ix.length; t += 3) { const a = remap[ix[t]], b = remap[ix[t + 1]], c = remap[ix[t + 2]]; if (a !== b && b !== c && a !== c) idx.push(a, b, c); }
   const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setIndex(idx); m.computeVertexNormals(); m.computeBoundingSphere(); g.dispose(); return m; }
-export function shapeGeo(t, r) { const sgn = (v, e) => Math.sign(v) * Math.abs(v) ** e; let g;
+export function shapeGeo(t, r, seg) { const sgn = (v, e) => Math.sign(v) * Math.abs(v) ** e; let g;
   if (t === 'capsula') g = new THREE.CapsuleGeometry(.55, 1, 12, 32);
-  else { g = new THREE.SphereGeometry(1, 40, 28); const q = g.attributes.position;
+  else { g = new THREE.SphereGeometry(1, seg ? seg[0] : 40, seg ? seg[1] : 28); const q = g.attributes.position;
     for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = q.getY(i), z = q.getZ(i);
       if (t === 'caja') { x = sgn(x, .32); y = sgn(y, .32); z = sgn(z, .32); }
       else if (t === 'cilindro' || t === 'cono') { const rr = Math.hypot(x, z), e = .3, k = rr > 1e-6 ? rr ** e / rr : 0, Y = sgn(y, e); x *= k; z *= k; y = Y; if (t === 'cono') { const w = .08 + .92 * (1 - Y) / 2; x *= w; z *= w; } }
@@ -167,7 +167,7 @@ export function shapeGeo(t, r) { const sgn = (v, e) => Math.sign(v) * Math.abs(v
 let SHID = 0;
 /* crea la forma colgada de su pieza: se mueve con ella (cabeza, mochila, zapatilla…) */
 export function makeShape(sp, parent) { const A = g.AL, ref = A.knob, base = ref.userData.tlM0 || ref.material, H0 = hullsOf(ref)[0], hm = H0 ? (H0.userData.tlH0 || H0.material) : null;
-  const G = shapeGeo(sp.t, sp.r), mat = cloneMat(base); mat.color.setHex(sp.c); if (mat.emissive) mat.emissive.setHex(sp.c).multiplyScalar(g.AEM ?? .3);
+  const G = shapeGeo(sp.t, sp.r, sp.seg), mat = cloneMat(base); mat.color.setHex(sp.c); if (mat.emissive) mat.emissive.setHex(sp.c).multiplyScalar(g.AEM ?? .3);
   const m = new THREE.Mesh(G, mat); m.layers.set(g.L_ALIEN); m.renderOrder = ref.renderOrder; m.castShadow = m.receiveShadow = true;
   m.position.fromArray(sp.p); m.quaternion.fromArray(sp.q); m.userData.tlAdd = { id: sp.id, t: sp.t, r: sp.r, c: sp.c, p: sp.p, q: sp.q }; m.userData.tlMat = 1; m.userData.tlC0 = sp.c;
   if (hm) { const h = new THREE.Mesh(G, hm); h.layers.set(g.L_ALIEN); h.renderOrder = H0.renderOrder; m.add(h); m.userData.hull = h; }
