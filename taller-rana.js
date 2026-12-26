@@ -50,7 +50,7 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
     if (t * dx > 1 - a && t * dy > 1 - a) { const c = 1 - a, A2 = (dx * dx + dy * dy) / (a * a), B = -2 * c * (dx + dy) / (a * a), Cc = 2 * c * c / (a * a) - 1; t = (-B + Math.sqrt(Math.max(0, B * B - 4 * A2 * Cc))) / (2 * A2); }
     return [Math.sign(x) * dx * t * l, Math.sign(y) * dy * t * l]; };
   const EU0 = () => ({ uTop: { value: 99 }, uBot: { value: -99 } }), NRg = 14, NTh = 48;
-  function crearOjo(s) { const e = { s, c: V(4.95 * s, 19, 12.1), r: 2.7 }, GP = new Float32Array((NRg * NTh + 1) * 6), AN = new Float32Array((NRg * NTh + 1) * 6), EU = EU0(), _e = V(), hechos = [];
+  function crearOjo(s) { const e = { s, c: V(4.1 * s, 19.1, 13.6), r: 3.3 }/* más grandes y juntos (nota de Jancel eu3gqlsx; antes x 4,95 y radio 2,7) */, GP = new Float32Array((NRg * NTh + 1) * 6), AN = new Float32Array((NRg * NTh + 1) * 6), EU = EU0(), _e = V(), hechos = [];
     const G = () => PZ[0].geometry; let K = e.r / 6.9, GS = e.r * 1.12;
     /* rejilla polar pegada a la piel: desde el centro se camina en 48 direcciones, siempre por la superficie; así el ojo sale redondo aunque la cabeza se doble mucho */
     e.trazar = () => { const P = G().attributes.position.array, N = G().attributes.normal.array, I = G().index.array; K = e.r / 6.9; GS = e.r * 1.12; const lim = GS * 1.5 + 1, tri = [];
@@ -109,7 +109,7 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
       let h = 7; for (const t of [...d.q, ...d.c]) for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; d.h = h; localStorage.setItem(KEY, JSON.stringify(d)); guardada && guardada(); } catch (e) { toast('⚠ No cabe en el aparato: descárgala con ⬇ .obj'); } }, 400); }
   const paquete = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
   function cargar() { const d = paquete(); if (!d) return; try { if (d.n.some((n, i) => n !== PZ[i].geometry.attributes.position.count)) return;
-    poner({ p: d.q.map(t => Float32Array.from(new Int16Array(un64(t).buffer), v => v / FC)), c: d.c.map(t => t ? Float32Array.from(un64(t), v => v / 255) : null), e: d.e }); } catch (e) { console.warn('taller: rana guardada', e); poner(BASE0); } }
+    poner({ p: d.q.map(t => Float32Array.from(new Int16Array(un64(t).buffer), v => v / FC)), c: d.c.map(t => t ? Float32Array.from(un64(t), v => v / 255) : null), e: d.e.map((e, i) => Math.abs(e[3] - 2.7) < .02 && Math.hypot(Math.abs(e[0]) - 5.36, e[1] - 19.25, e[2] - 12.4) < .4 ? BASE0.e[i] : e)/* ojos de la v371 sin tocar: pasan al sitio nuevo */ }); } catch (e) { console.warn('taller: rana guardada', e); poner(BASE0); } }
 
   function obj() { if (!PZ) return; const col = new THREE.Color(), base = new THREE.Color(PIEL); let s = '# Polvo de otro cielo · rana del Taller\n', o0 = 1;
     const saca = (nom, G, bc) => { const P = G.attributes.position, c = pc(G), I = G.index.array; s += `o ${nom}\n`; for (let i = 0; i < P.count; i++) { col.copy(bc); if (c) { const a = c.getW(i); col.r += (c.getX(i) - col.r) * a; col.g += (c.getY(i) - col.g) * a; col.b += (c.getZ(i) - col.b) * a; } s += `v ${P.getX(i).toFixed(4)} ${P.getY(i).toFixed(4)} ${P.getZ(i).toFixed(4)} ${col.r.toFixed(3)} ${col.g.toFixed(3)} ${col.b.toFixed(3)}\n`; }
