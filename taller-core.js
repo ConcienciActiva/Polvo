@@ -159,9 +159,14 @@ function geoEnc(G) { const S = G.userData.tls, e = {}, cnt = G.attributes.positi
 /* la cabeza de Jancel ya es la del modelo: si lo guardado con una versión anterior la llevaba puesta encima, se descuenta (si no, saldría dos veces) */
 function sinBase(sd, df) { let con = 0, sin = 0, mx = 0; for (let k = 0; k < sd.length; k++) { if (!df[k]) continue; con += Math.abs(sd[k]); sin += Math.abs(sd[k] - df[k]); }
   if (sin > con * .5) return; for (let k = 0; k < sd.length; k++) { sd[k] -= df[k]; mx = Math.max(mx, Math.abs(sd[k])); } if (mx < .25) sd.fill(0); }
+/* lo mismo cuando la forma guardada también movía la piel de lado */
+function sinBaseV(G, D, sd, td) { const { O, N, d } = D, nb = vecinos(G), n = sd.length, a = new Float32Array(n), b = new Float32Array(n * 2); let con = 0, sin = 0, mx = 0;
+  for (let i = 0; i < n; i++) { const k = i * 3, x = d[k], y = d[k + 1], z = d[k + 2]; if (!x && !y && !z) continue; const f = frame(O, N, nb, i, _f6); a[i] = x * N[k] + y * N[k + 1] + z * N[k + 2]; b[i * 2] = x * f[0] + y * f[1] + z * f[2]; b[i * 2 + 1] = x * f[3] + y * f[4] + z * f[5];
+    con += Math.abs(sd[i]) + Math.abs(td[i * 2]) + Math.abs(td[i * 2 + 1]); sin += Math.abs(sd[i] - a[i]) + Math.abs(td[i * 2] - b[i * 2]) + Math.abs(td[i * 2 + 1] - b[i * 2 + 1]); }
+  if (sin > con * .5) return; for (let i = 0; i < n; i++) { sd[i] -= a[i]; td[i * 2] -= b[i * 2]; td[i * 2 + 1] -= b[i * 2 + 1]; mx = Math.max(mx, Math.abs(sd[i]), Math.abs(td[i * 2]), Math.abs(td[i * 2 + 1])); } if (mx < .6) { sd.fill(0); td.fill(0); } }
 function geoDec(G, e, meshes) { if (!e || G.attributes.position.count !== e.n) return;
-  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; { const D = G.userData.tlDefs, df = D && D[e.b || 0]; if (df) sinBase(sd, df); } markDirty(G); }
-  if (e.td) { const q = new Int16Array(unb64(e.td).buffer), td = ensureTd(G); for (let k = 0; k < td.length; k++) td[k] = q[k] / 1000; markDirty(G); }
+  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; { const D = G.userData.tlDefs, df = D && D[e.b || 0]; if (df && !df.O) sinBase(sd, df); } markDirty(G); }
+  if (e.td) { const q = new Int16Array(unb64(e.td).buffer), td = ensureTd(G); for (let k = 0; k < td.length; k++) td[k] = q[k] / 1000; { const D = G.userData.tlDefs, df = D && D[e.b || 0]; if (df && df.O && e.sd) sinBaseV(G, df, ensureSd(G), td); } markDirty(G); }
   if (e.pc) { const q = unb64(e.pc), a = ensurePc(G, meshes); for (let k = 0; k < a.array.length; k++) a.array[k] = q[k] / 255; a.needsUpdate = true; } }
 export function serialize(list, root) { const out = { n: list.length, o: {}, g: {} };
   list.forEach((o, i) => { const E = o.userData.tlE; if (E && Object.keys(E).length) out.o[i] = E; });
