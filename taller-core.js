@@ -47,7 +47,7 @@ export function ensureSd(G) { const S = geoState(G); if (!S.sd) S.sd = new Float
 /* desplazamiento de lado (herramientas Mover, Estirar y Cambiar tamaño): dos números por vértice en sus propios ejes, sacados de la malla
    (el eje T apunta a un vértice vecino fijo, el B es el otro). Así lo estirado acompaña a la pieza cuando el brazo se dobla o la cabeza gira */
 export function ensureTd(G) { const S = geoState(G); ensureSd(G); if (!S.td) S.td = new Float32Array(G.attributes.position.count * 2); return S.td; }
-export function clearSculpt(G) { const S = G.userData.tls; if (!S) return; if (S.sd) S.sd.fill(0); if (S.td) S.td.fill(0); S.dirty = 1; }
+export function clearSculpt(G) { const S = G.userData.tls; if (!S) return; if (S.sd) S.sd.fill(0); if (S.td) S.td.fill(0); markDirty(G); }
 function vecinos(G) { const S = geoState(G); if (S.nb) return S.nb; const n = G.attributes.position.count, nb = new Int32Array(n).fill(-1), ix = G.index ? G.index.array : null, m = ix ? ix.length : n;
   for (let t = 0; t + 2 < m; t += 3) for (let k = 0; k < 3; k++) { const a = ix ? ix[t + k] : t + k; for (let q = 1; q < 3; q++) { const b = ix ? ix[t + (k + q) % 3] : t + (k + q) % 3; if (b !== a && (nb[a] < 0 || b < nb[a])) nb[a] = b; } }
   return S.nb = nb; }
@@ -128,8 +128,16 @@ export function setXf(o, T) { const u = o.userData; if (!T || (!T.p && !T.r && !
   const D = new THREE.Matrix4().makeTranslation(c.x + p.x, c.y + p.y, c.z + p.z).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(r[0], r[1], r[2]))).multiply(new THREE.Matrix4().makeScale(s.x, s.y, s.z)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
   const was = u.tlX; u.tlX = { D, Di: D.clone().invert(), on: was ? was.on : false }; XF.add(o); }
 function xfApply(o, M) { o.matrix.compose(o.position, o.quaternion, o.scale).multiply(M); o.matrix.decompose(o.position, o.quaternion, o.scale); }
+/* los ojos se apoyan en la piel esculpida (en reposo, sin el giro de la cabeza): se recolocan solo cuando el relieve cambia */
+let ojRev = 0, ojG = null;
+function ojos() { const A = g.AL, G = A && A.body && A.body.geometry, S = G && G.userData.tls; if (!S || !S.sd || !A.eyes || !A.eyes[0].pegar || (S.rev || 0) === ojRev) return; ojRev = S.rev || 0;
+  const O = A.base, N = A.baseN, P = O.slice(), nb = S.td ? vecinos(G) : null; let any = false;
+  for (let i = 0; i < S.sd.length; i++) { const k = i * 3, d = S.sd[i]; if (d) { any = true; P[k] += N[k] * d; P[k + 1] += N[k + 1] * d; P[k + 2] += N[k + 2] * d; }
+    if (nb) { const a = S.td[i * 2], b = S.td[i * 2 + 1]; if (a || b) { any = true; const f = frame(O, N, nb, i, _f6); P[k] += f[0] * a + f[3] * b; P[k + 1] += f[1] * a + f[4] * b; P[k + 2] += f[2] * a + f[5] * b; } } }
+  let NR = N; if (any) { if (!ojG) { ojG = new THREE.BufferGeometry(); ojG.setIndex(G.index); } ojG.setAttribute('position', new THREE.BufferAttribute(P, 3)); ojG.deleteAttribute('normal'); ojG.computeVertexNormals(); NR = ojG.attributes.normal.array; }
+  for (const e of A.eyes) e.pegar(P, NR); }
 export function pre() { for (const o of XF) { const X = o.userData.tlX; if (X && X.on) { xfApply(o, X.Di); X.on = false; } } }
-export function post() { for (const o of XF) { const X = o.userData.tlX; if (X && !X.on) { xfApply(o, X.D); X.on = true; } } for (const G of SG) if (!FW.has(G)) bake(G); followStep(); for (const G of FW) bake(G); }
+export function post() { for (const o of XF) { const X = o.userData.tlX; if (X && !X.on) { xfApply(o, X.D); X.on = true; } } for (const G of SG) if (!FW.has(G)) bake(G); followStep(); for (const G of FW) bake(G); ojos(); }
 /* quita el cambio ya aplicado antes de cambiarlo (si no, el nuevo se sumaría al viejo) */
 export function xfOff(o) { const X = o.userData.tlX; if (X && X.on) { xfApply(o, X.Di); X.on = false; } }
 export function installHooks() { window.__tpre = pre; window.__tpost = post; }
@@ -146,13 +154,13 @@ function geoEnc(G) { const S = G.userData.tls, e = {}, cnt = G.attributes.positi
   if (S && S.sd && S.sd.some(v => v)) { const q = new Int16Array(cnt); for (let k = 0; k < cnt; k++) q[k] = Math.max(-32767, Math.min(32767, Math.round(S.sd[k] * 1000))); e.sd = b64(new Uint8Array(q.buffer)); }
   if (S && S.td && S.td.some(v => v)) { const q = Int16Array.from(S.td, v => Math.round(v * 1000)); if (q.some(v => v)) e.td = b64(new Uint8Array(q.buffer)); }
   const pc = G.attributes.pc; if (pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)) { const q = new Uint8Array(cnt * 4); for (let k = 0; k < q.length; k++) q[k] = Math.round(Math.max(0, Math.min(1, pc.array[k])) * 255); e.pc = b64(q); }
-  if ((e.sd || e.td) && G.userData.tlDef) e.b = 1;   /* hecho sobre la cabeza nueva (v367) */
+  if ((e.sd || e.td) && G.userData.tlDefs) e.b = G.userData.tlDefs.length;   /* cuántas formas de Jancel llevaba ya la cabeza del modelo */
   if (e.sd || e.td || e.pc) e.n = cnt; return e; }
-/* la cabeza de Jancel ya es la del modelo: si lo guardado antes de v367 la llevaba puesta encima, se descuenta (si no, saldría dos veces) */
+/* la cabeza de Jancel ya es la del modelo: si lo guardado con una versión anterior la llevaba puesta encima, se descuenta (si no, saldría dos veces) */
 function sinBase(sd, df) { let con = 0, sin = 0, mx = 0; for (let k = 0; k < sd.length; k++) { if (!df[k]) continue; con += Math.abs(sd[k]); sin += Math.abs(sd[k] - df[k]); }
   if (sin > con * .5) return; for (let k = 0; k < sd.length; k++) { sd[k] -= df[k]; mx = Math.max(mx, Math.abs(sd[k])); } if (mx < .25) sd.fill(0); }
 function geoDec(G, e, meshes) { if (!e || G.attributes.position.count !== e.n) return;
-  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; if (G.userData.tlDef && !e.b) sinBase(sd, G.userData.tlDef); markDirty(G); }
+  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; { const D = G.userData.tlDefs, df = D && D[e.b || 0]; if (df) sinBase(sd, df); } markDirty(G); }
   if (e.td) { const q = new Int16Array(unb64(e.td).buffer), td = ensureTd(G); for (let k = 0; k < td.length; k++) td[k] = q[k] / 1000; markDirty(G); }
   if (e.pc) { const q = unb64(e.pc), a = ensurePc(G, meshes); for (let k = 0; k < a.array.length; k++) a.array[k] = q[k] / 255; a.needsUpdate = true; } }
 export function serialize(list, root) { const out = { n: list.length, o: {}, g: {} };

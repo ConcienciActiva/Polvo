@@ -170,7 +170,7 @@ function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx
   /* también las piezas de los diseños puestos (mochilas y zapatos de ✨ Diseños), que no están en la lista del modelo */
   const ms = only || ALL().concat(VAR.mallas()).filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
 /* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
-const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
+const baseOf = o => { if (o && o.geometry && o.geometry.userData.tlPiel) return A.body; const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
 const sculptTool = () => ['up', 'down', 'smooth', 'flat', 'move', 'pull', 'size'].includes(BR.tool);
 /* herramientas que agarran la forma y la arrastran, en vez de ir pasando por encima */
 const dragTool = () => ['move', 'pull', 'size'].includes(BR.tool);
