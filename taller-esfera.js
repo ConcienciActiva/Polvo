@@ -57,6 +57,6 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
     deshacer() { if (!UNDO.length) return toast('Nada que deshacer'); fijar(); REDO.push(snap()); poner(UNDO.pop()); guardar(); toast('Deshecho'); },
     rehacer() { if (!REDO.length) return toast('Nada que rehacer'); fijar(); UNDO.push(snap()); poner(REDO.pop()); guardar(); toast('Rehecho'); },
     otra() { UNDO.push(snap()); nueva(); colocar(); try { localStorage.removeItem(KEY); } catch (e) {} toast('🔵 Esfera nueva'); },
-    obj, paquete, R, get nv() { return m ? pos().count : 0; }, get nu() { return UNDO.length; }, get nr() { return REDO.length; },
+    nombre: '🔵 Esfera', que: 'la esfera', vista: 'esfera', prefijo: 'esf:', obj, paquete, R, get nv() { return m ? pos().count : 0; }, get nu() { return UNDO.length; }, get nr() { return REDO.length; },
   };
 }

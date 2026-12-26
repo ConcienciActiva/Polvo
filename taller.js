@@ -63,9 +63,11 @@ const GAL = { k: null, obj: null, name: '', V: null };
 /* ---------- variantes (taller-variantes.js): otros calzados y mochilas para probar puestos; los de antes se quedan en la lista ---------- */
 const VARM = await import('./taller-variantes.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), VAR = VARM.crear({ THREE, g });
 /* 🔵 esfera para esculpir desde cero (taller-esfera.js, nota de Jancel ej9kx9g3) */
-const ESF = (await import('./taller-esfera.js?v=' + ((document.getElementById('verv') || {}).textContent || ''))).crear({ THREE, g, CORE, A, toast: s => toast(s), guardada: () => { clearTimeout(esfT); esfT = setTimeout(esfMandar, 3000); } });
-/* dentro de un espacio la esfera también se guarda en él, una por persona, junto a las referencias (clave esf:cuenta) */
-let esfT = 0; function esfMandar() { const c = NUBE.cuenta(); if (!ESP || !ESP.base || ESP.estado !== 'en vivo' || !c || !c.id) return; const p = ESF.paquete(), k = 'esf:' + c.id; if (!p || ESP.esfH === p.h) return; ESP.esfH = p.h; ESP.canal.enviar({ refs: { [k]: p } }); if (ESF.on) stat('👥 Guardado en el espacio ✓'); }
+/* 🐸 la rana (taller-rana.js) se maneja igual; ESF es el modelo suelto elegido */
+const [BOLA, RANA] = (await Promise.all(['esfera', 'rana'].map(n => import(`./taller-${n}.js?v=` + ((document.getElementById('verv') || {}).textContent || ''))))).map(m => m.crear({ THREE, g, CORE, A, toast: s => toast(s), guardada: () => { clearTimeout(esfT); esfT = setTimeout(esfMandar, 3000); } }));
+let ESF = BOLA;
+/* dentro de un espacio lo esculpido también se guarda en él, uno por persona, junto a las referencias (claves esf:cuenta y esf:rana:cuenta) */
+let esfT = 0; function esfMandar() { const c = NUBE.cuenta(); if (!ESP || !ESP.base || ESP.estado !== 'en vivo' || !c || !c.id) return; for (const M of [BOLA, RANA]) { const p = M.paquete(), k = M.prefijo + c.id; if (!p || ESP.esfH[k] === p.h) continue; ESP.esfH[k] = p.h; ESP.canal.enviar({ refs: { [k]: p } }); } if (ESF.on) stat('👥 Guardado en el espacio ✓'); }
 const inGal = o => { for (let p = o; p; p = p.parent) if (p === GAL.obj) return true; return false; };
 async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(null); galSacar(); document.body.classList.add('tlgal');
   A.root.visible = false; setAnim('idle'); OR.follow = false; if (!['pick', 'nota'].includes(BR.tool)) { BR.tool = 'pick'; renderTools(); }
@@ -78,10 +80,10 @@ async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(nul
   OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(25, Math.max(sz.x, sz.y, sz.z) * 2.4), pitch: .2, yaw: OR.yaw + .6 }; renderPart(); HOOK.galeria && HOOK.galeria(); toast(GAL.name); }
 function galSacar() { const o = GAL.obj; if (!o) return; g.scene.remove(o); if (['buck', 'doe', 'fawn'].includes(o.userData.galeria)) o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); GAL.obj = null; }
 function galQuitar() { if (!GAL.k) return; galSacar(); GAL.k = null; document.body.classList.remove('tlgal'); A.root.visible = true; OR.follow = true; renderList(); renderPart(); syncBottom(); HOOK.galeria && HOOK.galeria(); }
-function elegirModelo(v) { $('tlm').value = v; if (v !== 'esfera') esferaQuitar(); if (v === 'esfera') { galQuitar(); esferaMostrar(); } else if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
-function esferaMostrar() { if (VIEW.k !== 'full') setView('full'); select(null); setAnim('idle'); const c = ESF.encender(); document.body.classList.add('tlesf'); $('tlesf').classList.remove('hide'); syncTop();
+function elegirModelo(v) { $('tlm').value = v; const M = v === 'esfera' ? BOLA : v === 'rana' ? RANA : null; if (ESF !== M) esferaQuitar(); if (M) { galQuitar(); ESF = M; esferaMostrar(); } else if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
+function esferaMostrar() { if (VIEW.k !== 'full') setView('full'); select(null); setAnim('idle'); const c = ESF.encender(); $('tlesfn').textContent = ESF.nombre; $('tlesf').querySelector('[data-e=otra]').textContent = ESF === RANA ? '🔄 Como al principio' : '🔄 Esfera nueva'; document.body.classList.add('tlesf'); $('tlesf').classList.remove('hide'); syncTop();
   if (['pick', 'shape', 'erase'].includes(BR.tool)) { BR.tool = 'up'; } renderTools(); OR.follow = false; OR.t = { tx: c.x, ty: c.y + ESF.R * .3, tz: c.z, dist: ESF.R * 7, pitch: .15, yaw: OR.yaw };
-  renderList(); renderPart(); syncBottom(); toast('🔵 Esfera: esculpe con 🫧 Inflar, 🔨 Hundir, ✋ Mover, 🪝 Estirar y ↔️ Cambiar tamaño'); }
+  renderList(); renderPart(); syncBottom(); toast(ESF.nombre + ': esculpe con 🫧 Inflar, 🔨 Hundir, ✋ Mover, 🪝 Estirar y ↔️ Cambiar tamaño'); }
 function esferaQuitar() { if (!ESF.on) return; ESF.apagar(); document.body.classList.remove('tlesf'); $('tlesf').classList.add('hide'); syncTop(); renderTools(); OR.follow = true; renderList(); renderPart(); syncBottom(); }
 let L = CORE.objList(A.root);
 const NAME = new Map();
@@ -113,12 +115,12 @@ function nameParts() { const set = (o, n) => o && NAME.set(o, n), sideX = o => {
   for (const o of A.root.children) if (!o.isMesh && o !== A.U && o.children.length >= 6) { const s = LR(o); set(o, 'Zapatilla' + s); o.children.filter(c => !CORE.isHull(c)).forEach((c, i) => set(c, `Zapatilla${s} · ${(SH[i] || 'pieza ' + (i + 1)).toLowerCase()}`)); }
   L.forEach((o, i) => { if (!NAME.has(o)) NAME.set(o, (o.isMesh ? 'Pieza ' : 'Grupo ') + i); }); }
 nameParts();
-const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
+const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : o.userData.nombre ? o.userData.nombre : CORE.isAdd(o) ? `Forma ${o.userData.tlAdd.id} · ${CORE.SHAPES[o.userData.tlAdd.t].toLowerCase()}` : (o.userData.tlVar && VAR.nombre(o)) || NAME.get(o) || '—';
 /* todas las piezas: las del modelo y las formas nuevas */
 const ALL = () => ESF.on ? ESF.list() : L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
 /* pareja del otro lado (para la simetría con "solo esta pieza") */
-const twin = o => { if (CORE.isAdd(o)) return null; for (const F of [A.arms, A.legs]) { const i = F.indexOf(o.geometry); if (i >= 0) return L.find(x => x.isMesh && x.geometry === F[1 - i]) || null; } const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
+const twin = o => { if (o.userData.par) return o.userData.par; if (CORE.isAdd(o)) return null; for (const F of [A.arms, A.legs]) { const i = F.indexOf(o.geometry); if (i >= 0) return L.find(x => x.isMesh && x.geometry === F[1 - i]) || null; } const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
 const depth = o => { let d = 0; for (let p = o.parent; p && p !== A.root; p = p.parent) d++; return d; };
 const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
@@ -372,7 +374,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 const UI = document.createElement('div'); UI.id = 'tl'; document.body.appendChild(UI);
 UI.innerHTML = `
-<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option value="acc:zapatos">👟 Zapatos (accesorio)</option><option value="esfera">🔵 Esfera (esculpir desde cero)</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
+<div class="pn top"><b>🛠 Taller</b><select id="tlm"><option value="full">Alien</option><option value="bare">Alien sin accesorios</option><option value="acc:mochila">🎒 Mochila (accesorio)</option><option value="acc:zapatos">👟 Zapatos (accesorio)</option><option value="esfera">🔵 Esfera (esculpir desde cero)</option><option value="rana">🐸 Rana</option>${GALL.map(([t, L]) => `<optgroup label="${t} · del valle">${L.map(([k, n]) => `<option value="v:${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select><button class="dis" data-a="dis" title="Probar otros diseños de calzado y mochila">✨<i class="tx"> Diseños</i></button>
  <button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
  <span class="sep"></span><label class="chk" title="Lo hecho en el Taller se ve también al jugar"><input type="checkbox" id="tlon"> <i class="tx">Usar en el juego</i><i class="sx">En juego</i></label>
  <button class="ic" data-a="exp" title="Descargar todo lo hecho en un archivo">⬇<i class="tx"> Exportar</i></button><button class="ic" data-a="imp" title="Cargar un archivo exportado">⬆<i class="tx"> Importar</i></button><button class="ic" data-a="wipe" title="Quitar todos los cambios del modelo">🗑<i class="tx"> De cero</i></button>
@@ -385,7 +387,7 @@ UI.innerHTML = `
 <div class="pn side"><div class="list" id="tll"></div><div class="part" id="tlp"></div></div>
 <div class="pn bot" id="tlb"></div>
 <div class="pn cloud hide" id="tlc"></div><div class="pn cloud hide" id="tlr"></div><div class="pn cloud hide" id="tln"></div><div class="pn viewing hide" id="tlv"></div>
-<div class="pn hide" id="tldis"></div><div class="pn hide" id="tlan"></div><div class="toast" id="tlto"></div><div class="pn hide" id="tlesf"><b>🔵 Esfera</b> <button data-e="otra" title="Empezar otra vez desde una bola lisa">🔄 Esfera nueva</button> <button data-e="obj" title="Descargar la malla para abrirla en Blender u otro programa">⬇ .obj</button></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
+<div class="pn hide" id="tldis"></div><div class="pn hide" id="tlan"></div><div class="toast" id="tlto"></div><div class="pn hide" id="tlesf"><b id="tlesfn">🔵 Esfera</b> <button data-e="otra" title="Empezar otra vez desde una bola lisa">🔄 Esfera nueva</button> <button data-e="obj" title="Descargar la malla para abrirla en Blender u otro programa">⬇ .obj</button></div><input type="file" id="tlf" accept=".json,application/json" style="display:none">`;
 const $ = id => document.getElementById(id);
 setTimeout(() => { const D = $('tlan'); if (!D) return;
   D.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; const d = b.dataset.l, L = ANIM.lab;
@@ -416,19 +418,19 @@ function renderTools() { const t = BR.tool, brush = isBrush();
    <div class="lbl">Tamaño</div><input type="range" id="tsr" min="0.4" max="14" step="0.1" value="${BR.r}">
    <div class="lbl">Color</div><input type="color" id="tsc" value="${BR.scol}">
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="tsy" ${BR.sym ? 'checked' : ''}> Simetría</label></div>`;
-  $('tlh').innerHTML = entera() ? `<b>Forma entera · ${TOOLS.find(x => x[0] === t)[2]}:</b> agarra la esfera y cambia toda su forma de una vez; el lado contrario se queda de ancla. Para detalles, vuelve a «Superficie».` : t === 'shape' ? `<b>Formas:</b> toca el modelo donde quieras poner la forma: se pega a esa pieza y se mueve con ella. Luego puedes esculpirla con los pinceles, pintarla, moverla o estirarla. En la vista 🎒 Mochila se pegan a la mochila.` :
+  $('tlh').innerHTML = entera() ? `<b>Forma entera · ${TOOLS.find(x => x[0] === t)[2]}:</b> agarra ${ESF.que} y cambia toda su forma de una vez; el lado contrario se queda de ancla. Para detalles, vuelve a «Superficie».` : t === 'shape' ? `<b>Formas:</b> toca el modelo donde quieras poner la forma: se pega a esa pieza y se mueve con ella. Luego puedes esculpirla con los pinceles, pintarla, moverla o estirarla. En la vista 🎒 Mochila se pegan a la mochila.` :
     t === 'nota' ? `<b>Nota para Claude:</b> toca el modelo justo donde está lo que hay que arreglar y escribe qué cambiar. Se manda con una foto de esta vista.` :
     t === 'erase' ? `<b>Borrar formas:</b> toca una forma que hayas añadido para quitarla (se puede deshacer). Las piezas originales del modelo no se borran.` : t === 'move' ? `<b>Mover:</b> agarra una zona y arrástrala: la forma va con el dedo o el ratón. El tamaño del pincel dice cuánto agarras.` :
     t === 'pull' ? `<b>Estirar:</b> agarra y tira para sacar puntas largas (cuernos, orejas, colas). Con un pincel pequeño salen más finas; luego 〰️ Suavizar las redondea.` :
     t === 'size' ? `<b>Cambiar tamaño:</b> agarra una zona y arrastra hacia arriba o a la derecha para agrandarla, hacia abajo o a la izquierda para encogerla.` : brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
     `Toca una pieza para elegirla. Arrastra para girar · rueda o pellizco para acercar · Mayús o botón central para desplazar · F encuadra.`;
   $('tlt').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { BR.tool = b.dataset.t; saveUI(); renderTools(); });
-  $('tlt').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { BR.forma = b.dataset.f === '1'; saveUI(); renderTools(); toast(BR.forma ? 'Forma entera: las herramientas cambian toda la esfera' : 'Superficie: las herramientas trabajan solo donde tocas'); });
+  $('tlt').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { BR.forma = b.dataset.f === '1'; saveUI(); renderTools(); toast(BR.forma ? 'Forma entera: las herramientas cambian ' + (ESF === RANA ? 'la pieza entera' : 'toda la esfera') : 'Superficie: las herramientas trabajan solo donde tocas'); });
   $('tlt').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { BR.st = b.dataset.s; saveUI(); renderTools(); });
   const on = (id, f) => { const e = $(id); if (e) e.oninput = e.onchange = () => { f(e); saveUI(); }; };
   on('tbr', e => BR.r = +e.value); on('tbs', e => BR.str = +e.value); on('tbc', e => BR.col = e.value); on('tby', e => BR.sym = e.checked); on('tbo', e => BR.only = e.checked); on('tsr', e => BR.r = +e.value); on('tsc', e => BR.scol = e.value); on('tsy', e => BR.sym = e.checked); }
 function renderList() { const box = $('tll'), st = box.scrollTop;
-  if (ESF.on) { box.innerHTML = `<div class="on" style="cursor:default">🔵 Esfera (${ESF.nv} vértices)</div>`; return; }
+  if (ESF.on) { box.innerHTML = `<div class="on" style="cursor:default">${ESF.nombre} (${ESF.nv} vértices)</div>`; return; }
   if (GAL.k) { box.innerHTML = GALL.map(([t, L2]) => `<div style="opacity:.7;cursor:default;margin-top:4px">${t}</div>` + L2.map(([k, n]) => `<div data-g="${k}" class="${GAL.k === k ? 'on' : ''}" style="padding-left:16px">${n}</div>`).join('')).join('');
     box.querySelectorAll('[data-g]').forEach(d => d.onclick = () => elegirModelo('v:' + d.dataset.g)); box.scrollTop = st; return; }
   const all = ALL(), adds = CORE.addList(A.root), row = o => `<div data-i="${all.indexOf(o)}" class="${SEL.o === o ? 'on' : ''} ${edited(o) ? 'ed' : ''}" style="padding-left:${6 + (CORE.isAdd(o) ? 1 : depth(o)) * 10}px">${o.isMesh ? '' : '▸ '}${nm(o)}</div>`;
@@ -532,7 +534,7 @@ function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); cl
   ESP = { id: e.id, nombre: e.nombre, invit: e.invit, base: null, gente: [], estado: 'conectando', cola: [] };
   /* al (re)conectar llega el espacio entero: si tenías algo sin mandar, se manda encima */
   ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = Object.assign({ n: L.length, o: {}, g: {}, a: [] }, d && d.m && d.m[MODEL]), mine = ESP.base ? diff(ESP.base, ser()) : null;
-      ESP.doc = d || null; HOOK.doc && HOOK.doc(d); ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine && !ESF.on) save(); stat('👥 En vivo ✓'); { const c = NUBE.cuenta(), e = c && d && d.refs && d.refs['esf:' + c.id]; ESP.esfH = e ? e.h : null; clearTimeout(esfT); esfT = setTimeout(esfMandar, 1500); } },
+      ESP.doc = d || null; HOOK.doc && HOOK.doc(d); ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine && !ESF.on) save(); stat('👥 En vivo ✓'); { ESP.esfH = {}; for (const [k, v] of Object.entries((d && d.refs) || {})) if (k.startsWith('esf:') && v) ESP.esfH[k] = v.h; clearTimeout(esfT); esfT = setTimeout(esfMandar, 1500); } },
     patch: espLlega,
     gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
   urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: en vivo. Toca 👥 arriba para invitar o volver`); }
@@ -627,10 +629,11 @@ const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.g
 cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove(ev); }, { capture: true });
 const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
   if (stroke && stroke.id === ev.pointerId) { if (stroke.dg) { stroke.x = ev.clientX; stroke.y = ev.clientY; dragStep(); } /* el último tramo del arrastre también cuenta */ stroke = null; save(); renderListSoon(); return; }
-  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); if (GAL.obj) { if (h) toast(GAL.name + ' · para pedir un cambio: 📝 Nota para Claude'); } else select(h ? h.object : null); }
-  else if (!q.moved && q.b === 0 && BR.tool === 'shape' && ESF.on) toast('En la esfera, saca la forma con los pinceles 🫧 🔨 〰️');
+  if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); if (GAL.obj) { if (h) toast(GAL.name + ' · para pedir un cambio: 📝 Nota para Claude'); } else if (ESF.on) { if (h) toast((h.object.userData.nombre || ESF.nombre) + ' · elige un pincel para trabajarla, o 📝 Nota para Claude'); } else select(h ? h.object : null); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'shape' && ESF.on) toast('Aquí, saca la forma con los pinceles 🫧 🔨 〰️');
   else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
   else if (!q.moved && q.b === 0 && BR.tool === 'nota') { const h = pick(ev.clientX, ev.clientY); HOOK.tap && HOOK.tap(h); }
+  else if (!q.moved && q.b === 0 && BR.tool === 'erase' && ESF.on) toast('Aquí no hay formas añadidas que borrar');
   else if (!q.moved && q.b === 0 && BR.tool === 'erase') { const h = pick(ev.clientX, ev.clientY); if (h && CORE.isAdd(h.object)) delShape(h.object); else if (h) toast('Esa pieza es del modelo: solo se borran las formas añadidas'); } };
 cv.addEventListener('pointerup', ev => { ev.stopImmediatePropagation(); onUp(ev); }, { capture: true });
 cv.addEventListener('pointercancel', ev => { ev.stopImmediatePropagation(); PTR.delete(ev.pointerId); stroke = null; gest = null; }, { capture: true });
@@ -646,9 +649,9 @@ addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(
 
 /* ---------- cada fotograma ---------- */
 let lastT = performance.now();
-function tick(dt, rdt) { labPaso(dt); animTick(); labInfo(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
+function tick(dt, rdt) { if (ESF.paso) ESF.paso(rdt || .016); labPaso(dt); animTick(); labInfo(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
 /* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
-window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
+window.__tpost = () => { CORE.post(); if (ESF.tras) ESF.tras(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
   if (h && (isBrush() || BR.tool === 'shape')) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(entera() ? 2.5 : BR.r); RING.visible = true;
     RING.material.color.set(BR.tool === 'shape' ? BR.scol : BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
@@ -667,7 +670,7 @@ stat(loaded === -1 ? '⚠ Lo guardado era de otra versión del modelo' : loaded 
     (c ? NUBE.yo() : Promise.reject(new Error('sin cuenta'))).then(y => { const e = (y.espacios || []).find(x => x.id === id); if (!e) { if (ESP) cerrarEspacio(); else urlEsp(''); toast('Ese espacio ya no está: estás en tu taller'); } else if (!ESP) abrirEspacio(e); })
       .catch(() => { if (!ESP) { urlEsp(''); toast('Sin conexión: estás en tu taller'); } }); } }
 import('./taller-plus.js?v=' + ((document.getElementById('verv') || {}).textContent || '')).then(m => { window.__tplus = m.montar({ THREE, g, A, TC, OR, cv, $, UI, toast, esc, NUBE, HOOK, MODEL, view, select, nm, shown, ALL, L, KEEP,
-  ESP: () => ESP, varClave: o => VAR.clave(o), varObj: c => VAR.porClave(c), notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
+  ESP: () => ESP, varClave: o => VAR.clave(o), varObj: c => VAR.porClave(c), notaModelo: () => GAL.k ? 'valle:' + GAL.k : MODEL, gal: () => GAL.obj, vista: () => GAL.k ? 'v:' + GAL.k : ESF.on ? ESF.vista : VIEW.k === 'acc' ? 'acc:' + VIEW.acc.id : VIEW.k, setVista: elegirModelo, anim: () => ANIM.mode, setTool: t => { BR.tool = t; saveUI(); renderTools(); } }); }).catch(e => console.warn('taller+', e));
 LISTO = true;
-window.__taller = { GAL, VAR, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
+window.__taller = { RANA, BOLA, GAL, VAR, elegirModelo, NUBE, renderCloud, abrirEspacio, cerrarEspacio, diff, aplicar, get ESP() { return ESP; }, setView, addShapeAt, delShape, ALL, nFollow, CORE, L, NAME, TC, pick, brushApply, select, BR, OR, ANIM, setAnim, view, undo, redo, save, nm };
 if (window.__warm) { window.__warm(); setTimeout(window.__warm, 4000); }   /* sombreadores listos de una vez: sin tirones al cambiar de vista o de diseño */
