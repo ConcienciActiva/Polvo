@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v368 | 6ede708 | v368: Taller: en la esfera, modelar la superficie o la forma entera; eje visible con la simetría puesta |
 | v367 | d15b60d | v367: cabeza de Jancel predeterminada, ojos pegados a la piel, ✋ Mover, 🪝 Estirar y ↔️ Cambiar tamaño en el Taller, brazos estables con pocos fotogramas |
 | v366 | 0b88ae5 | v366: notas de Jancel: aros de las muñecas del traje rojo más finos y ceñidos, fuera el aro fino del cuello, y 🔵 Esfera para esculpir desde cero |
 | v365 | 4288b16 | v365: v365: Rendimiento: resolución con tope y ajuste automático, solo se recalcula lo que se mueve, sombreadores preparados al cargar, módulos y modelo del valle guardados entre partidas, carga más rápida y arreglo del teclado bloqueado por el tutorial invisible |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v319 | 769d27d | Animaciones Tanda MICRO-EXPRESIONES DE OJOS Y ANTENA en poseAlien y antennaStep |
 | v319 | 570bfdd | Registro de versiones |
 | v319 | afc7135 | v319: Animaciones (Antigravity): sigilo de puntillas con cabeza alerta y antena agachada |
-| v318 | 62cc2f3 | Animaciones Tanda SIGILO + SALTAR/ATERRIZAR + QUIETO en poseAlien y antennaStep |
