@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v374 | 840fb79 | Taller: 🐸 Rana con ojos saltones y los colores de la referencia de Jancel (marrón, rayas amarillas y mancha naranja) |
 | v373 | 89fe05b | Alien: perfil de la cara en arco de círculo uniforme; 🐸 Rana: ojos más grandes y juntos (notas de Jancel) |
 | v372 | 81b92b3 | Alien: ojos en círculo perfecto vistos de frente y un 10 % más pequeños (nota de Jancel) |
 | v371 | 9eeb970 | Taller: 🐸 Rana, diseño aparte hecho sobre la figura de Jancel; se esculpe, se pinta y tiene los ojos del alien |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v322 | 03ef44a | Registro de versiones |
 | v322 | 837c3d1 | v322: Animación (Claude, medido en el laboratorio): correr con pasos cortos y rápidos de chibi (5,7 pasos/s, antes 3,7 — más lento que andar) y andar 4,6 con apoyo doble |
 | v321 | 147a85a | Registro de versiones |
-| v321 | b67090c | v321: Taller: 🎬 Laboratorio de animación — cada animación por separado (ciclos, transiciones y gestos), en el sitio como en una cinta, cámara lenta, fotograma a fotograma, barra de fase y medidas (pasos por segundo, pie de apoyo) |
