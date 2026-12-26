@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v372 | 81b92b3 | Alien: ojos en círculo perfecto vistos de frente y un 10 % más pequeños (nota de Jancel) |
 | v371 | 9eeb970 | Taller: 🐸 Rana, diseño aparte hecho sobre la figura de Jancel; se esculpe, se pinta y tiene los ojos del alien |
 | v370 | 3aa8746 | v370: Taller: la esfera esculpida se guarda también en el espacio compartido, para poder usarla como modelo |
 | v369 | 61f6f1f | v369: Alien: la nueva cabeza de Jancel por defecto y ojos que siguen redondos y limpios al esculpir la cabeza en el Taller |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v321 | 147a85a | Registro de versiones |
 | v321 | b67090c | v321: Taller: 🎬 Laboratorio de animación — cada animación por separado (ciclos, transiciones y gestos), en el sitio como en una cinta, cámara lenta, fotograma a fotograma, barra de fase y medidas (pasos por segundo, pie de apoyo) |
 | v320 | 5bbf287 | Registro de versiones |
-| v320 | f65759c | v320: Animaciones (Antigravity): ojos y antena vivos — parpadeo reflejo al girar o aterrizar, mirada que se adelanta al giro, párpados expresivos y antena que reacciona a curiosidad, susto, risa y viento |
