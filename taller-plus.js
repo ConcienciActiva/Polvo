@@ -95,7 +95,7 @@ export function montar(X) {
   function quita(k) { delete REF.s[k]; if (enEsp) { const E = X.ESP(); E && E.canal && E.canal.enviar({ refs: { [k]: null } }); } else guardarMio(); refrescaRefs(true); }
   if (NUBE.cuenta() && !localStorage.getItem(RK)) NUBE.mio('refs').then(r => { if (r && r.data && r.data.s && !localStorage.getItem(RK)) { MIO = r.data; if (!enEsp) REF = MIO; try { localStorage.setItem(RK, JSON.stringify(MIO)); } catch (e) {} refrescaRefs(true); } }).catch(() => {});
   /* enganches con el espacio compartido */
-  const deEsp = d => { REF = { siempre: MIO.siempre, s: JSON.parse(JSON.stringify((d && d.refs) || {})) }; enEsp = true; refrescaRefs(true); };
+  const deEsp = d => { REF = { siempre: MIO.siempre, s: JSON.parse(JSON.stringify(Object.fromEntries(Object.entries((d && d.refs) || {}).filter(([k]) => !k.startsWith('esf:'))))) }; enEsp = true; refrescaRefs(true); };
   HOOK.doc = deEsp;
   HOOK.refs = (P, autor) => { if (!enEsp) return; for (const [k, v] of Object.entries(P)) { if (v === null) delete REF.s[k]; else REF.s[k] = Object.assign(REF.s[k] || {}, v); } refrescaRefs(true); if (autor) toast(`🖼 ${autor} ha cambiado una referencia`); };
   HOOK.cierra = () => { enEsp = false; REF = MIO; refrescaRefs(true); };

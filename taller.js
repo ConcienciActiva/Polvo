@@ -63,7 +63,9 @@ const GAL = { k: null, obj: null, name: '', V: null };
 /* ---------- variantes (taller-variantes.js): otros calzados y mochilas para probar puestos; los de antes se quedan en la lista ---------- */
 const VARM = await import('./taller-variantes.js?v=' + ((document.getElementById('verv') || {}).textContent || '')), VAR = VARM.crear({ THREE, g });
 /* 🔵 esfera para esculpir desde cero (taller-esfera.js, nota de Jancel ej9kx9g3) */
-const ESF = (await import('./taller-esfera.js?v=' + ((document.getElementById('verv') || {}).textContent || ''))).crear({ THREE, g, CORE, A, toast: s => toast(s) });
+const ESF = (await import('./taller-esfera.js?v=' + ((document.getElementById('verv') || {}).textContent || ''))).crear({ THREE, g, CORE, A, toast: s => toast(s), guardada: () => { clearTimeout(esfT); esfT = setTimeout(esfMandar, 3000); } });
+/* dentro de un espacio la esfera también se guarda en él, una por persona, junto a las referencias (clave esf:cuenta) */
+let esfT = 0; function esfMandar() { const c = NUBE.cuenta(); if (!ESP || !ESP.base || ESP.estado !== 'en vivo' || !c || !c.id) return; const p = ESF.paquete(), k = 'esf:' + c.id; if (!p || ESP.esfH === p.h) return; ESP.esfH = p.h; ESP.canal.enviar({ refs: { [k]: p } }); if (ESF.on) stat('👥 Guardado en el espacio ✓'); }
 const inGal = o => { for (let p = o; p; p = p.parent) if (p === GAL.obj) return true; return false; };
 async function galMostrar(k) { GAL.k = k; GAL.name = VALLE.nombre(k); select(null); galSacar(); document.body.classList.add('tlgal');
   A.root.visible = false; setAnim('idle'); OR.follow = false; if (!['pick', 'nota'].includes(BR.tool)) { BR.tool = 'pick'; renderTools(); }
@@ -517,7 +519,7 @@ function aplicar(M, P) { M = cl(M) || {}; for (const f of ['o', 'g']) { M[f] = M
   if (P.a) { const by = Object.fromEntries((M.a || []).map(x => [x.id, x])); for (const [k, v] of Object.entries(P.a)) { if (v === null) delete by[k]; else by[k] = v; } M.a = Object.values(by); }
   if (P.n != null) M.n = P.n; return M; }
 function espEnviar() { if (!ESP || !ESP.base) return; const P = diff(ESP.base, ser()); if (P) { ESP.canal.enviar(P); ESP.base = aplicar(ESP.base, P); } stat('👥 En vivo ✓'); }
-function espLlega(P, autor) { if (ESP && P && P.refs && HOOK.refs) HOOK.refs(P.refs, autor); if (!ESP || !ESP.base || !P || !['o', 'g', 'a', 'n'].some(k => P[k] != null)) return; /* lo del laboratorio de escenarios no toca el taller */ if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
+function espLlega(P, autor) { if (P && P.refs) { const r = Object.fromEntries(Object.entries(P.refs).filter(([k]) => !k.startsWith('esf:'))); if (ESP && HOOK.refs && Object.keys(r).length) HOOK.refs(r, autor); } if (!ESP || !ESP.base || !P || !['o', 'g', 'a', 'n'].some(k => P[k] != null)) return; /* lo del laboratorio de escenarios no toca el taller */ if (stroke) { ESP.cola.push([P, autor]); return; } /* mientras pintas o esculpes, se espera a que acabes */
   const cur = ser(), mine = diff(ESP.base, cur) || {}; ESP.base = aplicar(ESP.base, P);
   const Q = cl(P); for (const f of ['o', 'g', 'a']) if (Q[f] && mine[f]) for (const k of Object.keys(mine[f])) delete Q[f][k];
   const next = aplicar(cur, Q); if (!eq(next, cur)) applyData({ m: { [MODEL]: next } });
@@ -530,7 +532,7 @@ function abrirEspacio(e) { const enEsp = !!ESP; if (ESP) cerrarEspacio(true); cl
   ESP = { id: e.id, nombre: e.nombre, invit: e.invit, base: null, gente: [], estado: 'conectando', cola: [] };
   /* al (re)conectar llega el espacio entero: si tenías algo sin mandar, se manda encima */
   ESP.canal = NUBE.canal(e.id, { doc: d => { if (!ESP) return; const S = Object.assign({ n: L.length, o: {}, g: {}, a: [] }, d && d.m && d.m[MODEL]), mine = ESP.base ? diff(ESP.base, ser()) : null;
-      ESP.doc = d || null; HOOK.doc && HOOK.doc(d); ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine) save(); stat('👥 En vivo ✓'); },
+      ESP.doc = d || null; HOOK.doc && HOOK.doc(d); ESP.base = S; const next = mine ? aplicar(S, mine) : S; if (!eq(next, ser())) applyData({ m: { [MODEL]: next } }); if (mine && !ESF.on) save(); stat('👥 En vivo ✓'); { const c = NUBE.cuenta(), e = c && d && d.refs && d.refs['esf:' + c.id]; ESP.esfH = e ? e.h : null; clearTimeout(esfT); esfT = setTimeout(esfMandar, 1500); } },
     patch: espLlega,
     gente: g => { if (ESP) { ESP.gente = g; marca(); } }, estado: t => { if (ESP) { ESP.estado = t; marca(); if (t === 'fuera') { toast('Ya no estás en ese espacio'); cerrarEspacio(); } } } });
   urlEsp(e.id); marca(); renderCloud(); toast(`👥 Entraste en «${e.nombre}»: en vivo. Toca 👥 arriba para invitar o volver`); }
