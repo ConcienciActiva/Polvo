@@ -1,7 +1,7 @@
 // ============================================================
 //  Taller · 🔵 Esfera: esculpir un modelo desde cero partiendo de una bola (nota de Jancel ej9kx9g3)
 //  Se elige en la lista de modelos de arriba. El alien se esconde y queda una esfera lisa y muy fina de malla,
-//  que se trabaja con los mismos pinceles (inflar, hundir, suavizar, borrar relieve, pintar) y con las formas.
+//  que se trabaja con los mismos pinceles (inflar, hundir, mover, estirar, cambiar tamaño, suavizar, borrar relieve, pintar) y con las formas.
 //  Cada pincelada se fija en la malla al soltar: así se puede seguir sacando forma sin tope.
 //  Se guarda sola en este aparato; ⬇ .obj la descarga para abrirla en Blender u otro programa.
 // ============================================================
@@ -16,10 +16,10 @@ export function crear({ THREE, g, CORE, A, toast }) {
     m.userData.tlEsfera = 1; CORE.ensureSd(geo()); CORE.markDirty(geo()); return m; }
   /* fija el relieve de la pincelada en la malla: la próxima parte de aquí y las normales nuevas */
   function fijar() { if (!m) return; const G = geo(), S = G.userData.tls; if (!S || !S.sd) return; CORE.post();
-    S.sd.fill(0); G.computeVertexNormals(); pos().needsUpdate = true; S.dirty = 1; CORE.post(); }
+    CORE.clearSculpt(G); G.computeVertexNormals(); pos().needsUpdate = true; S.dirty = 1; CORE.post(); }
   const pc = () => geo().attributes.pc;
   const snap = () => ({ p: Float32Array.from(pos().array), c: pc() ? Float32Array.from(pc().array) : null });
-  function poner(s) { const G = geo(), S = CORE.geoState(G); if (S.sd) S.sd.fill(0); pos().array.set(s.p); pos().needsUpdate = true; G.computeVertexNormals();
+  function poner(s) { const G = geo(), S = CORE.geoState(G); CORE.clearSculpt(G); pos().array.set(s.p); pos().needsUpdate = true; G.computeVertexNormals();
     if (s.c) { const a = CORE.ensurePc(G, [m]); a.array.set(s.c); a.needsUpdate = true; } else if (pc()) { pc().array.fill(0); pc().needsUpdate = true; }
     G.computeBoundingSphere(); S.dirty = 1; CORE.markDirty(G); }
 

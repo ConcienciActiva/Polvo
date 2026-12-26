@@ -44,6 +44,23 @@ function hullMatOwn(h) { const u = h.userData; if (u.tlLX) return u.tlLX; const 
 export function geoState(G) { return G.userData.tls || (G.userData.tls = { sd: null, v: -1, dirty: 1 }); }
 const SG = new Set(), XF = new Set();
 export function ensureSd(G) { const S = geoState(G); if (!S.sd) S.sd = new Float32Array(G.attributes.position.count); SG.add(G); return S.sd; }
+/* desplazamiento de lado (herramientas Mover, Estirar y Cambiar tamaño): dos números por vértice en sus propios ejes, sacados de la malla
+   (el eje T apunta a un vértice vecino fijo, el B es el otro). Así lo estirado acompaña a la pieza cuando el brazo se dobla o la cabeza gira */
+export function ensureTd(G) { const S = geoState(G); ensureSd(G); if (!S.td) S.td = new Float32Array(G.attributes.position.count * 2); return S.td; }
+export function clearSculpt(G) { const S = G.userData.tls; if (!S) return; if (S.sd) S.sd.fill(0); if (S.td) S.td.fill(0); S.dirty = 1; }
+function vecinos(G) { const S = geoState(G); if (S.nb) return S.nb; const n = G.attributes.position.count, nb = new Int32Array(n).fill(-1), ix = G.index ? G.index.array : null, m = ix ? ix.length : n;
+  for (let t = 0; t + 2 < m; t += 3) for (let k = 0; k < 3; k++) { const a = ix ? ix[t + k] : t + k; for (let q = 1; q < 3; q++) { const b = ix ? ix[t + (k + q) % 3] : t + (k + q) % 3; if (b !== a && (nb[a] < 0 || b < nb[a])) nb[a] = b; } }
+  return S.nb = nb; }
+/* ejes T y B del vértice i (a partir de la forma sin esculpir O y su normal N) */
+export function frame(O, N, nb, i, o) { const k = i * 3, nx = N[k], ny = N[k + 1], nz = N[k + 2], j = nb[i] * 3; let x = 0, y = 0, z = 0;
+  if (j >= 0) { x = O[j] - O[k]; y = O[j + 1] - O[k + 1]; z = O[j + 2] - O[k + 2]; } let d = x * nx + y * ny + z * nz; x -= nx * d; y -= ny * d; z -= nz * d; let l = Math.hypot(x, y, z);
+  if (l < 1e-5) { if (Math.abs(ny) < .9) { x = -ny * nx; y = 1 - ny * ny; z = -ny * nz; } else { x = 1 - nx * nx; y = -nx * ny; z = -nx * nz; } l = Math.hypot(x, y, z) || 1; }
+  x /= l; y /= l; z /= l; o[0] = x; o[1] = y; o[2] = z; o[3] = ny * z - nz * y; o[4] = nz * x - nx * z; o[5] = nx * y - ny * x; return o; }
+const _f6 = new Float64Array(6), lim = v => Math.max(-32, Math.min(32, v));
+/* suma un movimiento (en el espacio de la pieza) al vértice i, partiendo de lo que tenía en sd0/td0 */
+export function pushVert(G, i, x, y, z, sd0, td0) { const S = G.userData.tls, N = S.n, k = i * 3, f = frame(S.o, N, vecinos(G), i, _f6);
+  S.sd[i] = lim(sd0[i] + x * N[k] + y * N[k + 1] + z * N[k + 2]); S.td[i * 2] = lim(td0[i * 2] + x * f[0] + y * f[1] + z * f[2]); S.td[i * 2 + 1] = lim(td0[i * 2 + 1] + x * f[3] + y * f[4] + z * f[5]); }
+export const ejes = (G, i) => frame(G.userData.tls.o, G.userData.tls.n, vecinos(G), i, _f6);
 export function ensurePc(G, meshes) { let a = G.attributes.pc; if (!a) { a = new THREE.BufferAttribute(new Float32Array(G.attributes.position.count * 4), 4); G.setAttribute('pc', a); } for (const m of meshes) paintMat(m); return a; }
 export function markDirty(G) { const S = geoState(G); S.dirty = 1; S.rev = (S.rev || 0) + 1; }
 
@@ -83,8 +100,8 @@ const _m3 = new THREE.Matrix4(), _v = new THREE.Vector3();
 /* cada punto pegado se mueve igual que la piel de debajo (mismo empuje y misma dirección), también cuando la cabeza gira */
 function followStep() { for (const G of FW) { const S = G.userData.tls, F = S.fw, Sr = F.src.userData.tls, sd = Sr && Sr.sd, fdv = S.fdv;
   if (!sd || !Sr.n || !Sr.any) { if (S.fon) { fdv.fill(0); S.fon = 0; S.dirty = 1; } continue; }
-  F.mesh.updateMatrixWorld(true); F.sm.updateMatrixWorld(true); _m3.copy(F.mesh.matrixWorld).invert().multiply(F.sm.matrixWorld); const e = _m3.elements, N = Sr.n;
-  for (let i = 0, n = fdv.length / 3; i < n; i++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const j = F.map[i * 3 + k], w = F.wt[i * 3 + k] * sd[j]; if (!w) continue; x += N[j * 3] * w; y += N[j * 3 + 1] * w; z += N[j * 3 + 2] * w; }
+  F.mesh.updateMatrixWorld(true); F.sm.updateMatrixWorld(true); _m3.copy(F.mesh.matrixWorld).invert().multiply(F.sm.matrixWorld); const e = _m3.elements, O = Sr.o, P = F.src.attributes.position.array;
+  for (let i = 0, n = fdv.length / 3; i < n; i++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const j = F.map[i * 3 + k], w = F.wt[i * 3 + k]; if (!w) continue; x += (P[j * 3] - O[j * 3]) * w; y += (P[j * 3 + 1] - O[j * 3 + 1]) * w; z += (P[j * 3 + 2] - O[j * 3 + 2]) * w; }
     fdv[i * 3] = e[0] * x + e[4] * y + e[8] * z; fdv[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z; fdv[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z; }
   S.fon = 1; S.dirty = 1; } }
 
@@ -92,14 +109,15 @@ const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
 function bake(G) { const S = G.userData.tls, pa = G.attributes.position; if (!S || (!S.sd && !S.fdv)) return;
   if (pa.version !== S.v) { const n = pa.array.length; if (!S.o || S.o.length !== n) { S.o = new Float32Array(n); S.n = new Float32Array(n); }
     S.o.set(pa.array); if (!G.attributes.normal) G.computeVertexNormals(); S.n.set(G.attributes.normal.array); S.dirty = 1; }
-  if (!S.dirty) return; const P = pa.array, O = S.o, N = S.n, cnt = pa.count, sd = S.sd || new Float32Array(cnt), fv = S.fon ? S.fdv : null; let any = false;
+  if (!S.dirty) return; const P = pa.array, O = S.o, N = S.n, cnt = pa.count, sd = S.sd || new Float32Array(cnt), fv = S.fon ? S.fdv : null, td = S.td, nb = td ? vecinos(G) : null; let any = false;
   for (let i = 0; i < cnt; i++) { const d = sd[i], k = i * 3; if (d) any = true; P[k] = O[k] + N[k] * d; P[k + 1] = O[k + 1] + N[k + 1] * d; P[k + 2] = O[k + 2] + N[k + 2] * d;
+    if (td) { const a = td[i * 2], b = td[i * 2 + 1]; if (a || b) { any = true; const f = frame(O, N, nb, i, _f6); P[k] += f[0] * a + f[3] * b; P[k + 1] += f[1] * a + f[4] * b; P[k + 2] += f[2] * a + f[5] * b; } }
     if (fv) { P[k] += fv[k]; P[k + 1] += fv[k + 1]; P[k + 2] += fv[k + 2]; } }
   S.any = any; if (fv) { /* una pieza pegada solo se traslada: conserva su luz */ pa.needsUpdate = true; G.attributes.normal.array.set(N); G.attributes.normal.needsUpdate = true; G.computeBoundingSphere(); S.v = pa.version; S.dirty = 0; return; }
   pa.needsUpdate = true; const na = G.attributes.normal;
   if (any) { G.computeVertexNormals(); const nn = G.attributes.normal.array;
     /* solo donde hay relieve cambia la luz: el resto conserva sus normales afinadas a mano (el borde de abajo del cuerpo, las correas) */
-    for (let i = 0, c = sd.length; i < c; i++) { const w = ss(0, .05, Math.abs(sd[i])), k = i * 3; let x = N[k] + (nn[k] - N[k]) * w, y = N[k + 1] + (nn[k + 1] - N[k + 1]) * w, z = N[k + 2] + (nn[k + 2] - N[k + 2]) * w; const l = Math.hypot(x, y, z) || 1; nn[k] = x / l; nn[k + 1] = y / l; nn[k + 2] = z / l; }
+    for (let i = 0, c = sd.length; i < c; i++) { const w = ss(0, .05, Math.abs(sd[i]) + (td ? Math.abs(td[i * 2]) + Math.abs(td[i * 2 + 1]) : 0)), k = i * 3; let x = N[k] + (nn[k] - N[k]) * w, y = N[k + 1] + (nn[k + 1] - N[k + 1]) * w, z = N[k + 2] + (nn[k + 2] - N[k + 2]) * w; const l = Math.hypot(x, y, z) || 1; nn[k] = x / l; nn[k + 1] = y / l; nn[k + 2] = z / l; }
   } else { na.array.set(N); }
   G.attributes.normal.needsUpdate = true; G.computeBoundingSphere(); S.v = pa.version; S.dirty = 0; }
 
@@ -126,10 +144,16 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export function geoMeshes(list) { const M = new Map(); list.forEach((o, i) => { if (!o.isMesh || !o.geometry) return; const G = o.geometry; if (!M.has(G)) M.set(G, { i, meshes: [] }); M.get(G).meshes.push(o); }); return M; }
 function geoEnc(G) { const S = G.userData.tls, e = {}, cnt = G.attributes.position.count;
   if (S && S.sd && S.sd.some(v => v)) { const q = new Int16Array(cnt); for (let k = 0; k < cnt; k++) q[k] = Math.max(-32767, Math.min(32767, Math.round(S.sd[k] * 1000))); e.sd = b64(new Uint8Array(q.buffer)); }
+  if (S && S.td && S.td.some(v => v)) { const q = Int16Array.from(S.td, v => Math.round(v * 1000)); if (q.some(v => v)) e.td = b64(new Uint8Array(q.buffer)); }
   const pc = G.attributes.pc; if (pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)) { const q = new Uint8Array(cnt * 4); for (let k = 0; k < q.length; k++) q[k] = Math.round(Math.max(0, Math.min(1, pc.array[k])) * 255); e.pc = b64(q); }
-  if (e.sd || e.pc) e.n = cnt; return e; }
+  if ((e.sd || e.td) && G.userData.tlDef) e.b = 1;   /* hecho sobre la cabeza nueva (v367) */
+  if (e.sd || e.td || e.pc) e.n = cnt; return e; }
+/* la cabeza de Jancel ya es la del modelo: si lo guardado antes de v367 la llevaba puesta encima, se descuenta (si no, saldría dos veces) */
+function sinBase(sd, df) { let con = 0, sin = 0, mx = 0; for (let k = 0; k < sd.length; k++) { if (!df[k]) continue; con += Math.abs(sd[k]); sin += Math.abs(sd[k] - df[k]); }
+  if (sin > con * .5) return; for (let k = 0; k < sd.length; k++) { sd[k] -= df[k]; mx = Math.max(mx, Math.abs(sd[k])); } if (mx < .25) sd.fill(0); }
 function geoDec(G, e, meshes) { if (!e || G.attributes.position.count !== e.n) return;
-  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; markDirty(G); }
+  if (e.sd) { const q = new Int16Array(unb64(e.sd).buffer), sd = ensureSd(G); for (let k = 0; k < sd.length; k++) sd[k] = q[k] / 1000; if (G.userData.tlDef && !e.b) sinBase(sd, G.userData.tlDef); markDirty(G); }
+  if (e.td) { const q = new Int16Array(unb64(e.td).buffer), td = ensureTd(G); for (let k = 0; k < td.length; k++) td[k] = q[k] / 1000; markDirty(G); }
   if (e.pc) { const q = unb64(e.pc), a = ensurePc(G, meshes); for (let k = 0; k < a.array.length; k++) a.array[k] = q[k] / 255; a.needsUpdate = true; } }
 export function serialize(list, root) { const out = { n: list.length, o: {}, g: {} };
   list.forEach((o, i) => { const E = o.userData.tlE; if (E && Object.keys(E).length) out.o[i] = E; });

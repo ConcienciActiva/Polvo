@@ -79,7 +79,7 @@ function galQuitar() { if (!GAL.k) return; galSacar(); GAL.k = null; document.bo
 function elegirModelo(v) { $('tlm').value = v; if (v !== 'esfera') esferaQuitar(); if (v === 'esfera') { galQuitar(); esferaMostrar(); } else if (v.startsWith('v:')) galMostrar(v.slice(2)); else { galQuitar(); setView(v); } }
 function esferaMostrar() { if (VIEW.k !== 'full') setView('full'); select(null); setAnim('idle'); const c = ESF.encender(); document.body.classList.add('tlesf'); $('tlesf').classList.remove('hide'); syncTop();
   if (['pick', 'shape', 'erase'].includes(BR.tool)) { BR.tool = 'up'; renderTools(); } OR.follow = false; OR.t = { tx: c.x, ty: c.y + ESF.R * .3, tz: c.z, dist: ESF.R * 7, pitch: .15, yaw: OR.yaw };
-  renderList(); renderPart(); syncBottom(); toast('🔵 Esfera: esculpe con 🫧 Inflar, 🔨 Hundir y 〰️ Suavizar'); }
+  renderList(); renderPart(); syncBottom(); toast('🔵 Esfera: esculpe con 🫧 Inflar, 🔨 Hundir, ✋ Mover, 🪝 Estirar y ↔️ Cambiar tamaño'); }
 function esferaQuitar() { if (!ESF.on) return; ESF.apagar(); document.body.classList.remove('tlesf'); $('tlesf').classList.add('hide'); syncTop(); OR.follow = true; renderList(); renderPart(); syncBottom(); }
 let L = CORE.objList(A.root);
 const NAME = new Map();
@@ -116,7 +116,7 @@ const nm = o => !o || !o.userData ? '—' : GAL.obj && inGal(o) ? GAL.name : COR
 const ALL = () => ESF.on ? ESF.list() : L.concat(CORE.addList(A.root));
 const shown = o => GAL.obj && inGal(o) ? true : visibleChain(o) && o.layers.isEnabled(g.L_ALIEN);
 /* pareja del otro lado (para la simetría con "solo esta pieza") */
-const twin = o => { if (CORE.isAdd(o)) return null; const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
+const twin = o => { if (CORE.isAdd(o)) return null; for (const F of [A.arms, A.legs]) { const i = F.indexOf(o.geometry); if (i >= 0) return L.find(x => x.isMesh && x.geometry === F[1 - i]) || null; } const n = nm(o); const t = n.includes('izq.') ? n.replace('izq.', 'der.') : n.includes('der.') ? n.replace('der.', 'izq.') : null; return t ? L.find(x => nm(x) === t) || null : null; };
 const depth = o => { let d = 0; for (let p = o.parent; p && p !== A.root; p = p.parent) d++; return d; };
 const visibleChain = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 
@@ -141,7 +141,7 @@ const UNDO = [], REDO = [];
 const snap = () => JSON.stringify(CORE.serialize(L, A.root));
 function pushUndo() { if (ESF.on) { ESF.antes(); return syncTop(); } UNDO.push(snap()); if (UNDO.length > 50) UNDO.shift(); REDO.length = 0; syncTop(); }
 function clearAll() { for (const m of CORE.addList(A.root).reverse()) if (m.parent && !CORE.isAdd(m.parent)) CORE.removeShape(m); for (const o of L) if (o.userData.tlE) { CORE.applyE(o, {}); delete o.userData.tlE; }
-  for (const [G] of CORE.geoMeshes(L)) { const S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } const pc = G.attributes.pc; if (pc) { pc.array.fill(0); pc.needsUpdate = true; } } }
+  for (const [G] of CORE.geoMeshes(L)) { const S = G.userData.tls; CORE.clearSculpt(G); const pc = G.attributes.pc; if (pc) { pc.array.fill(0); pc.needsUpdate = true; } } }
 function restore(str) { clearAll(); CORE.load(L, JSON.parse(str), A.root); if (SEL.o && !SEL.o.parent) select(null); applyView(); if (WIRE.on) wire(true); renderPart(); renderList(); save(); }
 function undo() { if (ESF.on) { ESF.deshacer(); return syncTop(); } if (!UNDO.length) return toast('Nada que deshacer'); REDO.push(snap()); restore(UNDO.pop()); toast('Deshecho'); syncTop(); }
 function redo() { if (ESF.on) { ESF.rehacer(); return syncTop(); } if (!REDO.length) return toast('Nada que rehacer'); UNDO.push(snap()); restore(REDO.pop()); toast('Rehecho'); syncTop(); }
@@ -162,7 +162,7 @@ function hullsAll(on) { hullsOn = on; VAR.contornos(on); for (const o of ALL()) 
 /* ---------- pinceles ---------- */
 const BR = Object.assign({ tool: 'pick', r: 3, str: .5, sym: true, only: true, col: '#3d7fc0', st: 'bola', scol: '#e05a50' }, (() => { try { return JSON.parse(localStorage.getItem('polvo-taller-ui') || '{}'); } catch (e) { return {}; } })());
 const saveUI = () => { try { localStorage.setItem('polvo-taller-ui', JSON.stringify(BR)); } catch (e) {} };
-const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura'], ['shape', '➕', 'Formas'], ['erase', '❌', 'Borrar formas'], ['nota', '📝', 'Nota para Claude']];
+const TOOLS = [['pick', '👆', 'Elegir'], ['up', '🫧', 'Inflar'], ['down', '🔨', 'Hundir'], ['move', '✋', 'Mover'], ['pull', '🪝', 'Estirar'], ['size', '↔️', 'Cambiar tamaño'], ['smooth', '〰️', 'Suavizar'], ['flat', '🧽', 'Borrar relieve'], ['paint', '🖌️', 'Pintar'], ['unpaint', '🩹', 'Borrar pintura'], ['shape', '➕', 'Formas'], ['erase', '❌', 'Borrar formas'], ['nota', '📝', 'Nota para Claude']];
 const RC = new THREE.Raycaster(); RC.layers.enableAll();
 const cv = g.renderer.domElement, NDC = new THREE.Vector2();
 function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC);
@@ -171,7 +171,9 @@ function pick(cx, cy, only) { const r = cv.getBoundingClientRect(); NDC.set(((cx
   const ms = only || ALL().concat(VAR.mallas()).filter(o => o.isMesh && shown(o)); const h = RC.intersectObjects(ms, false); return h[0] || null; }
 /* las piezas pegadas encima (ojos, raya, tapa, costuras) no se esculpen sueltas: el pincel trabaja la pieza de debajo y ellas la siguen */
 const baseOf = o => { const F = o && o.geometry && o.geometry.userData.tls && o.geometry.userData.tls.fw; return F ? L.find(b => b.isMesh && b.geometry === F.src && visibleChain(b)) || o : o; };
-const sculptTool = () => ['up', 'down', 'smooth', 'flat'].includes(BR.tool);
+const sculptTool = () => ['up', 'down', 'smooth', 'flat', 'move', 'pull', 'size'].includes(BR.tool);
+/* herramientas que agarran la forma y la arrastran, en vez de ir pasando por encima */
+const dragTool = () => ['move', 'pull', 'size'].includes(BR.tool);
 const strokeTargets = o => { const b = sculptTool() ? baseOf(o) : o, t = twin(b); return [b, t && shown(t) ? t : null].filter(Boolean); };
 const ADJ = new WeakMap();
 function adj(G) { let a = ADJ.get(G); if (a) return a; const n = G.attributes.position.count, S = Array.from({ length: n }, () => new Set()), ix = G.index ? G.index.array : null, m = ix ? ix.length : n;
@@ -181,9 +183,11 @@ function adj(G) { let a = ADJ.get(G); if (a) return a; const n = G.attributes.po
   for (let i = 0; i < n; i++) { const k = key(i); const j = H.get(k); if (j == null) H.set(k, i); else { for (const q of S[i]) S[j].add(q); S[i] = S[j]; } }
   a = S.map(s => Int32Array.from(s)); ADJ.set(G, a); return a; }
 const _l = V(), _p = V();
+/* eje de la simetría: en la cabeza (y lo que cuelga de ella) manda el de la cabeza, que gira y se inclina sola; en lo demás, el del cuerpo */
+function ejeDe(hit) { for (let p = hit.object; p; p = p.parent) if (p === A.head) return A.head; return baseOf(hit.object) === A.body && A.head.worldToLocal(hit.point.clone()).y > 59 ? A.head : A.root; }
 function brushApply(hit, dt) {
   const R = BR.r, pts = [hit.point.clone()];
-  if (BR.sym) { const q = A.root.worldToLocal(hit.point.clone()); if (Math.abs(q.x) > R * .15 / .41) { q.x = -q.x; pts.push(A.root.localToWorld(q)); } }
+  if (BR.sym) { const eje = ejeDe(hit), q = eje.worldToLocal(hit.point.clone()); if (Math.abs(q.x) > R * .15 / .41) { q.x = -q.x; pts.push(eje.localToWorld(q)); } }
   let targets = BR.only ? (stroke && stroke.tg) || strokeTargets(hit.object) : ALL().filter(o => o.isMesh && shown(o) && !(sculptTool() && baseOf(o) !== o));
   const seen = new Set(), GM = CORE.geoMeshes(L), paint = BR.tool === 'paint' || BR.tool === 'unpaint', pcol = new THREE.Color(BR.col);
   for (const m of targets) { const G = m.geometry; if (seen.has(G)) continue; seen.add(G);
@@ -197,17 +201,58 @@ function brushApply(hit, dt) {
         if (BR.tool === 'paint') { if (c[o + 3] < .01) { c[o] = pcol.r; c[o + 1] = pcol.g; c[o + 2] = pcol.b; } else { c[o] += (pcol.r - c[o]) * f; c[o + 1] += (pcol.g - c[o + 1]) * f; c[o + 2] += (pcol.b - c[o + 2]) * f; } c[o + 3] = Math.min(1, c[o + 3] + f); }
         else c[o + 3] = Math.max(0, c[o + 3] - f); }
       a.needsUpdate = true; continue; }
-    const sd = CORE.ensureSd(G), amt = BR.str * R * 1.1 * dt / sc;
+    const sd = CORE.ensureSd(G), td = G.userData.tls.td, amt = BR.str * R * 1.1 * dt / sc;
     if (BR.tool === 'up' || BR.tool === 'down') { const s = BR.tool === 'up' ? 1 : -1; for (let i = 0; i < n; i++) if (W[i]) sd[i] = Math.max(-Rl * 1.5, Math.min(Rl * 1.5, sd[i] + s * W[i] * amt)); }
-    else if (BR.tool === 'flat') { const k = Math.min(1, BR.str * dt * 6); for (let i = 0; i < n; i++) if (W[i]) sd[i] *= 1 - W[i] * k; }
+    else if (BR.tool === 'flat') { const k = Math.min(1, BR.str * dt * 6); for (let i = 0; i < n; i++) if (W[i]) { const q = 1 - W[i] * k; sd[i] *= q; if (td) { td[i * 2] *= q; td[i * 2 + 1] *= q; } } }
     else if (BR.tool === 'smooth') { const A2 = adj(G), cp = sd.slice(), k = Math.min(1, BR.str * dt * 10);
       /* suaviza el relieve y además la forma: los vértices se acercan a la media de sus vecinos (quita bultitos y escalones) */
       const N = G.attributes.normal, S = G.userData.tls;
-      for (let i = 0; i < n; i++) { if (!W[i]) continue; const nb = A2[i]; if (!nb.length) continue; let s = 0; _p.set(0, 0, 0); for (const j of nb) { s += cp[j]; _p.x += pa.getX(j); _p.y += pa.getY(j); _p.z += pa.getZ(j); } s /= nb.length; _p.multiplyScalar(1 / nb.length);
+      for (let i = 0; i < n; i++) { if (!W[i]) continue; const nb = A2[i]; if (!nb.length) continue; let s = 0; _p.set(0, 0, 0); for (const j of nb) { s += cp[j]; _p.x += pa.getX(j); _p.y += pa.getY(j); _p.z += pa.getZ(j); } s /= nb.length; _p.multiplyScalar(1 / nb.length); const ax = _p.x, ay = _p.y, az = _p.z;
         _l.fromBufferAttribute(pa, i); const toAvg = _p.sub(_l).dot(_l.set(N.getX(i), N.getY(i), N.getZ(i)));
+        if (td && Math.abs(td[i * 2]) + Math.abs(td[i * 2 + 1]) > .02) { /* también lo movido de lado: se reparte hacia la media de los vecinos, medida en los ejes de este punto */
+          const f = CORE.ejes(G, i), dx = ax - pa.getX(i), dy = ay - pa.getY(i), dz = az - pa.getZ(i); td[i * 2] += (f[0] * dx + f[1] * dy + f[2] * dz) * .5 * W[i] * k; td[i * 2 + 1] += (f[3] * dx + f[4] * dy + f[5] * dz) * .5 * W[i] * k; }
         sd[i] += ((s - sd[i]) + toAvg * .5) * W[i] * k; } }
     CORE.markDirty(G); }
 }
+/* ✋ Mover, 🪝 Estirar y ↔️ Cambiar tamaño (nota de Jancel 5wre6tg6): se agarra la forma y se arrastra.
+   Mover lleva la zona entera con el dedo; Estirar tira de ella poco a poco y saca puntas largas (cuernos, orejas, dedos);
+   Cambiar tamaño agranda la zona al arrastrar hacia arriba o a la derecha y la encoge hacia abajo o a la izquierda */
+function dragPoint(x, y) { const r = cv.getBoundingClientRect(); NDC.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); RC.setFromCamera(NDC, TC); return RC.ray.intersectPlane(stroke.pl, V()); }
+const espejo = p => { const q = stroke.mk.worldToLocal(p.clone()); q.x = -q.x; return stroke.mk.localToWorld(q); };
+const campo = d => d < 1 ? (1 - d * d) ** 2 : 0;
+function dragStart(hit) { const n = TC.getWorldDirection(V()); stroke.pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, hit.point); stroke.p0 = hit.point.clone(); stroke.pc = hit.point.clone(); stroke.x0 = stroke.x; stroke.y0 = stroke.y;
+  /* cerca de la mitad del alien se trabaja centrado; lejos, con su reflejo al otro lado */
+  const R = BR.r, lx = (stroke.mk = ejeDe(hit)).worldToLocal(hit.point.clone()).x; stroke.eje = BR.sym && Math.abs(lx) <= R * .15 / .41; stroke.dos = BR.sym && !stroke.eje;
+  const targets = BR.only ? strokeTargets(hit.object) : ALL().filter(o => o.isMesh && shown(o) && baseOf(o) === o), seen = new Set(); stroke.dg = [];
+  for (const m of targets) { const G = m.geometry; if (seen.has(G)) continue; seen.add(G); CORE.ensureTd(G); CORE.markDirty(G); stroke.dg.push({ m, G }); } CORE.post();
+  for (const D of stroke.dg) { const S = D.G.userData.tls, pa = D.G.attributes.position, n = pa.count; D.inv = D.m.matrixWorld.clone().invert(); D.sd = S.sd.slice(); D.td = S.td.slice(); D.P = Float32Array.from(pa.array); if (BR.tool === 'pull') { D.ac = new Float32Array(n * 3); continue; }
+    const at = c => { const w = new Float32Array(n); if (!c) return w; for (let i = 0; i < n; i++) { _l.fromBufferAttribute(pa, i).applyMatrix4(D.m.matrixWorld); w[i] = campo(_l.distanceTo(c) / R); } return w; };
+    D.a = at(hit.point); D.b = at(stroke.dos ? espejo(hit.point) : null); }
+  /* el centro del cambio de tamaño queda por debajo de la piel: así crece el bulto entero y no solo se abre la superficie */
+  if (BR.tool === 'size') { const nn = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : n.clone().negate(); stroke.c1 = hit.point.clone().addScaledVector(nn, -R * .55);
+    if (stroke.eje) { const q = stroke.mk.worldToLocal(stroke.c1.clone()); q.x = 0; stroke.c1 = stroke.mk.localToWorld(q); } stroke.c2 = stroke.dos ? espejo(stroke.c1) : null; } }
+/* una dirección del mundo pasada a la pieza, y su reflejo al otro lado del alien (f = -1) o pegada al centro (f = 0) */
+const enPieza = (d, inv) => { const e = inv.elements; return [e[0] * d.x + e[4] * d.y + e[8] * d.z, e[1] * d.x + e[5] * d.y + e[9] * d.z, e[2] * d.x + e[6] * d.y + e[10] * d.z]; };
+function ladoX(d, f) { const q = stroke.mk.getWorldQuaternion(new THREE.Quaternion()), v = d.clone().applyQuaternion(q.clone().invert()); v.x *= f; return v.applyQuaternion(q); }
+function dragStep() { const S = stroke, R = BR.r, fz = .4 + BR.str * 1.2;
+  if (BR.tool === 'size') { const s = Math.max(.15, Math.min(4, Math.exp(((S.x - S.x0) - (S.y - S.y0)) * .006 * fz))) - 1; if (s === S.ls) return; S.ls = s;
+    for (const D of S.dg) { const c1 = S.c1.clone().applyMatrix4(D.inv), c2 = S.c2 && S.c2.clone().applyMatrix4(D.inv), P = D.P;
+      for (let i = 0; i < D.a.length; i++) { const a = D.a[i], b = D.b[i]; if (!a && !b) continue; const k = i * 3, wa = a * Math.max(a, b) / (a + b) * s, wb = b * Math.max(a, b) / (a + b) * s;
+        const mv = q => (P[k + q] - c1.getComponent(q)) * wa + (c2 ? (P[k + q] - c2.getComponent(q)) * wb : 0); CORE.pushVert(D.G, i, mv(0), mv(1), mv(2), D.sd, D.td); }
+      CORE.markDirty(D.G); } return; }
+  const p = dragPoint(S.x, S.y); if (!p) return;
+  if (BR.tool === 'move') { let d = p.sub(S.p0); if (S.eje) d = ladoX(d, 0); if (S.ld && S.ld.distanceTo(d) < 1e-4) return; S.ld = d; S.pc.copy(S.p0).add(d); const d2 = S.dos ? ladoX(d, -1) : null;
+    for (const D of S.dg) { const v = enPieza(d, D.inv), u = d2 ? enPieza(d2, D.inv) : [0, 0, 0];
+      for (let i = 0; i < D.a.length; i++) { let a = D.a[i], b = D.b[i]; if (!a && !b) continue; const k = Math.max(a, b) / (a + b); a *= k; b *= k; CORE.pushVert(D.G, i, v[0] * a + u[0] * b, v[1] * a + u[1] * b, v[2] * a + u[2] * b, D.sd, D.td); }
+      CORE.markDirty(D.G); } return; }
+  /* estirar: lo que se agarra va cambiando con la punta, en pasos cortos */
+  let d = p.sub(S.pc); if (S.eje) d = ladoX(d, 0); const L0 = d.length(); if (L0 < 1e-3) return; const N = Math.min(24, Math.ceil(L0 / (R * .15))), st = d.multiplyScalar(1 / N), st2 = S.dos ? ladoX(st, -1) : null;
+  for (let q = 0; q < N; q++) { const c2 = S.dos ? espejo(S.pc) : null;
+    for (const D of S.dg) { const sc = D.m.matrixWorld.getMaxScaleOnAxis() || 1, a1 = S.pc.clone().applyMatrix4(D.inv), a2 = c2 && c2.clone().applyMatrix4(D.inv), v = enPieza(st, D.inv), u = st2 && enPieza(st2, D.inv), P = D.P, Rl = R / sc;
+      for (let k = 0; k < P.length; k += 3) { let a = campo(Math.hypot(P[k] - a1.x, P[k + 1] - a1.y, P[k + 2] - a1.z) / Rl), b = a2 ? campo(Math.hypot(P[k] - a2.x, P[k + 1] - a2.y, P[k + 2] - a2.z) / Rl) : 0; if (!a && !b) continue; const w = Math.max(a, b) / (a + b); a *= w; b *= w;
+        for (let z = 0; z < 3; z++) { const mv = v[z] * a + (u ? u[z] * b : 0); P[k + z] += mv; D.ac[k + z] += mv; } } }
+    S.pc.add(st); }
+  for (const D of S.dg) { const c = D.ac; for (let k = 0; k < c.length; k += 3) if (c[k] || c[k + 1] || c[k + 2]) CORE.pushVert(D.G, k / 3, c[k], c[k + 1], c[k + 2], D.sd, D.td); CORE.markDirty(D.G); } }
 /* aro que muestra el tamaño del pincel donde apunta */
 const RING = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .9, depthTest: false, side: THREE.DoubleSide, fog: false }));
 RING.renderOrder = 50; RING.visible = false; g.scene.add(RING); KEEP.add(RING);
@@ -273,7 +318,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl .top{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap}
 #tl .top b{font-size:15px;margin-right:4px}#tl .top .st{opacity:.75;margin-left:auto;font-size:12px}
 #tl select{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:9px;padding:5px 8px}#tl select option{color:#222}#tl .top .dis{background:#f0a040;color:#2a1a08;font-weight:700}#tl .top .dis.on{background:#ffd08a}#tlan{position:absolute;top:58px;left:8px;width:min(290px,60vw);max-height:calc(100% - 170px);overflow:auto;padding:10px 12px;z-index:31}#tlan p{margin:8px 0 4px;font-size:12px;opacity:.75}#tlan .g{display:flex;flex-wrap:wrap;gap:5px}#tlan .g button,#tlan .ctl button{padding:5px 9px}#tlan button.on{background:#f0a040;color:#2a1a08}#tlan .x{position:absolute;right:8px;top:6px}body.tlab #tlt,body.tlab #tl .side,body.tlab #tlh{display:none}#tlan .ctl{display:flex;align-items:center;gap:5px;margin-top:10px;flex-wrap:wrap}#tlan .ctl .sep{width:8px}#tlan .fa{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}#tlan .fa input{flex:1}#tlan .inf{font-size:11.5px;opacity:.8;margin-top:6px}#tldis{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(340px,92vw);max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;z-index:5}#tldis b{font-size:15px}#tldis .x{float:right;background:none;border:0;color:#fff;font-size:18px;min-width:40px;min-height:36px}#tldis p{margin:10px 0 4px;opacity:.8}#tldis [data-d]:not(.x){display:block;width:100%;text-align:left;margin:4px 0;min-height:44px;padding:8px 12px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}#tldis [data-d].on{background:#f0a040;color:#2a1a08;font-weight:700}#tldis small{display:block;margin-top:8px;opacity:.7}body.taller #rot{z-index:200}#tlcarga{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:rgba(22,28,24,.9);backdrop-filter:blur(4px);font:600 15px 'Fredoka',system-ui,sans-serif;color:#fff;animation:tlci .25s ease}#tlcarga>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}#tlcarga .al{font-size:44px;animation:tlcb 1s ease-in-out infinite}#tlcarga i{display:block;width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}#tlcarga s{display:block;height:100%;width:40%;border-radius:6px;background:#f0a040;animation:tlcs 1.1s ease-in-out infinite}#tlcarga small{opacity:.7;font-weight:500}@keyframes tlci{from{opacity:0}}@keyframes tlcb{50%{transform:translateY(-8px)}}@keyframes tlcs{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
-#tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:132px;max-height:calc(100% - 130px);overflow:auto}
+#tl .tools{position:absolute;left:10px;top:62px;display:flex;flex-direction:column;gap:4px;padding:6px;width:158px;max-height:calc(100% - 130px);overflow:auto}
 #tl .tools button{text-align:left}#tl .lbl{font-size:11px;opacity:.7;margin:6px 2px 1px}
 #tl input[type=range]{width:100%;accent-color:#f0973a}#tl input[type=color]{width:100%;height:28px;border:0;background:none;padding:0}
 #tl .chk{display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer}
@@ -283,12 +328,12 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl .list div:hover{background:rgba(255,255,255,.1)}#tl .list div.on{background:#f0973a;color:#2a1a0e}#tl .list div.ed::after{content:' ●';color:#9fd37f}
 #tl .part{flex:1 1 60%;overflow:auto}#tl .part h4{margin:2px 0 4px;font-size:14px}
 #tl .row{display:flex;gap:5px;align-items:center;margin:2px 0}#tl .row span{width:58px;font-size:11px;opacity:.8;flex:none}#tl .row output{width:36px;text-align:right;font-size:11px;opacity:.8;flex:none}
-#tl .bot{position:absolute;left:150px;right:270px;bottom:8px;display:flex;gap:5px;padding:6px;flex-wrap:wrap;justify-content:center}
+#tl .bot{position:absolute;left:176px;right:270px;bottom:8px;display:flex;gap:5px;padding:6px;flex-wrap:wrap;justify-content:center}
 #tl .sep{width:1px;background:rgba(255,255,255,.2);margin:0 3px}
 #tl #tlesf{position:absolute;left:50%;top:104px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 10px;font-size:13px;z-index:3}#tl #tlesf.hide{display:none}@media (max-height:520px){#tl #tlesf{top:54px;padding:3px 8px;font-size:12px}}
 #tl .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(255,253,247,.96);color:#4a2f22;padding:6px 14px;border-radius:12px;opacity:0;transition:opacity .25s;font-weight:600}#tl .toast.on{opacity:1}
 #tl .warn{background:#b8452f!important}
-#tl .help{position:absolute;left:150px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
+#tl .help{position:absolute;left:176px;top:62px;font-size:11px;opacity:.85;padding:5px 9px;max-width:330px}
 #tl .hide{display:none!important}#tl i.tx,#tl i.sx{font-style:normal}#tl i.sx{display:none}
 #tl .fold{display:none}
 @media (max-width:1180px){#tl .top .ic i.tx{display:none}}
@@ -298,7 +343,7 @@ body.tlgal #tlt button:not([data-t=pick]):not([data-t=nota]),body.tlgal #tl .top
 #tl .cloud .pf{background:rgba(0,0,0,.2);border-radius:10px;padding:8px;margin:6px 0}#tl .cloud .pf b{font-size:14px}#tl .cloud .pf .r{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 #tl .cloud .hv{font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-top:1px solid rgba(255,255,255,.08)}
 #tl .viewing{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(40,70,120,.92);z-index:2}
-@media (max-width:820px),(max-height:520px){#tl{font-size:12px}#tl .tools{width:112px;top:56px}#tl .side{width:210px;top:56px;bottom:56px}#tl .bot{left:126px;right:226px}#tl .help{display:none}#tl .fold{display:inline-block}
+@media (max-width:820px),(max-height:520px){#tl{font-size:12px}#tl .tools{width:132px;top:56px}#tl .side{width:210px;top:56px;bottom:56px}#tl .bot{left:146px;right:226px}#tl .help{display:none}#tl .fold{display:inline-block}
  #tl i.tx{display:none}#tl i.sx{display:inline}#tl .top{flex-wrap:nowrap;gap:4px;padding:4px 6px}#tl .top .st{display:none}#tl button{padding:5px 7px}#tl .bot{gap:3px;padding:4px}
  #tl.pfold .side{display:none}#tl.pfold .bot{right:10px}#tl.tfold .tools{display:none}#tl.tfold .bot{left:10px}}
 `; document.head.appendChild(css);
@@ -351,7 +396,9 @@ function renderTools() { const t = BR.tool, brush = isBrush();
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="tsy" ${BR.sym ? 'checked' : ''}> Simetría</label></div>`;
   $('tlh').innerHTML = t === 'shape' ? `<b>Formas:</b> toca el modelo donde quieras poner la forma: se pega a esa pieza y se mueve con ella. Luego puedes esculpirla con los pinceles, pintarla, moverla o estirarla. En la vista 🎒 Mochila se pegan a la mochila.` :
     t === 'nota' ? `<b>Nota para Claude:</b> toca el modelo justo donde está lo que hay que arreglar y escribe qué cambiar. Se manda con una foto de esta vista.` :
-    t === 'erase' ? `<b>Borrar formas:</b> toca una forma que hayas añadido para quitarla (se puede deshacer). Las piezas originales del modelo no se borran.` : brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
+    t === 'erase' ? `<b>Borrar formas:</b> toca una forma que hayas añadido para quitarla (se puede deshacer). Las piezas originales del modelo no se borran.` : t === 'move' ? `<b>Mover:</b> agarra una zona y arrástrala: la forma va con el dedo o el ratón. El tamaño del pincel dice cuánto agarras.` :
+    t === 'pull' ? `<b>Estirar:</b> agarra y tira para sacar puntas largas (cuernos, orejas, colas). Con un pincel pequeño salen más finas; luego 〰️ Suavizar las redondea.` :
+    t === 'size' ? `<b>Cambiar tamaño:</b> agarra una zona y arrastra hacia arriba o a la derecha para agrandarla, hacia abajo o a la izquierda para encogerla.` : brush ? `<b>${TOOLS.find(x => x[0] === t)[2]}:</b> pasa el dedo o el ratón por el modelo. Fuera del modelo, arrastrar gira la cámara. Teclas [ ] cambian el tamaño.` :
     `Toca una pieza para elegirla. Arrastra para girar · rueda o pellizco para acercar · Mayús o botón central para desplazar · F encuadra.`;
   $('tlt').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { BR.tool = b.dataset.t; saveUI(); renderTools(); });
   $('tlt').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { BR.st = b.dataset.s; saveUI(); renderTools(); });
@@ -365,7 +412,7 @@ function renderList() { const box = $('tll'), st = box.scrollTop;
   box.innerHTML = (VIEW.k === 'acc' ? `<div style="opacity:.7;cursor:default">${VIEW.acc.ico || "🎒"} Accesorio: ${VIEW.acc.name}</div>` : '') + L.filter(inView).map(row).join('') +
     (adds.some(inView) ? `<div style="opacity:.7;cursor:default;margin-top:4px">➕ Formas nuevas</div>` + adds.filter(inView).map(row).join('') : '');
   box.scrollTop = st; box.querySelectorAll('[data-i]').forEach(d => d.onclick = () => select(all[+d.dataset.i])); }
-const edited = o => { const E = o.userData.tlE; if (E && Object.keys(E).length) return true; const G = o.geometry; if (!G) return false; const S = G.userData.tls; if (S && S.sd && S.sd.some(v => v)) return true; const pc = G.attributes.pc; return !!(pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)); };
+const edited = o => { const E = o.userData.tlE; if (E && Object.keys(E).length) return true; const G = o.geometry; if (!G) return false; const S = G.userData.tls; if (S && ((S.sd && S.sd.some(v => v)) || (S.td && S.td.some(v => v)))) return true; const pc = G.attributes.pc; return !!(pc && pc.array.some((v, k) => k % 4 === 3 && v > 0)); };
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 function pivotOf(o) { if (o.isMesh) { o.geometry.computeBoundingBox(); return o.geometry.boundingBox.getCenter(V()).toArray().map(v => +v.toFixed(3)); }
   const b = new THREE.Box3(); o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(); o.traverse(m => { if (m.isMesh && !CORE.isHull(m) && !m.userData.tlOv) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); } });
@@ -400,7 +447,7 @@ function renderPart() { const box = $('tlp'), o = SEL.o;
   box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const a = b.dataset.p;
     if (a === 'up') select(o.parent); else if (a === 'frame') frameSel(); else if (a === 'del') delShape(o);
     else if (a === 'cr') { editE(o, E2 => { delete E2.c; }); editUndo = false; renderPart(); }
-    else if (a === 'reset') { pushUndo(); CORE.applyE(o, {}); delete o.userData.tlE; if (o.isMesh) { const G = o.geometry, S = G.userData.tls; if (S && S.sd) { S.sd.fill(0); S.dirty = 1; } if (G.attributes.pc) { G.attributes.pc.array.fill(0); G.attributes.pc.needsUpdate = true; } }
+    else if (a === 'reset') { pushUndo(); CORE.applyE(o, {}); delete o.userData.tlE; if (o.isMesh) { const G = o.geometry, S = G.userData.tls; CORE.clearSculpt(G); if (G.attributes.pc) { G.attributes.pc.array.fill(0); G.attributes.pc.needsUpdate = true; } }
       if (!hullsOn && o.isMesh) CORE.setHull(o, false); save(); renderPart(); renderList(); toast('Pieza restaurada'); } }); }
 function syncBottom() { const B = $('tlb'), m = ANIM.mode, b = (a, t, on) => `<button data-b="${a}" class="${on ? 'on' : ''}">${t}</button>`;
   if (GAL.k) { B.innerHTML = b('v:front', 'Frente') + b('v:left', 'Lado') + b('v:back', 'Atrás') + b('v:top', 'Arriba') + b('v:low', 'Abajo') + b('frame', '🎯');
@@ -547,7 +594,7 @@ cv.addEventListener('pointerdown', ev => { ev.stopImmediatePropagation(); ev.pre
   if (PTR.size === 2) { stroke = null; const [a, b] = [...PTR.values()]; gest = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; return; }
   const h0 = isBrush() && ev.button === 0 && !ev.shiftKey ? pick(ev.clientX, ev.clientY) : null;
   /* la pincelada se queda en la pieza donde empezó (y su pareja con simetría), aunque luego pase por encima de otra */
-  if (h0) { pushUndo(); stroke = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), tg: BR.only ? strokeTargets(h0.object) : null }; q.brush = true; } }, { capture: true });
+  if (h0) { pushUndo(); stroke = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), tg: BR.only ? strokeTargets(h0.object) : null }; q.brush = true; if (dragTool()) dragStart(h0); } }, { capture: true });
 const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.get(ev.pointerId); if (!q) return; const dx = ev.clientX - q.x, dy = ev.clientY - q.y; q.x = ev.clientX; q.y = ev.clientY;
   if (Math.hypot(q.x - q.x0, q.y - q.y0) > 5) q.moved = true;
   if (stroke && stroke.id === ev.pointerId) { stroke.x = ev.clientX; stroke.y = ev.clientY; return; }
@@ -556,7 +603,7 @@ const onMove = ev => { hover = { x: ev.clientX, y: ev.clientY }; const q = PTR.g
   if (q.b === 1 || q.sh) pan(dx, dy); else { OR.yaw -= dx * .007; OR.pitch += dy * .006; } };
 cv.addEventListener('pointermove', ev => { ev.stopImmediatePropagation(); onMove(ev); }, { capture: true });
 const onUp = ev => { const q = PTR.get(ev.pointerId); if (!q) return; PTR.delete(ev.pointerId); if (PTR.size < 2) gest = null;
-  if (stroke && stroke.id === ev.pointerId) { stroke = null; save(); renderListSoon(); return; }
+  if (stroke && stroke.id === ev.pointerId) { if (stroke.dg) { stroke.x = ev.clientX; stroke.y = ev.clientY; dragStep(); } /* el último tramo del arrastre también cuenta */ stroke = null; save(); renderListSoon(); return; }
   if (!q.moved && !q.brush && q.b === 0 && BR.tool === 'pick') { const h = pick(ev.clientX, ev.clientY); if (GAL.obj) { if (h) toast(GAL.name + ' · para pedir un cambio: 📝 Nota para Claude'); } else select(h ? h.object : null); }
   else if (!q.moved && q.b === 0 && BR.tool === 'shape' && ESF.on) toast('En la esfera, saca la forma con los pinceles 🫧 🔨 〰️');
   else if (!q.moved && q.b === 0 && BR.tool === 'shape') { const h = pick(ev.clientX, ev.clientY); if (h) addShapeAt(h); else toast('Toca el modelo para poner la forma'); }
@@ -582,7 +629,8 @@ window.__tpost = () => { CORE.post(); const now = performance.now(), dt = Math.m
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
   if (h && (isBrush() || BR.tool === 'shape')) { const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0); RING.position.copy(h.point).addScaledVector(n, .05); RING.lookAt(h.point.clone().add(n)); RING.scale.setScalar(BR.r); RING.visible = true;
     RING.material.color.set(BR.tool === 'shape' ? BR.scol : BR.tool === 'paint' ? BR.col : BR.tool === 'down' || BR.tool === 'flat' || BR.tool === 'unpaint' ? 0x6ab0ff : 0xff8a2a); } else RING.visible = false;
-  if (stroke && h) brushApply(h, dt); HOOK.frame && HOOK.frame(); };
+  if (stroke && stroke.dg) { dragStep(); RING.position.copy(stroke.pc); RING.quaternion.copy(TC.quaternion); RING.scale.setScalar(BR.r); RING.visible = true; }
+  else if (stroke && h && !dragTool()) brushApply(h, dt); HOOK.frame && HOOK.frame(); };
 
 /* ---------- arranque ---------- */
 renderTools(); renderList(); renderPart(); syncBottom(); syncTop();
