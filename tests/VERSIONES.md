@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v376 | ccfa764 | Andar erguido: ya no se agacha al empezar a caminar (nota 2jsnpqlx) |
 | v375 | c203ad1 | Alien: la cabeza que esculpió Jancel es la forma predeterminada (nota cgqghjn9) |
 | v374 | 840fb79 | Taller: 🐸 Rana con ojos saltones y los colores de la referencia de Jancel (marrón, rayas amarillas y mancha naranja) |
 | v373 | 89fe05b | Alien: perfil de la cara en arco de círculo uniforme; 🐸 Rana: ojos más grandes y juntos (notas de Jancel) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v323 | 720cb59 | Registro de versiones |
 | v323 | d70c6ae | v323: Animación (Claude): ola de seguimiento medida en el laboratorio — la mochila bota un cuarto de paso después de la cadera y la antena llega la última (antes bajaba a la vez) |
 | v322 | 03ef44a | Registro de versiones |
-| v322 | 837c3d1 | v322: Animación (Claude, medido en el laboratorio): correr con pasos cortos y rápidos de chibi (5,7 pasos/s, antes 3,7 — más lento que andar) y andar 4,6 con apoyo doble |
