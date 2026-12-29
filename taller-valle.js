@@ -7,6 +7,7 @@
 //   - El valle se carga una sola vez y por dentro (no se dibuja): de él se copia la pieza que se elige.
 // ============================================================
 export const LISTA = [
+  ['🪶 Personajes', [['toco', 'Tocororo'], ['toco-alas', 'Tocororo (alas abiertas)']]],
   ['🌳 Plantas y árboles', [['ceiba', 'Ceiba'], ['real', 'Palma real'], ['yag', 'Yagruma'], ['bosque', 'Copa del bosque'], ['cand', 'Palma candelabro'], ['odre', 'Ceibón-odre'],
     ['corcho', 'Corcho-colmena'], ['guano', 'Guano-erizo'], ['bambu', 'Bambú-órgano'], ['mari', 'Mariposa (caña de flor blanca)'], ['brom', 'Bromelia'], ['flor', 'Florecitas'], ['mara', 'Marabú']]],
   ['🪨 Rocas y restos', [['roca', 'Roca con musgo'], ['roto', 'Árbol partido por la nave'], ['quemado', 'Tocón quemado'], ['chapa', 'Chapa de la nave'], ['terron', 'Terrones de tierra roja']]],
@@ -15,8 +16,12 @@ export const LISTA = [
 ];
 export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L) if (id === k) return n; return k; };
 
+/* personajes en preparación: aún no están en el juego, se perfeccionan aquí. Cada postura es una pieza (así sus notas caen en su sitio) */
+export const TOCO = k => k === 'toco' || k === 'toco-alas';
+
 export function valle({ THREE, g }) {
-  let VAL = null, cargando = null;
+  let VAL = null, cargando = null, TM = null;
+  const cargarToco = async () => TM || (TM = await import('./valle-tocororo.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now())));
   /* el valle entero, por dentro: se monta en una escena que no se dibuja */
   async function cargar() {
     if (VAL) return VAL; if (cargando) return cargando;
@@ -34,8 +39,9 @@ export function valle({ THREE, g }) {
       return (VAL = { VM, VB, VIDA }); })();
     return cargando; }
   /* una copia de la pieza, con su base en el suelo del estudio (y = 0) y en el centro */
-  function copia(k) { const { VM, VB, VIDA } = VAL; let o = null;
-    if (['buck', 'doe', 'fawn'].includes(k)) { o = g.deer(k).g; }
+  function copia(k) { const { VM, VB, VIDA } = VAL || {}; let o = null;
+    if (TOCO(k)) { const m = TM.tocororo(THREE, { cola: 'suelo', gira: .22, abre: k === 'toco' ? 0 : 1 }); o = m.g; o.scale.setScalar(1.3); o.children[3].onBeforeRender = () => m.paso(performance.now() / 1000); }
+    else if (['buck', 'doe', 'fawn'].includes(k)) { o = g.deer(k).g; }
     else if (k === 'nave' || k === 'hormigas') { const [X, Z] = k === 'nave' ? VM.W(VM._.SHIP.x, VM._.SHIP.y) : VM.W(127.5, 84);
       const src = VB.group.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (!src) return null;
       o = src.clone(true); o.position.set(0, 0, 0); }   /* entera: en el valle la nave está medio enterrada, aquí se ve también lo de abajo */
@@ -45,4 +51,4 @@ export function valle({ THREE, g }) {
     o.userData.galeria = k; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
     { const b = new THREE.Box3().setFromObject(o, true); if (!b.isEmpty()) o.position.y -= b.min.y; }
     return o; }
-  return { cargar, copia, listo: () => !!VAL }; }
+  return { cargar: k => TOCO(k) ? cargarToco() : cargar(), copia, listo: k => TOCO(k) ? !!TM : !!VAL }; }
