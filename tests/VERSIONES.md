@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v384 | 064bad7 | nave nueva: redonda, con la banda roja de la mochila, la raya azul y la antena del alien, cabina con asiento, escotilla abierta con escalerilla, motores y la chapa rota por donde sale el humo; ventanas cálidas de noche |
 | v383 | 56e249b | recoger y guardar: la mano lo recibe, lo mira y lo mete de verdad en la mochila (tapa roja arriba, puerta lateral en la magnética); antes el objeto flotaba fuera de la mano |
 | v382 | f4aa22b | Segunda pasada, una a una: al lanzar la mano rodea la cabeza, estornudo con los ojos cerrados, empujar a gatas sin hundir el pecho, con las manos ocupadas no se sujeta la antena |
 | v381 | 42063e2 | Primera pasada a todas las animaciones: sigilo, empujar, gatear, vadear, cargar y viga más erguidos; estornudo con la mano; puños del traje pegados a la mano; el cuerpo ya no desaparece al lanzar |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v324 | 83f5f5b | Laboratorio: clip Curva corriendo (gira en el sitio para estudiar la inclinación) |
 | v324 | e3359c2 | Animaciones ANDAR/CORRER P0 #4: banking en curvas al correr y arranque/frenada con paso de transicion sin deslizar pies |
 | v324 | 5d32175 | Merge branch 'main' into antigravity |
-| v324 | 9d85ca7 | Registro de versiones |
