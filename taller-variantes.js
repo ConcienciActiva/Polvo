@@ -547,7 +547,7 @@ export function crear({ THREE, g }) {
     if (MO) { MO.R.visible = MO.back.visible = cap; } if (MD) MD.R.visible = MD.hooks.visible = di; if (MM) MM.R.visible = MM.back.visible = dm; if (MB) MB.R.visible = bl; if (MBM) MBM.R.visible = MBM.back.visible = bm;
     const otra = cap || di || dm || bl || bm; A.pack.visible = !otra;
     /* la blanca lleva sus propias correas (dentro de blanca()): las del juego se esconden como con las demás */
-    for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
+    A.sinCorreas = otra; A.bocaLado = bl || bm; for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
   let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };

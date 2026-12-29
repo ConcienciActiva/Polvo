@@ -306,7 +306,7 @@ const CLIPS = [
     ['gir', '↩️ Girar en el sitio', [[0, () => setAnim('idle')], [.7, () => { P.tyaw = P.yaw + Math.PI; }]]], ['sen', '🪑 Sentarse', [[0, () => setAnim('idle')], [.6, () => setAnim('sit')]]],
     ['lev', '🧍 Levantarse', [[0, () => setAnim('sit')], [3.2, () => setAnim('idle')]]], ['ate', '🪂 Aterrizar', [[0, () => setAnim('idle')], [.6, () => { P.land = 1; }]]]]],
   ['Gestos', [['stl', '😱 Susto', [[0, () => setAnim('idle')], [.6, () => { P.stl = 1; }]]], ['scratch', '🤔 Rascarse', [[0, () => setAnim('idle')], [.4, gesto('scratch')]]], ['stretch', '🙆 Estirarse', [[0, () => setAnim('idle')], [.4, gesto('stretch')]]],
-    ['hand', '✋ Mirarse la mano', [[0, () => setAnim('idle')], [.4, gesto('hand')]]], ['sneeze', '🤧 Estornudo', [[0, () => setAnim('idle')], [.4, gesto('sneeze')]]], ['giggle', '😆 Risa', [[0, () => setAnim('idle')], [.4, gesto('giggle')]]]]]];
+    ['hand', '✋ Mirarse la mano', [[0, () => setAnim('idle')], [.4, gesto('hand')]]], ['tkf', '✨ Recoger y guardar (primera vez, lo mira)', [[0, () => setAnim('idle')], [.5, () => g.tkLab(true)]]], ['tka', '✨ Recoger y guardar (otra vez, rápido)', [[0, () => setAnim('idle')], [.5, () => g.tkLab(false)]]], ['bag', '🎒 Abrir la mochila y rebuscar', [[0, () => setAnim('idle')], [.4, () => g.bagStart(false)]]], ['sneeze', '🤧 Estornudo', [[0, () => setAnim('idle')], [.4, gesto('sneeze')]]], ['giggle', '😆 Risa', [[0, () => setAnim('idle')], [.4, gesto('giggle')]]]]]];
 const CLIPK = Object.fromEntries(CLIPS.flatMap(([, l]) => l.map(c => [c[0], c])));
 ANIM.sitio = false; ANIM.lab = { on: false, k: null, ct: 0, i: 0 };
 function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; P.crawlForce = 0; P.wadeForce = 0; P.pushForce = 0; P.pullForce = 0; P.pull = null; L.k = k; L.giro = 0; L.rampa = 0; if (k !== 'trot') L.vel = 0; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
@@ -649,7 +649,7 @@ addEventListener('keyup', e => { if (!(e.target && /INPUT|SELECT|TEXTAREA/.test(
 
 /* ---------- cada fotograma ---------- */
 let lastT = performance.now();
-function tick(dt, rdt) { if (ESF.paso) ESF.paso(rdt || .016); labPaso(dt); animTick(); labInfo(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
+function tick(dt, rdt) { if (ESF.paso) ESF.paso(rdt || .016); labPaso(dt); animTick(); labInfo(); VAR.paso(Math.min(.05, rdt || .016), TC, LAB.lidOpen || (g.ITEMS.lid || 0) > .25 || !!(A.bgN && A.bgN.w > .5 && A.bgN.c('MOU') > .3)); cam.x = P.x; cam.y = P.y; camTick(Math.min(.05, rdt || .016)); for (const m of SEL.ov) { m.material.opacity = .18 + .14 * Math.sin(performance.now() / 260); } }
 /* después de que el juego coloca el modelo (y se aplican los cambios del taller): pincel y aro */
 window.__tpost = () => { CORE.post(); if (ESF.tras) ESF.tras(); const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now; A.root.updateMatrixWorld(true);
   const pt = stroke || ((isBrush() || BR.tool === 'shape') && hover && !PTR.size ? hover : null); const h = pt ? (stroke && stroke.tg ? pick(pt.x, pt.y, stroke.tg) : pick(pt.x, pt.y)) : null;
