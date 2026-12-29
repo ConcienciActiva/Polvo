@@ -51,7 +51,7 @@ function camTick(dt) {
   const cp = Math.cos(OR.pitch); TC.position.set(OR.tx + OR.dist * cp * Math.sin(OR.yaw), OR.ty + OR.dist * Math.sin(OR.pitch), OR.tz + OR.dist * cp * Math.cos(OR.yaw));
   TC.lookAt(OR.tx, OR.ty, OR.tz); const r = cv.getBoundingClientRect(); TC.aspect = r.width / Math.max(1, r.height); TC.near = Math.max(.3, OR.dist / 300); TC.far = Math.max(4000, OR.dist * 8); TC.updateProjectionMatrix(); TC.updateMatrixWorld(); }
 const frontYaw = () => A.root.rotation.y;
-function view(k) { const y = frontYaw(), T = { front: [y, .12], left: [y + Math.PI / 2, .12], right: [y - Math.PI / 2, .12], back: [y + Math.PI, .15], top: [OR.yaw, 1.45], low: [OR.yaw, -.45] }[k]; OR.t = { yaw: T[0], pitch: T[1] }; }
+function view(k) { const y = frontYaw(), T = { front: [y, .12], left: [y + Math.PI / 2, .12], right: [y - Math.PI / 2, .12], back: [y + Math.PI, .15], top: [OR.yaw, 1.45], low: [OR.yaw, -.45] }[k]; OR.t = { ...(GAL.k && OR.t || {}), yaw: T[0], pitch: T[1] }; }
 function frameSel() { const o = SEL.o || GAL.obj || A.root; const b = new THREE.Box3().setFromObject(o, true); if (b.isEmpty()) return; const c = b.getCenter(V()), s = b.getSize(V()).length();
   OR.t = { tx: c.x, ty: c.y, tz: c.z, dist: Math.max(10, s * (o === A.root ? 1.6 : o === GAL.obj ? 1.2 : 2.4)) }; }
 
