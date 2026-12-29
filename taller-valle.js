@@ -20,8 +20,8 @@ export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L)
 export const TOCO = k => k === 'toco';
 
 export function valle({ THREE, g }) {
-  let VAL = null, cargando = null, TM = null;
-  const cargarToco = async () => TM || (TM = await import('./valle-tocororo.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now())));
+  let VAL = null, cargando = null, TM = null, VZ = null;
+  const cargarToco = async () => { if (TM) return TM; const v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()); VZ = await import('./valle-tocororo-voz.js' + v); return (TM = await import('./valle-tocororo.js' + v)); };
   /* el valle entero, por dentro: se monta en una escena que no se dibuja */
   async function cargar() {
     if (VAL) return VAL; if (cargando) return cargando;
@@ -40,7 +40,7 @@ export function valle({ THREE, g }) {
     return cargando; }
   /* una copia de la pieza, con su base en el suelo del estudio (y = 0) y en el centro */
   function copia(k) { const { VM, VB, VIDA } = VAL || {}; let o = null;
-    if (TOCO(k)) { const m = TM.tocororo(THREE); o = m.g; o.userData.vivo = Object.assign(m, { clips: TM.CLIPS }); }
+    if (TOCO(k)) { const m = TM.tocororo(THREE); o = m.g; o.userData.vivo = Object.assign(m, { clips: TM.CLIPS, voz: VZ.voz }); }
     else if (['buck', 'doe', 'fawn'].includes(k)) { o = g.deer(k).g; }
     else if (k === 'nave' || k === 'hormigas') { const [X, Z] = k === 'nave' ? VM.W(VM._.SHIP.x, VM._.SHIP.y) : VM.W(127.5, 84);
       const src = VB.group.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (!src) return null;
