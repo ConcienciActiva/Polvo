@@ -4,6 +4,7 @@
 //  Coordenadas del diseño en metros: x de 0 (oeste) a 160 (este), y de 0 (norte) a 110 (sur).
 //  En el mundo: 1 m = 30 unidades, el centro del valle (80, 55) es el origen.
 // ============================================================
+const NAVE = await import('./valle-nave.js' + new URL(import.meta.url).search);   /* misma versión que este archivo */
 const U = 30, CX = 80, CY = 55;
 export const W = (x, y) => [(x - CX) * U, (y - CY) * U];        // metros del mapa → mundo (x, z)
 export const Mm = (X, Z) => [X / U + CX, Z / U + CY];           // mundo → metros del mapa
@@ -12,7 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- piezas del relieve (en metros) ---------- */
 const FUR = { ax: 28, ay: 42, bx: 88, by: 62 };                 // surco: de la entrada a la nave
-const SHIP = { x: 95, y: 66 };
+const SHIP = { x: 95, y: 66 }, SHIP_DY = -5;
 const RIVER = [[-20, 104], [0, 106], [20, 101.5], [40, 107], [60, 107.5], [80, 102], [100, 99.5], [120, 103.5], [140, 103], [160, 100], [185, 101]];
 const WL = -0.8;                                                 // nivel del agua (m)
 const ISLET = { x: 120, y: 105.6, rx: 5.5, ry: 1.9 };
@@ -344,19 +345,11 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const add = (m, x, y, dy = 0) => { const [X, Z] = W(x, y); m.position.set(X, hM(x, y) * U + dy, Z); m.castShadow = true; m.receiveShadow = true; G.add(m); return m; };
   /* nave: medio enterrada, inclinada, con humo (ESTUDIO-17 Paso 1: casco pintado por vértice con roce sutil en panza, cúpula con latido tenue de hogar) */
   const _uAntN = { value: 0 };
-  const domeM = new THREE.MeshLambertMaterial({ color: 0x9fc9d2, emissive: 0xffc878, emissiveIntensity: 0, flatShading: true });
-  const ship = new THREE.Group(); {
-    const hg = new THREE.SphereGeometry(1, 20, 12), hp = hg.attributes.position, hc = new Float32Array(hp.count * 3), cc = new THREE.Color(), cBand = new THREE.Color(0x88a9b8), cSoot = new THREE.Color(0x66605a), cRed = new THREE.Color(0x9b664f);
-    for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i); cc.setHex(0xedeae3);
-      const bd = Math.max(0, 1 - Math.abs(y) / .14); if (bd > 0) cc.lerp(cBand, .52 * bd);
-      if (y < -.2) { const u = Math.min(1, (-y - .2) / .55); cc.lerp(cSoot, .5 * u); if (x > .1) cc.lerp(cRed, .34 * u * Math.min(1, (x - .1) / .5)); }
-      hc[i * 3] = cc.r; hc[i * 3 + 1] = cc.g; hc[i * 3 + 2] = cc.b; }
-    hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
-    const hull = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); hull.scale.set(4.2 * U, 1.5 * U, 3 * U); ship.add(hull);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4 * U, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeM); dome.position.y = .9 * U; ship.add(dome);
-    ship.rotation.set(.18, -.33, -.22); }
-  add(ship, SHIP.x, SHIP.y, -1 * U);
-  { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 88], [-72, 62], [72, 62]]) solid(X + c * t, Z - s * t, r); }                                   /* medio enterrada en el montón que empujó */
+  /* (2026-12-29, pedida por Conciencia) nave nueva, modelada en valle-nave.js: redonda, con los colores y la raya del alien, su asiento, la escotilla abierta y la chapa rota por donde sale el humo */
+  const NV = NAVE.nave(THREE), ship = NV.g; ship.rotation.set(.1, -.33, -.23, 'YXZ');
+  { const [X, Z] = W(SHIP.x, SHIP.y); ship.position.set(X, hM(SHIP.x, SHIP.y) * U + SHIP_DY, Z); G.add(ship); ship.updateMatrixWorld(true); }
+  const HUMO = ship.localToWorld(NV.humo.clone());
+  { const [X, Z] = W(SHIP.x, SHIP.y), c = Math.cos(-.33), s = Math.sin(-.33); for (const [t, r] of [[0, 98], [-72, 66], [72, 66], [-140, 27]]) solid(X + c * t, Z - s * t, r); const e = ship.localToWorld(new THREE.Vector3(-32, 0, 113)); solid(e.x, e.z, 9); /* la escalerilla */ }                                   /* medio enterrada en el montón que empujó */
   /* humo cozy (ESTUDIO-8 B, weenie nº1; ESTUDIO-17: acoplado al viento real GUST y teñido por hora) */
   const smoke = [], smG = new THREE.IcosahedronGeometry(1, 1); for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(smG, new THREE.MeshLambertMaterial({ color: 0xece7dc, emissive: 0x3a3630, flatShading: true, transparent: true, opacity: .8, depthWrite: false })); s.userData.k = i / 12; s.userData.r = .55 + Math.random() * .5; s.userData.sp = Math.random() * 6.28; s.userData.ox = (Math.random() - .5) * 90; s.userData.oz = (Math.random() - .5) * 90; G.add(s); smoke.push(s); }
   /* tornillos: rombos amarillos que flotan y giran con guiño suave de tesoro */
@@ -437,7 +430,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const tick = (dt, env) => { t += dt; WATER_T.value = t;
     const night = env ? env.night : 0, gold = env ? env.gold || 0 : 0, ga = env ? env.ga : 0, wx = env ? env.gdx : .854, wz = env ? env.gdz : -.52, sunC = env && env.sunC ? env.sunC : null;
     _uAntN.value = night;
-    domeM.emissiveIntensity = .04 + gold * .09 + night * (.14 + .1 * (.5 + .5 * Math.sin(t * 2.513)));   /* 0.4 Hz, pulso tenue de hogar + brillo cálido en ocaso */
+    NV.paso(t, night, gold);   /* 0,4 Hz, pulso tenue de hogar + brillo cálido en ocaso */
     screwM.emissiveIntensity = .12 + night * .22 + .08 * (.5 + .5 * Math.sin(t * 3.1));
     FOAM.forEach(f => { const q = 1 + .14 * Math.sin(t * 7 + f.userData.k * 2.1); f.scale.set(q, 1, q); f.material.color.copy(_fmDay).lerp(_fmNgt, night * .75); f.material.opacity = (.65 + .2 * Math.sin(t * 5 + f.userData.k)) * (1 - night * .32); });
     screws.forEach(m => { m.rotation.y += dt * 2; m.position.y = m.userData.base + Math.sin(t * 2 + m.userData.i) * 8; const sc = 1 + .04 * Math.sin(t * 3.1 + m.userData.i); m.scale.setScalar(sc); });
@@ -446,7 +439,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     smoke.forEach(s => { const u = s.userData; u.k = (u.k + dt * (.055 + ga * .032)) % 1; const k = u.k, r = (.6 + 2.4 * Math.sqrt(k)) * U * u.r; s.scale.set(r, r * .8, r); s.material.opacity = opBase * Math.min(1, k * 8) * (1 - k * k) * (s.userData.fc ?? 1);
       _smE.copy(_smED).lerp(_smEN, night); if (night > .05 && k < .28) _smE.lerp(_smWarm, night * (1 - k / .28) * .55);
       s.material.color.copy(_smC); s.material.emissive.copy(_smE);
-      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(SHIPW[0] - 40 + k * wx * wSp + sw * .5 + u.ox * (.3 + k), hM(SHIP.x, SHIP.y) * U + 60 + k * 900, SHIPW[1] + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0);
+      const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(HUMO.x + k * wx * wSp + sw * .5 + u.ox * (.3 + k), HUMO.y + 6 + k * 900, HUMO.z + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0);
       /* (pulido) humo entre la cámara y el alien: se desvanece para no tapar el juego con manchas blancas, como las hojas que se abren */
       const gm = window.__game, cm = window.__vistaCam || (gm && gm.camera), pl = gm && gm.P; let fc = 1;
       if (cm && pl) { const c = cm.position, ax = pl.x - c.x, ay = (gm.hgt ? gm.hgt(pl.x, pl.y) : 0) + 30 - c.y, az = pl.y - c.z,
