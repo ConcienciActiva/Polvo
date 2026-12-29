@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v383 | 56e249b | recoger y guardar: la mano lo recibe, lo mira y lo mete de verdad en la mochila (tapa roja arriba, puerta lateral en la magnética); antes el objeto flotaba fuera de la mano |
 | v382 | f4aa22b | Segunda pasada, una a una: al lanzar la mano rodea la cabeza, estornudo con los ojos cerrados, empujar a gatas sin hundir el pecho, con las manos ocupadas no se sujeta la antena |
 | v381 | 42063e2 | Primera pasada a todas las animaciones: sigilo, empujar, gatear, vadear, cargar y viga más erguidos; estornudo con la mano; puños del traje pegados a la mano; el cuerpo ya no desaparece al lanzar |
 | v380 | b4435e5 | Correr mas alto, menos inclinado y mirando al frente (nota dg2bt9tl) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v324 | e3359c2 | Animaciones ANDAR/CORRER P0 #4: banking en curvas al correr y arranque/frenada con paso de transicion sin deslizar pies |
 | v324 | 5d32175 | Merge branch 'main' into antigravity |
 | v324 | 9d85ca7 | Registro de versiones |
-| v324 | e7ee71d | v324: Andar y correr: pie talón→punta y cuestas (Antigravity) + al correr la cabeza se estabiliza (cabeceo 12°→2,4°) y ya no se aplasta con el cuerpo: la antena pasa de 11,6 a 5,5 de latigazo (Claude) |
