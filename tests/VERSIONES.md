@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v380 | b4435e5 | Correr mas alto, menos inclinado y mirando al frente (nota dg2bt9tl) |
 | v379 | b63ae08 | Curioso al andar: miradas a los lados, no pasa a correr sin pedirlo y arreglo de un NaN en la pierna (nota dg2bt9tl) |
 | v378 | 275349f | Andar seguro: pecho alto y cara al frente (notas 3sya9k78 y dg2bt9tl) |
 | v377 | 80e385c | Andar erguido de verdad: la pierna de apoyo va recta y el talon se levanta menos (nota 3sya9k78) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v324 | e7ee71d | v324: Andar y correr: pie talón→punta y cuestas (Antigravity) + al correr la cabeza se estabiliza (cabeceo 12°→2,4°) y ya no se aplasta con el cuerpo: la antena pasa de 11,6 a 5,5 de latigazo (Claude) |
 | v323 | 9e0c8b6 | Merge commit '5aa1a93' into valle-blender |
 | v323 | f854675 | Merge branch 'main' into antigravity |
-| v322 | 5aa1a93 | Animaciones P0 #1 FOOT ROLL + P0 #2 CUESTAS en foot/gaitSpec y piernas de poseAlien |
