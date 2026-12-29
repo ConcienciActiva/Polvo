@@ -310,7 +310,7 @@ const CLIPS = [
 const CLIPK = Object.fromEntries(CLIPS.flatMap(([, l]) => l.map(c => [c[0], c])));
 ANIM.sitio = false; ANIM.lab = { on: false, k: null, ct: 0, i: 0 };
 function clip(k) { const L = ANIM.lab, c = CLIPK[k]; if (!c) return; P.crawlForce = 0; P.wadeForce = 0; P.pushForce = 0; P.pullForce = 0; P.pull = null; L.k = k; L.giro = 0; L.rampa = 0; if (k !== 'trot') L.vel = 0; L.ct = 0; L.i = 0; P.act = null; P.stl = 0; P.land = 0; P.speed = 0; P.w = 0;
-  if (ANIM.sitio) { if (L.x0 != null) { P.x = L.x0; P.y = L.y0; } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
+  if (ANIM.sitio) { if (L.x0 != null) { const dx = P.x - L.x0, dy = P.y - L.y0; P.x = L.x0; P.y = L.y0; /* los pies apoyados vuelven con él: si no, las piernas quedaban colgando hacia su sitio de antes */ for (const F of (A.fl || [])) if (F.wx != null) { F.wx -= dx; F.wz -= dy; } } P.yaw = P.tyaw = L.yaw ?? P.yaw; } LAB.paused = false; labPaso(0); labRender(); }
 /* avanza la animación elegida con el tiempo del juego (se para con la pausa y va lenta a cámara lenta) */
 function labPaso(dt) { const L = ANIM.lab; if (!L.on) return; L.dt = dt; P.idle = 0; P.actCd = Math.max(P.actCd || 0, 2);   /* nada de gestos sueltos: solo lo que se estudia */ if (g.GUST) g.GUST.on = false;   /* ni ráfagas de viento (se sujetaba la antena tapándose la cara) */
   /* velocidad elegida (trote) o rampa de andar a correr en 8 s: tope de velocidad solo del laboratorio */ P.capL = L.rampa ? 40 + 44 * Math.min(1, (L.ct || 0) / 8) : (L.vel || 0);

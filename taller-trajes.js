@@ -163,8 +163,9 @@ export function crear({ THREE, g }) {
        más ceñidos y más finos (nota de Jancel 893nnalm: antes separados 1,1 del brazo y de 0,4 de grosor) */
     for (const b of brazos) { const { nRad } = b.geometry.userData, P = b.geometry.attributes.position, c = V(), c2 = V(), w = V(), g = aroG(2.3, .24, .42); pon(g, b);
       const anillo = (i, out) => { out.set(0, 0, 0); for (let j = 0; j < nRad; j++) out.add(w.fromBufferAttribute(P, i * nRad + j)); return out.multiplyScalar(1 / nRad); };
-      g.children[0].onBeforeRender = () => { anillo(27, c); anillo(25, c2); let rad = 0; for (let j = 0; j < nRad; j++) rad += w.fromBufferAttribute(P, 27 * nRad + j).distanceTo(c);
-        g.scale.setScalar((rad / nRad + .75) / 2.3); g.position.copy(c); g.lookAt(c2.applyMatrix4(b.matrixWorld)); }; }
+      for (const m of g.children) m.frustumCulled = false;
+      g.children[0].onBeforeRender = g.children[1].onBeforeRender = () => { anillo(27, c); anillo(25, c2); let rad = 0; for (let j = 0; j < nRad; j++) rad += w.fromBufferAttribute(P, 27 * nRad + j).distanceTo(c);
+        g.scale.setScalar((rad / nRad + .75) / 2.3); g.position.copy(c); g.lookAt(c2.applyMatrix4(b.matrixWorld)); g.updateMatrixWorld(true); /* sin esto el aro iba un dibujo por detrás de la mano */ }; }
   }
 
   const TRAJES = { buzo, rojo };
