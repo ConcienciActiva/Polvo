@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v377 | 80e385c | Andar erguido de verdad: la pierna de apoyo va recta y el talon se levanta menos (nota 3sya9k78) |
 | v376 | ccfa764 | Andar erguido: ya no se agacha al empezar a caminar (nota 2jsnpqlx) |
 | v375 | c203ad1 | Alien: la cabeza que esculpió Jancel es la forma predeterminada (nota cgqghjn9) |
 | v374 | 840fb79 | Taller: 🐸 Rana con ojos saltones y los colores de la referencia de Jancel (marrón, rayas amarillas y mancha naranja) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v322 | 5aa1a93 | Animaciones P0 #1 FOOT ROLL + P0 #2 CUESTAS en foot/gaitSpec y piernas de poseAlien |
 | v323 | 720cb59 | Registro de versiones |
 | v323 | d70c6ae | v323: Animación (Claude): ola de seguimiento medida en el laboratorio — la mochila bota un cuarto de paso después de la cadera y la antena llega la última (antes bajaba a la vez) |
-| v322 | 03ef44a | Registro de versiones |
