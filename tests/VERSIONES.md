@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v386 | 2f2871b | La guardiana del valle, viva en el Taller: esqueleto, plumas con inercia y 12 animaciones |
 | v385 | a9749b1 | Taller: 🪶 Personajes — la tocororo en preparación, posada y con las alas abiertas, con notas y el alien al lado para comparar |
 | v384 | 064bad7 | nave nueva: redonda, con la banda roja de la mochila, la raya azul y la antena del alien, cabina con asiento, escotilla abierta con escalerilla, motores y la chapa rota por donde sale el humo; ventanas cálidas de noche |
 | v383 | 56e249b | recoger y guardar: la mano lo recibe, lo mira y lo mete de verdad en la mochila (tapa roja arriba, puerta lateral en la magnética); antes el objeto flotaba fuera de la mano |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v325 | 1d0a670 | Registro de versiones |
 | v325 | d96eecc | v325: Andar y correr: se inclina en las curvas al correr (~18°) y arranca y frena con paso de transición sin resbalar (Antigravity) |
 | v324 | 83f5f5b | Laboratorio: clip Curva corriendo (gira en el sitio para estudiar la inclinación) |
-| v324 | e3359c2 | Animaciones ANDAR/CORRER P0 #4: banking en curvas al correr y arranque/frenada con paso de transicion sin deslizar pies |
