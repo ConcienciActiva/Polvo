@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v387 | 3ca9694 | La guardiana: color y textura nuevos (tres masas, plumas pintadas, tornasol, línea de color) |
 | v386 | 2f2871b | La guardiana del valle, viva en el Taller: esqueleto, plumas con inercia y 12 animaciones |
 | v385 | a9749b1 | Taller: 🪶 Personajes — la tocororo en preparación, posada y con las alas abiertas, con notas y el alien al lado para comparar |
 | v384 | 064bad7 | nave nueva: redonda, con la banda roja de la mochila, la raya azul y la antena del alien, cabina con asiento, escotilla abierta con escalerilla, motores y la chapa rota por donde sale el humo; ventanas cálidas de noche |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v326 | bbd07d1 | v326: Ritmo del paso (Claude): al correr el cuerpo se aplasta de golpe justo tras pisar y se recupera despacio (antes el pico iba a mitad del apoyo) |
 | v325 | 1d0a670 | Registro de versiones |
 | v325 | d96eecc | v325: Andar y correr: se inclina en las curvas al correr (~18°) y arranca y frena con paso de transición sin resbalar (Antigravity) |
-| v324 | 83f5f5b | Laboratorio: clip Curva corriendo (gira en el sitio para estudiar la inclinación) |
