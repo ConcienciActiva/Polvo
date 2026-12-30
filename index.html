@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v389</div>
+  <div id="verv">v390</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2185,7 +2185,7 @@ const sm=(c,t,k,dt)=>c+(t-c)*Math.min(1,dt*k);
 /* músculo: muelle con masa (frecuencia w, amortiguación z): sigue al objetivo con inercia y un pequeño rebote */
 const spr=(a,k,t,w,z,dt)=>{if(a[k]===undefined)a[k]=t;const v=(a[k+'V']||0)+((t-a[k])*w*w-2*z*w*(a[k+'V']||0))*dt;a[k+'V']=v;a[k]+=v*dt;return a[k];};
 const DV=new THREE.Vector3(),DV2=new THREE.Vector3();
-function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),P2=Math.PI*2;
+function deerPose(a,dt){const alt=a.suelo||hgt;dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),P2=Math.PI*2;
   /* pesos de marcha según velocidad, suavizados en el tiempo */
   const vF=a.sp/Math.sqrt(2.5*s),o1=a.gw[0]>.5?1:-1,o2=a.gw[2]>.5?-2:1,tw=[1-sst(10+o1,13+o1,vF),sst(10+o1,13+o1,vF)*(1-sst(22+o2,28+o2,vF)),sst(22+o2,28+o2,vF)];for(let i=0;i<3;i++)a.gw[i]=sm(a.gw[i],tw[i],2,dt);const W=a.gw,ws=W[0]+W[1]+W[2]||1;
   const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const hz=DTUNE.cad*Math.min(1.3,Math.sqrt(2.5/s))*mix(g=>g.hz)*(1+.1*sst(24,45,vn))*(1+.4*(W[0]/ws)*sst(3,10,vF)),str=Math.max(4,vn/hz),duty=mix(g=>g.duty),lift=(DTUNE.lift*mix(g=>g.lift)),bobA=mix(g=>g.bob),gal=W[2]/ws;
@@ -2203,8 +2203,8 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
     if(f.sw){f.f+=Math.max(dph/(1-duty),dt*2.8);const k=Math.min(1,f.f),e=k*k*(3-2*k),tx=n[0]+fx*lead,tz=n[1]+fz*lead;
       f.x=f.fx+(tx-f.fx)*e;f.z=f.fz+(tz-f.fz)*e;f.k=k;f.lift=lift*s*Math.sin(Math.PI*Math.pow(k,.8))*(u.legs[i].front?1:.85)*Math.max(.4,mv);if(k>=1){f.sw=0;f.k=0;f.lift=0;f.st=0;f.sp=0;}}});
   /* cuerpo: apoyado sobre las pezuñas que pisan; la cadera y el pecho siguen el terreno con inercia de músculo */
-  const gy=a.ft.map(f=>hgt(f.x,f.z)),yF=(gy[0]+gy[1])/2,yH=(gy[2]+gy[3])/2,lr=Math.abs((gy[0]+gy[2])-(gy[1]+gy[3]))/2;
-  const baseT=Math.min((yF+yH)/2,hgt(a.x,a.z))-.8-lr*.3;spr(a,'by',baseT,16,.8,dt);if(Math.abs(a.by-baseT)>6*s){a.by=baseT;a.byV=0;}
+  const gy=a.ft.map(f=>alt(f.x,f.z)),yF=(gy[0]+gy[1])/2,yH=(gy[2]+gy[3])/2,lr=Math.abs((gy[0]+gy[2])-(gy[1]+gy[3]))/2;
+  const baseT=Math.min((yF+yH)/2,alt(a.x,a.z))-.8-lr*.3;spr(a,'by',baseT,16,.8,dt);if(Math.abs(a.by-baseT)>6*s){a.by=baseT;a.byV=0;}
   const bob=mv*(W[0]/ws*-bobA*Math.abs(Math.sin(P2*ph*2))+W[1]/ws*bobA*Math.cos(P2*ph*2)+gal*bobA*Math.sin(P2*ph+.6));
   const slope=Math.atan2(yH-yF,9.3*s),osc=gal*mv*.13*Math.sin(P2*ph+2.1);spr(a,'pitch',slope+osc+.08*a.gz,14,.75,dt);
   a.fat=sm(a.fat||0,a.flee?1:0,a.flee?.25:.06,dt);a.br=(a.br||0)+dt*(1.5+4.5*a.fat);
@@ -2242,12 +2242,13 @@ function deerPose(a,dt){dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.
   const hT=-neckT*.9+.2+.95*a.gz+(a.gz>.8?.06*Math.sin((a.t+a.ph*12)*8.5)*Math.min(1,Math.max(0,1.6*Math.sin(a.t*.7+a.ph*6)+.3)):0)/* (ESTUDIO-18) cada uno mastica a su ritmo y a ratos, no la manada al unísono */+gal*mv*.15-(a.pitch-slope)-(-a.fl)-(a.nk-neckT);
   spr(a,'hpitch',hT,18,.8,dt);u.head.rotation.x=a.hpitch;
   a.look=sm(a.look,a.al>0?a.lookT:0,a.al>0?6:2.5,dt);a.ant=sm(a.ant||0,Math.max(-.5,Math.min(.5,(a.dyw||0)*.45)),6,dt);a.rlk=sm(a.rlk||0,a.h&&a.h.rest&&a.h.st==='graze'&&a.sp<3&&!a.al&&!a.flee?Math.sin(a.t*.45+a.ph*6)*.28*(1-a.gz):0,1.5,dt);/* descansando, mira tranquilo alrededor */u.neck.rotation.y=a.look*.6+a.ant*.6+a.rlk;u.head.rotation.y=a.look*.45+a.ant*.4;u.neck.rotation.z=-a.bd*.8;
-  /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];DV2.set(0,-.05,4.9);u.head.localToWorld(DV2);a.mzd=Math.max(-.35,Math.min(.35,(DV2.y-(hgt(DV2.x,DV2.z)+.3*s))/(7*s)))+(a.mzc||0);a.mzd=Math.max(-.4,Math.min(.35,a.mzd));}
+  /* dónde está la cabeza (también choca) */{a.m.updateMatrixWorld(true);u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];DV2.set(0,-.05,4.9);u.head.localToWorld(DV2);a.mzd=Math.max(-.35,Math.min(.35,(DV2.y-(alt(DV2.x,DV2.z)+.3*s))/(7*s)))+(a.mzc||0);a.mzd=Math.max(-.4,Math.min(.35,a.mzd));}
   /* orejas: giran cada una por su cuenta; al frente en alerta, pegadas atrás al huir */
   a.earC-=dt;if(a.earC<0){a.earC=AQ(.8,3.5);a.earI=(aq()*2)|0;a.earK=.3;a.earV=AQ(-.7,.5);}a.earK=Math.max(0,a.earK-dt);
   u.ears.forEach((e,i)=>{const tgt=a.flee?-.8:a.al>0?.5:(a.earK>0&&a.earI===i?a.earV:.05);a['ea'+i]=a['ea'+i]??e.rotation.x;e.rotation.x=spr(a,'ea'+i,tgt,a.earK>0?26:14,.38,dt);});
   /* cola: baja y moviéndose a ratos; medio alta en alerta; en alto (bandera blanca) al huir */
-  a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);spr(a,'tl',tT,a.flee?11:8,.4,dt);u.tail.rotation.x=a.tl;}
+  a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);spr(a,'tl',tT,a.flee?11:8,.4,dt);u.tail.rotation.x=a.tl;
+  if(u.vida)u.vida(a,dt);/* lo que añade el modelo nuevo (valle-ciervo.js): párpados, boca, doblez suave del cuello */}
 const deerR=a=>a.s*3.3,dC=a=>{const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),k=a.s*4.3,c=[[a.x+fx*k,a.z+fz*k],[a.x,a.z],[a.x-fx*k,a.z-fz*k]];if(a.hp)c.push(a.hp);return c;};
 function herdSpawn(o){if(!DNAV.b)dnavBuild();let path,st;if(o){path=o.path;st=path&&path[0];}else{const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
   st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520));const gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));path=dPath(st[0],st[1],gl[0],gl[1]);}if(!path||path.length<2)return false;
