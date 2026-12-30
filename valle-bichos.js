@@ -6,6 +6,26 @@
 //  Cifras: fondo-ia/ESTUDIO-4-VIDA-PEQUENA.md (estudio de Antigravity) · modelos: fondo-ia/blender-valle/valle_modelos.py
 //   mariposas (3 especies) · cocuyos · libélulas · chipojos (lagartijas) · grillos (cantan de noche) · bibijaguas
 // ============================================================
+/* ---------- especies: tamaño en el valle y cómo baten las alas. El Taller (taller-bichos.js) usa esta misma tabla: lo que se cambie aquí cambia en los dos sitios ---------- */
+const MARIP = [2.4, { rate: 15, a0: .1, a1: 1.25 }];
+export const ESPECIES = { mariposa_azufre: MARIP, mariposa_naranja: MARIP, mariposa_cebra: MARIP,
+  cocuyo: [3, { rate: 38, a0: -.1, a1: .9, glow: true }], libelula: [2.4, { rate: 55, a0: -.25, a1: .5, restRate: 55, restA: .05, restAmp: .25 }],
+  lagartija: [2, { rate: 0, a0: 0, a1: 0, wiggle: [.5, 22, 1.4, 7.8], piv: [0, .004, -.044] }], grillo: [4, { rate: 0, a0: 0, a1: 0 }], bibijagua: [5, { rate: 0, a0: 0, a1: 0 }] };
+/* ---------- material: alas que baten (aW), papada que se abre (aD), y dos valores por bicho: aS (estado) y aE (extra) ---------- */
+export function vertices(sh, o) { sh.vertexShader = 'uniform float uTime;uniform vec3 uPiv;attribute float aW;attribute float aD;attribute float aS;attribute float aE;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  float id=float(gl_InstanceID);
+  if(aW>.5){float s=sign(position.x),ax=abs(position.x);float ph=sin(uTime*mix(${o.rate.toFixed(1)},${(o.restRate || 1.6).toFixed(1)},aS)+id*2.17);
+    float a=mix(${o.a0.toFixed(2)}+${o.a1.toFixed(2)}*(ph*.5+.5),${(o.restA ?? 1.15).toFixed(2)}+${(o.restAmp ?? .3).toFixed(2)}*ph,aS);transformed.x=s*ax*cos(a);transformed.y=position.y+ax*sin(a);}
+  ${o.wiggle ? `transformed.x+=sin(position.z*${o.wiggle[0].toFixed(3)}-uTime*${o.wiggle[1].toFixed(1)}-id)*${o.wiggle[2].toFixed(2)}*aS*smoothstep(${(-o.wiggle[3]).toFixed(2)},${o.wiggle[3].toFixed(2)},position.z+${(o.wiggle[3] * .3).toFixed(2)});` : ''}
+  if(aD>.5){transformed=uPiv+(transformed-uPiv)*(.08+.92*aE);}`); }
+export function materialBicho({ THREE, GMt, uTime, NIGHT }, o) { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide }), un = { uPiv: { value: new THREE.Vector3() } };
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uNight: NIGHT }, un);
+      vertices(sh, o);
+      if (o.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.8,max(vColor.r,vColor.g))*step(vColor.b,.4)*(.4+uNight*2.6)*vGlow;')
+        .replace('void main() {', 'varying float vGlow;\nvoid main() {');
+      if (o.glow) sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vGlow;\nvoid main() {\n vGlow=1.-aS;'); };
+    m.customProgramCacheKey = () => 'bicho:' + JSON.stringify(o); m.userData.un = un; return m; }
+
 export function bichos(C) {
   const { THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R, pick, SPOTS, F, ECO } = C;
   const { hM, Mm } = V, { moist, riverD, riverW, inRect, MOG, mogQ } = V._, WL = F.agua.nivel;
@@ -23,19 +43,7 @@ export function bichos(C) {
   /* susto 0..1 según la distancia y la prisa: rRun si corre (> 55 u/s), rSlow si anda despacio (< 25 u/s), a medias entre los dos; quieto, la mitad de rSlow */
   function fear(x, z, rRun, rSlow) { const d = Math.hypot(x - pl.x, z - pl.z), r = pl.v > 55 ? rRun : pl.v > 25 ? lerp(rSlow, rRun, (pl.v - 25) / 30) : pl.v > 4 ? rSlow : rSlow * .5; return d < r ? 1 - d / r : 0; }
 
-  /* ---------- material: alas que baten (aW), papada que se abre (aD), y dos valores por bicho: aS (estado) y aE (extra) ---------- */
-  function mat(o) { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide }), un = { uPiv: { value: new THREE.Vector3() } };
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uTime, uNight: NIGHT }, un);
-      sh.vertexShader = 'uniform float uTime;uniform vec3 uPiv;attribute float aW;attribute float aD;attribute float aS;attribute float aE;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-  float id=float(gl_InstanceID);
-  if(aW>.5){float s=sign(position.x),ax=abs(position.x);float ph=sin(uTime*mix(${o.rate.toFixed(1)},${(o.restRate || 1.6).toFixed(1)},aS)+id*2.17);
-    float a=mix(${o.a0.toFixed(2)}+${o.a1.toFixed(2)}*(ph*.5+.5),${(o.restA ?? 1.15).toFixed(2)}+${(o.restAmp ?? .3).toFixed(2)}*ph,aS);transformed.x=s*ax*cos(a);transformed.y=position.y+ax*sin(a);}
-  ${o.wiggle ? `transformed.x+=sin(position.z*${o.wiggle[0].toFixed(3)}-uTime*${o.wiggle[1].toFixed(1)}-id)*${o.wiggle[2].toFixed(2)}*aS*smoothstep(${(-o.wiggle[3]).toFixed(2)},${o.wiggle[3].toFixed(2)},position.z+${(o.wiggle[3] * .3).toFixed(2)});` : ''}
-  if(aD>.5){transformed=uPiv+(transformed-uPiv)*(.08+.92*aE);}`);
-      if (o.glow) sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor.rgb*step(.8,max(vColor.r,vColor.g))*step(vColor.b,.4)*(.4+uNight*2.6)*vGlow;')
-        .replace('void main() {', 'varying float vGlow;\nvoid main() {');
-      if (o.glow) sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying float vGlow;\nvoid main() {\n vGlow=1.-aS;'); };
-    m.customProgramCacheKey = () => 'bicho:' + JSON.stringify(o); m.userData.un = un; return m; }
+  const mat = o => materialBicho(C, o);
   /* un grupo de bichos de una especie (una sola malla con instancias) */
   function kind(name, n, sc, o) { const L = MODS[name]; if (!L) return null; const gg = L[0].clone().scale(U * sc, U * sc, U * sc);
     const aS = new THREE.InstancedBufferAttribute(new Float32Array(n), 1), aE = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
@@ -63,7 +71,7 @@ export function bichos(C) {
      si el alien se queda quieto más de 4 s, alguna se le puede posar en la antena */
   const FLW = (SPOTS.mari || []).map(s => [s.X, s.Z, 30 * s.k]);   // flores de mariposa (altas)
   const BUT = [['mariposa_azufre', (x, y) => moist(x, y) < .45 && V.trailD(x, y) > 1, 1.18], ['mariposa_naranja', (x, y) => moist(x, y) > .55, 1.0], ['mariposa_cebra', (x, y) => MOG.some(m => mogQ(m, x, y) < 1.35) || moist(x, y) > .7, .78]]
-    .map(([k, hab, spd]) => { const K2 = kind(k, LOW ? 4 : 7, 2.4, { rate: 15, a0: .1, a1: 1.25 }); if (K2) { K2.hab = hab; K2.spd = spd; } return K2; }).filter(Boolean);
+    .map(([k, hab, spd]) => { const K2 = kind(k, LOW ? 4 : 7, ...ESPECIES[k]); if (K2) { K2.hab = hab; K2.spd = spd; } return K2; }).filter(Boolean);
   let antennaBy = null;
   function flower(K2, fx, fz, r0, r1) { if (FLW.length && Math.random() < .3) { const c = FLW.filter(f => { const d = Math.hypot(f[0] - fx, f[1] - fz); return d > r0 && d < r1; }); if (c.length) return pick(c); }
     const p = near(fx, fz, K2.hab, r0, r1); return p ? [p[0], p[1], 12] : null; }
@@ -111,7 +119,7 @@ export function bichos(C) {
   /* ================= COCUYOS =================
      de 18:30 a 5:30 (aparecen poco a poco) · flotan despacio (6–14 u/s) por lo húmedo con sus dos faroles verdes
      si el alien pasa corriendo cerca (66 u) apagan los faroles 0,6 s y suben 20–40 u · si se queda quieto, 2–3 vienen a darle vueltas */
-  const COC = kind('cocuyo', LOW ? 12 : 24, 3, { rate: 38, a0: -.1, a1: .9, glow: true });
+  const COC = kind('cocuyo', LOW ? 12 : 24, ...ESPECIES.cocuyo);
   const cgN = COC ? COC.n : 0, cgPos = new Float32Array(cgN * 3), cgCol = new Float32Array(cgN * 3), cgGeo = new THREE.BufferGeometry();
   cgGeo.setAttribute('position', new THREE.BufferAttribute(cgPos, 3)); cgGeo.setAttribute('color', new THREE.BufferAttribute(cgCol, 3));
   const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'), gr = q.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
@@ -146,7 +154,7 @@ export function bichos(C) {
   const WATER = []; for (const Ln of F.agua.lineas) for (let i = 0; i < Ln.length - 1; i++) for (let k = 0; k < 6; k++) { const t = k / 6; WATER.push(V.W(lerp(Ln[i][0], Ln[i + 1][0], t), lerp(Ln[i][1], Ln[i + 1][1], t))); }
   for (const [x, y] of F.agua.charcas) WATER.push(V.W(x, y));
   const waterY = (X, Z) => Math.max(WL * U, gy(X, Z));
-  const LIB = kind('libelula', LOW ? 3 : 6, 2.4, { rate: 55, a0: -.25, a1: .5, restRate: 55, restA: .05, restAmp: .25 });
+  const LIB = kind('libelula', LOW ? 3 : 6, ...ESPECIES.libelula);
   function dragonflies(dt, on) { if (!LIB) return; for (const b of LIB.a) {
       if (b.st === 'off') { if (on < .05) { b.vis = 0; put(LIB, b); continue; } const c = WATER.filter(w => Math.hypot(w[0] - pl.x, w[1] - pl.z) < 1300); if (!c.length) { b.vis = 0; put(LIB, b); continue; } const w = pick(c); b.x = w[0] + R(-40, 40); b.z = w[1] + R(-40, 40); b.fh = R(22, 38); b.y = waterY(b.x, b.z) + b.fh; b.st = 'hover'; b.tm = R(1.2, 3); }
       if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500 || on < .02) { b.st = 'off'; continue; }
@@ -183,7 +191,7 @@ export function bichos(C) {
   function bark(p, th, hh) { if (!p.im) return p.r; tmpM.geometry = p.im.geometry; p.im.getMatrixAt(p.ii, tmpM.matrixWorld); tmpM.material = p.im.material;
     const c = Math.cos(th), s = Math.sin(th); ray.set(vS.set(p.X + c * 400, p.y0 + hh, p.Z + s * 400), rayD.set(-c, 0, -s)); ray.far = 420;
     const h = ray.intersectObject(tmpM, false).find(q => Math.hypot(q.point.x - p.X, q.point.z - p.Z) < p.r * 3.5); return h ? Math.hypot(h.point.x - p.X, h.point.z - p.Z) : -1; }
-  const LAG = kind('lagartija', LOW ? 6 : 12, 2, { rate: 0, a0: 0, a1: 0, wiggle: [.5, 22, 1.4, 7.8], piv: [0, .004, -.044] });
+  const LAG = kind('lagartija', LOW ? 6 : 12, ...ESPECIES.lagartija);
   const sunAz = () => (DAY.h < 12 ? 0 : Math.PI);   // el sol sale por el este (+X) y se pone por el oeste
   const _n = new THREE.Vector3(), _u0 = new THREE.Vector3(), _u = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _p = new THREE.Vector3(), _p2 = new THREE.Vector3(), _sc = new THREE.Vector3(), qB2 = new THREE.Quaternion();
   function lizPose(b) { const sc = Math.max(.0001, b.vis * (b.k || 1)), gk = b.gK || 0;
@@ -253,7 +261,7 @@ export function bichos(C) {
      en la hierba alrededor del alien; cuántos se dejan ver lo dice el ecosistema (uno visible por cada ~8 de la cuenta de las zonas de alrededor)
      las ninfas (recién nacidas) son más pequeñas · si el alien pasa a menos de 45 u saltan 20–36 u (y los vecinos también)
      de noche cantan (chirrido de 3 pulsos a ~4,6 kHz); se callan si el alien está a menos de 90 u y tardan 3–6 s en volver a cantar */
-  const GRI = kind('grillo', LOW ? 10 : 20, 4, { rate: 0, a0: 0, a1: 0 });
+  const GRI = kind('grillo', LOW ? 10 : 20, ...ESPECIES.grillo);
   const grassy = ECO ? ECO.grassy : (x, y) => !V.blockedM(x, y) && V.trailD(x, y) > 1.2 && riverD(x, y).d > riverW(riverD(x, y).x) + 1.5 && !MOG.some(m => mogQ(m, x, y) < 1.05);
   function hopFrom(c, fx, fz) { if (c.st !== 'sit') return; const a0 = Math.atan2(c.z - fz, c.x - fx), L = R(20, 36) * (c.k || 1); let a = null;
     for (const da of [R(-.5, .5), .9, -.9, 1.6, -1.6]) { const t = a0 + da, X = c.x + Math.cos(t) * L, Z = c.z + Math.sin(t) * L; if (free(X, Z) && V.waterDepth(...Mm(X, Z)) < .05 && CH.linea(c.x, c.z, X, Z, 2)) { a = t; break; } }
@@ -278,8 +286,8 @@ export function bichos(C) {
         if (d < (pl.v > 4 ? 45 : 22)) { hopFrom(b, pl.x, pl.z); spread(GRI, b, 70, c => hopFrom(c, pl.x, pl.z)); }
         else if (!b.hunted && (b.wlk = (b.wlk ?? R(6, 14)) - dt) < 0) { b.wlk = R(8, 16); const a = b.yaw + R(-1.2, 1.2), nx = b.x + Math.sin(a) * 5, nz = b.z + Math.cos(a) * 5; if (free(nx, nz) && V.waterDepth(...Mm(nx, nz)) < .05) { b.sx = b.x; b.sz = b.z; b.tx = nx; b.tz = nz; b.st = 'step'; b.tm = .22; } } }
       if (b.st === 'step') { const k = 1 - Math.max(0, b.tm) / .22; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * 2.2; faceTo(b, b.tx - b.sx, b.tz - b.sz, Math.min(1, dt * 16)); if (b.tm < 0) { b.st = 'sit'; b.y = gy(b.x, b.z) + 2; } }
-      if (b.st === 'prep') { b.y = lerp(b.y, gy(b.x, b.z) + 1.2, Math.min(1, dt * 24)); b.pitch = lerp(b.pitch, -.35, Math.min(1, dt * 24)); faceTo(b, b.tx - b.x, b.tz - b.z, Math.min(1, dt * 20)); if (b.tm < 0) { b.st = 'hop'; b.tm = .4; } }   /* anticipación Kirby antes de despegar */
-      if (b.st === 'hop') { const k = 1 - Math.max(0, b.tm) / .4; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * b.hp; b.pitch = -.4 + .8 * k;
+      if (b.st === 'prep') { b.y = lerp(b.y, gy(b.x, b.z) + 1.2, Math.min(1, dt * 24)); b.pitch = lerp(b.pitch, .35, Math.min(1, dt * 24)); faceTo(b, b.tx - b.x, b.tz - b.z, Math.min(1, dt * 20)); if (b.tm < 0) { b.st = 'hop'; b.tm = .4; } }   /* anticipación Kirby antes de despegar */
+      if (b.st === 'hop') { const k = 1 - Math.max(0, b.tm) / .4; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz, b.tz, k); b.y = gy(b.x, b.z) + 2 + Math.sin(k * Math.PI) * b.hp; b.pitch = .4 - .8 * k;   /* despega con el morro arriba y cae con él abajo (estaba al revés) */
         if (b.tm < 0) { b.st = 'sit'; b.y = gy(b.x, b.z) + 2; if (!grassy(...Mm(b.x, b.z)) && !b.hunted) b.st = 'gone'; } }
       if (d < 90) { if (b.quiet <= 0) spread(GRI, b, 140, c => { c.quiet = Math.max(c.quiet || 0, R(2.5, 5)); }); b.quiet = R(3, 6); } else b.quiet -= dt;
       if (night > .5 && b.st === 'sit' && b.quiet <= 0 && (b.next -= dt) < 0) { b.next = R(.9, 1.6); b.chirpT = .22; chirp(b, d); }
@@ -297,7 +305,7 @@ export function bichos(C) {
   /* ================= BIBIJAGUAS =================
      dos filas entre el hormiguero y el cráter (donde está el metal caliente): van y vuelven a 8–12 u/s, separadas 12–22 u;
      si el alien pisa la fila, las de al lado lo rodean en un arco de 25 u y retoman el camino; de noche van a medio ritmo */
-  const ANT = kind('bibijagua', LOW ? 14 : 26, 5, { rate: 0, a0: 0, a1: 0 });
+  const ANT = kind('bibijagua', LOW ? 14 : 26, ...ESPECIES.bibijagua);
   const AP = (F.hormigueros[0] ? F.hormigueros[0].camino : []).map(([x, y]) => V.W(x, y)), segL = []; let AL = 0; for (let i = 0; i < AP.length - 1; i++) { const l = Math.hypot(AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]); segL.push(l); AL += l; }
   function along(s) { s = Math.max(0, Math.min(AL, s)); for (let i = 0; i < segL.length; i++) { if (s <= segL[i]) { const k = s / segL[i], x = lerp(AP[i][0], AP[i + 1][0], k), z = lerp(AP[i][1], AP[i + 1][1], k); return [x, z, AP[i + 1][0] - AP[i][0], AP[i + 1][1] - AP[i][1]]; } s -= segL[i]; } const n = AP.length - 1; return [AP[n][0], AP[n][1], AP[n][0] - AP[n - 1][0], AP[n][1] - AP[n - 1][1]]; }
   if (ANT) ANT.a.forEach((b, i) => { b.lane = i % 2; b.k = b.lane ? 1.14 : .92; b.off = (b.lane ? 1 : -1) * 3; b.s0 = AL ? ((i >> 1) * R(12, 22) * 2.2) % AL : 0; b.pos = b.s0; });

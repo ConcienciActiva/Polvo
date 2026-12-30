@@ -1,6 +1,6 @@
 // ============================================================
 //  TALLER · PIEZAS DEL VALLE — cada pieza del Escenario 1 suelta en el estudio, tal como está en el juego ahora
-//  (plantas y árboles, rocas y restos, la nave, la torre de hormigas y los ciervos).
+//  (plantas y árboles, rocas y restos, la nave, la torre de hormigas, los ciervos y los animales pequeños).
 //   - Se gira alrededor, se mira de frente, lado, atrás, arriba y abajo, como el alien.
 //   - No se esculpen aquí (salen del código del valle): para cambiar algo se deja una 📝 nota para Claude
 //     sobre la pieza, con su foto, y Claude la arregla en el valle y contesta.
@@ -13,6 +13,7 @@ export const LISTA = [
   ['🪨 Rocas y restos', [['roca', 'Roca con musgo'], ['roto', 'Árbol partido por la nave'], ['quemado', 'Tocón quemado'], ['chapa', 'Chapa de la nave'], ['terron', 'Terrones de tierra roja']]],
   ['📍 Lugares', [['nave', 'Nave'], ['hormigas', 'Torre de hormigas']]],
   ['🦌 Animales', [['buck', 'Ciervo'], ['doe', 'Cierva'], ['fawn', 'Cervatillo']]],
+  ['🦋 Animales pequeños', [['mariposa_azufre', 'Mariposa azufre'], ['mariposa_naranja', 'Mariposa naranja'], ['mariposa_cebra', 'Mariposa cebra'], ['libelula', 'Libélula'], ['cocuyo', 'Cocuyo'], ['grillo', 'Grillo'], ['bibijagua', 'Bibijagua (hormiga)'], ['lagartija', 'Chipojo (lagartija)'], ['cotorra', 'Cotorra'], ['cuervo', 'Cuervo']]],
 ];
 export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L) if (id === k) return n; return k; };
 
@@ -21,8 +22,12 @@ export const TOCO = k => k === 'toco';
 export const CIERVO = k => k === 'buck' || k === 'doe' || k === 'fawn';
 export const PREP = k => TOCO(k) || CIERVO(k);   /* vivos y en preparación */
 
+/* animales pequeños (taller-bichos.js): vivos también, con el mismo cuerpo, tamaño y aleteo que en el valle */
+export const BICHO = k => { const c = LISTA.find(([t]) => t.startsWith('🦋')); return c[1].some(([id]) => id === k); };
+
 export function valle({ THREE, g }) {
-  let VAL = null, cargando = null, TM = null, VZ = null, CM = null;
+  let VAL = null, cargando = null, TM = null, VZ = null, CM = null, BM = null;
+  const cargarBichos = async () => BM || (BM = await (await import('./taller-bichos.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()))).cargar(THREE));
   const cargarCiervo = async () => CM || (CM = await import('./valle-ciervo.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now())));
   const cargarToco = async () => { if (TM) return TM; const v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()); VZ = await import('./valle-tocororo-voz.js' + v); return (TM = await import('./valle-tocororo.js' + v)); };
   /* el valle entero, por dentro: se monta en una escena que no se dibuja */
@@ -45,6 +50,7 @@ export function valle({ THREE, g }) {
   function copia(k) { const { VM, VB, VIDA } = VAL || {}; let o = null;
     if (TOCO(k)) { const m = TM.tocororo(THREE); o = m.g; o.userData.vivo = Object.assign(m, { clips: TM.CLIPS, voz: VZ.voz }); }
     else if (CIERVO(k)) { const m = CM.vivo(THREE, g, k); o = m.g; o.userData.vivo = Object.assign(m, { clips: CM.CLIPS.filter(c => k === 'buck' || !['brama', 'reto'].includes(c[0])) }); }
+    else if (BICHO(k)) { const m = BM.vivo(k); o = m.g; o.userData.vivo = m; }
     else if (k === 'nave' || k === 'hormigas') { const [X, Z] = k === 'nave' ? VM.W(VM._.SHIP.x, VM._.SHIP.y) : VM.W(127.5, 84);
       const src = VB.group.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (!src) return null;
       o = src.clone(true); o.position.set(0, 0, 0); }   /* entera: en el valle la nave está medio enterrada, aquí se ve también lo de abajo */
@@ -52,6 +58,6 @@ export function valle({ THREE, g }) {
       o = new THREE.InstancedMesh(im.geometry, im.material, 1); o.setMatrixAt(0, new THREE.Matrix4()); o.instanceMatrix.needsUpdate = true;
       o.castShadow = true; o.receiveShadow = true; o.computeBoundingSphere(); }
     o.userData.galeria = k; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
-    if (!PREP(k)) { const b = new THREE.Box3().setFromObject(o, true); if (!b.isEmpty()) o.position.y -= b.min.y; }
+    if (!o.userData.vivo) { const b = new THREE.Box3().setFromObject(o, true); if (!b.isEmpty()) o.position.y -= b.min.y; }
     return o; }
-  return { cargar: k => TOCO(k) ? cargarToco() : CIERVO(k) ? cargarCiervo() : cargar(), copia, listo: k => TOCO(k) ? !!TM : CIERVO(k) ? !!CM : !!VAL }; }
+  return { cargar: k => TOCO(k) ? cargarToco() : CIERVO(k) ? cargarCiervo() : BICHO(k) ? cargarBichos() : cargar(), copia, listo: k => TOCO(k) ? !!TM : CIERVO(k) ? !!CM : BICHO(k) ? !!BM : !!VAL }; }

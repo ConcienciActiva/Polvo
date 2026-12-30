@@ -50,6 +50,7 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
     get on() { return on; },
     list: () => on && m ? CORE.addList(root) : [],
     encender() { if (!m) { nueva(); cargar(); } colocar(); on = true; root.visible = true; A.root.visible = false; return root.position.clone(); },
+    junto(dx) { colocar(); root.position.x += dx; root.updateMatrixWorld(true); },   /* 👽 Al lado: se aparta para que quepa el alien */
     apagar() { if (!on) return; on = false; root.visible = false; A.root.visible = true; },
     /* pincelada: antes se guarda cómo estaba (para deshacer); al soltar se fija y se guarda */
     antes() { UNDO.push(snap()); if (UNDO.length > 30) UNDO.shift(); REDO.length = 0; },

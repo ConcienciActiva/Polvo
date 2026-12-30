@@ -157,6 +157,7 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
     nombre: '🐸 Rana', que: 'la rana', vista: 'rana', prefijo: 'esf:rana:', R: 11, E, ojos: () => ojos,
     get on() { return on; }, list: () => on && PZ ? PZ.slice() : [],
     encender() { const nuevo = !PZ; colocar(); root.visible = true; montar(); if (nuevo) cargar(); on = true; A.root.visible = false; return root.position.clone().add(V(0, 7, 0)); },
+    junto(dx) { colocar(); root.position.x += dx; root.updateMatrixWorld(true); },   /* 👽 Al lado: se aparta para que quepa el alien */
     apagar() { if (!on) return; on = false; root.visible = false; A.root.visible = true; },
     antes() { UNDO.push(snap()); if (UNDO.length > 30) UNDO.shift(); REDO.length = 0; }, despues() { fijar(); guardar(); },
     deshacer() { if (!UNDO.length) return toast('Nada que deshacer'); fijar(); REDO.push(snap()); poner(UNDO.pop()); guardar(); toast('Deshecho'); },

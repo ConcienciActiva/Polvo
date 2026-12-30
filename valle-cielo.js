@@ -3,16 +3,20 @@
 //  Una bandada de 5–7 cotorras cruza alta sobre el valle cada 45–80 s de día (6:30–18:30), en cuña suelta, batiendo
 //  las alas a destiempo y con un par de graznidos lejanos. Cada pájaro es un cuerpecito y dos alas planas (3 mallas).
 // ============================================================
-export function cielo({ THREE, g, VM, parent }) {
-  const U = 30, P = g.P, R = (a, b) => a + Math.random() * (b - a);
+/* una cotorra (también la enseña el Taller): cuerpo, cabeza y dos alas que giran en userData.L y userData.R */
+export function cotorra(THREE) { const U = 30;
   const mBody = new THREE.MeshLambertMaterial({ color: 0x3f9e4a }), mWing = new THREE.MeshLambertMaterial({ color: 0x2c7f3c, side: THREE.DoubleSide }),
     mHead = new THREE.MeshLambertMaterial({ color: 0xd9574a });   /* la cotorra cubana: verde, alas más oscuras y la cara roja */
   const gBody = new THREE.CapsuleGeometry(.09 * U, .26 * U, 3, 6).rotateX(Math.PI / 2), gHead = new THREE.SphereGeometry(.085 * U, 6, 5),
     gWing = (() => { const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.12 * U, 0, 0, .14 * U, .46 * U, 0, -.06 * U], 3)); w.computeVertexNormals(); return w; })();
+  return () => { const b = new THREE.Group(); b.add(new THREE.Mesh(gBody, mBody)); const hd = new THREE.Mesh(gHead, mHead); hd.position.z = .2 * U; b.add(hd);
+    const L = new THREE.Mesh(gWing, mWing), Rw = new THREE.Mesh(gWing, mWing); Rw.scale.x = -1; b.add(L, Rw); b.userData = { L, R: Rw };
+    b.scale.setScalar(1.6); b.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); return b; }; }
+
+export function cielo({ THREE, g, VM, parent }) {
+  const U = 30, P = g.P, R = (a, b) => a + Math.random() * (b - a), nueva = cotorra(THREE);
   const N = 7, birds = [];
-  for (let i = 0; i < N; i++) { const b = new THREE.Group(); b.add(new THREE.Mesh(gBody, mBody)); const hd = new THREE.Mesh(gHead, mHead); hd.position.z = .2 * U; b.add(hd);
-    const L = new THREE.Mesh(gWing, mWing), Rw = new THREE.Mesh(gWing, mWing); Rw.scale.x = -1; b.add(L, Rw); b.userData = { L, R: Rw, ph: Math.random() * 6.3, off: [0, 0, 0] };
-    b.scale.setScalar(1.6); b.visible = false; b.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); parent.add(b); birds.push(b); }
+  for (let i = 0; i < N; i++) { const b = nueva(); Object.assign(b.userData, { ph: Math.random() * 6.3, off: [0, 0, 0] }); b.visible = false; parent.add(b); birds.push(b); }
   let next = R(12, 25), fly = null;
   const day = h => h > 6.5 && h < 18.5;
   const cd = new THREE.Vector3();
