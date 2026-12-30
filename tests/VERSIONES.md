@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v390 | 03bf8d8 | Taller: ciervo nuevo desde cero (macho con cornamenta de doce puntas, cierva y cervatillo), el doble de alto que el alien y vivo con sus animaciones; en el valle sigue el de antes |
 | v389 | 154642d | La guardiana tiene voz: canto to-co-ro-ro sincronizado al pico, grito, arrullo, alas, plumas y pasos |
 | v388 | f7a1be8 | La guardiana pulida: manto del hombro, ala plegada limpia, patas con escudetes y filo de pluma pintado |
 | v387 | 3ca9694 | La guardiana: color y textura nuevos (tres masas, plumas pintadas, tornasol, línea de color) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v327 | 7eb7fdd | v327: Andar y correr (Antigravity): la pierna libre acelera al pasar y frena antes de pisar, instante de vuelo al correr y piernas que se leen mejor desde la cámara |
 | v326 | 8ac6ff5 | Animaciones ANDAR/CORRER: timing no lineal del paso, hang-time en vuelo al correr y silueta limpia de piernas sin cruzarse |
 | v326 | e16551f | Registro de versiones |
-| v326 | bbd07d1 | v326: Ritmo del paso (Claude): al correr el cuerpo se aplasta de golpe justo tras pisar y se recupera despacio (antes el pico iba a mitad del apoyo) |
