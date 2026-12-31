@@ -8,7 +8,7 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
-  const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
+  const VLUG = gris ? null : await import('./valle-lugares.js' + v); const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
   /* retoques hechos a mano sobre el valle sembrado: los publicados y, para quien edita, su borrador */
   { const pub = await fetch('./valle-retoques.json' + v).then(r => r.ok ? r.json() : []).catch(() => []), lab = new URLSearchParams(location.search).has('lab'); window.__retoques = Array.isArray(pub) ? pub : []; window.__borrador = VCREAR.admin() && !lab ? VCREAR.leerBorrador() : []; }
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
@@ -55,7 +55,7 @@ export async function preparar(g, { gris = false } = {}) {
     /* luz: filo de sol en la nave y resplandores de noche (faroles de corcho, tocones con brasa, la cúpula de la nave y la boca de las hormigas) */
     if (VB.ship) VB.ship.traverse(o => [].concat(o.material || []).forEach(LUZ.filo));
     const RES = VIDA ? LUZ.resplandor(THREE, VB.group, [...(VIDA.SPOTS.corcho || []).map(s => [s.X, s.Y + 62 * s.k, s.Z, 0x3fd8c0, 170 * s.k]), ...(VIDA.SPOTS.quemado || []).map(s => [s.X, s.Y + 26 * s.k, s.Z, 0xff7a2e, 95 * s.k]), (([X, Z]) => [X, VM.h(X, Z) + 70, Z, 0xffc070, 420])(VM.SHIPW), (([X, Z]) => [X, VM.h(X, Z) + 40, Z, 0x49dcc4, 330])(VM.W(127.5, 84))]) : null; let resT = 0; if (RES) RES.paso = dt => RES.tick(resT += dt, VIDA.NIGHT.value);
-    const GES = VIDA ? VGES.gestos({ THREE, g, G: VB.group, V: VM, SPOTS: VIDA.SPOTS, LOW: VIDA.LOW, uGA: g.GRASS.u.uGA, uGD: g.GRASS.u.uGD }) : null;
+    const GES = VIDA ? VGES.gestos({ THREE, g, G: VIDA.CIE, V: VM, SPOTS: VIDA.SPOTS, LOW: VIDA.LOW, uGA: g.GRASS.u.uGA, uGD: g.GRASS.u.uGD }) : null;
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS, COL: VB.COL }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);
@@ -66,6 +66,7 @@ export async function preparar(g, { gris = false } = {}) {
     const VISTA = !gris ? VVISTA.vista({ THREE, g, VM, VCAM }) : null;   /* 👁 normal · observar · primera persona */
     const CALI = VISTA && VCAM && !new URLSearchParams(location.search).has('lab') ? VCAL.calidad({ g, VCAM, VISTA }) : null;   /* ⚙ cámara y calidad */
     const M = { GES, RES, VB, VIDA, VCAM, CIELO, VISTA, CALI }; M.CREAR = CALI ? VCREAR.crear({ g, VM, M }) : null;   /* 🛠 modo Crear (administradores) */
+    M.LUG = VLUG && VIDA && VCAM ? VLUG.lugares({ THREE, g, VM, M, LUZ, hideWorld, LOW: VIDA.LOW }) : null;   /* la cueva y el hoyo */
     return M; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
@@ -106,20 +107,21 @@ export async function preparar(g, { gris = false } = {}) {
     for (const [m, c] of mats) { m.color.copy(c); if (kk > .01) m.color.multiply(TINT.setRGB(1 - .12 * kk, 1 - .07 * kk, 1 - .01 * kk)); }
     /* balcones */
     quieto = P.speed < 2 ? quieto + dt : 0;
-    if (quieto > 1.5) for (let i = 0; i < BALC.length; i++) { const [bx, by, r, lx, ly] = BALC[i], [X, Z] = VM.W(bx, by); if (Math.hypot(X - P.x, Z - P.y) < r * 30) {
+    if (quieto > 1.5 && !VM.ZONA) for (let i = 0; i < BALC.length; i++) { const [bx, by, r, lx, ly] = BALC[i], [X, Z] = VM.W(bx, by); if (Math.hypot(X - P.x, Z - P.y) < r * 30) {
       const [LX, LZ] = VM.W(lx, ly); if (!P.glance) P.glance = { a: Math.atan2(-(LX - P.x), LZ - P.y), t: 3 }; break; } }
   }
   const ENV = { night: 0, gold: 0, sunC: new THREE.Color(0xfff4d2), ga: 0, gdx: .917, gdz: .4 }; let sunL = null;
-  function tick(M, dt, rdt, o = {}) { clamp();
+  function tick(M, dt, rdt, o = {}) { clamp(); const otro = M.LUG && M.LUG.id !== 'valle'; if (M.LUG && !o.spec) M.LUG.tick(dt, rdt || dt);
     let env = null; if (M.VIDA) { if (!sunL) g.scene.traverse(q => { if (q.isDirectionalLight && q.castShadow && !sunL) sunL = q; });
       const h = M.VIDA.DAY.h; ENV.night = M.VIDA.NIGHT.value; ENV.gold = Math.min(1, Math.max(0, 1 - Math.abs(h - 18.25) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.1)); if (sunL) ENV.sunC.copy(sunL.color);
       const gu = g.GRASS && g.GRASS.u; ENV.ga = gu ? gu.uGA.value : 0; ENV.gdx = ENV.ga > .05 ? gu.uGD.value.x : .917; ENV.gdz = ENV.ga > .05 ? gu.uGD.value.y : .4; env = ENV; }
-    M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; const cre = M.CREAR && M.CREAR.on; if (cre) M.CREAR.tick(rdt || dt); else if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
+    if (otro) VM.WATER_T.value += dt; else M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; const cre = M.CREAR && M.CREAR.on; if (cre) M.CREAR.tick(rdt || dt); else if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
-    peces(dt); if (!o.spec) paseo(M, dt); if (M.CALI && rdt) M.CALI.mide(rdt);
+    if (!otro) peces(dt); if (!o.spec) paseo(M, dt); if (M.CALI && rdt) M.CALI.mide(rdt);
     if (M.RES) M.RES.paso(dt); if (M.GES) M.GES.tick(dt);
-    if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);
+    if (M.CIELO && !otro) M.CIELO.tick(dt, M.VIDA.DAY.h);
     const f = g.scene.fog; if (f) { const fo = !o.spec && window.__fondoCam && !window.__vistaCam; f.near = o.spec ? Math.max(2600, Math.round(o.dist * .8 + 1500)) : fo ? 1300 + (M.VIDA ? LUZ.neblina(M.VIDA.DAY.h) : 0) : 2600; f.far = o.spec ? f.near + 9000 : fo ? 6800 : 5600; }
+    if (f && otro && M.LUG.fog) M.LUG.fog(f);
     if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
 
   return { VM, MODS, KEEP, hideWorld, montar, tick, clamp, herd, SPOTS, legs, route, BOX };

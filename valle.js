@@ -79,7 +79,9 @@ const maraD = (x, y) => { const w = 8 + 1.2 * Math.sin(y * .7) + .8 * Math.sin(y
 const maraDepth = (x, y) => { if (!marabu(x, y)) return 0; for (let r = 1; r <= 6; r++) for (let a = 0; a < 8; a++) if (!marabu(x + Math.cos(a * .785) * r, y + Math.sin(a * .785) * r)) return r - .5; return 6; };
 
 /* altura del suelo, en metros, sin el agua */
-export function hM(x, y) {
+/* OTROS LUGARES (valle-lugares.js): mientras el alien está en la cueva o en el hoyo, el relieve, los choques y el suelo son los de allí */
+export let ZONA = null; export const zona = z => { ZONA = z || null; };
+export function hM(x, y) { if (ZONA) return ZONA.hM(x, y);
   let h = 2 * (1 - x / 160) + .35 * Math.sin(x * .21) * Math.cos(y * .17) + .2 * Math.sin(x * .5 + y * .3);
   /* llegada (ESTUDIO-10 #1): naces en una hondonada suave y delante, al este, un hombro alargado tapa el valle; al coronarlo
      (5–6 pasos) se abre de golpe: el surco rojo, la nave humeando, la ceiba y el mogote grande */
@@ -146,7 +148,7 @@ export const trailD = (x, y) => Math.min(...TRAILS.map(T => polyD(x, y, T)));
 export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
 export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
 /* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
-export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
+export function blockedM(x, y) { if (ZONA) return ZONA.blockedM(x, y); if (!inRect(x, y) || marabu(x, y)) return true;
   for (const m of MOG) if (mogQ(m, x, y) < 1.005) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
     const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y) || inBaj(x, y)))) return true; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
@@ -154,7 +156,7 @@ export function blockedM(x, y) { if (!inRect(x, y) || marabu(x, y)) return true;
   if (R.x > 49 && R.x < 67 && y < riverY(R.x) && R.d < riverW(R.x) + .45) return true;   /* el borde del barranco de la poza: no se baja de un salto */
   return false; }
 export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
-export const tall = (X, Z) => { const [x, y] = Mm(X, Z); let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
+export const tall = (X, Z) => { const [x, y] = Mm(X, Z); if (ZONA) return ZONA.tall ? ZONA.tall(x, y) : 0; let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
 
 /* ---------- tipos de suelo (ESTUDIO-5 §1): una sola función que dice qué se pisa en cada punto ----------
    la usan el polvo y las salpicaduras de las pisadas, el sonido de los pasos y la velocidad del alien (index.html: soil()).
@@ -172,6 +174,7 @@ export const SOILS = {
   alta:    { id: 'alta',    snd: 'tall',  dust: null,     k: .9 },
   hierba:  { id: 'hierba',  snd: 'grass', dust: null,     k: 1 } };
 export function soilAt(x, y) {   /* x, y en metros; el orden es la prioridad (lo de arriba gana) */
+  if (ZONA) return SOILS[ZONA.suelo(x, y)];
   const hh = hM(x, y), R = riverD(x, y), rw = riverW(R.x);
   if (WL - hh > .05 && R.d < rw + 2) return SOILS.agua;
   if (polyD(x, y, ARROYO) < .7) return SOILS.agua;
@@ -198,7 +201,7 @@ export const HERD = [W(62, 84), W(75, 90), W(52, 88)];
 export const NAMES = [ ['Empieza aquí', 20, 44], ['Surco', 55, 48], ['Nave', 95, 62], ['Cráter pequeño', 112, 70], ['Cueva', 70, 25], ['Franja de roca extraña', 47, 22],
   ['Dolina', 29, 76], ['Manantial', 27, 64.5], ['Pradera', 66, 76], ['Torre de hormigas', 127.5, 80], ['Mirador', 137, 47], ['Vado', 107, 97], ['Islote', 120, 103], ['Poza honda', 57, 104], ['El río entra en la roca', 156, 98], ['Marabú', 4, 55] ];
 
-const WATER_T = { value: 0 }; const FOAM = [];
+export const WATER_T = { value: 0 }; let AGUA_M = null; const FOAM = [];
 /* el agua según la hora (ESTUDIO-9 B.2.2): valle-vida.js applyDay() pone el color del sol y la noche; [r,g,b] sin THREE aquí */
 export const AGUA_U = { uWSun: { value: [1, .95, .83] }, uWN: { value: 0 }, uWSky: { value: [.6, .75, .85] }, uWZen: { value: [.3, .5, .8] }, uWDir: { value: [-.45, .8, .35] } };   /* espuma al pie de la cascadita */   /* reloj del agua (lo avanza el tick de la maqueta) */
 /* ---------- construir la maqueta ---------- */
@@ -344,7 +347,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
         diffuseColor.a=max(mix(.1,.94,den),aFo*.88)*smoothstep(-.02,.02,vD);}`).replace('#include <opaque_fragment>', `{vec3 so=uWSun/max(max(uWSun.r,uWSun.g),max(uWSun.b,.01));float k=aFr*(1.-aFo),lz=dot(outgoingLight,vec3(.333))/max(dot(diffuseColor.rgb,vec3(.333)),.01);outgoingLight=mix(outgoingLight,diffuseColor.rgb*lz,.6);   /* el agua conserva su color aunque el sol sea dorado */
         outgoingLight=mix(outgoingLight,aRef,k)+so*aDe*.9*(1.-aFo);diffuseColor.a=max(diffuseColor.a,max(k,aDe));}
         #include <opaque_fragment>`); };
-    rm.customProgramCacheKey = () => 'aguaValle4';
+    rm.customProgramCacheKey = () => 'aguaValle4'; AGUA_M = rm;
     const water = new THREE.Mesh(wg, rm); water.renderOrder = 2; G.add(water);
     const pg = new THREE.CircleGeometry(3.4 * U, 28).rotateX(-Math.PI / 2); { const n = pg.attributes.position.count, D = new Float32Array(n), S = new Float32Array(n);
       for (let i = 0; i < n; i++) { const r = Math.hypot(pg.attributes.position.getX(i), pg.attributes.position.getZ(i)) / (3.4 * U); D[i] = .78 - .7 * r; S[i] = r * 3.4; }
@@ -511,7 +514,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       for (let i = 0; i < NPE; i++) { const po = i % 2, c0 = po ? 57 : [18, 34, 78, 88, 124, 138, 148][(i >> 1) % 7], v = .16 + (i % 3) * .05, f = t * v + i * 1.9, x = c0 + Math.sin(f) * (po ? 6 : 5), lat = Math.sin(f * 1.7 + i) * 2.1, dxs = Math.cos(f) * (po ? 6 : 5), dls = Math.cos(f * 1.7 + i) * 2.1 * 1.7, [mx, my, an] = cauce(x, lat), [X, Z] = W(mx, my), hz = waterDepth(mx, my);
         _o.position.set(X, (WL - Math.min(.5, hz * .45)) * U, Z); _o.rotation.set(0, an - Math.atan2(dls, dxs) + Math.sin(t * 5 + i * 2) * .16, 0); _o.scale.setScalar(hz > .5 ? .8 + (i % 4) * .13 : 0); _o.updateMatrix(); peces.setMatrixAt(i, _o.matrix); } peces.instanceMatrix.needsUpdate = true; }; }
   if (VIVO) labels.forEach(l => l.visible = false);
-  return { ship, group: G, ground, labels, screws, tick, COL };
+  return { ship, sueloM: gm, aguaM: AGUA_M, group: G, ground, labels, screws, tick, COL };
 }
 
 /* ---------- empuje fuera de lo que no se pisa (para el alien y los ciervos) ---------- */

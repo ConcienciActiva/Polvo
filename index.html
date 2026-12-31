@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v414</div>
+  <div id="verv">v415</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -877,13 +877,13 @@ function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&
    else{U.uHd.value.set(-1e5,-1e5,P.x-fx*1-sx*10,P.y-fz*1-sz*10);U.uHw.value=.6*P.graze;}}
   GRASS.tt=(GRASS.tt||0)-dt;const tr=U.uTr.value;
   if(GRASS.tt<=0&&P.speed>6&&!(P.sitK>.1)){GRASS.tt=.11;GRASS.ti=((GRASS.ti||0)+1)%tr.length;tr[GRASS.ti].set(P.x,P.y,t,Math.min(1,.55+P.speed/160));}
-  if(!G.on&&t>G.next){G.on=true;G.t=0;const a=window.__valle?Math.atan2(-.52,-.85)+R(-.35,.35):R(-.5,.5)+(rnd()<.5?0:Math.PI);   /* en el valle la ráfaga baja por el eje del valle (ESTUDIO-8 A.4) */G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
+  if(!G.on&&t>G.next&&!window.__sinViento){G.on=true;G.t=0;const a=window.__valle?Math.atan2(-.52,-.85)+R(-.35,.35):R(-.5,.5)+(rnd()<.5?0:Math.PI);   /* en el valle la ráfaga baja por el eje del valle (ESTUDIO-8 A.4) */G.dir.set(Math.cos(a),Math.sin(a));U.uGD.value.copy(G.dir);G.cx=P.x;G.cz=P.y;}
   let gs=0;if(G.on){G.t+=dt;const T=window.__valle?6.5:5.5,u=G.t/T;U.uGF.value=G.cx*G.dir.x+G.cz*G.dir.y-1100+u*2200;U.uGA.value=gs=Math.sin(Math.min(1,u)*Math.PI);
     const nx=-G.dir.y,nz=G.dir.x,ang=Math.atan2(-G.dir.y,G.dir.x);
     for(const s of G.streaks){const f=U.uGF.value+s.lag,x=G.cx+(f-(G.cx*G.dir.x+G.cz*G.dir.y))*G.dir.x+nx*s.off,z=G.cz+(f-(G.cx*G.dir.x+G.cz*G.dir.y))*G.dir.y+nz*s.off;
       /* cada hoja sube y baja en espiral mientras la empuja la cresta; al principio y al final de la ráfaga se posa (encoge) */
       const tt=G.t*s.sp+s.ph,bob=Math.sin(tt*.9)*14+Math.sin(tt*2.3)*5,sk=Math.min(1,gs*1.6);
-      s.m.visible=sk>.05&&!(window.__taller&&__taller.GAL&&__taller.GAL.k);   /* delante de un modelo del Taller, no: salían gigantes, pegadas a la cámara */
+      s.m.visible=sk>.05&&!window.__sinViento&&!(window.__taller&&__taller.GAL&&__taller.GAL.k);   /* delante de un modelo del Taller, no: salían gigantes, pegadas a la cámara */
       s.m.position.set(x+nx*Math.sin(tt*.6)*18,hgt(x,z)+s.h*sk+bob*sk+4,z+nz*Math.sin(tt*.6)*18);s.m.rotation.set(tt*1.3,ang+Math.sin(tt)*.8,tt*.9);
       s.m.scale.setScalar((s.seed?2.2:2.6+s.ph*.15)*Math.max(.05,sk));}   /* hojas de ~0,4 m: se leen desde la cámara sin parecer confeti */
     if(u>=1){G.on=false;U.uGA.value=0;G.next=t+(window.__valle?R(14,26):R(8,16));   /* respiración: brisa y, de vez en cuando, una ráfaga */for(const s of G.streaks)s.m.visible=false;}}
@@ -1822,8 +1822,8 @@ function wallSense(dx,dy,d,dt){P.wallCap=1e9;P.smallR=0;P.arnd=Math.max(0,(P.arn
 function wallSteer(yaw){if(!P.steer)return yaw;const[tx,ty,w]=P.steer,vx=-Math.sin(yaw),vy=Math.cos(yaw),nx=vx*(1-w)+tx*w,ny=vy*(1-w)+ty*w;return Math.atan2(-nx,ny);}
 /* ---------- rutas: el alien busca el camino más corto rodeando lo que estorba ---------- */
 const NAV={C:8,N:0,b:null,ok:0};
-function navBuild(){const C=NAV.C,N=NAV.N=Math.ceil(2*WALK/C)+1,b=NAV.b=new Uint8Array(N*N);
-  const WB=window.__walkBlocked;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x,y)>WALK-3||(WB&&WB(x,y)))b[j*N+i]=1;}
+function navBuild(){const C=NAV.C,N=NAV.N=Math.ceil(2*WALK/C)+1,b=NAV.b=new Uint8Array(N*N),w=NAV.w=new Uint8Array(N*N);
+  const WB=window.__walkBlocked;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x,y)>WALK-3||(WB&&WB(x,y)))b[j*N+i]=w[j*N+i]=1;}
   for(const o of OBJ){if(!o.r)continue;const rr=o.r+7+2,i0=Math.max(0,Math.floor((o.x-rr+WALK)/C)),i1=Math.min(N-1,Math.ceil((o.x+rr+WALK)/C)),j0=Math.max(0,Math.floor((o.y-rr+WALK)/C)),j1=Math.min(N-1,Math.ceil((o.y+rr+WALK)/C));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=-WALK+i*C,y=-WALK+j*C;if(Math.hypot(x-o.x,y-o.y)<rr)b[j*N+i]=1;}}NAV.ok=1;}
 const navI=(x,y)=>[Math.round((x+WALK)/NAV.C),Math.round((y+WALK)/NAV.C)];
@@ -1831,6 +1831,8 @@ const navFree=(i,j)=>i>=0&&j>=0&&i<NAV.N&&j<NAV.N&&!NAV.b[j*NAV.N+i];
 /* ¿se puede ir en línea recta de A a B sin rozar nada? */
 function segClear(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1e-6;
   for(const o of OBJ){if(!o.r)continue;const rr=o.r+7-.5;let t=((o.x-ax)*dx+(o.y-ay)*dy)/L2;t=t<0?0:t>1?1:t;const ex=ax+dx*t-o.x,ey=ay+dy*t-o.y;if(ex*ex+ey*ey<rr*rr){if(Math.hypot(ax-o.x,ay-o.y)<rr&&t===0)continue;return false;}}
+  /* tampoco se atraviesan paredes, río ni monte: se mira la línea cada 6 unidades (sin los extremos, que pueden rozar un borde), en la rejilla si ya está hecha */
+  {const WB=window.__walkBlocked;if(WB){const L=Math.sqrt(L2),n=Math.floor(L/6),w=NAV.ok?NAV.w:null;for(let i=2;i<n-1;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(w){const[p,q]=navI(x,y);if(w[q*NAV.N+p])return false;}else if(WB(x,y))return false;}}}
   return Math.hypot(bx,by)<=WALK+.5;}
 /* casilla libre más cercana (por si el punto cae justo en un borde) */
 function navNear(i,j,R=3){if(navFree(i,j))return[i,j];let best=null,bd=1e9;for(let dj=-R;dj<=R;dj++)for(let di=-R;di<=R;di++){if(!navFree(i+di,j+dj))continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=[i+di,j+dj];}}return best;}

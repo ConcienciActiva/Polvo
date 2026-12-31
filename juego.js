@@ -9,11 +9,12 @@ const VJ = await (await import('./valle-juego.js' + v)).preparar(g);
 const { partida } = await import('./valle-partida.js' + v);
 const M = VJ.montar();
 const PT = partida({ g, VM: VJ.VM, M });
+VJ.herd();     /* la manada de la pradera; antes de cargar, por si la partida sigue en la cueva o en el hoyo */
 if (!PT.cargar()) g.cam.z = g.cam.tz = .75;   /* partida nueva: vista normal */   /* si hay partida, el alien sale donde lo dejaste; si no, en la loma */
-VJ.herd();     /* la manada de la pradera */
 document.body.classList.add('valle');
+M.partida = PT;
 window.__valle = {
-  M, vida: M.VIDA, vcam: M.VCAM, cielo: M.CIELO, vista: M.VISTA, partida: PT, crear: M.CREAR,
+  M, VM: VJ.VM, vida: M.VIDA, vcam: M.VCAM, cielo: M.CIELO, vista: M.VISTA, partida: PT, crear: M.CREAR,
   time: dt => dt,
   tick(dt, rdt) { VJ.tick(M, dt, rdt); PT.tick(dt); }
 };
