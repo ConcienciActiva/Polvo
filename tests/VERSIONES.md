@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v421 | af0490c | Cámara de cine en la cueva (prueba): cinco planos de la entrada a la Sala de las columnas, sin pantalla de carga |
 | v420 | 1591c8f | modo combate: corre por defecto, doble clic para esquivar y chispa automática |
 | v419 | aeb8d17 | arena de combate: esquivar, chispa, destello, escudo, telequinesis, aguante y criaturas de prueba |
 | v418 | 41ac0d1 | El valle carga todos sus archivos a la vez |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v338 | a7d1e8a | Animaciones CORRER: bajar avance al tocar en curva b de foot() (.84->.40) manteniendo DF .37 (+1/-1) |
 | v338 | 0777703 | Registro de versiones |
 | v338 | 2d35992 | v338: Andar y correr con medidas biomecánicas: doble apoyo .20, menos bote y menos vuelo (Antigravity c599d0f) |
-| v337 | c599d0f | Animaciones ANDAR/CORRER: calibracion biomecanica (DF .60/.37, doble apoyo .20, vuelo .26, bote .63/1.02, resbalon <=.56) |
