@@ -25,7 +25,11 @@ export const PREP = k => TOCO(k) || CIERVO(k);   /* vivos y en preparación */
 /* animales pequeños (taller-bichos.js): vivos también, con el mismo cuerpo, tamaño y aleteo que en el valle */
 export const BICHO = k => { const c = LISTA.find(([t]) => t.startsWith('🦋')); return k === 'cotorravieja' || c[1].some(([id]) => id === k); };   /* la cotorra vieja se carga con ellos */
 
+/* plantas, rocas y restos (valle-flora.js): vivos también, en preparación. La nave sigue saliendo del valle */
+export const FLORA = k => k !== 'nave' && LISTA.some(([t, L]) => /^(🌳|🪨|📍)/u.test(t) && L.some(([id]) => id === k));
+
 export function valle({ THREE, g }) {
+  let FM = null; const cargarFlora = async () => FM || (FM = await import('./valle-flora.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now())));
   let VAL = null, cargando = null, TM = null, VZ = null, CM = null, BM = null;
   const cargarBichos = async () => BM || (BM = await (await import('./taller-bichos.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now()))).cargar(THREE));
   const cargarCiervo = async () => CM || (CM = await import('./valle-ciervo.js?v=' + ((document.getElementById('verv') || {}).textContent || Date.now())));
@@ -47,17 +51,16 @@ export function valle({ THREE, g }) {
       return (VAL = { VM, VB, VIDA }); })();
     return cargando; }
   /* una copia de la pieza, con su base en el suelo del estudio (y = 0) y en el centro */
-  function copia(k) { const { VM, VB, VIDA } = VAL || {}; let o = null;
+  function copia(k) { const { VM, VB } = VAL || {}; let o = null;
     if (TOCO(k)) { const m = TM.tocororo(THREE); o = m.g; o.userData.vivo = Object.assign(m, { clips: TM.CLIPS, voz: VZ.voz }); }
     else if (CIERVO(k)) { const m = CM.vivo(THREE, g, k); o = m.g; o.userData.vivo = Object.assign(m, { clips: CM.CLIPS.filter(c => k === 'buck' || !['brama', 'reto'].includes(c[0])) }); }
     else if (BICHO(k)) { const m = BM.vivo(k); o = m.g; o.userData.vivo = m; }
-    else if (k === 'nave' || k === 'hormigas') { const [X, Z] = k === 'nave' ? VM.W(VM._.SHIP.x, VM._.SHIP.y) : VM.W(127.5, 84);
+    else if (FLORA(k)) { const m = FM.flora(THREE, k); o = m.g; o.userData.vivo = m; }
+    else if (k === 'nave') { const [X, Z] = VM.W(VM._.SHIP.x, VM._.SHIP.y);
       const src = VB.group.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (!src) return null;
       o = src.clone(true); o.position.set(0, 0, 0); }   /* entera: en el valle la nave está medio enterrada, aquí se ve también lo de abajo */
-    else { const s = (VIDA.SPOTS[k] || []).find(q => q.im); if (!s) return null; const im = s.im;
-      o = new THREE.InstancedMesh(im.geometry, im.material, 1); o.setMatrixAt(0, new THREE.Matrix4()); o.instanceMatrix.needsUpdate = true;
-      o.castShadow = true; o.receiveShadow = true; o.computeBoundingSphere(); }
+    if (!o) return null;
     o.userData.galeria = k; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
     if (!o.userData.vivo) { const b = new THREE.Box3().setFromObject(o, true); if (!b.isEmpty()) o.position.y -= b.min.y; }
     return o; }
-  return { cargar: k => TOCO(k) ? cargarToco() : CIERVO(k) ? cargarCiervo() : BICHO(k) ? cargarBichos() : cargar(), copia, listo: k => TOCO(k) ? !!TM : CIERVO(k) ? !!CM : BICHO(k) ? !!BM : !!VAL }; }
+  return { cargar: k => TOCO(k) ? cargarToco() : CIERVO(k) ? cargarCiervo() : BICHO(k) ? cargarBichos() : FLORA(k) ? cargarFlora() : cargar(), copia, listo: k => TOCO(k) ? !!TM : CIERVO(k) ? !!CM : BICHO(k) ? !!BM : FLORA(k) ? !!FM : !!VAL }; }
