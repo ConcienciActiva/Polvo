@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v419 | aeb8d17 | arena de combate: esquivar, chispa, destello, escudo, telequinesis, aguante y criaturas de prueba |
 | v418 | 41ac0d1 | El valle carga todos sus archivos a la vez |
 | v417 | ee26881 | La poza y la hondonada se caminan; trepar y descolgarse rehechos; rutas que rodean los desniveles |
 | v416 | e8ea01b | Montañas altas: roca tallada con repisas, grietas y musgo, cumbres redondas con monte, neblina arriba y vista lejana que las enseña |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v338 | 2d35992 | v338: Andar y correr con medidas biomecánicas: doble apoyo .20, menos bote y menos vuelo (Antigravity c599d0f) |
 | v337 | c599d0f | Animaciones ANDAR/CORRER: calibracion biomecanica (DF .60/.37, doble apoyo .20, vuelo .26, bote .63/1.02, resbalon <=.56) |
 | v337 | ab98884 | Registro de versiones |
-| v337 | ca31bd8 | v337: Carrera a la medida de sus piernas: 95 sostenida (Froude 1,24) en vez de 118 (1,94) |
