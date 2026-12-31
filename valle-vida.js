@@ -82,7 +82,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   const TODOS = [], POR = new Map(), OBR = new THREE.Object3D(); OBR.rotation.order = 'YXZ';
   function matriz(s) { let tx = s.tilt; const { key, X, Z, ry, k } = s; if (key === 'roto') tx = Math.max(-.22, Math.min(.22, Math.atan2(alt(X, Z) - alt(X + Math.sin(ry) * 200, Z + Math.cos(ry) * 200), 200)));
     OBR.rotation.set(tx, ry, 0); asienta(key, X, Z, k, OBR); OBR.position.y -= s.sink * U * k; OBR.scale.setScalar(k * J.escala(key)); OBR.updateMatrix(); const m = V.Mm(X, Z); s.x = m[0]; s.y = m[1]; s.Y = OBR.position.y; return OBR.matrix; }
-  function choca(s) { const { X, Z, ry, k, col, caps, obs } = s; let j = 0; const p = (x, y, r) => { const o = obs[j++] || (obs.push({}), OBJS.push(obs[j - 1]), window.__game && s.vivo && g.OBJ.push(obs[j - 1]), obs[j - 1]); if (s.q) { x = 1e8; r = 0; } o.x = x; o.y = y; o.r = r; };
+  function choca(s) { if (s.key === 'bosque' && !s.col && !V.blockedM(s.x, s.y)) s.col = 10; const { X, Z, ry, k, col, caps, obs } = s; let j = 0; const p = (x, y, r) => { const o = obs[j++] || (obs.push({}), OBJS.push(obs[j - 1]), window.__game && s.vivo && g.OBJ.push(obs[j - 1]), obs[j - 1]); if (s.q) { x = 1e8; r = 0; } o.x = x; o.y = y; o.r = r; };
     if (col) p(X, Z, col * (key_k(s))); if (caps) for (const [cx, cz, r] of caps) p(X + (cx * Math.cos(ry) + cz * Math.sin(ry)) * k, Z + (-cx * Math.sin(ry) + cz * Math.cos(ry)) * k, r * k); }
   const key_k = s => s.key === 'roca' ? s.k * .9 : s.e0 ? s.k / s.e0 : 1;   /* si se agranda en el modo Crear, su choque también */
   function apunta(s) { s.id = s.id || `${s.key}:${Math.round(s.X)}:${Math.round(s.Z)}`; while (POR.has(s.id)) s.id += '+'; s.e0 = s.k; s.base = { x: s.X, z: s.Z, r: s.ry, e: s.k }; TODOS.push(s); POR.set(s.id, s); }
@@ -107,7 +107,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* bosque en las cimas (despeja la repisa del Mirador, ESTUDIO-19 / ESTUDIO-21) */
   plant('bosque', [...scatter(LOW ? 26 : 46, () => onMogTop(MOG[0])), ...scatter(LOW ? 12 : 22, () => { const p = onMogTop(MOG[1]); return p && Math.hypot(p[0] - MIRA.x, p[1] - MIRA.y) > 8.5 ? p : null; })].map(([x, y]) => [x, y, R(.9, 1.4)]), { amp: 6, H: 260, stiff: 2.5, vars: 4, gk: .5, fq: .7 });
   /* yagruma-paraguas: la primera que vuelve tras el choque (despeja el cono del balcón de la ceiba sobre la dolina y marca el rodeo por la Loma Norte) */
-  plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [64, 43.5]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 10, silver: true, gk: 1.1 });
+  plant('yag', [[24, 84], [33, 88], [26, 72], [22, 74], [47.5, 31], [85, 31.5], [98.5, 31], [64, 43.5]],   /* claros viejos: donde cayó un árbol hace años y hay humedad */ { amp: 18, H: 310, stiff: 2.4, vars: 3, col: 21, silver: true, gk: 1.1 });
   /* ---- el choque (es reciente: nada ha vuelto a crecer todavía) ---- */
   { const dx = FUR.bx - FUR.ax, dy = FUR.by - FUR.ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, travel = Math.atan2(ux, uy);
     const along = (t, side) => { const w = 2 + 2.2 * t; return [FUR.ax + dx * t - uy * side * w * R(2.2, 3.2), FUR.ay + dy * t + ux * side * w * R(2.2, 3.2)]; };
@@ -154,7 +154,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 24, H: 620, stiff: 3.2, vars: 2, see: false, gk: .85, fq: .56 });
 
   /* ---------- retoques del modo Crear ---------- lista publicada (valle-retoques.json) y, encima, el borrador de quien edita: se aplican antes de que nadie mire SPOTS */
-  const TRONCO = { real: 14, ceiba: 52, cand: 22, yag: 10, roto: 12, quemado: 9, odre: 36, corcho: 15, guano: 7, bambu: 22, roca: 28, bosque: 10 }, HUERTO = {};
+  const TRONCO = { real: 14, ceiba: 52, cand: 22, yag: 21, roto: 12, quemado: 9, odre: 36, corcho: 15, guano: 7, bambu: 22, roca: 28, bosque: 10 }, HUERTO = {};
   const _box = new THREE.Box3(), _inv = new THREE.Matrix4(), _m = new THREE.Matrix4(), _ry = new THREE.Ray(), _p = new THREE.Vector3(), MOL = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   const ED = J && {
     todos: () => TODOS, busca: id => POR.get(id), puede: k => k in PIE && k !== 'hormigas', radio: s => PIE[s.key] * s.k,

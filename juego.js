@@ -13,7 +13,7 @@ if (!PT.cargar()) g.cam.z = g.cam.tz = .75;   /* partida nueva: vista normal */ 
 VJ.herd();     /* la manada de la pradera */
 document.body.classList.add('valle');
 window.__valle = {
-  vida: M.VIDA, vcam: M.VCAM, cielo: M.CIELO, vista: M.VISTA, partida: PT, crear: M.CREAR,
+  M, vida: M.VIDA, vcam: M.VCAM, cielo: M.CIELO, vista: M.VISTA, partida: PT, crear: M.CREAR,
   time: dt => dt,
   tick(dt, rdt) { VJ.tick(M, dt, rdt); PT.tick(dt); }
 };

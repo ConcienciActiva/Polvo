@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v413</div>
+  <div id="verv">v414</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -741,6 +741,14 @@ float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i)
 const vec2 WD=vec2(.917,.4);
 float windAt(vec2 xz,float t){vec2 p=xz*.0042-WD*t*.32;return (wn(p)*.62+wn(p*2.35+vec2(7.3,1.9)-WD*t*.25)*.38)*1.55-.3;}
 `;
+/* neblina baja por capas para todo lo que tiene niebla: su fuerza va en los decimales de fog.near (valle-luz.js); con un número redondo no hace nada */
+{const K=THREE.ShaderChunk;K.fog_pars_vertex=K.fog_pars_vertex.replace('varying float vFogDepth;','varying float vFogDepth;\n varying vec3 vFogW;');K.fog_pars_fragment=K.fog_pars_fragment.replace('varying float vFogDepth;','varying float vFogDepth;\n varying vec3 vFogW;');
+K.fog_vertex=K.fog_vertex.replace('vFogDepth = - mvPosition.z;','vFogDepth = - mvPosition.z;\n vFogW=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);');
+K.fog_fragment=K.fog_fragment.replace('gl_FragColor.rgb =',`#ifndef FOG_EXP2
+ float nb_=fract(fogNear)*2.;if(nb_>.004){vec2 q_=vFogW.xz*.0011;float n_=.5+.5*sin(q_.x*2.1+sin(q_.y*1.7)*1.6)*sin(q_.y*2.4+sin(q_.x*1.3)*1.9);
+  float a_=exp(-max(vFogW.y+20.,0.)/(46.+70.*n_))*smoothstep(260.,2300.,vFogDepth)*(.45+.55*n_);float b_=vFogW.y-(330.+130.*n_);a_=max(a_,exp(-b_*b_/9000.)*smoothstep(1500.,3600.,vFogDepth)*.55);fogFactor=max(fogFactor,min(.9,nb_*1.05*a_));}
+#endif
+ gl_FragColor.rgb =`);}
 const GRASS={u:{uHd:{value:new THREE.Vector4(0,0,-1e5,-1e5)},uHw:{value:0},uBack:{value:0},uBase:{value:.62},uTr:{value:Array.from({length:24},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
 /* hierba: solo las formas (mata, fina, llantén, trébol, espiga, flor) y sus materiales con viento; cada escenario planta la suya (valle-vida.js, lab.js) */
 function buildGrass(){const pos=[],nrm=[];
@@ -857,7 +865,7 @@ function gustInit(){const lg=new THREE.BufferGeometry();lg.setAttribute('positio
   for(let i=0;i<16;i++){const seed=i%5===4,m=new THREE.Mesh(seed?sg:lg,new THREE.MeshLambertMaterial({color:seed?0xf2ead2:COLS[i%COLS.length],emissive:seed?0x403c30:COLS[i%COLS.length],emissiveIntensity:.3,side:THREE.DoubleSide}));
     m.visible=false;m.userData.keep=1;scene.add(m);GUST.streaks.push({m,off:R(-420,420),lag:R(-160,100),h:R(20,70),L:0,ph:R(0,6.28),sp:R(2,5),seed});}}
 function grassStep(t,dt){const G=GUST,U=GRASS.u;U.uTime.value=t;{const hd=P.act&&P.act.k==='hide'&&P.act.t>.5&&P.act.t/P.act.d<.83;P.hdK=(P.hdK||0)+((hd?1:0)-(P.hdK||0))*Math.min(1,(GRASS.dtl||.016)*2.5);U.uP.value.set(P.x,P.hdK*.85,P.y);}
-  {const fx=-Math.sin(cam.az),fz=-Math.cos(cam.az),sx=380,sz=-300,sl=Math.hypot(sx,sz);U.uBack.value=Math.max(0,(fx*sx+fz*sz)/sl)*.9+.1;}
+  {const D_=window.__valle&&window.__solDir,fx=-Math.sin(cam.az),fz=-Math.cos(cam.az),sx=D_?D_[0]:380,sz=D_?D_[2]:-300,sl=Math.hypot(sx,sz);U.uBack.value=Math.max(0,(fx*sx+fz*sz)/sl)*.9+.1;}
   /* rastro: cada poco se guarda dónde pisó; la hierba aplastada se va levantando sola */
   {const tl=tallAt(P.x,P.y),want=(tl>.25&&P.speed>5&&P.speed<80&&!(P.sitK>.1))?1:0;P.part=(P.part||0)+(want-(P.part||0))*Math.min(1,dt*4);
    const fx=-Math.sin(P.yaw),fz=Math.cos(P.yaw),sx=Math.cos(P.yaw),sz=Math.sin(P.yaw),sw=Math.sin(P.ph||0)*5;
@@ -1783,7 +1791,7 @@ function pullPost(ox,oy){const L=P.pull;if(!L)return;const o=L.o,ex=o.x-P.x,ey=o
   if(P.pullK<.6){P.x=ox;P.y=oy;P.pullS=Math.min(1,(P.pullS||0)+.05);return;}
   const ok=o.push.mv(tx-o.x,ty-o.y);if(!ok){P.x=ox;P.y=oy;}P.pullS=(P.pullS||0)+((ok?.6:1)-(P.pullS||0))*.05;}
 function pushAhead(ux,uy){if(P.run)return false;for(const o of OBJ){if(!o.push)continue;const dx=o.x-P.x,dy=o.y-P.y,dd=Math.hypot(dx,dy);if(dd<o.r+40&&dd>1e-3&&(dx*ux+dy*uy)/dd>.4)return true;}return false;}
-function collide(x,y){for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;}}
+function collide(x,y){for(let v=0,q=1;v<3&&q;v++){q=0;/* hasta tres repasos: entre dos cosas juntas, salir de una no te mete en la otra */for(const o of OBJ){if(!o.r)continue;const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),rr=o.r+7;if(d<rr-.01&&d>1e-4){x=o.x+dx/d*rr;y=o.y+dy/d*rr;q=1;}}}
   /* los ciervos son sólidos: tres círculos a lo largo del cuerpo */
   for(const a of ANI.list){for(const[cx,cz]of dC(a)){const rr=a.s*3.1+7,dx=x-cx,dy=y-cz,d=Math.hypot(dx,dy);if(d<rr&&d>1e-4){x=cx+dx/d*rr;y=cz+dy/d*rr;}}}
   const a=Math.atan2(y,x),r=Math.hypot(x,y),mx=WALK;if(r>mx){x*=mx/r;y*=mx/r;}if(window.__walkFix)[x,y]=window.__walkFix(x,y);return[x,y];}

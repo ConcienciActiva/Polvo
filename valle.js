@@ -56,7 +56,7 @@ function riverD(x, y) { let best = 1e9, bx = 0; for (let i = 0; i < RIVER.length
 const riverW = x => 4.5 + 3.2 * Math.exp(-(((x - 116) / 9) ** 2));
 /* altura (y del mapa) de la línea central del río en x: para saber de qué orilla es un punto */
 const riverY = x => { for (let i = 0; i < RIVER.length - 1; i++) { const [ax, ay] = RIVER[i], [bx, by] = RIVER[i + 1]; if (x >= ax && x <= bx) return lerp(ay, by, (x - ax) / (bx - ax)); } return 103; };
-const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(113, 118, x))); d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
+const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(121, 127, x)));   /* el vado llega hasta el islote: antes se quedaba corto y no se podía subir */ d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
 function mogQ(m, x, y) { const dx = (x - m.x) / m.a, dy = (y - m.y) / m.b, ang = Math.atan2(dy, dx);
   let q = Math.pow(Math.abs(dx) ** m.p + Math.abs(dy) ** m.p, 1 / m.p) * (1 + .035 * Math.sin(ang * 7 + m.s) + .025 * Math.sin(ang * 13 + 1 + m.s));
   if (m.n === 'grande' && y > m.y) for (const gx of GULLY) q *= 1 + .3 * Math.exp(-(((x - gx) / 2.4) ** 2)) * sst(m.y, m.y + m.b * .55, y);   // cañadas: la pared se abre en V y entra hacia dentro (se puede asomar uno)
@@ -511,12 +511,16 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       for (let i = 0; i < NPE; i++) { const po = i % 2, c0 = po ? 57 : [18, 34, 78, 88, 124, 138, 148][(i >> 1) % 7], v = .16 + (i % 3) * .05, f = t * v + i * 1.9, x = c0 + Math.sin(f) * (po ? 6 : 5), lat = Math.sin(f * 1.7 + i) * 2.1, dxs = Math.cos(f) * (po ? 6 : 5), dls = Math.cos(f * 1.7 + i) * 2.1 * 1.7, [mx, my, an] = cauce(x, lat), [X, Z] = W(mx, my), hz = waterDepth(mx, my);
         _o.position.set(X, (WL - Math.min(.5, hz * .45)) * U, Z); _o.rotation.set(0, an - Math.atan2(dls, dxs) + Math.sin(t * 5 + i * 2) * .16, 0); _o.scale.setScalar(hz > .5 ? .8 + (i % 4) * .13 : 0); _o.updateMatrix(); peces.setMatrixAt(i, _o.matrix); } peces.instanceMatrix.needsUpdate = true; }; }
   if (VIVO) labels.forEach(l => l.visible = false);
-  return { group: G, ground, labels, screws, tick, COL };
+  return { ship, group: G, ground, labels, screws, tick, COL };
 }
 
 /* ---------- empuje fuera de lo que no se pisa (para el alien y los ciervos) ---------- */
-export function fix(X, Z) { if (!blocked(X, Z)) return [X, Z];
+/* hacia dónde queda lo libre desde este punto (la normal de la pared), mirando alrededor */
+export function normal(X, Z, r = 9, bl = blocked) { let nx = 0, nz = 0; for (let a = 0; a < 16; a++) { const c = Math.cos(a * .3927), s = Math.sin(a * .3927); if (!bl(X + c * r, Z + s * r)) { nx += c; nz += s; } } const l = Math.hypot(nx, nz); return l > .3 ? [nx / l, nz / l] : null; }
+export function fix(X, Z, bl = blocked) { const blocked = bl; if (!blocked(X, Z)) return [X, Z];
+  /* lo normal es haber entrado un poco: se sale recto por la normal, a pasitos, y así se resbala pegado a la pared sin saltos */
+  for (const r of [9, 22]) { const n = normal(X, Z, r, blocked); if (n) for (let d = 1.5; d <= r + 6; d += 1.5) if (!blocked(X + n[0] * d, Z + n[1] * d)) return [X + n[0] * d, Z + n[1] * d]; }
   for (let r = 6; r <= 120; r += 6) { let best = null, bd = 1e9; for (let a = 0; a < 16; a++) { const x = X + Math.cos(a / 16 * Math.PI * 2) * r, z = Z + Math.sin(a / 16 * Math.PI * 2) * r; if (!blocked(x, z)) { const d = r; if (d < bd) { bd = d; best = [x, z]; } } } if (best) return best; }
   return [X, Z]; }
 /* sensor: distancia a lo que no se pisa en una dirección */
-export function probe(X, Z, ux, uz, maxD) { for (let d = 4; d <= maxD; d += 4) if (blocked(X + ux * d, Z + uz * d)) return { d: d - 4, nx: -ux, ny: -uz, edge: 1 }; return null; }
+export function probe(X, Z, ux, uz, maxD, blocked_ = blocked) { for (let d = 4; d <= maxD; d += 4) if (blocked_(X + ux * d, Z + uz * d)) { const n = normal(X + ux * d, Z + uz * d, 12, blocked_), ok = n && n[0] * ux + n[1] * uz < -.05; return { d: d - 4, nx: ok ? n[0] : -ux, ny: ok ? n[1] : -uz, edge: 1 }; } return null; }   /* con la inclinación de verdad de la pared: al sesgo se roza y se sigue */

@@ -8,6 +8,7 @@
 //  Estudio: fondo-ia/ciervo/ESTUDIO.md
 // ============================================================
 import { marcha } from './valle-ciervo-marcha.js';
+import { FILO } from './valle-luz.js';
 export const CLIPS = [['viva', '🌿 Vivo'], ['alerta', '👂 Alerta'], ['anda', '🚶 Andar'], ['trota', '🐎 Trotar'], ['corre', '💨 Galopar'], ['salta', '⤴️ Saltar'], ['paseo', '🎬 Todo seguido'], ['pasta', '🌱 Pastar'], ['brama', '📣 Bramar'], ['sacude', '💦 Sacudirse'], ['reto', '🦌 Imponerse']];
 export const ESCALA = { buck: 4.85, doe: 4.3, fawn: 2.75 };
 const MALLAS = {};   /* la piel de cada tipo se calcula una vez */
@@ -178,6 +179,7 @@ float rz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
  totalEmissiveRadiance+=diffuseColor.rgb*(.3*(1.-.35*smoothstep(.3,.8,diffuseColor.g))+vLu);`).replace('#include <opaque_fragment>', `{ float lz=dot(reflectedLight.directDiffuse,vec3(1.))/(dot(diffuseColor.rgb,vec3(1.))+.002); float k=smoothstep(.18,.5,lz);
   float lm=dot(outgoingLight,vec3(.3,.55,.15)); outgoingLight=max(vec3(0.),mix(vec3(lm),outgoingLight,mix(1.18,1.03,k)))*mix(vec3(1.08,.98,1.12),vec3(1.05,1.0,.94),k);
   float up=clamp(normal.y*.5+.6,0.,1.),pl=step(tp,3.5); outgoingLight+=(diffuseColor.rgb*.8+.06)*vec3(1.05,.98,.88)*smoothstep(.6,.8,1.-nv)*up*mix(.1,.5,k)*pl; }
+ ${FILO}
  #include <opaque_fragment>`); };
   M.customProgramCacheKey = () => 'ciervo-piel';
   const T = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }); T.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uG: UG }); s.vertexShader = 'attribute vec3 aP;uniform float uT,uB,uE,uG;\n' + s.vertexShader.replace('#include <begin_vertex>', VX.replace('position', 'position+normal*uG')); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=diffuseColor.rgb*.2+vec3(.012,.006,.012);'); }; T.customProgramCacheKey = () => 'ciervo-tinta'; const UG = { value: .055 };

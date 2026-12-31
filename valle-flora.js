@@ -339,7 +339,13 @@ export function jardin(THREE, { G, scene, renderer, u, NIGHT, YO, LOW }) {
         .replace('#include <opaque_fragment>', `{ float lz=dot(reflectedLight.directDiffuse,vec3(1.))/(dot(diffuseColor.rgb,vec3(1.))+.002),k=smoothstep(.18,.5,lz),up=clamp(normal.y*.5+.6,0.,1.),dia=1.-.85*uNight;
   outgoingLight+=mix(vec3(.09,.09,.07)*smoothstep(.66,.8,1.-nv)*up*mix(.2,1.,k),diffuseColor.rgb*mix(vec3(.16,.22,.2),vec3(.07,.07,.0),k),lam)*dia;
   if(vX.z>4.5&&vX.z<5.5||vX.z>7.5&&vX.z<8.5){ vec3 H_=normalize(normalize(vViewPosition)+vec3(.25,.85,.35));outgoingLight+=vec3(1.,.98,.92)*.27*dia*smoothstep(.45,.6,pow(clamp(dot(normal,H_),0.,1.),26.)); }
-  outgoingLight*=mix(vec3(.88,.94,1.07),vec3(1.05,1.02,.94),k); }
+  outgoingLight*=mix(vec3(.88,.94,1.07),vec3(1.05,1.02,.94),k);
+ #if NUM_DIR_LIGHTS > 0
+  /* sol a través de la hoja: al mirar hacia el sol bajo, la lámina se enciende en verde lima (y los pétalos en su color) */
+  { vec3 L_=directionalLights[0].direction;float c_=smoothstep(.12,.8,dot(-normalize(vViewPosition),L_)),s_=1.-.55*smoothstep(.5,.85,dot(L_,viewMatrix[1].xyz));
+    outgoingLight+=diffuseColor.rgb*(diffuseColor.rgb+.12)*directionalLights[0].color*vec3(1.05,1.12,.5)*lam*c_*s_*mix(1.,.35,k)*1.15*dia; }
+ #endif
+ }
  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'jardin'; return m; };
   const tinta = (P, lam) => { const m = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: lam ? THREE.DoubleSide : THREE.BackSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, COM, P.U); s.vertexShader = MUEVE_V + 'attribute vec3 aO;uniform float uLin;\n' + s.vertexShader.replace('#include <begin_vertex>', 'prepara();vec3 transformed=position,n_=normal;transformed+=aO*uLin;mueve(transformed,n_);').replace('#include <project_vertex>', lam ? '#include <project_vertex>\n mvPosition.z-=uLin*5.;gl_Position.z=(projectionMatrix*mvPosition).z/(projectionMatrix*mvPosition).w*gl_Position.w;' : '#include <project_vertex>'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=diffuseColor.rgb*.16+vec3(.008,.01,.008);'); }; m.customProgramCacheKey = () => 'jardintinta' + lam; return m; };
   const sombra = P => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, COM, P.U); s.vertexShader = MUEVE_V + 'varying vec2 vU;\n' + s.vertexShader.replace('#include <begin_vertex>', 'prepara();vec3 transformed=position,n_=normal;mueve(transformed,n_);vU=aU;'); s.fragmentShader = 'varying vec2 vU;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + RECORTE); }; m.customProgramCacheKey = () => 'jardinsombra'; return m; };
