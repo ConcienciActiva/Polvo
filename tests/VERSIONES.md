@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v412 | 31c2730 | Valle recolocado para la cámara nueva: senderos entre lugares, arboledas y palmas agrupadas, boca de la cueva visible, la cámara se acomoda sola al pararte |
 | v411 | 34c226e | Modo Crear (🛠, administradores): mover, girar, tamaño, duplicar, quitar y añadir plantas; marcar sitios y mandárselos a Claude |
 | v410 | ef7b7ec | Valle: cámara con fondo (y la clásica) y calidad automática o a mano, botón ⚙; tocar lejos lleva lo más cerca posible |
 | v409 | 94577e1 | El valle nuevo: plantas, elementos y animales del Taller dentro del juego, suelo pintado, todo asentado, sin transparencias ni silueta verde |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v335 | 006c10e | v335: Trote (Antigravity): entre andar y correr cada velocidad intermedia es un trote creíble — el vuelo, la rodilla y la zancada aparecen poco a poco |
 | v334 | 457d67e | Animaciones ZONA DE TROTE (50-90): mezcla suave en curva S, empalme C0 exacto en foot() y vuelo/bote progresivo en hipY() |
 | v334 | c106b12 | Registro de versiones |
-| v334 | f92dae6 | v334: Laboratorio de animación (Claude): trote a la velocidad que elijas (barra de 40 a 120) y «Andar → correr poco a poco», para estudiar el paso de andar a correr |
