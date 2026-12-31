@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v400 | 4741848 | Taller: la piel acuarela y el cuero gastado salen por defecto en el alien (nota de Jancel txtg3b37) |
 | v399 | 43c74ff | Taller: cuervo nuevo desde cero, con plumas, esqueleto y 12 gestos, la mitad de alto que el alien (notas 7q89c6ma y ayedypgj) |
 | v398 | cb34005 | Taller: el metal de la mochila (la U y las puertas) refleja la luz según su dirección (nota de Jancel 9wgtbea3) |
 | v397 | 75120c5 | Alien: el reflejo de los ojos reacciona a la fuente de luz (nota de Jancel cya5vuel) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v330 | 573ae23 | Animaciones ANDAR/CORRER: llegada limpia del pie con clawback y altura en .88-1 de foot() sin resbalon rasante |
 | v330 | dbbe8d7 | Registro de versiones |
 | v330 | 2cba78c | v330: Andar y correr (Antigravity): el pie gira exactamente sobre el talón y sobre la punta, sin patinar al despegar |
-| v329 | 6fa8f1f | Animaciones ANDAR/CORRER: pivote rigido exacto de talon y bola del pie (footPiv) para eliminar deslizamiento al despegar |
