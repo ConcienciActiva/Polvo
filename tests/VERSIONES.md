@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v415 | 5e6bcfb | la cueva por dentro, el hoyo escondido y un paso nuevo: el mundo crece por puertas; el alien ya no se atasca contra las paredes al tocar lejos |
 | v414 | 964fcfa | v414: luz del valle (neblina, filo de sol, hojas a contraluz, resplandor), choques que resbalan y hojas y pétalos que caen |
 | v413 | 6208fc2 | Río y luz: lecho con cantos, agua transparente en la orilla y honda en la poza, reflejos y destellos, humo pintado, el sol baja por la mañana y la tarde |
 | v412 | 31c2730 | Valle recolocado para la cámara nueva: senderos entre lugares, arboledas y palmas agrupadas, boca de la cueva visible, la cámara se acomoda sola al pararte |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v336 | 8672711 | Registro de versiones |
 | v336 | 1a33003 | v336: Ojos: sin verde asomando por el borde (la cabeza vuelve a aplastarse con su piel) — nota de Conciencia |
 | v335 | 6bf7df4 | Registro de versiones |
-| v335 | 006c10e | v335: Trote (Antigravity): entre andar y correr cada velocidad intermedia es un trote creíble — el vuelo, la rodilla y la zancada aparecen poco a poco |
