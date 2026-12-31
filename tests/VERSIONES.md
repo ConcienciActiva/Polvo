@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v397 | 75120c5 | Alien: el reflejo de los ojos reacciona a la fuente de luz (nota de Jancel cya5vuel) |
 | v396 | ff295b1 | Taller: cuero gastado en los zapatos y neopreno en la parte roja de la mochila (nota de Jancel 2w6gtqx4) |
 | v395 | 885ac0e | Alien: reflejo de luz en los ojos, del lado del sol (nota de Jancel 25tgfne3) |
 | v394 | 7eb04fa | Taller: texturas para la piel del alien (5) y para la tela del traje (6), sin tocar color ni contornos (nota de Jancel w9fe9wrx) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v329 | 6fa8f1f | Animaciones ANDAR/CORRER: pivote rigido exacto de talon y bola del pie (footPiv) para eliminar deslizamiento al despegar |
 | v329 | f5c41f2 | Registro de versiones |
 | v329 | d8e89ca | v329: Andar y correr (Antigravity): variación sutil entre pasos — dos zancadas seguidas ya no son idénticas (altura de cadera, amplitud de cada pierna, punta del pie), sin cambiar el ritmo medio |
-| v328 | 16998bc | Animaciones ANDAR/CORRER: variacion organica sutil entre pasos en piernas y cadera sin cambiar cadencia media |
