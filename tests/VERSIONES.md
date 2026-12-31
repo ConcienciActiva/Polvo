@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v405 | c72b299 | En el Taller ya no pasan hojas gigantes delante de los modelos |
 | v404 | 79a218d | Cotorrita cubana nueva y cotorra vieja (NPC) en el Taller, con gestos y voz |
 | v403 | f454558 | La ranita con sus colores (sin silueta verde ni halo) y ojos del cuervo negros |
 | v402 | 1fc9894 | La ranita, compañera de viaje: vive encima del alien, gestos de los dos y telequinesis (Taller) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v332 | 07f1bf6 | Registro de versiones |
 | v332 | aea567b | v332: Andar y correr (Antigravity): el pie se fija al suelo con un fundido más suave — al correr el resbalón al apoyar se reduce a la mitad |
 | v331 | 4e3f2ac | Animaciones ANDAR/CORRER: fundido suave de entrada/salida de FL (12/14) sobre v331 sin tocar foot() |
-| v331 | e2e787d | Registro de versiones |
