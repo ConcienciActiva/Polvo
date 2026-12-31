@@ -212,7 +212,7 @@ export function vida(THREE, g, V, G, MODS = null) {
       { const q = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (q < 1.1) { dens = .35; col = pick([0x5f9a44, 0x6aa648, 0x4f8a3d]); if (rnd() < .2) { kind = 'trebol'; sx = sy = R(2.4, 3.4); } } }
       const near = Math.hypot(x - 20, y - 46) < 30 || Math.hypot(x - 60, y - 80) < 26;         // más densa donde más se juega
       const mo = moist(x, y); if (kind === 'mata' && dens > .1 && dens < .5) { dens *= .55 + .8 * mo; if (mo < .35 && rnd() < .5) col = pick([0xb5b862, 0xa9ad58, 0xc2bf6e]); }   // seco al este: más rala y amarillenta
-      { const td = V.trailD(x, y); if (td < 1) dens *= .12 + .88 * td; }                       // veredas: la manada la tiene pisada
+      { const td = V.trailD(x, y); if (td < 1) dens *= .12 + .88 * td; const sk = V.senda(x, y); if (sk > 0) dens *= 1 - .96 * Math.min(1, sk * 1.6); }                       // veredas: la manada la tiene pisada
       { const c = .5 + .5 * Math.sin(x * .9 + 2.1 * Math.sin(y * .37)) * Math.sin(y * 1.1 + 1.7 * Math.sin(x * .29)); if (kind === 'mata' && dens > .1 && dens < .5) { dens *= .35 + 1.5 * c * c; const g = .75 + .6 * c; sx *= g; sy *= g; } }   /* en matorrales y claros, no repartida como confeti */
       if (rnd() > dens * (near ? 1.4 : 1)) continue;
       const [X, Z] = Wd(x, y); natG(gC, x, y); add(kind, X, Z, sx, sy, col, gC.getHex()); }
@@ -234,7 +234,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   function natG(c, x, y) { const n = nz2(x, y);
     c.copy(GC[0]).lerp(GC[1], moist(x, y)).lerp(n > .5 ? GC[2] : GC[3], .35);
     const dq = Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry); if (dq < 1.1) c.lerp(GC[4], .45 * (1 - sst(.6, 1.1, dq)));
-    const td = V.trailD(x, y); if (td < 1.6) c.lerp(GC[5], .4 * (1 - td / 1.6));
+    const td = V.trailD(x, y); if (td < 1.6) c.lerp(GC[5], .4 * (1 - td / 1.6)); const sk = V.senda(x, y); if (sk > 0) c.lerp(GC[5], .45 * sk);
     const f = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by); if (f.t > -.05 && f.t < 1.05) { const w = 2 + 2.2 * Math.max(0, Math.min(1, f.t)); if (f.d < w * 2.2) c.lerp(GC[6], .35 * (1 - sst(w * 1.2, w * 2.2, f.d))); }
     return c; }
 

@@ -40,6 +40,12 @@ const SPRING = { x: 27, y: 66.4 };                                // manantial e
 const TRAILS = [ [[60, 82], [70, 87], [82, 92.5], [94, 96], [104, 97.5]],   // vereda de la manada: de la pradera al vado a beber
                  [[56, 80], [48, 76], [41.5, 72]],                           // de la pradera a la sombra de la ceiba
                  [[62, 84], [52, 86], [44, 84]] ];                           // a la rampa suave de la dolina (agua y hierba tierna)
+/* SENDEROS entre lugares (ESTUDIO-24, tanda 3): solo tierra pisada, sin cavar. No entran en trailD a propósito: el sembrado
+   de plantas depende de él y cambiaría de sitio todo el valle */
+const SENDAS = [ [[100, 68], [105.5, 67], [111, 68.2], [117, 67.6], [122, 65.2]],                       // de la nave a la pedrera del mirador
+                 [[92.5, 70.5], [89, 75], [84, 78.5], [78.5, 82.5], [73, 87.6]],                          // de la nave a la pradera
+                 [[104, 96.5], [108.5, 91.5], [115, 89.6], [121.5, 88], [124.6, 82], [124.2, 74], [122.6, 66]],   // del vado a las hormigas y a la pedrera
+                 [[65.4, 52.2], [66.9, 49.2], [69.4, 45], [70.2, 39], [71, 33], [70, 27.5]] ];                        // del surco a la cueva
 const ANTS = [[127.5, 84], [122, 80], [116, 76.5], [112.5, 74.5]];   // las hormigas van al cráter: allí hay metal caliente y tornillos
 const TALL = [ { x: 60, y: 80, rx: 8.75, ry: 3.75 }, { x: 82.5, y: 88.75, rx: 7.5, ry: 3.25 }, { x: 48.75, y: 92.5, rx: 6.25, ry: 2.75 } ];
 
@@ -134,6 +140,8 @@ export function hM(x, y) {
   if (y > 110) h += sst(110, 118, y) * 1.2;                                                     // otra orilla (selva de fondo)
   return h;
 }
+/* 0 = fuera, 1 = centro del sendero; el borde ondula para que no parezca una cinta */
+export const senda = (x, y) => { let d = 9; for (const T of SENDAS) d = Math.min(d, polyD(x, y, T)); if (d > 2.4) return 0; d += (nz2(x * 2.3, y * 2.3) - .5) * .9; return 1 - sst(.55, 1.45, d); };
 export const trailD = (x, y) => Math.min(...TRAILS.map(T => polyD(x, y, T)));
 export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
 export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
@@ -176,7 +184,7 @@ export function soilAt(x, y) {   /* x, y en metros; el orden es la prioridad (lo
   if (inF && s.d < w * 1.15) return SOILS.tierra;
   if (Math.hypot(x - 112, y - 74) < 3.3 || polyD(x, y, ANTS) < .45) return SOILS.tierra;
   if (s.t > .2 && s.t < 1.15 && s.d < 1.5 + 7 * Math.max(0, s.t - .2) && s.d >= w) return SOILS.ceniza;
-  if (trailD(x, y) < .95) return SOILS.vereda;
+  if (trailD(x, y) < .95 || senda(x, y) > .5) return SOILS.vereda;
   for (const F of FANS) if (Math.hypot(x - F.x, y - F.y) < F.r * 1.2) return SOILS.piedras;
   if (Math.hypot((x - DOL.x) / DOL.rx, (y - DOL.y) / DOL.ry) < .85) return SOILS.musgo;
   if (TALL.some(T => Math.hypot((x - T.x) / T.rx, (y - T.y) / T.ry) < 1)) return SOILS.alta;
@@ -208,6 +216,7 @@ function natCol(c, x, y, hh) {
   if (Math.hypot(x - 112, y - 74) < 3.3) mix(0xb05f40, 0x9a5238, n);
   if (marabu(x, y) && inRect(x, y)) { mix(0x5f6a3c, 0x6f7845, n); c.lerp(new THREE_C().setHex(0x324024), Math.min(1, maraDepth(x, y) / 5) * .8); }   // más hondo, más oscuro
   { const d = trailD(x, y); if (d < 1) c.lerp(new THREE_C().setHex(0x9a8a60), (1 - d) * .65); }                              // veredas
+  { const k = senda(x, y); if (k > 0) c.lerp(new THREE_C().setHex(n > .5 ? 0xc0a172 : 0xb08f60), k * .9); }
   { const d = polyD(x, y, ANTS); if (d < .3) c.lerp(new THREE_C().setHex(0x6e5236), (1 - d / .3) * .7); }                     // camino de las hormigas
   for (const F of FANS) { const r = Math.hypot(x - F.x, y - F.y); if (r < F.r * 1.4) c.lerp(new THREE_C().setHex(0x8f8a62), (1 - r / (F.r * 1.4)) * .45); }
   for (const m of MOG) { const q = mogQ(m, x, y); if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b); if (d < 4) c.lerp(new THREE_C().setHex(0xb9b19c), (1 - d / 4) * .55 * (.6 + .4 * n)); } }   // talud de piedras
@@ -230,7 +239,7 @@ function natCol(c, x, y, hh) {
   { const R = riverD(x, y), rw = riverW(R.x); if (hh > WL - .05 && hh < WL + .32 && R.d < rw + 2) c.lerp(new THREE_C().setHex(0x3e5752), .3 * (1 - (hh - WL) / .32)); }
   return c; }
 let THREE_C = null;
-export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
+export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, SENDAS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
 export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VIVO = !!opts.vivo;
   /* COL: lo sólido que se construye aquí (nave, tocones, troncos tumbados, torre de hormigas), en círculos {x:X, y:Z, r} como g.OBJ */
   const COL = [], solid = (X, Z, r) => COL.push({ x: X, y: Z, r, valle: 1 });
@@ -410,7 +419,20 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     im.castShadow = true; G.add(im); }
   /* cueva y franja de roca: en la cara sur del mogote grande */
   const wallY = x => { for (let y = 40; y > 0; y -= .1) if (hM(x, y) > 8) return y; return 20; };
-  { const cave = new THREE.Mesh(new THREE.CircleGeometry(2.2 * U, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x111111 })); const y = wallY(70); const [X, Z] = W(70, y + .15); cave.position.set(X, hM(70, y + 1.2) * U, Z); cave.scale.y = 1.4; G.add(cave); }
+  if (!VIVO) { const cave = new THREE.Mesh(new THREE.CircleGeometry(2.2 * U, 16, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x111111 })); const y = wallY(70); const [X, Z] = W(70, y + .15); cave.position.set(X, hM(70, y + 1.2) * U, Z); cave.scale.y = 1.4; G.add(cave); }
+  /* boca de la cueva: un arco de caliza que sale de la pared, con el hueco cada vez más oscuro. Antes era un disco negro que quedaba dentro de la roca y no se veía */
+  else { const cx = 70, wy = wallY(cx) + .1, y0 = hM(cx, wy + 2.4) - .5, N = 22, h = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+    /* perfil del arco: [cuánto se abre, a lo que sale de la pared, tono]. Los tres últimos son el hueco */
+    const PF = [[2.9, -.9, .8], [2.1, 1.1, .92], [1.35, 2.2, 1], [.45, 2.55, 1.04], [0, 2.1, .62], [-.25, 1.1, .24], [-.5, .1, .05]], ps = [], cs = [], ix = [], cc = new THREE.Color(), mus = new THREE.Color(0x74a254);
+    for (let k = 0; k < PF.length; k++) for (let i = 0; i <= N; i++) { const a = Math.PI * (i / N * 1.12 - .06), [o, z, t] = PF[k], hue = k > 3, b = hue ? .12 : .75, n = (h(i * 3.7 + k * 11.3) - .5) * b + (h(Math.floor(i / 3) + k * 5.1) - .5) * b * .8, W0 = 2.5 + o + n, H0 = 3.7 + o * .85 + n;
+      const px = Math.cos(a) * W0, py = Math.sin(a) * H0 + (Math.sin(a) < 0 ? -.8 : 0), [X, Z] = W(cx + px, wy + z + (hue ? 0 : (h(i * 5.3 + k) - .5) * .5)); ps.push(X, (y0 + py) * U, Z);
+      cc.setHex(h(i * 1.9 + k * 2.3) > .5 ? 0xe0dccf : 0xcfcdc6).multiplyScalar(t); if (k < 4 && Math.sin(a) > .55) cc.lerp(mus, (.2 + .45 * h(i * 2.1 + k * 7.7)) * (k < 2 ? 1 : .55)); cs.push(cc.r, cc.g, cc.b); }
+    for (let k = 0; k < PF.length - 1; k++) for (let i = 0; i < N; i++) { const p = k * (N + 1) + i, q = p + N + 1; ix.push(p, p + 1, q, p + 1, q + 1, q); }
+    let bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); bg.setIndex(ix); bg = bg.toNonIndexed(); bg.computeVertexNormals();
+    const bm = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); bm.name = 'cueva'; bm.castShadow = bm.receiveShadow = true; G.add(bm);
+    const fo = new THREE.Mesh(new THREE.PlaneGeometry(7 * U, 6 * U), new THREE.MeshBasicMaterial({ color: 0x0b1110 })), fs = new THREE.Shape(); for (let i = 0; i <= 20; i++) { const a = Math.PI * i / 20; fs[i ? 'lineTo' : 'moveTo'](Math.cos(a) * 2.35 * U, Math.sin(a) * 3.55 * U); } fs.lineTo(-2.35 * U, -1 * U); fs.lineTo(2.35 * U, -1 * U);
+    fo.geometry = new THREE.ShapeGeometry(fs); { const [X, Z] = W(cx, wy + (LOW ? 1.55 : .35)); fo.position.set(X, y0 * U, Z); } G.add(fo);
+    for (const sx of [-3.6, 3.6]) solid(...W(cx + sx, wy + 1.2), 38); }
   if (!VIVO) for (let x = 38; x < 58; x += 1) { const y = wallY(x); const b = new THREE.Mesh(new THREE.BoxGeometry(1.05 * U, .45 * U, .2 * U), LM(0x9a5a52)); const [X, Z] = W(x, y + .1); b.position.set(X, (hM(x, y + 2) + 4.5 + .6 * Math.sin(x * .5)) * U, Z); G.add(b); }
   /* cascadita del manantial (pared norte de la dolina) */
   { const sk = new THREE.Mesh(new THREE.CircleGeometry(.9 * U, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x141a16 })); const [sx, sz] = W(SINK.x, SINK.y + .4); sk.position.set(sx, (hM(SINK.x, SINK.y + .4) + .08) * U, sz); G.add(sk); }   /* boca del sumidero */

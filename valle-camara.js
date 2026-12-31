@@ -59,11 +59,23 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     const cx = tx + sx * ce * d, cz = tz + sz * ce * d, cy = Math.max(y0 + se * d, g.hgt(cx, cz) + 22), sube = d * .145 * Math.max(.25, Math.min(1, (1.75 - z))) * Math.max(0, Math.min(1, (.9 - e) / .4));
     pc.position.set(cx, cy, cz); pc.lookAt(tx, hy + 8 + sube, tz); pc.updateProjectionMatrix(); pc.updateMatrixWorld(); pc.userData.d = d; pc.userData.ax = tx; pc.userData.az = tz; pc.userData.ay = y0; }
   function fondo(si) { FON = si; EL0 = base(); brazo = 0; want = el = elZ = EL0; cam.el = si ? EL0 : undefined; window.__fondo = si ? pon : null; }
+  /* si te paras y desde este lado algo te tapa (una pared pegada a la cámara o un tronco delante), la cámara gira sola, despacio,
+     hasta el lado despejado más cercano. Una vez por parada, y nunca justo después de que gires tú */
+  function abierto(az) { const e = EL0, d0 = 205 / (cam.z || .75) / TF, sx = Math.sin(az), sz = Math.cos(az), c = Math.cos(e), t = Math.sin(e), y0 = g.hgt(P.x, P.y) + 26; let f = 1;
+    for (let a = 45; a <= d0; a += 28) { const X = P.x + sx * c * a, Z = P.y + sz * c * a, y = y0 + t * a - 14, w = Math.min(48, a * .2); if (g.hgt(X, Z) > y || g.hgt(X + sz * w, Z - sx * w) > y || g.hgt(X - sz * w, Z + sx * w) > y) { f = a / d0; break; } }
+    const a0 = cam.az; cam.az = az; const o = occ(e, P.x, P.y, y0); cam.az = a0; return f - Math.min(.6, o * .6); }
+  let qx = 0, qz = 0, qT = 0, qTaz = null, mio = 0, gira = null, hecho = 0;
+  function acomoda(dt) { const mov = Math.hypot(P.x - qx, P.y - qz) > dt * 12; qx = P.x; qz = P.y; const taz = cam.taz ?? cam.az;
+    if (qTaz !== null && Math.abs(taz - qTaz) > 1e-4) { mio = 6; gira = null; hecho = 1; } mio -= dt;   /* si giras tú parado, se respeta hasta que vuelvas a andar */
+    if (mov) { qT = 0; hecho = 0; gira = null; } else if ((qT += dt) > .9 && !hecho && mio <= 0) { hecho = 1; const v0 = abierto(cam.az); if (v0 < .62) { let b = null, bv = Math.max(.8, v0 + .25); for (let i = 1; i <= 12 && b === null; i++) for (const s of [1, -1]) { const v = abierto(cam.az + s * i * .262); if (v >= bv) { b = cam.az + s * i * .262; break; } } gira = b; } }
+    if (gira !== null) { const d = gira - taz; if (Math.abs(d) < .01) gira = null; else cam.taz = taz + Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(.75, .12 + Math.abs(d) * 1.2)); }
+    qTaz = cam.taz ?? cam.az; }
   let EL0 = ELC, T = 0, want = EL0, el = EL0, elZ = EL0, clearT = 0;
   function tick(dt, on) {
     window.__silK = 0;   /* sin silueta verde en el valle (decisión de Conciencia, 2026-12-31): si algo tapa al alien, no se le ve */
     EL0 = base();
     if (!on) { if (cam.el !== undefined) { el += (EL0 - el) * Math.min(1, dt * 3); cam.el = Math.abs(el - EL0) < .002 && !FON ? undefined : el; } return; }
+    if (FON) acomoda(dt);
     elZ += (zoneEl(P.x, P.y) - elZ) * Math.min(1, dt * 1.1);
     const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
     if (!girando && (T -= dt) < 0) { T = .25; const ay = g.hgt(P.x, P.y) + 28;   /* el pecho del alien */
@@ -71,5 +83,5 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
       if (FON && best > .56) best = elZ; if (best > .91) best = .91;   /* con fondo: solo sube si con un poco basta; si no, se queda baja y se ve el valle */   /* (ESTUDIO-14 2.2, ampliado) no pasa de 52°: las hojas, las paredes y las cimas ya se abren alrededor del alien (v183/v186), así que subir más solo vuelve el mundo cenital */   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 && !FON ? undefined : el; }
-  return { tick, fondo, arboles, TALL, occ, velo, solido, zoneEl, get el() { return el; } };
+  return { tick, fondo, arboles, abierto, TALL, occ, velo, solido, zoneEl, get el() { return el; } };
 }
