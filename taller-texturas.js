@@ -40,7 +40,7 @@ const FN = {
     c *= 1.01 + r*(.13*(p-.6) + .09*((f.x-f.y)*.5) - .2*(1.-smoothstep(.012, .03+a, b))*txf(2.7, e));`,
   't-pana': `float x = fract(u.x*rep(1.25)), s = sin(PI*x); c *= 1. + r*txf(1.25, e)*(.27*(s-.64) + .06*(txn(vec3(floor(u.x*rep(1.25))*3., u.y*2.4, 0.))-.5));`,
   't-cuero': `vec3 d, k; vec2 w = txw(q/1.25, d, k); float f = txf(1.25, e), s = dot(n, normalize(l+v));
-    c *= 1. + f*(.03 - .13*(1.-smoothstep(.0, .16+e, w.y-w.x))) + .16*(txn(q*.22)-.5); c += (vec3(1.)-c)*.12*smoothstep(.86, .99, s);`,
+    c *= 1. + f*(.03 - .13*(1.-smoothstep(.0, .16+e, w.y-w.x))) + .16*(txn(q*.22)-.5); c += (vec3(1.)-c)*.08*smoothstep(.88, .995, s);`,
   't-neopreno': `float b = pow(1.-max(dot(n,v),0.), 2.5), s = dot(n, normalize(l+v)); float a = fwidth(s)+.006;
     c *= .97 + .16*b; c += (vec3(1.)-c)*(.3*smoothstep(.955-a, .955+a, s) + .1*smoothstep(.8, .95, s));` };
 const codigo = id => COMUN + `

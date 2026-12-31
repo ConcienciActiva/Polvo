@@ -28,6 +28,16 @@ export function crear({ THREE, g }) {
   const glow = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, fog: false, transparent: o < 1, opacity: o, depthWrite: o >= 1 });
   const part = (geo, c, par, hull = true) => { const m = new THREE.Mesh(geo, typeof c === 'number' ? mat(c) : c); m.layers.set(LA); m.castShadow = hull; m.receiveShadow = true; par.add(m);
     if (hull) { const h = new THREE.Mesh(geo, hb); h.layers.set(LA); m.add(h); } return m; };
+  /* la misma pieza con una textura de taller-texturas.js encima: aclara u oscurece su color, sin cambiarlo */
+  const conTx = (m0, id) => { const m = m0.clone(), kf = Object.prototype.hasOwnProperty.call(m0, 'customProgramCacheKey') ? m0.customProgramCacheKey.call(m0) : 'base'; m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); TEX.mete(sh, id, { uTR: { value: 9 }, uTZ: { value: 0 } }); };
+    m.customProgramCacheKey = () => kf + '|pieza:' + id; return m; };
+  const aQ = m => { TEX.reposo({ THREE, A }, m); return m; };
+  /* normales seguidas en una malla de caras sueltas: junta las de los triángulos que se tocan si giran menos de 40°, así un brillo resbala por la curva sin escalones y los cantos vivos se quedan */
+  const suaviza = m => { const G = m.geometry, P = G.attributes.position, N = G.attributes.normal, n = P.count; if (G.index) return m; const F = new Float32Array(n), Q = new Map(), a = V(), b = V(), c = V(), o = V(), K = Math.cos(40 * Math.PI / 180), f = N.array.slice();
+    for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); c.fromBufferAttribute(P, i + 2).sub(a); F[i] = F[i + 1] = F[i + 2] = b.cross(c).length(); }
+    for (let i = 0; i < n; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 200)).join(); Q.has(k) ? Q.get(k).push(i) : Q.set(k, [i]); }
+    for (const L of Q.values()) for (const i of L) { o.set(0, 0, 0); for (const j of L) if (f[i * 3] * f[j * 3] + f[i * 3 + 1] * f[j * 3 + 1] + f[i * 3 + 2] * f[j * 3 + 2] > K) o.addScaledVector(a.fromArray(f, j * 3), F[j]); if (o.lengthSq() > 1e-12) { o.normalize(); N.setXYZ(i, o.x, o.y, o.z); } }
+    N.needsUpdate = true; return m; };
   const tag = o => { o.traverse(q => { q.userData.tlOv = 1; q.userData.tlVar = 1; }); return o; };
 
   /* ---------------- 👟 slip-on: lona azul sin cordones, suela blanca gorda y redonda, forro naranja, cinta elástica blanca y tirador en el talón ---------------- */
@@ -59,16 +69,16 @@ export function crear({ THREE, g }) {
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); return G; }
   /* 👟 calcetín (como la imagen de Conciencia): cuello alto de tela que sube delante y detrás, presilla en la lengüeta,
      suela gorda de dos capas onduladas (más alta en el talón) y puntera de goma que sube por delante */
-  function calcetin() { const sh = new THREE.Group(), CZ0 = .45, RX = 2.95, RZ = 3.1;
+  function calcetin() { const sh = new THREE.Group(), CZ0 = .45, RX = 2.95, RZ = 3.1, CUERO = conTx(mat(C.blue), 't-cuero'), CUERO2 = conTx(mat(0x2f6fb0), 't-cuero');   /* cuero gastado (nota de Jancel 2w6gtqx4); la suela sigue de goma */
     const top = a => { const c = Math.cos(a); return -.25 + 2.5 * Math.max(0, c) ** 2 + 2.3 * Math.max(0, -c) ** 2.4; }, Y0 = () => -2.7;
     const zu = Z => Z < 0 ? Z / KT : Z, upTop = Z => -3.3 + upH((zu(Z) - 3.6) / 8.45) * .8 + SPR(zu(Z));
-    const UP = part(sq(upper()), C.blue, sh);
+    const UP = aQ(part(sq(upper()), CUERO, sh));
     /* el cuello sale de la tela sin raya: su contorno se apaga por debajo de la tela */
-    uno(part(aro(RX, RZ, CZ0, [[.55, Y0], [.55, a => top(a) - .35], [.42, a => top(a) - .06], [.22, a => top(a) + .04], [.02, a => top(a) - .12], [.02, a => top(a) - .45]], false), C.blue, sh), upTop);
+    uno(aQ(part(aro(RX, RZ, CZ0, [[.55, Y0], [.55, a => top(a) - .35], [.42, a => top(a) - .06], [.22, a => top(a) + .04], [.02, a => top(a) - .12], [.02, a => top(a) - .45]], false), CUERO, sh)), upTop);
     { const lm = mat(0xf39a3b).clone(); lm.side = THREE.DoubleSide; part(aro(RX, RZ, CZ0, [[.03, a => top(a) - .4], [.03, () => -.9]], false), lm, sh, false); }
     part(new THREE.SphereGeometry(1, 24, 10).scale(RX, .25, RZ).translate(0, -.75, CZ0), 0xc96a26, sh, false);
     /* presilla de la lengüeta */
-    part(new THREE.SphereGeometry(1, 14, 10).scale(.85, 1.05, .22).rotateX(.25).translate(0, top(0) - .55, CZ0 + RZ + .72), 0x2f6fb0, sh);
+    aQ(part(new THREE.SphereGeometry(1, 14, 10).scale(.85, 1.05, .22).rotateX(.25).translate(0, top(0) - .55, CZ0 + RZ + .72), CUERO2, sh));
     /* suela ondulada: capa de arriba (sube en el talón, baja en el centro, vuelve a subir un poco en la punta) y capa de abajo más ancha */
     const wave = z => { const t = Math.max(0, Math.min(1, (z - .6) / .4)); return -2.7 - 1.35 * Math.exp(-(((z - .05) / .5) ** 2)) + .6 * t * t * (3 - 2 * t); };
     part(sq(sole(-6.1, wave, 0, 1.035)), 0xf7f7f5, sh);
@@ -212,15 +222,15 @@ export function crear({ THREE, g }) {
           for (let k = 0; k < 3; k++) { const x = P.getX(i + k), y = P.getY(i + k), z = P.getZ(i + k); if (az >= ax && az >= ay) uv.setXY(i + k, x, y); else if (ax >= ay) uv.setXY(i + k, z, y); else uv.setXY(i + k, x, z); } }
         uv.needsUpdate = true; return G; };
     /* rojo gastado como el de la magnética (nota de Jancel): la misma textura de grano y rozaduras, a una escala que se ve igual que en la concha */
-    const rojoG = (() => { const m0 = rojo(), m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return m; })();
-    part(cajaUV(alza(new THREE.ExtrudeGeometry(forma(w, h, rt, rb), { depth: d, steps: 16, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 28 }).translate(0, BY, Z0))), rojoG, R);   /* 16 tramos de delante a atrás: así la rampa de arriba sale curva */   /* la base, en el rojo de las correas (nota de Jancel) */
+    const rojoG = (() => { const m0 = rojo(), m = m0.clone(); m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; m.map = m.map.clone(); m.map.repeat.set(.14, .14); m.map.needsUpdate = true; return conTx(m, 't-neopreno'); })();   /* + neopreno con brillo (nota de Jancel 2w6gtqx4) */
+    suaviza(aQ(part(cajaUV(alza(new THREE.ExtrudeGeometry(forma(w, h, rt, rb), { depth: d, steps: 16, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 28 }).translate(0, BY, Z0))), rojoG, R)));   /* 16 tramos de delante a atrás: así la rampa de arriba sale curva */   /* la base, en el rojo de las correas (nota de Jancel) */
     /* faldón de abajo (vista de frente: medio disco más ancho que el cuerpo; de lado: el bolsillo bajo la puerta) */
     { const f0 = carbonoR(), fm = f0.clone(); fm.onBeforeCompile = f0.onBeforeCompile; fm.customProgramCacheKey = f0.customProgramCacheKey;   /* el clon no copia el sombreado del juego: sin esto salían sombras raras (nota de Jancel) */
       fm.map = fm.map.clone(); fm.map.repeat.set(.22, .22); fm.map.needsUpdate = true;
    /* faldón con la misma fibra de carbono que el collar del dial, a la misma escala de trama (nota de Jancel) */
       part(cajaUV(extr(forma(18.4, 10, .8, 9.2), d - 2, 1.2, 5).translate(0, BY - top + 3.3, Z0 + 1)), fm, R); }   /* curva concéntrica con la de la U (mismo centro, 1,4 más fuera) */
     /* placa de la espalda */
-    part(cajaUV(alza(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45))), rojoG, R, false);
+    suaviza(aQ(part(cajaUV(alza(extr(forma(w - 2, h - 3, 2, rb - 1), .5, .2, 2).translate(0, BY + .6, zb - .45))), rojoG, R, false)));
     /* marco en U delante (abierto arriba, con pestañas que asoman por encima y la punta azul) */
     { const xo = w / 2 + .1, yo = top + .1, ro = xo, xi = xo - 3.4, ri = xi,   /* fuera y dentro, medio círculo exacto alrededor del mismo centro: sin tramo recto ni codo (nota de Jancel) */ yi = yo - 3.4, yT = top + 1.1,   /* curva de dentro concéntrica con la de fuera y del mismo grosor: sin el bulto en el codo (nota de Jancel) */   /* barras de la U más anchas hacia dentro (nota de Jancel): 4,6 a los lados, 3,2 abajo, bajo el ojal */ s = new THREE.Shape();
       /* los brazos de la U siguen hacia arriba, doblan por la curva de arriba y siguen por encima hacia la espalda (nota de Jancel):
