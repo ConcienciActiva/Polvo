@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v395 | 885ac0e | Alien: reflejo de luz en los ojos, del lado del sol (nota de Jancel 25tgfne3) |
 | v394 | 7eb04fa | Taller: texturas para la piel del alien (5) y para la tela del traje (6), sin tocar color ni contornos (nota de Jancel w9fe9wrx) |
 | v393 | 9fc4b1b | Taller: 👽 Al lado en todos los modelos (nave incluida) y animales pequeños vivos: mariposas, libélula, cocuyo, grillo, bibijagua, chipojo, cotorra y cuervo |
 | v392 | 5942098 | Alien: pupilas en forma de cápsula, medidas sobre la imagen de Jancel (nota ebnnv7s6), y ojo más redondo de cerca |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v329 | d8e89ca | v329: Andar y correr (Antigravity): variación sutil entre pasos — dos zancadas seguidas ya no son idénticas (altura de cadera, amplitud de cada pierna, punta del pie), sin cambiar el ritmo medio |
 | v328 | 16998bc | Animaciones ANDAR/CORRER: variacion organica sutil entre pasos en piernas y cadera sin cambiar cadencia media |
 | v328 | 3b01a08 | Registro de versiones |
-| v328 | 241da23 | v328: Correr (Claude): la mochila pesa — toca fondo un poco después de la cadera (antes a la vez) y el aplastar del cuerpo no la arrastra en el mismo instante |
