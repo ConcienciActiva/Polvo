@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v407 | aae980a | Libélula, cocuyo, grillo, bibijagua y chipojo nuevos en el Taller |
 | v406 | d00de83 | Mariposas nuevas: azufre, naranja y cebra, con flor de mariposa |
 | v405 | c72b299 | En el Taller ya no pasan hojas gigantes delante de los modelos |
 | v404 | 79a218d | Cotorrita cubana nueva y cotorra vieja (NPC) en el Taller, con gestos y voz |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v333 | a9f659d | v333: Correr (Antigravity): el pie baja más en vertical al llegar al suelo — peor resbalón 1,4→1,2 y el pie avanza menos al tocar |
 | v332 | 87f8854 | Animaciones CORRER: llegada u .95 y u 0 mas alta y con mayor clawback en curva b de foot() (+1/-1) |
 | v332 | 07f1bf6 | Registro de versiones |
-| v332 | aea567b | v332: Andar y correr (Antigravity): el pie se fija al suelo con un fundido más suave — al correr el resbalón al apoyar se reduce a la mitad |
