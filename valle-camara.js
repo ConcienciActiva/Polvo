@@ -53,12 +53,14 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
   /* ---------- cámara con fondo ---------- perspectiva suave y más baja: el alien en el tercio de abajo y el valle detrás.
      cuanto más lejos, más alta; de cerca baja casi a su altura. Si el relieve se mete en medio, se acerca (como un brazo con muelle) */
   const TF = Math.tan(19 * Math.PI / 180); let FON = false, brazo = 0, alza = 0, nA = 0, tA = 0;
-  const base = () => { if (!FON) return ELC; if (OTRO && OTRO.el) return OTRO.el - Math.min(.2, ((cam.z || .75) - .75) * .25); const z = cam.z || .75; return z < .75 ? .36 + (.75 - z) * .4 : .36 - Math.min(.13, (z - .75) * .17); };
+  /* vista lejana: la cámara baja y mira más arriba, para que se vean las montañas enteras con su neblina */
+  const lejos = z => { const t = Math.max(0, Math.min(1, (.68 - z) / .18)); return t * t * (3 - 2 * t); };
+  const base = () => { if (!FON) return ELC; if (OTRO && OTRO.el) return OTRO.el - Math.min(.2, ((cam.z || .75) - .75) * .25); const z = cam.z || .75; return z < .75 ? .36 + (.75 - z) * .4 * (1 - lejos(z)) - .1 * lejos(z) : .36 - Math.min(.13, (z - .75) * .17); };
   function pon(pc, tx, hy, tz) { const z = cam.z || .75, d0 = 205 / z / TF, e0 = Math.max(.12, cam.el ?? base()), sx = Math.sin(cam.az), sz = Math.cos(cam.az), y0 = hy + 26, choca = e => { if (OTRO && OTRO.el) return 0; const c = Math.cos(e), s = Math.sin(e); for (let a = 45; a <= d0 + 30; a += 28) { const X = tx + sx * c * a, Z = tz + sz * c * a, y = y0 + s * a - 14, w = Math.min(48, a * .2); if (g.hgt(X, Z) > y || g.hgt(X + sz * w, Z - sx * w) > y || g.hgt(X - sz * w, Z + sx * w) > y) return a; } return 0; };
     /* si una loma tapa, primero sube un poco; solo si ni así se libra, se acerca */
     if (!brazo || (tA -= cam.dt || .016) < 0) { tA = .15; nA = 0; while (nA < .4 && choca(e0 + nA)) nA += .08; if (nA >= .4) nA = 0; } const n = nA; alza += (n - alza) * (brazo ? Math.min(1, (cam.dt || .016) * (n > alza ? 5 : 1.4)) : 1); const e = e0 + alza, ce = Math.cos(e), se = Math.sin(e), a0 = choca(e); let d = a0 ? Math.max(105, a0 - 45) : d0;
     brazo = brazo ? brazo + (d / d0 - brazo) * Math.min(1, (cam.dt || .016) * (d / d0 < brazo ? 7 : 1.6)) : d / d0; d = d0 * brazo;
-    const cx = tx + sx * ce * d, cz = tz + sz * ce * d, cy = Math.max(y0 + se * d, g.hgt(cx, cz) + 22), sube = d * .145 * Math.max(.25, Math.min(1, (1.75 - z))) * Math.max(0, Math.min(1, (.9 - e) / .4));
+    const cx = tx + sx * ce * d, cz = tz + sz * ce * d, cy = Math.max(y0 + se * d, g.hgt(cx, cz) + 22), sube = d * .145 * Math.max(.25, Math.min(1, (1.75 - z))) * Math.max(0, Math.min(1, (.9 - e) / .4)) * (OTRO && OTRO.el ? 1 : 1 + .5 * lejos(z));
     pc.position.set(cx, cy, cz); pc.lookAt(tx, hy + 8 + sube, tz); pc.updateProjectionMatrix(); pc.updateMatrixWorld(); pc.userData.d = d; pc.userData.ax = tx; pc.userData.az = tz; pc.userData.ay = y0; }
   let QUIERE = true;   /* la cámara clásica es solo para el valle: en la cueva y en el hoyo no se vería nada */
   function fondo(si) { QUIERE = si; si = si || !!OTRO; FON = si; EL0 = base(); brazo = 0; want = el = elZ = EL0; cam.el = si ? EL0 : undefined; window.__fondo = si ? pon : null; }

@@ -5,6 +5,7 @@
 //  En el mundo: 1 m = 30 unidades, el centro del valle (80, 55) es el origen.
 // ============================================================
 const NAVE = await import('./valle-nave.js' + new URL(import.meta.url).search);   /* misma versión que este archivo */
+const MON = await import('./valle-montes.js' + new URL(import.meta.url).search);
 const U = 30, CX = 80, CY = 55;
 export const W = (x, y) => [(x - CX) * U, (y - CY) * U];        // metros del mapa → mundo (x, z)
 export const Mm = (X, Z) => [X / U + CX, Z / U + CY];           // mundo → metros del mapa
@@ -57,6 +58,8 @@ const riverW = x => 4.5 + 3.2 * Math.exp(-(((x - 116) / 9) ** 2));
 /* altura (y del mapa) de la línea central del río en x: para saber de qué orilla es un punto */
 const riverY = x => { for (let i = 0; i < RIVER.length - 1; i++) { const [ax, ay] = RIVER[i], [bx, by] = RIVER[i + 1]; if (x >= ax && x <= bx) return lerp(ay, by, (x - ax) / (bx - ax)); } return 103; };
 const riverDepth = x => { let d = 2.4; d = lerp(d, .45, sst(97, 102, x) * (1 - sst(121, 127, x)));   /* el vado llega hasta el islote: antes se quedaba corto y no se podía subir */ d = lerp(d, 4, sst(46, 52, x) * (1 - sst(64, 70, x))); return d; };
+/* cumbres redondas (como en Viñales): por detrás del borde de la pared la montaña sigue subiendo en dos o tres domos */
+function cumbre(m, x, y, q) { const p = Math.max(0, Math.min(1, (.97 - q) / .8)), u = Math.pow(1 - (1 - p) ** 2.2, .8); if (u <= 0) return 0; const G2 = m.n === 'grande'; let k = G2 ? .62 + .38 * Math.sin(x * .085 + 1.9) : .8 + .2 * Math.sin(y * .16 + .6); if (G2) for (const gx of GULLY) k *= 1 - .45 * Math.exp(-(((x - gx) / 6) ** 2)); return m.H * (G2 ? .8 : .95) * u * k * (.92 + .1 * Math.sin(x * .5 + y * .3) * Math.sin(y * .43)); }
 function mogQ(m, x, y) { const dx = (x - m.x) / m.a, dy = (y - m.y) / m.b, ang = Math.atan2(dy, dx);
   let q = Math.pow(Math.abs(dx) ** m.p + Math.abs(dy) ** m.p, 1 / m.p) * (1 + .035 * Math.sin(ang * 7 + m.s) + .025 * Math.sin(ang * 13 + 1 + m.s));
   if (m.n === 'grande' && y > m.y) for (const gx of GULLY) q *= 1 + .3 * Math.exp(-(((x - gx) / 2.4) ** 2)) * sst(m.y, m.y + m.b * .55, y);   // cañadas: la pared se abre en V y entra hacia dentro (se puede asomar uno)
@@ -115,7 +118,7 @@ export function hM(x, y) { if (ZONA) return ZONA.hM(x, y);
   const hBase = h;   /* altura del valle antes de mogotes (para la bajada en bucle del Mirador) */
   /* mogotes: paredes casi verticales y cima redondeada; pedrera al pie del grande, junto a la cueva */
   for (const m of MOG) { const q = mogQ(m, x, y); if (q < 1) { let top = m.H * (.82 + .18 * Math.sqrt(Math.max(0, 1 - q * q)));
-      if (m.n === 'grande' && y > m.y) for (const gx of GULLY) top *= 1 - .45 * Math.exp(-(((x - gx) / 4.5) ** 2)) * sst(m.y - 4, m.y + m.b * .9, y);   /* la cañada baja desde la cima en V */ h = lerp(h, top, sst(1.0, .975, q)); }
+      if (m.n === 'grande' && y > m.y) for (const gx of GULLY) top *= 1 - .45 * Math.exp(-(((x - gx) / 4.5) ** 2)) * sst(m.y - 4, m.y + m.b * .9, y);   /* la cañada baja desde la cima en V */ top += cumbre(m, x, y, q); h = lerp(h, top, sst(1.0, .975, q)); }
     /* talud: la pared se desmorona y al pie queda una rampa de piedras (más grande junto a la cueva) */
     if (q >= 1) { const d = (q - 1) * Math.min(m.a, m.b), W0 = m.n === 'grande' && x > 54 && x < 88 ? 6.5 : 4.5, H0 = m.n === 'grande' && x > 54 && x < 88 ? 2.2 : 1.4;
       if (d < W0) h += H0 * (1 - d / W0) ** 1.7 * (.7 + .3 * Math.sin(x * 2.1) * Math.sin(y * 1.7)); } }
@@ -149,7 +152,7 @@ export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
 export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
 /* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
 export function blockedM(x, y) { if (ZONA) return ZONA.blockedM(x, y); if (!inRect(x, y) || marabu(x, y)) return true;
-  for (const m of MOG) if (mogQ(m, x, y) < 1.005) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
+  for (const m of MOG) if (mogQ(m, x, y) < 1 + .42 / Math.min(m.a, m.b)) {   /* 1.005 y no .985: la pared ya sube entre 1 y .985 y se trepaba (ESTUDIO-5 §3.6) */
     const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y) || inBaj(x, y)))) return true; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
   const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true;
@@ -242,7 +245,7 @@ function natCol(c, x, y, hh) {
   { const R = riverD(x, y), rw = riverW(R.x); if (hh > WL - .05 && hh < WL + .32 && R.d < rw + 2) c.lerp(new THREE_C().setHex(0x3e5752), .3 * (1 - (hh - WL) / .32)); }
   return c; }
 let THREE_C = null;
-export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, SENDAS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
+export const _ = { maraDepth, polyD, moist, GULLY, FANS, ARROYO, SINK, SPRING, TRAILS, SENDAS, ANTS, segD, riverD, riverW, mogQ, marabu, inRect, relieve: MON.relieve, FUR, DOL, MOG, TALL, WL, MIRA, PED, inPed, SHIP, RIVER, ISLET, sst, nz2 };
 export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VIVO = !!opts.vivo;
   /* COL: lo sólido que se construye aquí (nave, tocones, troncos tumbados, torre de hormigas), en círculos {x:X, y:Z, r} como g.OBJ */
   const COL = [], solid = (X, Z, r) => COL.push({ x: X, y: Z, r, valle: 1 });
@@ -277,15 +280,10 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   gm.onBeforeCompile = sh => {
     sh.uniforms.uT = WATER_T; sh.uniforms.uWN = AGUA_U.uWN;
     sh.vertexShader = 'attribute float aLe;varying float vLe;varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLe=aLe;vGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
-    sh.fragmentShader = 'uniform float uT;uniform float uWN;varying float vLe;varying vec3 vGw;varying vec3 vGn;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'uniform float uT;uniform float uWN;varying float vLe;varying vec3 vGw;varying vec3 vGn;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}\n' + MON.CALIZA + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {float kpz=1.-smoothstep(.75,1.08,length((vGw.xz-vec2(-660.,1385.))/vec2(270.,95.)));   /* el barranco de la poza también es caliza, sin esquinas a 90° (ESTUDIO-20) */
-   float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*max(smoothstep(10.,75.,vGw.y),kpz);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
-   if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
-     float band=.5+.5*sin(vGw.y*.05+sin(vGw.x*.02)*2.);
-     vec3 cal=mix(vec3(.886,.843,.753),vec3(.80,.76,.68),band*.5);
-     cal=mix(cal,vec3(.365,.384,.431),reg*.75);
-     float mus=smoothstep(.55,.95,sin(vGw.x*.021+vGw.z*.017)*.5+.5)*smoothstep(60.,0.,mod(vGw.y,240.))*.5;   /* musgo en algunas repisas */
-     cal=mix(cal,vec3(.35,.5,.27),mus);
+   float wall=(1.-smoothstep(mix(.38,.16,smoothstep(480.,620.,vGw.y)),mix(.62,.3+.3*gn(vGw.xz*.013),smoothstep(480.,620.,vGw.y)),normalize(vGn).y))*max(smoothstep(10.,75.,vGw.y),kpz);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
+   if(wall>0.){vec3 cal=caliza(vGw,normalize(vGn));
      diffuseColor.rgb=mix(diffuseColor.rgb,cal,wall);}
    /* suelo pintado: manchas suaves de luz y de humedad, y pinceladas cortas de hierba; en lo alto de los mogotes, hojarasca */
    if(wall<1.){vec2 q=vGw.xz;float a=gn(q*.006),b=gn(q*.021+a*2.),c=gn(vec2(q.x*.16+q.y*.05,q.y*.055)+b*2.),verde=smoothstep(.0,.06,diffuseColor.g-diffuseColor.r);
@@ -477,6 +475,21 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     if (!VIVO) { const jung = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), LM(0x8c9a86), 140), o = new THREE.Object3D();
     for (let i = 0; i < 140; i++) { const x = -10 + i * 1.3 + Math.sin(i) * .6, y = 113 + 4 * Math.abs(Math.sin(i * 1.9)), s = (3 + 2 * Math.abs(Math.sin(i * 2.7))) * U; const [X, Z] = W(x, y); o.position.set(X, hM(x, y) * U + s * .7, Z); o.scale.set(s, s * 1.1, s); o.updateMatrix(); jung.setMatrixAt(i, o.matrix); }
     jung.castShadow = true; G.add(jung); } }
+  /* la piel de roca de los dos mogotes (valle-montes.js) */
+  if (VIVO) { const cols = MOG.map(m => { const t = [], paso = LOW ? 1.3 : .8, ok = (x, y) => m.n === 'grande' ? y > -4 : x < 156; let ux = 1e9, uy = 1e9; const a0 = m.n === 'grande' ? -Math.PI / 2 : 0;   /* se empieza por detrás, donde no se ve */
+      for (let i = 0; i <= 3000; i++) { const a = a0 + i / 3000 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); let r = 1 / Math.hypot(ca / m.a, sa / m.b); for (let v = 0; v < 6; v++) r /= mogQ(m, m.x + ca * r, m.y + sa * r); const x = m.x + ca * r, y = m.y + sa * r; if (!ok(x, y) || Math.hypot(x - ux, y - uy) < paso) continue; ux = x; uy = y;
+        const e = .8, gx = mogQ(m, x + e, y) - mogQ(m, x - e, y), gy = mogQ(m, x, y + e) - mogQ(m, x, y - e), l = Math.hypot(gx, gy) || 1; let muro = m.H * .855; if (m.n === 'grande' && y > m.y) for (const q of GULLY) muro *= 1 - .45 * Math.exp(-(((x - q) / 4.5) ** 2)) * sst(m.y - 4, m.y + m.b * .9, y); t.push({ x, y, nx: gx / l, ny: gy / l, muro }); } return t; });
+    /* las normales, suavizadas: en las cañadas giran de golpe y la roca se cruzaría consigo misma */
+    for (const t of cols) for (let v = 0; v < 3; v++) { const N = t.map(k => [k.nx, k.ny]); t.forEach((k, i) => { const a = N[Math.max(0, i - 1)], b = N[Math.min(t.length - 1, i + 1)], x = N[i][0] * 2 + a[0] + b[0], y = N[i][1] * 2 + a[1] + b[1], l = Math.hypot(x, y) || 1; k.nx = x / l; k.ny = y / l; }); }
+    const bocas = [[70, wallY(70), 1, 0], [MOG[1].x - MOG[1].a, 28, 0, 1]], cb = (x, y) => Math.min(...bocas.map(([a, b, p, q]) => Math.abs(p * (x - a) + q * (y - b)) + (Math.abs(q * (x - a) + p * (y - b)) > 5 ? 99 : 0)));
+    const tc = new THREE.Color(), pie = (x, y) => Math.hypot(x - MIRA.x, y - MIRA.y) < MIRA.r + 1.2 || !!inPed(x, y) || !!((b => b && b.d < BAJ.w + 1.4)(bajAt(x, y)));
+    /* monte apretado en las cumbres: ramilletes grandes, baratos, entre los árboles de verdad */
+    const copas = []; MOG.forEach((m, k) => { const n = LOW ? [70, 34][k] : [170, 80][k]; for (let i = 0, j = 0; i < n * 6 && j < n; i++) { const h = v => { const s = Math.sin(i * 91.7 + v * 37.3 + k * 11) * 43758.5; return s - Math.floor(s); }, x = m.x + (h(1) * 2 - 1) * m.a, y = m.y + (h(2) * 2 - 1) * m.b, q = mogQ(m, x, y); if (q > .955 || y < -9 || x > 160 || Math.hypot(x - MIRA.x, y - MIRA.y) < 8 || inPed(x, y) || (b => b && b.d < 5)(bajAt(x, y))) continue; const s = 1.5 + 2.4 * h(3) * h(4); copas.push([x, y, hM(x, y) + s * .3, s]); j++; } });
+    const PI = MON.piel(THREE, G, { copas, cols, hM, LOW, calma: (x, y) => sst(3.4, 8, cb(x, y)), quita: (x, y, z, s) => (cb(x, y) < 2.5 && z < s + 3.7) || (pie(x, y) && z < MIRA.h + 1.2),
+      tinte: (x, y, z, o) => { if (y > 4 && x >= 38 && x <= 58 && x < 100) { const fd = Math.abs(z - (6.8 + .6 * Math.sin(x * .5))); if (fd < 1.6) { tc.setHex(Math.sin(x * 3.1 + z * 2.3) > .35 ? 0x7c463e : 0xa15d52); o[0] = tc.r; o[1] = tc.g; o[2] = tc.b; o[3] = (1 - fd / 1.6) * .8; } } } });
+    /* neblina que se engancha en las cimas */
+    const J = []; cols.forEach((t, k) => { const n = k ? 7 : 12; for (let i = 0; i < n; i++) { const c = t[Math.floor((i + .5) / n * t.length)], s = Math.sin(i * 5.3 + k), dentro = i % 3 === 1; J.push([c.x + c.nx * (dentro ? -7 : 3.5), c.y + c.ny * (dentro ? -7 : 3.5), c.muro * (dentro ? 1.3 : .84 + .12 * s), 26 + 10 * s, 7.5 + 2.5 * Math.sin(i * 2.1)]); } });
+    MON.jirones(THREE, G, J, WATER_T, () => .62 + .3 * (1 - AGUA_U.uWN.value) ); G.userData.piel = PI; }
   /* carteles con los nombres de cada sitio */
   const labels = []; for (const [txt, x, y] of NAMES) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const q = cv.getContext('2d'); q.font = '600 44px Fredoka, sans-serif'; const w = Math.min(500, q.measureText(txt).width + 40);
     q.fillStyle = 'rgba(30,30,50,.6)'; q.beginPath(); q.roundRect((512 - w) / 2, 10, w, 76, 24); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.fillText(txt, 256, 64);
@@ -514,7 +527,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       for (let i = 0; i < NPE; i++) { const po = i % 2, c0 = po ? 57 : [18, 34, 78, 88, 124, 138, 148][(i >> 1) % 7], v = .16 + (i % 3) * .05, f = t * v + i * 1.9, x = c0 + Math.sin(f) * (po ? 6 : 5), lat = Math.sin(f * 1.7 + i) * 2.1, dxs = Math.cos(f) * (po ? 6 : 5), dls = Math.cos(f * 1.7 + i) * 2.1 * 1.7, [mx, my, an] = cauce(x, lat), [X, Z] = W(mx, my), hz = waterDepth(mx, my);
         _o.position.set(X, (WL - Math.min(.5, hz * .45)) * U, Z); _o.rotation.set(0, an - Math.atan2(dls, dxs) + Math.sin(t * 5 + i * 2) * .16, 0); _o.scale.setScalar(hz > .5 ? .8 + (i % 4) * .13 : 0); _o.updateMatrix(); peces.setMatrixAt(i, _o.matrix); } peces.instanceMatrix.needsUpdate = true; }; }
   if (VIVO) labels.forEach(l => l.visible = false);
-  return { ship, sueloM: gm, aguaM: AGUA_M, group: G, ground, labels, screws, tick, COL };
+  return { ship, MON, sueloM: gm, aguaM: AGUA_M, group: G, ground, labels, screws, tick, COL };
 }
 
 /* ---------- empuje fuera de lo que no se pisa (para el alien y los ciervos) ---------- */

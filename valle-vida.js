@@ -174,13 +174,13 @@ export function vida(THREE, g, V, G, MODS = null) {
 
   /* ---------- lianas que cuelgan de los bordes de los mogotes ---------- */
   { const pos = [], cols = []; const c1 = new THREE.Color(0x3d6b35), c2 = new THREE.Color(0x5a8f45);
-    for (const m of MOG) for (let i = 0; i < (m.n === 'grande' ? 70 : 34); i++) { const a = R(0, 6.283); let x = m.x + Math.cos(a) * m.a * .985, y = m.y + Math.sin(a) * m.b * .985; if (!inRect(x, y)) continue;
-      const top = hM(x, y) * U, len = R(.3, .8) * top, [X, Z] = Wd(x, y), nx = Math.cos(a) * 8, nz = Math.sin(a) * 8, w = R(5, 9), seg = 8;
-      for (let k = 0; k < seg; k++) { const y0 = top - len * k / seg, y1 = top - len * (k + 1) / seg, ww = w * (1 - k / seg * .6);
-        pos.push(X + nx - ww, y0, Z + nz, X + nx + ww, y0, Z + nz, X + nx + ww * .8, y1, Z + nz, X + nx - ww, y0, Z + nz, X + nx + ww * .8, y1, Z + nz, X + nx - ww * .8, y1, Z + nz);
+    for (const m of MOG) for (let i = 0; i < (m.n === 'grande' ? 70 : 34); i++) { const a = R(0, 6.283); let x = m.x + Math.cos(a) * m.a * .985, y = m.y + Math.sin(a) * m.b * .985; if (!inRect(x, y) || Math.hypot(x - MIRA.x, y - MIRA.y) < 9.5) continue;
+      const top = m.H * .85 * U, len = R(.3, .8) * top, [X, Z] = Wd(x, y), w = R(5, 9), seg = 8, sal = yy => (V._.relieve(x, y, yy / U) + 1.6) * U; 
+      for (let k = 0; k < seg; k++) { const y0 = top - len * k / seg, y1 = top - len * (k + 1) / seg, ww = w * (1 - k / seg * .6), s0 = sal(y0), s1 = sal(y1), nx = Math.cos(a) * s0, nz = Math.sin(a) * s0, mx = Math.cos(a) * s1, mz = Math.sin(a) * s1;
+        pos.push(X + nx - ww, y0, Z + nz, X + nx + ww, y0, Z + nz, X + mx + ww * .8, y1, Z + mz, X + nx - ww, y0, Z + nz, X + mx + ww * .8, y1, Z + mz, X + mx - ww * .8, y1, Z + mz);
         /* (B.4.3) y otra cinta en cruz: así no desaparece de canto al girar la cámara, en observar o en 1ª persona */
-        pos.push(X + nx, y0, Z + nz - ww, X + nx, y0, Z + nz + ww, X + nx, y1, Z + nz + ww * .8, X + nx, y0, Z + nz - ww, X + nx, y1, Z + nz + ww * .8, X + nx, y1, Z + nz - ww * .8);
-        for (let j = 0; j < 12; j++) { const cc = k % 2 ? c1 : c2; cols.push(cc.r, cc.g, cc.b); } } }
+        pos.push(X + nx, y0, Z + nz - ww, X + nx, y0, Z + nz + ww, X + mx, y1, Z + mz + ww * .8, X + nx, y0, Z + nz - ww, X + mx, y1, Z + mz + ww * .8, X + mx, y1, Z + mz - ww * .8);
+        for (let j = 0; j < 12; j++) { const cc = i % 3 ? c1 : c2; cols.push(cc.r, cc.g, cc.b); } } }
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); gg.computeVertexNormals();
     /* el viento de las lianas va al revés: lo de abajo se mueve más (cuelgan) */
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GMt, side: THREE.DoubleSide });
@@ -336,9 +336,9 @@ export function vida(THREE, g, V, G, MODS = null) {
     const NG = 14, GJ = Array.from({ length: NG }, () => []), mm = new THREE.Matrix4(); for (let i = 0; i < k; i++) { im.getMatrixAt(i, mm); const e = mm.elements; GJ[Math.floor((Math.atan2(e[14], e[12] / 1.25) / 6.2832 + .5) * NG) % NG].push(i); }
     for (const L of GJ) { if (!L.length) continue; const q = new THREE.InstancedMesh(im.geometry, im.material, L.length); L.forEach((i, j) => { im.getMatrixAt(i, mm); q.setMatrixAt(j, mm); im.getColorAt(i, cc); q.setColorAt(j, cc); }); q.computeBoundingSphere(); q.receiveShadow = true; FAR.add(q); } }
   /* tres cordilleras de mogotes (como Viñales): la cercana con caliza y bosque, las lejanas con bruma vertical en la base (Firewatch, ESTUDIO-9 B.5.1) */
-  function mogoteGeo(H, r, seed) { const w1 = .86 + .1 * Math.sin(seed * 3.1), w2 = .6 + .15 * Math.sin(seed * 1.7), prof = [[1, 0], [.97, .2], [w1 + .05, .45], [w1, .66], [w2 + .12, .8], [w2, .9], [.3, .98], [0, 1]], g2 = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a * r, b * H)), 14).toNonIndexed();
+  function mogoteGeo(H, r, seed) { const w1 = .86 + .1 * Math.sin(seed * 3.1), w2 = .6 + .15 * Math.sin(seed * 1.7), prof = [[1, 0], [.97, .2], [w1 + .05, .45], [w1, .66], [w2 + .12, .8], [w2, .9], [.3, .98], [0, 1]], g2 = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a * r, b * H)), LOW ? 18 : 30).toNonIndexed();
     const p = g2.attributes.position, c = new Float32Array(p.count * 3), cc = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .13 * Math.sin(a * 5 + seed) + .07 * Math.sin(a * 11 + seed * 2);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .13 * Math.sin(a * 5 + seed) + .07 * Math.sin(a * 11 + seed * 2) + .035 * Math.sin(a * 23 + y / H * 7 + seed); if (y / H > .7) p.setY(i, y + H * .035 * Math.sin(a * 9 + seed * 3 + y / H * 20));
       p.setX(i, x * k); p.setZ(i, z * k * .8); const top = y / H > .74, veg = Math.sin(a * 9 + seed * 2.3 + y / H * 6) + Math.sin(a * 17 - y / H * 9) > .9 || y / H < .08;
       cc.setHex(top ? pick([0x4f7f3e, 0x5a8a44]) : veg ? 0x5d7d48 : 0xc9bda6); if (!top && !veg && Math.abs(Math.sin(a * 23 + seed)) > .85) cc.setHex(0x6a6f7a);   /* caliza crema y vetas pizarra azulada (ESTUDIO-8 D), no gris cemento */ c[i * 3] = cc.r; c[i * 3 + 1] = cc.g; c[i * 3 + 2] = cc.b; }
     g2.setAttribute('color', new THREE.BufferAttribute(c, 3)); g2.deleteAttribute('uv'); g2.computeVertexNormals(); return g2; }
@@ -346,18 +346,17 @@ export function vida(THREE, g, V, G, MODS = null) {
   [[5200, 6400, 800, 2000, 20, true], [7600, 9000, 1400, 2900, 26, false], [10200, 11400, 2000, 3600, 30, false]].forEach(([r0, r1, h0, h1, n, near], li) => {
     const parts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + R(-.1, .1), r = R(r0, r1), H = R(h0, h1), gg = mogoteGeo(H, H * R(.55, .8), i + li * 7); gg.translate(Math.cos(a) * r * 1.15, ringH(Math.cos(a) * r, Math.sin(a) * r) - 30, Math.sin(a) * r); parts.push(gg); }
     const gm = merge(parts); let mat, ru = null;
-    if (near) mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    else { ru = { uSil: { value: new THREE.Color(0x7aa7a3) }, uHor: { value: new THREE.Color(0xc3dcf0) }, uY0: { value: 180 }, uYH: { value: h1 * .9 } };
+    { ru = { uSil: { value: new THREE.Color(0x7aa7a3) }, uHor: { value: new THREE.Color(0xc3dcf0) }, uY0: { value: 180 }, uYH: { value: h1 * .9 }, uCe: { value: near ? 1 : 0 } };
       mat = new THREE.ShaderMaterial({ uniforms: ru, fog: false,
-        vertexShader: 'varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'uniform vec3 uSil;uniform vec3 uHor;uniform float uY0;uniform float uYH;varying float vY;void main(){float h=pow(clamp((vY-uY0)/uYH,0.,1.),.65);gl_FragColor=vec4(mix(uHor,uSil,.35+.65*h),1.);\n#include <colorspace_fragment>\n}' }); }
+        vertexShader: 'attribute vec3 color;varying vec3 vC;varying float vY;varying vec3 vN;varying vec3 vP;void main(){vC=color;vY=position.y;vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform vec3 uSil;uniform vec3 uHor;uniform float uY0;uniform float uYH;uniform float uCe;varying vec3 vC;varying float vY;varying vec3 vN;varying vec3 vP;void main(){float h=pow(clamp((vY-uY0)/uYH,0.,1.),.65);float l=dot(normalize(vN),vec3(-.55,.55,.62)),an=atan(vP.z,vP.x);vec3 c=uSil*(1.+.16*l+.05*sin(an*190.+vP.y*.004)*(1.-abs(normalize(vN).y)));c=mix(c,c*(.55+1.05*vC),uCe*.75);/* bandas de bruma entre las lomas: cada una sube y baja por su sitio */float br=.5+.5*sin(an*7.+vY*.0016+sin(an*13.)*1.4);gl_FragColor=vec4(mix(uHor,c,clamp((.2+.8*h)*(1.-.45*br*smoothstep(1.,.35,h)),0.,1.)),1.);\n#include <colorspace_fragment>\n}' }); }
     const m = new THREE.Mesh(gm, mat); m.renderOrder = -5 + li; FAR.add(m); ridges.push({ m, li, near, ru }); });
   /* paleta del cielo y de las siluetas por hora (Sable, ESTUDIO-9 B.5): [hora, cielo alto, silueta lejana] */
   const SKYP = [[0, 0x0d1a34, 0x19354d], [4.8, 0x0f1f3c, 0x1c3a54], [6.2, 0x4a457e, 0x6e5986], [8, 0x64b2e6, 0x72a89c], [12.5, 0x569ce0, 0x709bb6], [16.5, 0x669ad8, 0x7893ae], [18.3, 0x8a4f86, 0x6c5086], [19.6, 0x2c285a, 0x313462], [20.8, 0x0d1a34, 0x19354d], [24, 0x0d1a34, 0x19354d]].map(([h, z, f]) => [h, new THREE.Color(z), new THREE.Color(f)]);
   function skyAt(hh) { let i = 0; while (i < SKYP.length - 2 && SKYP[i + 1][0] <= hh) i++; const A = SKYP[i], B = SKYP[i + 1], t = (hh - A[0]) / (B[0] - A[0] || 1); _Z.copy(A[1]).lerp(B[1], t); _S.copy(A[2]).lerp(B[2], t); }
   function farDay(fogC, sunC, n) { skyAt(DAY.h); skyU.uZen.value.copy(_Z); skyU.uHor.value.copy(fogC);
     skyU.uMid.value.copy(fogC).lerp(sunC, .32 * (1 - n)).lerp(_Z, .28);
-    for (const r of ridges) if (r.ru) { r.ru.uSil.value.copy(_S).lerp(fogC, r.li === 2 ? .55 : .25); r.ru.uHor.value.copy(fogC); } }
+    for (const r of ridges) if (r.ru) { r.ru.uSil.value.copy(_S).lerp(fogC, [.08, .34, .6][r.li]); r.ru.uHor.value.copy(fogC); } }
   /* ---------- la vida pequeña (mariposas, cocuyos, libélulas, chipojos, grillos, bibijaguas) vive en valle-bichos.js ---------- */
   const F = MODS && MODS.__ficha ? MODS.__ficha(V) : null, ECO = F && MODS.__eco ? MODS.__eco({ V, SPOTS, F }) : null;   /* la ficha de vida del escenario y el ecosistema (valle-ficha.js · valle-eco.js) */
   const CH = MODS && MODS.__choques ? MODS.__choques(g.OBJ) : null;   /* g.OBJ: lo mismo contra lo que choca el alien (valle-choque.js) */
