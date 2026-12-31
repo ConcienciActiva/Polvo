@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v402 | 1fc9894 | La ranita, compañera de viaje: vive encima del alien, gestos de los dos y telequinesis (Taller) |
 | v401 | 5db3e38 | Ranita nueva en el Taller: esqueleto, diez gestos y tamaño de la mano del alien |
 | v400 | 4741848 | Taller: la piel acuarela y el cuero gastado salen por defecto en el alien (nota de Jancel txtg3b37) |
 | v399 | 43c74ff | Taller: cuervo nuevo desde cero, con plumas, esqueleto y 12 gestos, la mitad de alto que el alien (notas 7q89c6ma y ayedypgj) |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v331 | e2e787d | Registro de versiones |
 | v331 | 57ec9c0 | v331: Andar y correr (Antigravity): el pie baja al suelo sin llegar rasante — resbalón máximo andando 0,88→0,61 y corriendo 2,02→1,40 |
 | v330 | 573ae23 | Animaciones ANDAR/CORRER: llegada limpia del pie con clawback y altura en .88-1 de foot() sin resbalon rasante |
-| v330 | dbbe8d7 | Registro de versiones |
