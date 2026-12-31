@@ -9,8 +9,8 @@ export const JUNTOS = [['viva', '🌿 Viva'], ['antena', '📡 Antena'], ['cabez
 export function companera(THREE, v, { g, setAnim }) {
   const A = g.AL, P = g.P, TKB = g.TKB, ANT = g.ANT, I = g.ITEMS, S = .07, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, Y = V(0, 1, 0);
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sst = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
-  const F = new THREE.Group(); F.visible = false; g.scene.add(F);   /* luz de la telequinesis: halo y chispas */
-  const gm = new THREE.MeshBasicMaterial({ color: 0x3fdcae, transparent: true, opacity: 0, depthWrite: false }), halo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), gm.clone()), oct = new THREE.OctahedronGeometry(.32, 0), CH = [...Array(14)].map(() => new THREE.Mesh(oct, gm.clone())); F.add(halo, ...CH);
+  const F = new THREE.Group(); F.visible = false; g.scene.add(F);   /* telequinesis: chispas que salen de la antena; a ella no la cubre nada, se ve con sus colores (Conciencia) */
+  const gm = new THREE.MeshBasicMaterial({ color: 0x3fdcae, transparent: true, opacity: 0, depthWrite: false }), oct = new THREE.OctahedronGeometry(.32, 0), CH = [...Array(9)].map(() => new THREE.Mesh(oct, gm.clone())); F.add(...CH);
 
   /* ---------- los sitios ---------- */
   /* dónde se busca la piel: desde un punto del cuerpo (UB) hacia una dirección; bola = lo redondo que es, en medidas de la rana */
@@ -66,8 +66,9 @@ export function companera(THREE, v, { g, setAnim }) {
   /* ---------- telequinesis ---------- */
   let orb = 0;
   function tele(dt) { if (E.sitio !== 'flota') return; TL.v.addScaledVector(t1.subVectors(TL.o, TL.p), 26 * dt).multiplyScalar(Math.exp(-dt * 7.5)); TL.p.addScaledVector(TL.v, dt); aparta(TL.p, 1); const w = E.t; qa.setFromEuler(new THREE.Euler(.35 * Math.sin(w * 1.3) - .15, A.root.rotation.y + E.gira, .4 * Math.sin(w * .9), 'YXZ')); TL.q.slerp(qa, 1 - Math.exp(-dt * 5)); }
-  function luces(dt) { E.luz += ((E.tele ? 1 : 0) - E.luz) * (1 - Math.exp(-dt * 7)); E.pl *= Math.exp(-dt * 7); const L = Math.max(E.luz, E.pl); if (L > .02) I.gl = Math.max(I.gl || 0, Math.min(1, L * .42)); F.visible = E.luz > .02; if (!F.visible) return; const T = E.T += dt; A.knob.getWorldPosition(t1); t2.set(0, 10, 2).multiplyScalar(S).applyQuaternion(rq).add(rp); halo.position.copy(t2); halo.scale.setScalar(1.75 + .14 * Math.sin(T * 9)); halo.material.opacity = .13 * E.luz;
-    CH.forEach((m, i) => { if (i < 9) { const u = (i / 9 + T * 1.1) % 1; m.position.lerpVectors(t1, t2, u); m.position.y += Math.sin(u * PI) * 1.8 + .3 * Math.sin(T * 9 + i); m.position.x += .45 * Math.sin(T * 7 + i * 2) * Math.sin(u * PI); m.scale.setScalar(.45 + .55 * Math.sin(u * PI)); m.material.opacity = .85 * E.luz * Math.sin(u * PI); } else { const a = T * 2.6 + i * 1.257, r = 1.9; m.position.set(Math.cos(a) * r, Math.sin(a * 1.7 + i) * .9, Math.sin(a) * r).add(t2); m.scale.setScalar(.42); m.material.opacity = .7 * E.luz; } m.rotation.y = T * 4 + i; }); }
+  function luces(dt) { E.luz += ((E.tele ? 1 : 0) - E.luz) * (1 - Math.exp(-dt * 7)); E.pl *= Math.exp(-dt * 7); const L = Math.max(E.luz, E.pl); if (L > .02) I.gl = Math.max(I.gl || 0, Math.min(1, L * .42)); F.visible = E.luz > .02; if (!F.visible) return; const T = E.T += dt; A.knob.getWorldPosition(t1); t2.set(0, 10, 2).multiplyScalar(S).applyQuaternion(rq).add(rp); 
+    const L_ = t1.distanceTo(t2), fin = Math.max(.1, 1 - 3.2 / Math.max(4, L_));   /* se apagan antes de tocarla */
+    CH.forEach((m, i) => { const u = (i / 9 + T * 1.1) % 1; m.position.lerpVectors(t1, t2, u * fin); m.position.y += Math.sin(u * PI) * 1.8 + .3 * Math.sin(T * 9 + i); m.position.x += .45 * Math.sin(T * 7 + i * 2) * Math.sin(u * PI); m.scale.setScalar(.45 + .55 * Math.sin(u * PI)); m.material.opacity = .85 * E.luz * Math.sin(u * PI); m.rotation.y = T * 4 + i; }); }
   E.T = 0; E.gira = 0;
 
   /* ---------- escenas ---------- */

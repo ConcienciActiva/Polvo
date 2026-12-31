@@ -9,7 +9,7 @@ export const ALTO = 24;   /* medidas del juego: el alien mide unas 48 */
 
 export function cuervo(THREE) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h), FUERA = new THREE.Group(), R = new THREE.Group(), PI = Math.PI, LIN = 1.5; FUERA.add(R);
-  /* PALETA: negro que nunca es negro del todo (azul noche arriba, pizarra abajo) y un solo acento cálido, el ojo */
+  /* PALETA: negro que nunca es negro del todo (azul noche arriba, pizarra abajo) y los ojos, que sí son negros del todo: el abismo */
   const CO = { manto: 0x23263a, cabeza: 0x25243c, vientre: 0x2b2e42, ala: 0x1b1f36, cob: 0x22273f, cola: 0x1d2036, pico: 0x3a3d4b, picoO: 0x1f212b, pata: 0x33353f, una: 0x17181f };
   const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sst = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
   const az = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -98,10 +98,8 @@ export function cuervo(THREE) {
   /* ---------- cara ---------- */
   const UO = .742, OJO = []; for (const L of [1, -1]) { const a = L * 1.04, p = sup(UO, a, -3), n = nor(UO, a), hp = L > 0 ? H.pa1 : H.pa_1, M = new THREE.Matrix4().lookAt(n, V(), V(0, 1, 0)).multiply(new THREE.Matrix4().makeScale(.88, .88, .88)).setPosition(p), en = (g, c, x, y, z, tinta = true, h = H.cab, lz = 0) => pon(g.translate(x, y, z), c, h, { m: M, tinta, extra: () => [0, LIN, lz] });
     OJO.push({ L, p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(n, V(), V(0, 1, 0))), h: hp });
-    const cas = (r, th, t0 = 0) => new THREE.SphereGeometry(r, 32, 9, 0, 2 * PI, t0, th - t0).rotateX(PI / 2);
-    en(new THREE.TorusGeometry(9.5, 1.5, 9, 30), 0x565a72, 0, 0, 4.2, false); en(new THREE.SphereGeometry(9.2, 26, 16), 0x14131a, 0, 0, 0);
-    en(cas(9.36, .92, .3), q => { const w = q.clone().sub(p).normalize().dot(n); return C(0xf0b35a).lerp(C(0xb8651f), sst(.74, .9, w)).lerp(C(0x5c2a12), sst(.9, .97, w)).multiplyScalar(.86 + .28 * sst(5, -6, q.y - p.y)); }, 0, 0, 0, false, H.cab, .14); en(cas(9.46, .5), 0x0d0c12, 0, 0, 0, false);
-    for (const [x, y, z, th] of [[2.6, 3.2, 8.6, .22], [-2.6, -2.8, 8.8, .1]]) { const g = new THREE.SphereGeometry(9.62, 14, 3, 0, 2 * PI, 0, th).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(x, y, z).normalize())); en(g, 0xffffff, 0, 0, 0, false, H.cab, .5); }
+    en(new THREE.TorusGeometry(9.5, 1.5, 9, 30), 0x565a72, 0, 0, 4.2, false); en(new THREE.SphereGeometry(9.46, 32, 20), 0x000000, 0, 0, 0);
+    /* el abismo: negro entero, sin iris, sin pupila y sin reflejos (Conciencia, nota me8248p4) */
     en(new THREE.SphereGeometry(10.2, 28, 12, 0, 2 * PI, 0, 1.45).rotateX(-.42).rotateZ(-L * .2), 0x3f4262, 0, 0, 0, false, hp); }   /* párpado: gorro que gira sobre el ojo */
   /* pico: largo, alto y con el lomo curvo; la punta de arriba monta un poco sobre la de abajo */
   { const pic = (y0, h, la, cae, w0, arr) => { const nS = 18, nA = 18, v = [], ix = [], cs = []; for (let i = 0; i <= nS; i++) { const s = i / nS, k = Math.sqrt(Math.max(.0008, 1 - Math.pow(s, 1.55))); for (let j = 0; j < nA; j++) { const a = j / nA * 2 * PI, sy = Math.sin(a); v.push(Math.cos(a) * w0 * k * (1 - .25 * s), y0 - cae * s * s + sy * (sy > 0 === arr ? h : h * .2) * k, 70 + la * s); cs.push(C(CO.pico).lerp(C(0x6a7088), arr ? .7 * sst(.72, .98, sy) * (1 - .5 * s) : 0).lerp(C(CO.picoO), sst(-.1, -.8, arr ? sy : -sy) * .8 + .4 * sst(.75, 1, s))); } }
