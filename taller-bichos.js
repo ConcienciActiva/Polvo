@@ -13,12 +13,7 @@ const ruta = (T, f, t) => { const [x, z] = f(t), [x2, z2] = f(t + .02); T.x = x;
 const ocho = (r, w) => t => [r * sin(t * w), r * .55 * sin(t * w * 2)], corro = (r, w) => t => [r * sin(t * w), r * cos(t * w)];
 
 /* ---------- gestos: [clave, botón, (T, t, ev)] ; T = { x, y, z, yaw, pitch (+ = morro arriba), roll, s, e, k (prisa por llegar) } ---------- */
-const MARI = { alto: 6, clips: [
-  ['vuela', '🦋 Volar', (T, t) => { ruta(T, ocho(15, .85), t); const plan = t % 2.1 > 1.65; T.s = plan ? .55 : 0; T.y = 15 + 3.5 * sin(t * 5.3) + 4 * sin(t * 1.7) - (plan ? 2 : 0); T.pitch = .18 * sin(t * 5.3); T.roll = .25 * sin(t * 2.3); T.k = 6; }],
-  ['posa', '🌼 Posada', (T, t) => { T.s = 1; T.yaw = .4 + .25 * sin(t * .5); T.k = 3; }]],
-  viva: [['posa', 4.5], ['vuela', 9]], ancho: ['viva', 'vuela'], marco: { ty: 3, dist: 34 }, lejos: { ty: 13, dist: 82 }, junto: 36 };
 const GESTOS = {
-  mariposa_azufre: MARI, mariposa_naranja: MARI, mariposa_cebra: MARI,
   libelula: { clips: [
     ['flota', '🚁 Suspendida', (T, t) => { T.y = 15 + 1.6 * sin(t * 3.2); T.yaw = .5 + .8 * Math.round(sin(t * .9) * 1.4); T.k = 14; }],
     ['carrera', '💨 Carrera', (T, t) => { const c = t % 3.6, ida = c < 1.8, q = cl((c % 1.8 - .7) / .42), k = q * q * (3 - 2 * q), a = ida ? k : 1 - k; T.x = -20 + 40 * a; T.y = 15 + 1.2 * sin(t * 3.2); T.yaw = ida ? PI / 2 : -PI / 2; T.pitch = q > 0 && q < .75 ? -.24 : q >= .75 && c % 1.8 < 1.25 ? .2 : 0; T.k = 22; }]],
@@ -64,7 +59,7 @@ function voz(c, salida) { const out = c.createGain(); out.gain.value = 1; out.co
   return { vel: 1, despierta() { if (c.state !== 'running') c.resume(); }, suena(ev, d) { if (S[ev]) S[ev](c.currentTime + .01, d || {}); }, calla() { out.gain.setTargetAtTime(0, c.currentTime, .03); setTimeout(() => out.disconnect(), 300); } }; }
 
 export async function cargar(THREE) {
-  const [VV, VBI, VCT, VCU, VRA, VCO] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cotorra.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_), import('./valle-companera.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
+  const [VV, VBI, VIN, VCT, VCU, VRA, VCO] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-insectos.js' + V_), import('./valle-cotorra.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_), import('./valle-companera.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
   const tonos = L => { const t = new THREE.DataTexture(new Uint8Array(L.flatMap(v => [v, v, v, 255])), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }, GMt = tonos([105, 185, 232]), GM = tonos([105, 185, 255]);
 
   /* bicho del valle: una sola copia de la malla con instancias, con sus alas, su papada y sus faroles */
@@ -85,7 +80,12 @@ export async function cargar(THREE) {
   /* la ranita: con el alien es diminuta y vive encima de él (valle-companera.js); sola se ve grande */
   function ranita() { const m = VRA.ranita(THREE); return Object.assign(m, { voz, marco: { ty: 11, dist: 88, ancho: { ty: 15, dist: 170 }, de: ['anda', 'brinca', 'salta'], junto: {} }, companera: o => VCO.companera(THREE, m, o) }); }
 
-  function vivo(k) { if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); if (k === 'cotorra' || k === 'cotorravieja') return cotorra(k !== 'cotorra'); const E = GESTOS[k], cuerpo = insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
+  /* los pequeños rehechos (valle-insectos.js): conservan el tamaño que tienen en el valle; aquí se acerca la cámara */
+  const NUEVOS = {
+    mariposa: q => [VIN.mariposa(THREE, q), { ty: 11.4, dist: 31, ancho: { ty: 13, dist: 64 }, de: ['viva', 'vuela'], junto: { x: 34, z: 8, ty: 24, dist: 135 } }] };
+  function nuevo(k) { const [f, q] = k.split('_'), [m, marco] = NUEVOS[f](q); return Object.assign(m, { voz, marco }); }
+
+  function vivo(k) { if (NUEVOS[k.split('_')[0]]) return nuevo(k); if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); if (k === 'cotorra' || k === 'cotorravieja') return cotorra(k !== 'cotorra'); const E = GESTOS[k], cuerpo = insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
     const cero = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 0, e: 0, al: 0, hx: 0, hy: 0, k: 10 }), A = cero(), F = Object.fromEntries(E.clips.map(([a, , f]) => [a, f])), marca = {};
     let cual = 'viva', real = E.viva[0][0], paso = 0, t = 0, tt = 0, listo = false; const self = { oye: null };
     /* ev(a, cada): verdadero una vez, cuando el gesto pasa por el segundo a de cada vuelta */
