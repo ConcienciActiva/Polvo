@@ -282,18 +282,20 @@ export function vida(THREE, g, V, G, MODS = null) {
     [0, ...NIGHTK],
     [4.5, C(0x243f70), C(0x193138), .47, C(0x84c6dc), .35, C(0x132640), 1],                    // madrugada índigo-turquesa
     [5.35, C(0x525d8e), C(0x2c3c40), .57, C(0xd9927c), .68, C(0x7c7084), .62],                  // pre-alba suave (ESTUDIO-20)
-    [6.15, C(0xa6a2c8), C(0x585c48), .74, C(0xff9e60), 1.14, C(0xf2baa0), .24],                 // amanecer melocotón-lavanda
-    [8, C(0x9fd2ee), C(0x6e9b58), base.ai, C(0xfff4d2), base.si * .96, C(0xcbe4e2), 0],         // mañana crema-verde
+    [6.15, C(0xb4b4dc), C(0x74805a), .84, C(0xffbf80), 1.6, C(0xf6c8a8), .2],                 // amanecer melocotón-lavanda
+    [7.2, C(0xa9cdf0), C(0x7c9c5c), base.ai * .96, C(0xffe0a4), base.si * 1.35, C(0xeadcc0), 0],             // sol bajo y dorado
+    [8.6, C(0x9fd2f4), C(0x74a45a), base.ai, C(0xffefc4), base.si * 1.1, C(0xcfe6e4), 0],         // mañana crema-verde
     [13, base.sky, base.gnd, base.ai, C(0xfff7e2), base.si, base.fog, 0],                       // mediodía limpio
-    [16.5, C(0xb4caf0), C(0x748850), base.ai, C(0xffdfa4), base.si * .95, C(0xd8dec6), 0],      // tarde cálida
-    [18.25, C(0xa396c4), C(0x5c5448), .75, C(0xffa35c), 1.24, C(0xeda58e), .2],                 // ocaso melocotón-lavanda
+    [16.5, C(0xb0cdf4), C(0x7f9a58), base.ai, C(0xffe6ac), base.si * 1.08, C(0xdfe2c8), 0],      // tarde cálida
+    [17.5, C(0xb4bfea), C(0x86935a), base.ai * .95, C(0xffd58c), base.si * 1.5, C(0xf3d2a4), .02],          // hora dorada: amarilla, no naranja, para que el verde siga verde
+    [18.3, C(0xb0a2d4), C(0x72745a), .86, C(0xffb778), 1.8, C(0xf2b496), .16],                 // ocaso melocotón-lavanda
     [18.95, C(0x7c68a4), C(0x3c3e44), .62, C(0xee8a72), .88, C(0x8e6b82), .48],                 // ocaso tardío suave (ESTUDIO-20)
     [19.75, C(0x564a88), C(0x28303e), .53, C(0xd87ea0), .56, C(0x3b3564), .75],                 // crepúsculo violeta-coral
     [21, ...NIGHTK],
     [24, ...NIGHTK]];
   /* el reloj va más despacio en las horas bonitas (amanecer y atardecer) y algo más deprisa al mediodía plano */
   const clockK = h => (h > 5.75 && h < 7.25) || (h > 17.75 && h < 19.5) ? .65 : (h > 11 && h < 15) ? 1.15 : 1;
-  const DAY = { h: 9, speed: 24 / 480 };                         // un día entero en 8 minutos
+  const DAY = { h: 8, speed: 24 / 480 };                         // un día entero en 8 minutos
   /* scratch reutilizable (ESTUDIO-9 B.5.2): cero clone/new Color por fotograma */
   const _K = { sky: C(0), gnd: C(0), ai: 1, sc: C(0), si: 1, fog: C(0), n: 0 }, _Z = C(0), _S = C(0), _CL = C(0);
   const _C_HONG = C(0x6ff2d8), _C_NUB1 = C(0xfffaf0), _C_NUB2 = C(0xfff4e4);
@@ -361,10 +363,15 @@ export function vida(THREE, g, V, G, MODS = null) {
   const FA = CH && MODS && MODS.__fauna ? MODS.__fauna.fauna({ THREE, g, G, V, U, LOW, NIGHT, DAY, uTime, INS: MODS.__ins, CHI: MODS.__chi, CUE: MODS.__cue, COT: MODS.__cot, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], CH }) : null;   /* los cuerpos nuevos de los animales */
   const BI = F && CH && MODS.__bichos ? MODS.__bichos({ FA, THREE, g, V, G, MODS, NIGHT, DAY, uTime, GMt, LOW, U, R: (a, b) => a + Math.random() * (b - a), pick: a => a[Math.floor(Math.random() * a.length)], SPOTS, F, ECO, CH }) : null;
   let t = 0, last = -1; const O3 = new THREE.Object3D();
-  function applyDay() { const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si; }
+  /* el sol recorre el cielo: bajo y con sombras largas al amanecer y al atardecer, alto al mediodía; de noche la luna se queda donde siempre.
+     Va a pasos de un tercio de grado para que los bordes de las sombras no hiervan */
+  const SOLK = [[0, 50, 52], [4.6, 50, 52], [6.2, 23, 36], [9, 40, 42], [12.5, 58, 52], [16, 42, 64], [18.4, 21, 76], [19.4, 24, 74], [21, 50, 52], [24, 50, 52]]; let solQ = '';
+  function sol(h) { let i = 0; while (i < SOLK.length - 2 && SOLK[i + 1][0] <= h) i++; const a = SOLK[i], b = SOLK[i + 1], t = sst(0, 1, (h - a[0]) / (b[0] - a[0])), q = v => Math.round(v * 3) / 3, e = q(a[1] + (b[1] - a[1]) * t), f = q(a[2] + (b[2] - a[2]) * t), id = e + ' ' + f; if (id === solQ) return; solQ = id;
+    const E = e * Math.PI / 180, F = f * Math.PI / 180, d = [-Math.sin(F) * Math.cos(E), Math.sin(E), Math.cos(F) * Math.cos(E)]; window.__solDir = d; window.__solNuevo = 1; if (V.AGUA_U) V.AGUA_U.uWDir.value = d; }
+  function applyDay() { sol(DAY.h); const k = lerpKey(DAY.h); if (hemi) { hemi.color.copy(k.sky); hemi.groundColor.copy(k.gnd); hemi.intensity = k.ai; } if (sun) { sun.color.copy(k.sc); sun.intensity = k.si * (1 + .16 * (1 - k.n)); }
     if (g.scene.fog) g.scene.fog.color.copy(k.fog); _CL.copy(k.fog); if (k.n <= .5) _CL.lerp(base.clear, 1 - k.n * 2); g.renderer.setClearColor(_CL, 1); if (g.scene.background && g.scene.background.isColor) g.scene.background.copy(k.fog);
     hongM.emissiveIntensity = k.n * (.62 + .18 * (.5 + .5 * Math.sin(t * 1.57))); nubM.color.copy(k.sc).lerp(_C_NUB1, .55); nubM.emissive.copy(k.sc).lerp(_C_NUB2, .5); nubM.emissiveIntensity = .55 * (1 - k.n); nubM.opacity = .92 * (1 - k.n * .85);
-    if (V.AGUA_U) { const u = V.AGUA_U.uWSun.value; u[0] = k.sc.r; u[1] = k.sc.g; u[2] = k.sc.b; V.AGUA_U.uWN.value = k.n; }
+    if (V.AGUA_U) { const u = V.AGUA_U.uWSun.value; u[0] = k.sc.r; u[1] = k.sc.g; u[2] = k.sc.b; V.AGUA_U.uWN.value = k.n; skyAt(DAY.h); const q = (o, c, m) => { o.value[0] = c.r * m; o.value[1] = c.g * m; o.value[2] = c.b * m; }; q(V.AGUA_U.uWSky, k.fog, .92); q(V.AGUA_U.uWZen, _Z, .95); }
     farDay(k.fog, k.sc, k.n); NIGHT.value = k.n; ffMat.opacity = Math.max(0, k.n - .25) * 1.2; stars.material.opacity = Math.max(0, k.n - .35) * 1.4; }
   /* relojito en pantalla (ESTUDIO-22): dentro de #game arriba-izquierda; primer toque despliega ⏸ 1× 🌿 y se pliega solo tras 4 s */
   const ui = document.createElement('div'); ui.id = 'vclock'; ui.innerHTML = '<button data-a="t"></button><button data-a="p">⏸</button><button data-a="f">1×</button>';

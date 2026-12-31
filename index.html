@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v412</div>
+  <div id="verv">v413</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1700,9 +1700,10 @@ function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(
   camera.position.y+=cam.hy+L;camera.lookAt(tx,cam.hy+L,tz);frust(camera);if(window.__fondo){pcam.aspect=CW/CH;window.__fondo(pcam,tx,cam.hy+L,tz);window.__fondoCam=pcam;}else window.__fondoCam=null;
   /* la sombra se mueve a saltos de un texel del mapa de sombras: así sus bordes no tiemblan cuando la cámara sigue al personaje */
   if(window.__sombraNueva){window.__sombraNueva=0;const m=window.__fondo?1050:650,c=sun.shadow.camera;Object.assign(c,{left:-m,right:m,top:m,bottom:-m});c.updateProjectionMatrix();SUNB=null;}
-  {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(-380,700,300).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:sun.shadow.camera.right*2/sun.shadow.mapSize.x};})());
+  if(window.__solNuevo){window.__solNuevo=0;SUNB=null;const c=sun.shadow.camera;if(c.far!==3600){c.far=3600;c.updateProjectionMatrix();}}
+  {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(...(window.__valle&&window.__solDir||[-380,700,300])).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:sun.shadow.camera.right*2/sun.shadow.mapSize.x};})());
    const sF=window.__fondo?330*Math.min(1.6,.75/cam.z):0,p=new THREE.Vector3(tx-Math.sin(cam.az)*sF,0,tz-Math.cos(cam.az)*sF),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
-   sun.target.position.copy(p);sun.position.set(p.x-380,p.y+700,p.z+300);}}
+   sun.target.position.copy(p);sun.position.copy(p).addScaledVector(D.d,window.__valle?1500:851);}}
 let SUNB=null;
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
 const SIL=new THREE.MeshBasicMaterial({color:0xc4fff0,transparent:true,opacity:.72,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
