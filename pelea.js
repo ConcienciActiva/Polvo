@@ -15,6 +15,7 @@ export const NUM = {
   destello: { cuesta: 20, d: .5, sale: .16, radio: 88, aturde: 1.7 },
   onda: { cuesta: 42, carga: .75, radio: 128, dmg: 2, aturde: 1.1 },
   escudo: { porSeg: 9, porGolpe: 14, perfecto: .24 },
+  auto: { cada: .85, alcance: 240, dmg: .5 }, combate: { cerca: 330, sale: 2.5 },   /* chispa automática (no gasta energía) y cuándo se está en combate */
   tele: { cuesta: 10, alcance: 150, v: 340, dmg: 3 },
   invGolpe: 1.2
 };
@@ -23,7 +24,7 @@ const ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), lerp = (a, b, k) 
 export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
   const P = g.P, V3 = THREE.Vector3, LUZ = 0x8ff7d4, HUELLAS = [];
   const G = new THREE.Group(); G.userData.keep = true; G.name = 'pelea'; g.scene.add(G);
-  const S = { vida: NUM.vida, en: NUM.energia, inv: 0, infinita: false, act: null, buf: null, bufT: 0, cd: 0, esc: 0, escT: 9, tk: null, obj: null, sinDano: 0, espera: 0, alto: 0, tiembla: 0, ko: 0,
+  const S = { vida: NUM.vida, en: NUM.energia, inv: 0, infinita: false, auto: true, autoT: 0, comb: 0, dir: null, act: null, buf: null, bufT: 0, cd: 0, esc: 0, escT: 9, tk: null, obj: null, sinDano: 0, espera: 0, alto: 0, tiembla: 0, ko: 0,
     cuenta: { dados: 0, recibidos: 0, esquivados: 0, parados: 0, perfectos: 0, ko: 0 } };
   /* pose que lee index.html (poseAlien) y velocidad máxima mientras actúa */
   const cb = P.cb = { h: [{ x: 8, y: 40, z: 10, k: 0 }, { x: -8, y: 40, z: 10, k: 0 }], ln: 0, tw: 0, dip: 0, rx: 0, px: 0, up: 0, cap: 1 };
@@ -53,7 +54,11 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
   function parabola(a, b, s, G0 = 420) { return new V3((b.x - a.x) / s, (b.y - a.y) / s + G0 * s / 2, (b.z - a.z) / s); }
 
   /* ---------- a quién apunta: lo que tiene delante primero, luego lo más cercano ---------- */
-  function objetivo(alc = 280) { let b = null, bd = 1e9; for (const e of ENE) { if (!e.vivo || e.oculto) continue; const dx = e.x - P.x, dz = e.z - P.y, d = Math.hypot(dx, dz); if (d > alc) continue; const a = Math.abs(giro(Math.atan2(-dx, dz) - P.yaw)), q = d * (1 + a * .55) * (e === S.obj ? .8 : 1); if (q < bd) { bd = q; b = e; } } return b; }
+  function objetivo(alc = 280) { let b = null, bd = 1e9; for (const e of ENE) { if (!e.vivo || e.oculto) continue; const dx = e.x - P.x, dz = e.z - P.y, d = Math.hypot(dx, dz); if (d > alc) continue; const a = Math.abs(giro(Math.atan2(-dx, dz) - P.yaw)), q = d * (1 + a * .55) * (e === S.obj ? .8 : 1) * (e.k === 'muneco' ? 3 : 1); if (q < bd) { bd = q; b = e; } } return b; }
+  /* ¿hay una peña en medio? */
+  function aTiro(e) { const dx = e.x - P.x, dz = e.z - P.y, l2 = dx * dx + dz * dz || 1; for (const c of g.OBJ) { if (!c.r || !(c.alto > 24)) continue; const u = cl(((c.x - P.x) * dx + (c.y - P.y) * dz) / l2, 0, 1); if (Math.hypot(P.x + dx * u - c.x, P.y + dz * u - c.y) < c.r) return false; } return true; }
+  /* esquivar hacia un punto del suelo (doble clic o doble toque) */
+  function esquivaA(p) { if (p) { const dx = p[0] - P.x, dz = p[1] - P.y, l = Math.hypot(dx, dz); S.dir = l > 4 ? { dx: dx / l, dz: dz / l, a: p } : null; } else S.dir = null; pulsa('esquivar'); }
   const mirarA = (e, dt, r = 16) => { if (!e) return; const a = Math.atan2(-(e.x - P.x), e.z - P.y); P.yaw += giro(a - P.yaw) * Math.min(1, dt * r); P.tyaw = P.yaw; };
   const gasta = n => { if (S.infinita) return true; if (S.en < n) { avisa('sin'); g.tone(0, .12, 240, 170, 'triangle', .05); return false; } S.en -= n; S.espera = NUM.recargaEspera; return true; };
   const libre = () => !S.act && !P.fall && !P.clm && !S.ko;
@@ -61,6 +66,7 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
   /* ---------- órdenes: si llegan un poco antes de tiempo se guardan 0,18 s ---------- */
   function pulsa(k) {
     if (S.ko || P.fall || P.clm) return;
+    if (S.act && S.act.auto) S.act = null;   /* la chispa automática nunca estorba a lo que se pide */
     if (k === 'escudo') { S.quiere = 1; return; }
     /* la voltereta corta lo que esté haciendo, menos otra voltereta */
     if (k === 'esquivar') { if (S.cd > 0 || (S.act && S.act.k === 'esquivar')) { S.buf = k; S.bufT = .18; return; } return empieza(k); }
@@ -69,8 +75,8 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
   }
   function suelta(k) { if (k === 'escudo') S.quiere = 0; if (k === 'destello') S.carga = 0; }
   function empieza(k) {
-    if (k === 'esquivar') { let dx = -Math.sin(P.yaw), dz = Math.cos(P.yaw); if (P.joy && P.joy.v) { dx = P.joy.dx; dz = P.joy.dy; } else if (Math.hypot(P.tx - P.x, P.ty - P.y) > 8 && P.speed > 8) { const l = Math.hypot(P.tx - P.x, P.ty - P.y); dx = (P.tx - P.x) / l; dz = (P.ty - P.y) / l; }
-      if (S.tk) sueltaTk(); S.act = { k, t: 0, dx, dz, yaw: Math.atan2(-dx, dz), y0: P.yaw, s: 0, vio: new Set() }; P.path = null; g.ruido(0, .22, 'bandpass', 900, .8, .07); g.tone(0, .2, 300, 520, 'sine', .04); g.puff(P.x, g.hgt(P.x, P.y), P.y, 4, .9); return; }
+    if (k === 'esquivar') { let dx = -Math.sin(P.yaw), dz = Math.cos(P.yaw); const fin = P.joy ? null : S.dir ? S.dir.a : P.path ? P.path.pts[P.path.pts.length - 1] : Math.hypot(P.tx - P.x, P.ty - P.y) > 20 ? [P.tx, P.ty] : null; if (S.dir) { dx = S.dir.dx; dz = S.dir.dz; S.dir = null; } else if (P.joy && P.joy.v) { dx = P.joy.dx; dz = P.joy.dy; } else if (Math.hypot(P.tx - P.x, P.ty - P.y) > 8 && P.speed > 8) { const l = Math.hypot(P.tx - P.x, P.ty - P.y); dx = (P.tx - P.x) / l; dz = (P.ty - P.y) / l; }
+      if (S.tk) sueltaTk(); S.act = { k, t: 0, dx, dz, yaw: Math.atan2(-dx, dz), y0: P.yaw, s: 0, vio: new Set(), fin }; P.path = null; g.ruido(0, .22, 'bandpass', 900, .8, .07); g.tone(0, .2, 300, 520, 'sine', .04); g.puff(P.x, g.hgt(P.x, P.y), P.y, 4, .9); return; }
     if (k === 'chispa') { if (S.tk) return lanzaTk(); if (!gasta(NUM.chispa.cuesta)) return; S.obj = objetivo(NUM.chispa.alcance); S.lado = S.lado ? 0 : 1; S.act = { k, t: 0, e: S.obj, l: S.lado }; return; }
     if (k === 'destello') { if (S.tk) sueltaTk(); if (S.en < NUM.destello.cuesta && !S.infinita) { gasta(1e9); return; } S.carga = 1; S.act = { k, t: 0 }; g.tone(0, .5, 260, 620, 'sine', .035); return; }
     if (k === 'tele') { if (S.tk) return lanzaTk(); return cogeTk(); }
@@ -97,7 +103,7 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
     return 'da'; }
 
   /* ---------- da a las criaturas ---------- */
-  function da(e, dmg, dx, dz, de) { if (!e.vivo) return; const r = e.golpe(dmg, dx, dz, de); if (r === false) return; S.cuenta.dados++; S.alto = Math.max(S.alto, dmg > 1 ? .075 : .035); S.tiembla = Math.max(S.tiembla, dmg > 1 ? .5 : .18); chispas(e.x, e.y, e.z, dmg > 1 ? 16 : 8, dmg > 1 ? 0xfff2b0 : LUZ, dmg > 1 ? 110 : 70); g.tone(0, .1, 520, 240, 'triangle', .06); g.ruido(0, .08, 'lowpass', 900, 1, .08); }
+  function da(e, dmg, dx, dz, de) { if (!e.vivo) return; const r = e.golpe(dmg, dx, dz, de); if (r === false) return; S.cuenta.dados++; if (de !== 'auto') { S.alto = Math.max(S.alto, dmg > 1 ? .075 : .035); S.tiembla = Math.max(S.tiembla, dmg > 1 ? .5 : .18); } chispas(e.x, e.y, e.z, dmg > 1 ? 16 : 8, dmg > 1 ? 0xfff2b0 : LUZ, dmg > 1 ? 110 : 70); g.tone(0, .1, 520, 240, 'triangle', .06); g.ruido(0, .08, 'lowpass', 900, 1, .08); }
 
   /* ---------- cada fotograma ---------- */
   let t = 0;
@@ -110,6 +116,10 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
     if (S.ko) { S.ko += dt; S.quiere = 0; if (S.ko > 2.4 && !P.fall) { S.ko = 0; S.vida = NUM.vida; S.en = NUM.energia; S.inv = 2.2; S.sinDano = 0; avisa('vuelve'); } }
     if (S.emp) { const E = S.emp, k = E.v * Math.min(dt, E.t) * (.4 + E.t * 4); mueve(E.dx * k, E.dz * k); E.t -= dt; if (E.t <= 0) S.emp = null; }
     const e0 = objetivo(300); if (!A) S.obj = e0;
+    /* modo combate: mientras haya una criatura cerca (también si va bajo tierra) y un poco después */
+    if (ENE.some(e => e.vivo && Math.hypot(e.x - P.x, e.z - P.y) < NUM.combate.cerca)) S.comb = NUM.combate.sale; else if (S.comb > 0) S.comb -= dt; P.combate = S.comb > 0;
+    /* chispa automática: a lo más cercano que tenga a tiro, si no está haciendo otra cosa */
+    if (S.autoT > 0) S.autoT -= dt; else if (S.auto && P.combate && e0 && libre() && !S.buf && !S.tk && !S.quiere && S.esc < .05 && Math.hypot(e0.x - P.x, e0.z - P.y) < NUM.auto.alcance && aTiro(e0)) { S.autoT = NUM.auto.cada; S.obj = e0; S.lado = S.lado ? 0 : 1; S.act = { k: 'chispa', t: 0, e: e0, l: S.lado, auto: 1 }; }
 
     /* escudo: sube en 0,1 s; el primer cuarto de segundo es la parada perfecta */
     const qe = S.quiere && !P.fall && !S.ko && !P.clm && (!A || A.k === 'escudo') && !S.tk && (S.en > 1 || S.infinita); if (qe && S.esc < .02) { S.escT = 0; g.tone(0, .22, 440, 780, 'sine', .045); } S.esc = cl(S.esc + (qe ? dt / .09 : -dt / .14), 0, 1); S.escT += dt;
@@ -122,10 +132,10 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
         /* voltereta: se encoge, gira sobre su centro y sale de pie */
         const en = ss(u / .16) * (1 - ss((u - .8) / .2)); T.dip = 15 * en; T.ln = .75 * en; manos([7, 24, 15], [-7, 24, 15], en); cb.rx = Math.PI * 2 * ss((u - .02) / .9); if (cb.rx > 6.28) cb.rx = 0; cb.px = 17; cb.up = 8.5 * Math.sin(Math.PI * u); rap = 40; P.stl = 0;
         if (a - (A.p || 0) > .05) { A.p = a; chispas(P.x, gy + 14, P.y, 2, LUZ, 14, 1.4); }
-        if (a >= D.d) { S.act = null; S.cd = D.cd; g.puff(P.x, gy, P.y, 3, .7); P.speed = P.joy && P.joy.v ? 60 : 20; P.tx = P.x; P.ty = P.y; } }
-      else if (A.k === 'chispa') { const C = NUM.chispa, R = A.l ? 0 : 1, sg = R ? -1 : 1; mirarA(A.e, dt, 24); T.cap = .45; const pre = ss(a / C.sale), post = ss((a - C.sale) / .06), fin = 1 - ss((a - C.d + .1) / .1);
-        const m = [sg * lerp(13, 6, post), lerp(62, 55, post), lerp(-2, 31, post)], o = [-sg * 13, 42, -4]; R ? manos(o, m, fin) : manos(m, o, fin); T.ln = (-.1 * pre + .3 * post) * fin; T.tw = -sg * (-.3 * pre + .62 * post) * fin; rap = 34; gl = pre * fin;
-        if (!A.f && a >= C.sale) { A.f = 1; g.antennaKick(); kn(); const p = punta.clone(), v = new V3(-Math.sin(P.yaw), 0, Math.cos(P.yaw)); if (A.e && A.e.vivo) v.set(A.e.x - p.x, A.e.y - p.y, A.e.z - p.z).normalize(); else v.y = -.05; const m = bola(); m.scale.set(1.8, 1.8, 1.8); dispara({ m, p, v: v.multiplyScalar(C.v), g: 0, r: 3, de: 'alien', dmg: C.dmg, vida: C.alcance / C.v, luz: 1, e: A.e }); chispas(p.x, p.y, p.z, 5, LUZ, 40, .8); g.tone(0, .13, 1250, 520, 'triangle', .06); g.tone(0, .08, 2200, 900, 'sine', .03); }
+        if (a >= D.d) { S.act = null; S.cd = D.cd; g.puff(P.x, gy, P.y, 3, .7); P.speed = (P.joy && P.joy.v) || A.fin ? 70 : 20; P.tx = P.x; P.ty = P.y; if (A.fin && Math.hypot(A.fin[0] - P.x, A.fin[1] - P.y) > 14) g.go(A.fin[0], A.fin[1]); /* sigue hacia donde iba */ } }
+      else if (A.k === 'chispa') { const C = NUM.chispa; let rel = 0; const cor = P.speed > 22 && A.e; if (cor) { /* corriendo no se para ni se gira: vuelve el tronco y señala hacia el objetivo */ const x = A.e.x - P.x, z = A.e.z - P.y, c = Math.cos(P.yaw), s = Math.sin(P.yaw); rel = Math.atan2(x * c + z * s, z * c - x * s); if (a < .05) A.l = rel < 0 ? 0 : 1; P.glance = { a: Math.atan2(-x, z), t: .4 }; } else { mirarA(A.e, dt, 24); T.cap = .45; } const R = A.l ? 0 : 1, sg = R ? -1 : 1; const pre = ss(a / C.sale), post = ss((a - C.sale) / .06), fin = 1 - ss((a - C.d + .1) / .1);
+        const m = [sg * lerp(13, 6, post), lerp(62, 55, post), lerp(-2, 31, post)], o = [-sg * 13, 42, -4]; R ? manos(o, m, fin) : manos(m, o, fin); T.ln = (-.1 * pre + .3 * post) * fin; T.tw = -sg * (-.3 * pre + .62 * post) * fin; if (cor) { const tw = cl(rel, -.75, .75), q = cl(rel - tw, -1.3, 1.3); m[0] = lerp(m[0], sg * 5 + 28 * Math.sin(q), post); m[2] = lerp(m[2], 29 * Math.cos(q), post); R ? manos(null, m, fin) : manos(m, null, fin); T.h[R ? 0 : 1].k = 0; T.tw = tw * pre * fin; T.ln *= .5; } rap = 34; gl = pre * fin;
+        if (!A.f && a >= C.sale) { A.f = 1; g.antennaKick(); kn(); const p = punta.clone(), v = new V3(-Math.sin(P.yaw), 0, Math.cos(P.yaw)); if (A.e && A.e.vivo) v.set(A.e.x - p.x, A.e.y - p.y, A.e.z - p.z).normalize(); else v.y = -.05; const m = bola(); m.scale.set(1.8, 1.8, 1.8); dispara({ m, p, v: v.multiplyScalar(C.v), g: 0, r: 3, de: 'alien', auto: A.auto, dmg: A.auto ? NUM.auto.dmg : C.dmg, vida: C.alcance / C.v, luz: 1, e: A.e }); chispas(p.x, p.y, p.z, 5, LUZ, 40, .8); g.tone(0, .13, 1250, 520, 'triangle', .06); g.tone(0, .08, 2200, 900, 'sine', .03); }
         if (a >= C.d) S.act = null; }
       else if (A.k === 'destello') { const D = NUM.destello, O = NUM.onda; T.cap = .35;
         if (!A.f) { /* cargando: si se suelta pronto es un destello; si se mantiene, una onda */ const c = ss(a / O.carga); A.c = a / O.carga; T.dip = 3 + 7 * c; T.ln = .16 + .14 * c; const tq = Math.sin(t * 40) * .5 * c; manos([4 + tq, 46, 17], [-4 + tq, 46, 17], ss(a / .1)); gl = .5 + c; if (A.c >= 1 && !A.ll) { A.ll = 1; g.tone(0, .2, 900, 1400, 'sine', .05); aro(P.x, gy + 1, P.y, 34, 12, .25, 0xfff2b0); } if (A.c > .3 && Math.random() < dt * 30) { kn(); chispas(punta.x, punta.y, punta.z, 1, LUZ, 20, .7); }
@@ -160,7 +170,7 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
     for (const o of [...PRO]) { if (o.de === 'mano') { o.m.position.copy(o.p); continue; } if (o.quieta) continue; o.t += dt; o.vida -= dt; o.v.y -= (o.g || 0) * dt; if (o.luz && o.e && o.e.vivo && !o.e.oculto) { /* la chispa busca un poco a su objetivo */ const l = o.v.length(), d = new V3(o.e.x, o.e.y, o.e.z).sub(o.p).normalize(); o.v.normalize().lerp(d, Math.min(1, dt * 7)).normalize().multiplyScalar(l); } o.p.addScaledVector(o.v, dt); o.m.position.copy(o.p); if (!o.luz) { o.m.rotation.x += dt * 7; o.m.rotation.z += dt * 5; } else if (Math.random() < dt * 50) chispas(o.p.x, o.p.y, o.p.z, 1, LUZ, 6, .8);
       if (o.vida <= 0) { quita(o); continue; }
       let fuera = false; for (const c of g.OBJ) if (c.r && c.alto !== 0 && o.p.y < g.hgt(c.x, c.y) + (c.alto || 26) && Math.hypot(o.p.x - c.x, o.p.z - c.y) < c.r + o.r * .5) { fuera = true; break; }
-      if (o.de === 'alien') { for (const e of ENE) { if (!e.vivo || e.oculto) continue; if (Math.hypot(e.x - o.p.x, e.z - o.p.z) < e.r + o.r && Math.abs(e.y - o.p.y) < (e.alto || e.r) + o.r) { const l = Math.hypot(o.v.x, o.v.z) || 1; da(e, o.dmg, o.v.x / l, o.v.z / l, o.luz ? 'chispa' : 'piedra'); fuera = true; break; } } }
+      if (o.de === 'alien') { for (const e of ENE) { if (!e.vivo || e.oculto) continue; if (Math.hypot(e.x - o.p.x, e.z - o.p.z) < e.r + o.r && Math.abs(e.y - o.p.y) < (e.alto || e.r) + o.r) { const l = Math.hypot(o.v.x, o.v.z) || 1; da(e, o.dmg, o.v.x / l, o.v.z / l, o.auto ? 'auto' : o.luz ? 'chispa' : 'piedra'); fuera = true; break; } } }
       else if (o.dmg) { const d = Math.hypot(o.p.x - P.x, o.p.z - P.y); if (d < 9 + o.r && o.p.y > ay - 4 && o.p.y < ay + 44 + o.r) { const r = golpe(o.dmg, o.p.x - o.v.x, o.p.z - o.v.z, o.de, o); if (r === 'perfecto') { /* parada perfecta: vuelve a quien la tiró */ const e = o.de && o.de.vivo ? o.de : objetivo(400); if (o.marca) { o.marca.quita(); o.marca = null; } if (e) { const to = new V3(e.x, e.y, e.z), s = Math.max(.15, o.p.distanceTo(to) / 360); o.v.copy(parabola(o.p, to, s, o.g || 0)); o.de = 'alien'; o.dmg = 3; o.vida = 4; continue; } fuera = true; } else if (r === 'para' || r === 'da') { if (o.coge) { o.v.multiplyScalar(-.25); o.v.y = 60; o.dmg = 0; o.de = null; if (o.marca) { o.marca.quita(); o.marca = null; } } else fuera = true; } } }
       if (fuera) { chispas(o.p.x, o.p.y, o.p.z, o.luz ? 7 : 4, o.luz ? LUZ : 0xd8c9a2, 50); if (o.coge && o.vida > .5) { o.v.set(-o.v.x * .2, 40, -o.v.z * .2); o.dmg = 0; o.de = null; o.p.addScaledVector(o.v, .03); if (o.marca) { o.marca.quita(); o.marca = null; } } else quita(o); continue; }
       const sy = g.hgt(o.p.x, o.p.z) + (o.luz ? 1 : 4); if (o.p.y < sy) { if (o.luz) { chispas(o.p.x, sy, o.p.z, 5, LUZ, 40); quita(o); continue; } o.p.y = sy; if (o.marca) { o.marca.quita(); o.marca = null; } if (o.v.y < -70) { g.puff(o.p.x, sy - 3, o.p.z, 5, 1); g.ruido(0, .12, 'lowpass', 500, 1, .1); o.v.y *= -.28; o.v.x *= .35; o.v.z *= .35; o.dmg = 0; o.de = null; } else { o.v.set(0, 0, 0); o.quieta = 1; o.dmg = 0; o.de = null; o.vida = 1e9; HUELLAS.push(o); while (HUELLAS.length > 16) { const h = HUELLAS.shift(); if (h.quieta && !h.fija) quita(h); } } o.m.position.copy(o.p); } } }
@@ -169,7 +179,7 @@ export function pelea({ THREE, g, ENE = [], avisa = () => {} }) {
   /* círculo en el suelo que avisa de dónde cae algo */
   function marca(x, z, r, s, c = 0xff8a5c) { const m = new THREE.Mesh(aroG, bas(c, { side: THREE.DoubleSide, blending: THREE.NormalBlending })), f = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), bas(c, { blending: THREE.NormalBlending })), y = g.hgt(x, z) + 1.3; m.position.set(x, y, z); f.position.set(x, y - .2, z); G.add(m, f); const o = { t: 0, tick(dt) { o.t += dt; const u = Math.min(1, o.t / s); m.scale.setScalar(r); m.material.opacity = .9; f.scale.setScalar(Math.max(.01, r * u)); f.material.opacity = .18 + .22 * u; }, quita() { if (o.no) return; o.no = 1; G.remove(m, f); m.material.dispose(); f.geometry.dispose(); f.material.dispose(); const i = MAR.indexOf(o); if (i >= 0) MAR.splice(i, 1); } }; MAR.push(o); return o; }
   const MAR = [], tick0 = tick;
-  return { S, NUM, G, PRO, ENE, pulsa, suelta, golpe, aro, chispas, dispara, quita, piedra, parabola, suelta1, marca, objetivo,
+  return { S, NUM, G, PRO, ENE, pulsa, suelta, esquivaA, golpe, aro, chispas, dispara, quita, piedra, parabola, suelta1, marca, objetivo,
     tick(dt) { tick0(dt); for (const m of [...MAR]) m.tick(dt); },
     /* golpe seco: el tiempo casi se para unas centésimas al dar o al recibir */
     tiempo(dt, rdt) { if (S.alto > 0) { S.alto -= rdt; return dt * .06; } return dt; },
