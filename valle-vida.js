@@ -78,12 +78,18 @@ export function vida(THREE, g, V, G, MODS = null) {
   function asienta(key, X, Z, k, o) { const r = PIE[key] * k, a = alt(X + r, Z), b = alt(X - r, Z), c = alt(X, Z + r), d = alt(X, Z - r), y = alt(X, Z), t = TUMBA[key] || 0; const mi = Math.min(y, a, b, c, d); o.position.set(X, y + (mi - y) * Math.max((1 - t) * .8, y - mi > r * .7 ? .95 : 0), Z);   /* en lo muy empinado se hunde hasta el lado bajo */
     if (t) { _no.set((b - a) / (2 * r), 1, (d - c) / (2 * r)).normalize(); _qi.setFromUnitVectors(_up, _no); o.quaternion.premultiply(_qi.slerp(new THREE.Quaternion(), 1 - t)); } }
   function hueco(key, x, y, k) { let [X, Z] = Wd(x, y); const r = PIE[key] * k; for (let v = 0; v < 4; v++) { let choca = 0; for (const h of HUELLA) { const dx = X - h[0], dz = Z - h[1], d = Math.hypot(dx, dz), f = (r + h[2]) * .92 - d; if (f > 0) { const q = f / Math.max(d, .5); X += dx * q; Z += dz * q; choca = 1; } } if (!choca) break; } const m = V.Mm(X, Z); if ((V.blockedM(...m) && !V.blockedM(x, y)) || Math.hypot(m[0] - x, m[1] - y) > 4) [X, Z] = Wd(x, y); HUELLA.push([X, Z, r]); return [X, Z]; }
+  /* cada planta recuerda su receta (s): dónde está, giro, tamaño y sus choques; así el modo Crear puede recolocarla igual que se sembró */
+  const TODOS = [], POR = new Map(), OBR = new THREE.Object3D(); OBR.rotation.order = 'YXZ';
+  function matriz(s) { let tx = s.tilt; const { key, X, Z, ry, k } = s; if (key === 'roto') tx = Math.max(-.22, Math.min(.22, Math.atan2(alt(X, Z) - alt(X + Math.sin(ry) * 200, Z + Math.cos(ry) * 200), 200)));
+    OBR.rotation.set(tx, ry, 0); asienta(key, X, Z, k, OBR); OBR.position.y -= s.sink * U * k; OBR.scale.setScalar(k * J.escala(key)); OBR.updateMatrix(); const m = V.Mm(X, Z); s.x = m[0]; s.y = m[1]; s.Y = OBR.position.y; return OBR.matrix; }
+  function choca(s) { const { X, Z, ry, k, col, caps, obs } = s; let j = 0; const p = (x, y, r) => { const o = obs[j++] || (obs.push({}), OBJS.push(obs[j - 1]), window.__game && s.vivo && g.OBJ.push(obs[j - 1]), obs[j - 1]); if (s.q) { x = 1e8; r = 0; } o.x = x; o.y = y; o.r = r; };
+    if (col) p(X, Z, col * (key_k(s))); if (caps) for (const [cx, cz, r] of caps) p(X + (cx * Math.cos(ry) + cz * Math.sin(ry)) * k, Z + (-cx * Math.sin(ry) + cz * Math.cos(ry)) * k, r * k); }
+  const key_k = s => s.key === 'roca' ? s.k * .9 : s.e0 ? s.k / s.e0 : 1;   /* si se agranda en el modo Crear, su choque también */
+  function apunta(s) { s.id = s.id || `${s.key}:${Math.round(s.X)}:${Math.round(s.Z)}`; while (POR.has(s.id)) s.id += '+'; s.e0 = s.k; s.base = { x: s.X, z: s.Z, r: s.ry, e: s.k }; TODOS.push(s); POR.set(s.id, s); }
   function plant(key, spots, { sink = 0, col = 0, caps = null } = {}) {   /* caps: círculos de choque extra [x, z, r] en el sitio del modelo (antes de girarlo) */
     const su = SUERTE[nP++]; if (!spots.length || !J) return; if (su && su[0] === key) sd = +su[1];
-    const nv = LOW ? 1 : key === 'roca' ? 3 : ['bosque', 'mara', 'quemado', 'terron'].includes(key) ? 2 : 1, per = Array.from({ length: nv }, () => []), o = new THREE.Object3D(), tc = new THREE.Color(), esc = J.escala(key); o.rotation.order = 'YXZ';
-    spots.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const ry = rot ?? R(0, 6.283), k = sc * R(.85, 1.15), [X, Z] = hueco(key, x, y, k); let tx = tilt; if (key === 'roto') tx = Math.max(-.22, Math.min(.22, Math.atan2(alt(X, Z) - alt(X + Math.sin(ry) * 200, Z + Math.cos(ry) * 200), 200)));
-      o.rotation.set(tx, ry, 0); asienta(key, X, Z, k, o); o.position.y -= sink * U * k; o.scale.setScalar(k * esc); o.updateMatrix(); const m2 = V.Mm(X, Z), s = { x: m2[0], y: m2[1], X, Z, Y: o.position.y, k, vi: i % nv, i: per[i % nv].length }; (SPOTS[key] = SPOTS[key] || []).push(s); per[i % nv].push([o.matrix.clone(), s]);
-      if (col) OBJS.push({ x: X, y: Z, r: col * (key === 'roca' ? k * .9 : 1) }); if (caps) for (const [cx, cz, r] of caps) OBJS.push({ x: X + (cx * Math.cos(ry) + cz * Math.sin(ry)) * k, y: Z + (-cx * Math.sin(ry) + cz * Math.cos(ry)) * k, r: r * k }); });
+    const nv = LOW ? 1 : key === 'roca' ? 3 : ['bosque', 'mara', 'quemado', 'terron'].includes(key) ? 2 : 1, per = Array.from({ length: nv }, () => []), tc = new THREE.Color();
+    spots.forEach(([x, y, sc = 1, rot, tilt = 0], i) => { const ry = rot ?? R(0, 6.283), k = sc * R(.85, 1.15), [X, Z] = hueco(key, x, y, k); const s = { key, X, Z, k, ry, tilt, sink, col, caps, obs: [], vi: i % nv, i: per[i % nv].length }; per[i % nv].push([matriz(s).clone(), s]); (SPOTS[key] = SPOTS[key] || []).push(s); choca(s); apunta(s); });
     per.forEach((L, vi) => { if (!L.length) return; let C = null; if (TONO.has(key)) { C = new Float32Array(L.length * 3); L.forEach((_, i) => { const a = key === 'bosque' ? 2 : 1, v = 1 + R(-.06, .06) * a - (a - 1) * .04, w = R(-.03, .03) * a; tc.setRGB(v + w, v, v - w).toArray(C, i * 3); }); }   /* (ESTUDIO-9 B.4.5) cada ejemplar un ±6 % de tono */
       const im = J.pon(key, vi, L.map(q => q[0]), C, !LOW || ['ceiba', 'cand', 'odre'].includes(key)); for (const q of L) q[1].im = im; }); }
   const free = (x, y, r = 1.5) => inRect(x, y) && !marabu(x, y) && !V.blockedM(x, y) && !MOG.some(m => mogQ(m, x, y) < 1.04) && !(riverD(x, y).d < riverW(riverD(x, y).x) + r) && !inPed(x, y)
@@ -146,6 +152,22 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* selva del fondo, al otro lado del río (ESTUDIO-19: despeja orilla sur para que el río y el vado respiren) */
   plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 118.5 + R(0, 7.5), R(1.0, 1.45)]), { amp: 6, H: 260, vars: 3 });
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 24, H: 620, stiff: 3.2, vars: 2, see: false, gk: .85, fq: .56 });
+
+  /* ---------- retoques del modo Crear ---------- lista publicada (valle-retoques.json) y, encima, el borrador de quien edita: se aplican antes de que nadie mire SPOTS */
+  const TRONCO = { real: 14, ceiba: 52, cand: 22, yag: 10, roto: 12, quemado: 9, odre: 36, corcho: 15, guano: 7, bambu: 22, roca: 28, bosque: 10 }, HUERTO = {};
+  const _box = new THREE.Box3(), _inv = new THREE.Matrix4(), _m = new THREE.Matrix4(), _ry = new THREE.Ray(), _p = new THREE.Vector3(), MOL = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  const ED = J && {
+    todos: () => TODOS, busca: id => POR.get(id), puede: k => k in PIE && k !== 'hormigas', radio: s => PIE[s.key] * s.k,
+    pon(s, r) { s.X = r.x; s.Z = r.z; s.ry = r.r; s.k = r.e; s.q = !!r.q; choca(s); if (s.q) s.im.quita(s.i); else s.im.pone(s.i, matriz(s)); },
+    nuevo(r) { const key = r.t; if (!ED.puede(key)) return null; const s = { key, id: r.id, nueva: 1, vivo: ED.vivo, X: r.x, Z: r.z, k: r.e, ry: r.r, tilt: 0, sink: key === 'roca' ? .2 : 0, col: TRONCO[key] || 0, caps: key === 'roto' ? [[0, 45, 11], [0, 90, 10], [0, 135, 9], [0, 180, 40]] : null, obs: [], vi: 0, q: !!r.q };
+      let h = HUERTO[key]; if (!h || h.n >= h.cap) h = HUERTO[key] = J.pon(key, 0, [], TONO.has(key) ? new Float32Array(40 * 3).fill(1) : null, !LOW || ['ceiba', 'cand', 'odre'].includes(key), 40);
+      s.im = h; s.i = h.n; matriz(s); apunta(s); s.base.q = 1; (SPOTS[key] = SPOTS[key] || []).push(s); h.pone(s.i, OBR.matrix); if (s.q) h.quita(s.i); choca(s); return s; },
+    /* a qué distancia corta el rayo esta planta (la malla ligera, triángulo a triángulo) */
+    corta(s, rc, max, cam) { const gm = s.im.geometry; if (!gm.boundingBox) gm.computeBoundingBox(); s.im.getMatrixAt(s.i, _m); _box.copy(gm.boundingBox).applyMatrix4(_m); if (!rc.ray.intersectBox(_box, _p) || _p.distanceTo(rc.ray.origin) > max || s.im.tapa(s.i, cam)) return Infinity; MOL.geometry = gm; MOL.matrixWorld.copy(_m); const L = []; MOL.raycast(rc, L); return L.reduce((a, q) => Math.min(a, q.distance), Infinity); },
+    choques() { for (const k in SPOTS) SPOTS[k] = TODOS.filter(s => s.key === k && !s.q); if (g.DNAV) g.DNAV.b = null; if (g.NAV) g.NAV.ok = false; },
+    vivo: false };
+  /* base = a lo que vuelve «Como estaba» o deshacer: lo publicado; lo nuevo sin publicar vuelve a no estar */
+  if (ED) { const pasa = (L, pub) => { for (const r of L || []) { let s = POR.get(r.id); if (s) ED.pon(s, r); else if (r.n) s = ED.nuevo(r); if (s && pub) s.base = { x: r.x, z: r.z, r: r.r, e: r.e, q: r.q }; } }; pasa(window.__retoques, 1); pasa(window.__borrador, 0); ED.choques(); ED.vivo = true; }
 
   /* la torre de hormigas nueva ocupa el sitio de la de valle.js */
   if (J) { const [X, Z] = Wd(127.5, 84), vieja = G.children.find(c => c.isGroup && Math.hypot(c.position.x - X, c.position.z - Z) < 2); if (vieja) G.remove(vieja); const o = new THREE.Object3D(); o.rotation.y = -2.2; asienta('hormigas', X, Z, 1, o); o.updateMatrix(); J.pon('hormigas', 0, [o.matrix.clone()], null, true); }
@@ -370,5 +392,5 @@ export function vida(THREE, g, V, G, MODS = null) {
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
     if (BI) BI.tick(dt); if (FA) FA.tick(dt);
     { const q = (window.__cal || {}).pasto ?? 1, cm = window.__vistaCam || window.__fondoCam; for (const h of PASTO) { const k = cm ? Math.max(.1, Math.min(1, 1.55 - cm.position.distanceTo(h.c) / 1400)) : 1; h.im.count = Math.ceil(h.n * q * k); } } }   /* de lejos y en calidad baja, hierba más clara */
-  return { J, FA, tick, DAY, NIGHT, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
+  return { ED, pausa: b => { paused = b; }, J, FA, tick, DAY, NIGHT, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
 }

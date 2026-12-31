@@ -16,9 +16,9 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     const a = pa.array; let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     gm.boundingBox = new g.THREE.Box3(new g.THREE.Vector3(x0, y0, z0), new g.THREE.Vector3(x1, y1, z1)); return gm.boundingBox; };
-  for (const [key, list] of Object.entries(SPOTS)) for (const s of list) { if (!s.im) continue; const b = caja(s.im.geometry);
+  function arboles() { TALL.length = ROCK.length = 0; for (const [key, list] of Object.entries(SPOTS)) for (const s of list) { if (!s.im) continue; const b = caja(s.im.geometry);
     const top = b.max.y * s.k; if (top < 2.6 * U) continue;   /* lo bajo (hierba, flores, piedras, marabú) no tapa */
-    TALL.push({ key, palm: key === 'real' || key === 'cand', X: s.X, Z: s.Z, Y: s.Y, top: s.Y + top, low: s.Y + Math.max(0, b.min.y * s.k), r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k * .8 }); }
+    TALL.push({ key, palm: key === 'real' || key === 'cand', X: s.X, Z: s.Z, Y: s.Y, top: s.Y + top, low: s.Y + Math.max(0, b.min.y * s.k), r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k * .8 }); } piedras(); }
   /* ¿cuánto tapa la línea de vista con esta elevación? 0 = nada */
   function occ(el, ax, az, ay) { const dx = Math.sin(cam.az), dz = Math.cos(cam.az), t = Math.tan(el); let o = 0;
     for (const q of TALL) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 8 || a > (FON ? 170 / (cam.z || .75) / TF : q.top - q.Y > 4 * U ? 1400 : 900)) continue;   /* los altos se miran más lejos: en vista lejana también tapan (ESTUDIO-12 P1.3) */ const lat = Math.abs(vx * dz - vz * dx); if (lat > q.r + 14) continue;
@@ -34,8 +34,9 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
   /* lo SÓLIDO (relieve, rocas, troncos tumbados, la nave): si el alien queda detrás de eso, NO se pinta su silueta —
      te puedes perder un poco, como detrás de una piedra de verdad. La silueta queda solo para la vegetación (árboles, palmas, hierba). */
   const ROCK = [];
-  for (const key of ['roca', 'terron', 'quemado', 'roto']) for (const s of SPOTS[key] || []) { if (!s.im) continue; const b = s.im.geometry.boundingBox || (s.im.geometry.computeBoundingBox(), s.im.geometry.boundingBox);
-    ROCK.push({ X: s.X, Z: s.Z, top: s.Y + b.max.y * s.k, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k }); }
+  function piedras() { for (const key of ['roca', 'terron', 'quemado', 'roto']) for (const s of SPOTS[key] || []) { if (!s.im) continue; const b = s.im.geometry.boundingBox || (s.im.geometry.computeBoundingBox(), s.im.geometry.boundingBox);
+    ROCK.push({ X: s.X, Z: s.Z, top: s.Y + b.max.y * s.k, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .5 * s.k }); } }
+  arboles();
   for (const c of COL) ROCK.push({ X: c.x, Z: c.y, top: g.hgt(c.x, c.y) + Math.min(60, c.r * .9), r: c.r });
   function solido(e, ax, az, ay) { const dx = Math.sin(cam.az), dz = Math.cos(cam.az), t = Math.tan(e);
     for (const q of ROCK) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 4 || a > 500) continue; if (Math.abs(vx * dz - vz * dx) > q.r * .8) continue; if (q.top > ay + a * t) return 1; }
@@ -70,5 +71,5 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
       if (FON && best > .56) best = elZ; if (best > .91) best = .91;   /* con fondo: solo sube si con un poco basta; si no, se queda baja y se ve el valle */   /* (ESTUDIO-14 2.2, ampliado) no pasa de 52°: las hojas, las paredes y las cimas ya se abren alrededor del alien (v183/v186), así que subir más solo vuelve el mundo cenital */   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 && !FON ? undefined : el; }
-  return { tick, fondo, TALL, occ, velo, solido, zoneEl, get el() { return el; } };
+  return { tick, fondo, arboles, TALL, occ, velo, solido, zoneEl, get el() { return el; } };
 }

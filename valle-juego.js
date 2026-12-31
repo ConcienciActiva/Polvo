@@ -8,7 +8,9 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
-  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v);
+  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
+  /* retoques hechos a mano sobre el valle sembrado: los publicados y, para quien edita, su borrador */
+  { const pub = await fetch('./valle-retoques.json' + v).then(r => r.ok ? r.json() : []).catch(() => []), lab = new URLSearchParams(location.search).has('lab'); window.__retoques = Array.isArray(pub) ? pub : []; window.__borrador = VCREAR.admin() && !lab ? VCREAR.leerBorrador() : []; }
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
   /* la manada nueva (valle-ciervo.js): más grande y con zancada de verdad, así que también anda más ligera */
   if (!gris) await import('./valle-fauna.js' + v).then(F => F.manada(THREE, g, new URLSearchParams(location.search).has('ligero') || !!window.__LIGERO || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, v)).then(c => { window.__ciervos = c; if (g.DTUNE) Object.assign(g.DTUNE, { vWalk: 30, vCalm: 66, vFlee: 175 }); }).catch(e => console.warn('valle: ciervos de antes', e));
@@ -59,7 +61,8 @@ export async function preparar(g, { gris = false } = {}) {
     const CIELO = VIDA ? VCIELO.cielo({ THREE, g, VM, parent: VB.group }) : null;   /* cotorras de paso */
     const VISTA = !gris ? VVISTA.vista({ THREE, g, VM, VCAM }) : null;   /* 👁 normal · observar · primera persona */
     const CALI = VISTA && VCAM && !new URLSearchParams(location.search).has('lab') ? VCAL.calidad({ g, VCAM, VISTA }) : null;   /* ⚙ cámara y calidad */
-    return { VB, VIDA, VCAM, CIELO, VISTA, CALI }; }
+    const M = { VB, VIDA, VCAM, CIELO, VISTA, CALI }; M.CREAR = CALI ? VCREAR.crear({ g, VM, M }) : null;   /* 🛠 modo Crear (administradores) */
+    return M; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
   function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
@@ -107,7 +110,7 @@ export async function preparar(g, { gris = false } = {}) {
     let env = null; if (M.VIDA) { if (!sunL) g.scene.traverse(q => { if (q.isDirectionalLight && q.castShadow && !sunL) sunL = q; });
       const h = M.VIDA.DAY.h; ENV.night = M.VIDA.NIGHT.value; ENV.gold = Math.min(1, Math.max(0, 1 - Math.abs(h - 18.25) / 1.4) + Math.max(0, 1 - Math.abs(h - 6.5) / 1.1)); if (sunL) ENV.sunC.copy(sunL.color);
       const gu = g.GRASS && g.GRASS.u; ENV.ga = gu ? gu.uGA.value : 0; ENV.gdx = ENV.ga > .05 ? gu.uGD.value.x : .917; ENV.gdz = ENV.ga > .05 ? gu.uGD.value.y : .4; env = ENV; }
-    M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
+    M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; const cre = M.CREAR && M.CREAR.on; if (cre) M.CREAR.tick(rdt || dt); else if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
     peces(dt); if (!o.spec) paseo(M, dt); if (M.CALI && rdt) M.CALI.mide(rdt);
     if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);
