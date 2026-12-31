@@ -13,7 +13,7 @@ export const LISTA = [
   ['🪨 Rocas y restos', [['roca', 'Roca con musgo'], ['roto', 'Árbol partido por la nave'], ['quemado', 'Tocón quemado'], ['chapa', 'Chapa de la nave'], ['terron', 'Terrones de tierra roja']]],
   ['📍 Lugares', [['nave', 'Nave'], ['hormigas', 'Torre de hormigas']]],
   ['🦌 Animales', [['buck', 'Ciervo'], ['doe', 'Cierva'], ['fawn', 'Cervatillo']]],
-  ['🦋 Animales pequeños', [['mariposa_azufre', 'Mariposa azufre'], ['mariposa_naranja', 'Mariposa naranja'], ['mariposa_cebra', 'Mariposa cebra'], ['libelula', 'Libélula'], ['cocuyo', 'Cocuyo'], ['grillo', 'Grillo'], ['bibijagua', 'Bibijagua (hormiga)'], ['lagartija', 'Chipojo (lagartija)'], ['cotorra', 'Cotorra'], ['cuervo', 'Cuervo']]],
+  ['🦋 Animales pequeños', [['mariposa_azufre', 'Mariposa azufre'], ['mariposa_naranja', 'Mariposa naranja'], ['mariposa_cebra', 'Mariposa cebra'], ['libelula', 'Libélula'], ['cocuyo', 'Cocuyo'], ['grillo', 'Grillo'], ['bibijagua', 'Bibijagua (hormiga)'], ['lagartija', 'Chipojo (lagartija)'], ['cotorra', 'Cotorra'], ['cuervo', 'Cuervo'], ['ranita', 'Ranita']]],
 ];
 export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L) if (id === k) return n; return k; };
 

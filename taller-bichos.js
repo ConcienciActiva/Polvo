@@ -2,7 +2,7 @@
 //  TALLER · ANIMALES PEQUEÑOS — mariposas, libélula, cocuyo, grillo, bibijagua, chipojo, cotorra y cuervo, sueltos y vivos en el estudio.
 //   - El cuerpo (modelos/valle/valle.glb), el tamaño y el aleteo son los del valle: vienen de valle-bichos.js (ESPECIES, materialBicho) y valle-cielo.js (cotorra).
 //     Lo que se retoque allí se ve también aquí.
-//   - El cuervo tiene su propio cuerpo, con esqueleto y plumas (valle-cuervo.js); aquí solo se le ponen la voz y el encuadre.
+//   - El cuervo tiene su propio cuerpo, con esqueleto y plumas (valle-cuervo.js); aquí solo se le ponen la voz y el encuadre. La ranita, igual (valle-ranita.js).
 //   - Aquí solo están los gestos: cada uno dice dónde y cómo debe estar el animal (T) y él llega suave.
 //  +z = hacia donde mira · suelo en y = 0 · medidas del juego (el alien mide unas 48)
 // ============================================================
@@ -56,11 +56,13 @@ function voz(c, salida) { const out = c.createGain(); out.gain.value = 1; out.co
     cuervo(t) { const D = .34, q = c.createGain(), tr = c.createGain(), l = c.createOscillator(), lg = c.createGain(), v = Math.random() * .08; tr.gain.value = .6; l.type = 'square'; l.frequency.value = 74; lg.gain.value = .4; l.connect(lg); lg.connect(tr.gain); for (const [f, g] of [[1150, 1], [1750, .7], [2900, .3]]) { const b = c.createBiquadFilter(), k = c.createGain(); b.type = 'bandpass'; b.Q.value = 4; b.frequency.setValueAtTime(f * .8, t); b.frequency.linearRampToValueAtTime(f * 1.08, t + .09); b.frequency.linearRampToValueAtTime(f * .78, t + D); k.gain.value = g; tr.connect(b); b.connect(k); k.connect(q); }
       for (const d of [1, 1.018]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430 * d * (1 + v), t); o.frequency.linearRampToValueAtTime(510 * d * (1 + v), t + .07); o.frequency.linearRampToValueAtTime(350 * d, t + D); o.connect(tr); o.start(t); o.stop(t + D + .02); } l.start(t); l.stop(t + D + .02);
       q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(.16, t + .035); q.gain.setValueAtTime(.16, t + D * .6); q.gain.linearRampToValueAtTime(0, t + D); q.connect(out); soplo(t, D * .8, 1500, .05); },
+    /* píos finísimos: en una rana de un centímetro la garganta es diminuta */
+    ranita(t) { const f = 5000 + Math.random() * 500; nota(t, .05, f, f * 1.1, 'sine', .045); nota(t + .004, .03, f * 2, f * 2.1, 'sine', .008); }, lengua(t) { nota(t, .05, 700, 1700, 'triangle', .05); soplo(t + .07, .03, 1500, .04); }, brinco(t) { soplo(t, .09, 700, .05); }, cae(t) { nota(t, .05, 190, 110, 'sine', .07); soplo(t, .04, 900, .04); },
     pico(t) { nota(t, .03, 900, 420, 'triangle', .07); soplo(t, .03, 2400, .05); }, ala(t) { soplo(t, .16, 420, .07); }, sacude(t) { for (let k = 0; k < 7; k++) soplo(t + k * .14, .09, 700 + 90 * (k % 2), .05); }, paso(t) { soplo(t, .03, 1800, .012); } };
   return { vel: 1, despierta() { if (c.state !== 'running') c.resume(); }, suena(ev) { if (S[ev]) S[ev](c.currentTime + .01); }, calla() { out.gain.setTargetAtTime(0, c.currentTime, .03); setTimeout(() => out.disconnect(), 300); } }; }
 
 export async function cargar(THREE) {
-  const [VV, VBI, VC, VCU] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cielo.js' + V_), import('./valle-cuervo.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
+  const [VV, VBI, VC, VCU, VRA] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cielo.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
   const tonos = L => { const t = new THREE.DataTexture(new Uint8Array(L.flatMap(v => [v, v, v, 255])), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }, GMt = tonos([105, 185, 232]), GM = tonos([105, 185, 255]);
 
   /* bicho del valle: una sola copia de la malla con instancias, con sus alas, su papada y sus faroles */
@@ -77,7 +79,10 @@ export async function cargar(THREE) {
   /* el cuervo: mide la mitad que el alien; al andar, brincar y volar se mueve por el estudio */
   function cuervo() { const m = VCU.cuervo(THREE); return Object.assign(m, { voz, marco: { ty: 12, dist: 74, ancho: { ty: 13, dist: 175 }, de: ['anda', 'brinca', 'vuela', 'planea', 'salta'], junto: { x: 46, z: 0, ty: 24, dist: 150 } } }); }
 
-  function vivo(k) { if (k === 'cuervo') return cuervo(); const E = GESTOS[k], cuerpo = k === 'cotorra' ? cotorra() : insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
+  /* la ranita: del tamaño de la mano del alien cuando está a su lado; sola se ve grande */
+  function ranita() { const m = VRA.ranita(THREE); return Object.assign(m, { voz, marco: { ty: 11, dist: 88, ancho: { ty: 15, dist: 170 }, de: ['anda', 'brinca', 'salta'], junto: { x: 15, z: -10, ty: 23, dist: 112 } } }); }
+
+  function vivo(k) { if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); const E = GESTOS[k], cuerpo = k === 'cotorra' ? cotorra() : insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
     const cero = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 0, e: 0, al: 0, hx: 0, hy: 0, k: 10 }), A = cero(), F = Object.fromEntries(E.clips.map(([a, , f]) => [a, f])), marca = {};
     let cual = 'viva', real = E.viva[0][0], paso = 0, t = 0, tt = 0, listo = false; const self = { oye: null };
     /* ev(a, cada): verdadero una vez, cuando el gesto pasa por el segundo a de cada vuelta */
