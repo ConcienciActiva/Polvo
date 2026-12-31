@@ -29,7 +29,7 @@ export function crear({ THREE, g }) {
   const part = (geo, c, par, hull = true) => { const m = new THREE.Mesh(geo, typeof c === 'number' ? mat(c) : c); m.layers.set(LA); m.castShadow = hull; m.receiveShadow = true; par.add(m);
     if (hull) { const h = new THREE.Mesh(geo, hb); h.layers.set(LA); m.add(h); } return m; };
   /* la misma pieza con una textura de taller-texturas.js encima: aclara u oscurece su color, sin cambiarlo */
-  const conTx = (m0, id) => { const m = m0.clone(), kf = Object.prototype.hasOwnProperty.call(m0, 'customProgramCacheKey') ? m0.customProgramCacheKey.call(m0) : 'base'; m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); TEX.mete(sh, id, { uTR: { value: 9 }, uTZ: { value: 0 } }); };
+  const conTx = (m0, id, cy = 0) => { const m = m0.clone(), kf = Object.prototype.hasOwnProperty.call(m0, 'customProgramCacheKey') ? m0.customProgramCacheKey.call(m0) : 'base'; m.onBeforeCompile = (sh, r) => { if (m0.onBeforeCompile) m0.onBeforeCompile(sh, r); TEX.mete(sh, id, { uTR: { value: 9 }, uTZ: { value: cy } }); };
     m.customProgramCacheKey = () => kf + '|pieza:' + id; return m; };
   const aQ = m => { TEX.reposo({ THREE, A }, m); return m; };
   /* normales seguidas en una malla de caras sueltas: junta las de los triángulos que se tocan si giran menos de 40°, así un brillo resbala por la curva sin escalones y los cantos vivos se quedan */
@@ -210,6 +210,7 @@ export function crear({ THREE, g }) {
     const Z0 = zb - d - bv, ZF = Z0 - bv, XS = w / 2 + bv, top = h / 2;   /* Z0: cara delantera de la extrusión; ZF: su superficie */
     /* arriba, vista de lado, como en la referencia de Jancel: baja delante (donde está la U) y sube en rampa curva hacia la espalda;
        solo se levanta la parte de arriba del cuerpo (los últimos 9 de alto), el resto queda igual */
+    const METAL = conTx(metalU(), 'm-cepillado', BY);   /* refleja la luz según su dirección (nota de Jancel 9wgtbea3) */
     const SUBE = 2.4, rampa = z => SUBE * Math.pow(Math.max(0, Math.min(1, (z - ZF) / (zb - ZF))), 1.5), pesoY = y => sst(BY + top - 9, BY + top, y);
     /* esquina de arriba delante (vista de lado) muy redondeada (nota de Jancel): todo lo que cae en el cuadrado de la esquina se lleva a un cuarto de círculo de radio RC */
     const RC = 6.5, YC = BY + top + bv - RC, ZC0 = ZF + RC;
@@ -242,10 +243,13 @@ export function crear({ THREE, g }) {
         /* antes de doblar, los triángulos largos (la cara de delante de los brazos iba de punta a punta) se parten hasta medir como mucho .6:
            así siguen la curva y no se meten dentro del cuerpo (nota de Jancel: superposiciones) */
         trocea(G, .6, y => y > YC - 1);
-        { const P = G.attributes.position, QA = RC * Math.PI / 2; for (let i = 0; i < P.count; i++) { const sa = P.getY(i) - YC; if (sa <= 0) continue; const o = ZF - P.getZ(i), Rr = RC + o; let y, z;
+        /* hacia dónde mira cada punto: se suaviza con la pieza recta y se gira con el mismo doblez (exacto). Sacarlo de los triángulos ya doblados dejaba rayitas en el brillo */
+        G.computeVertexNormals(); suaviza({ geometry: G });
+        { const P = G.attributes.position, N = G.attributes.normal, QA = RC * Math.PI / 2; for (let i = 0; i < P.count; i++) { const sa = P.getY(i) - YC; if (sa <= 0) continue; const o = ZF - P.getZ(i), Rr = RC + o; let y, z;
             if (sa <= QA) { const t = sa / RC; y = YC + Rr * Math.sin(t); z = ZC0 - Rr * Math.cos(t); } else { y = YC + Rr; z = ZC0 + sa - QA; }
-            P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = true; G.computeVertexNormals(); }
-        part(G, metalU(), R); }   /* gris oscuro metálico (nota de Jancel) */
+            const t = Math.min(sa, QA) / RC, ct = Math.cos(t), st = Math.sin(t), ny = N.getY(i) * ct - N.getZ(i) * st, nz = N.getY(i) * st + N.getZ(i) * ct - ny * pesoY(y) * (rampa(z + .1) - rampa(z - .1)) / .2, nl = Math.hypot(N.getX(i), ny, nz); N.setXYZ(i, N.getX(i) / nl, ny / nl, nz / nl);
+            P.setY(i, y + pesoY(y) * rampa(z)); P.setZ(i, z); } P.needsUpdate = N.needsUpdate = true; }
+        aQ(part(G, METAL, R)); }   /* gris oscuro metálico (nota de Jancel) */
       /* sin las puntas azules (nota de Jancel) */ }
     /* cinta azul: nace bajo el ojal redondo, sube por delante, pasa el canto y va por encima hacia la espalda */
     const CW = 3.6, CT = .32, ruta = [];
@@ -289,7 +293,7 @@ export function crear({ THREE, g }) {
         P.needsUpdate = true; G.computeVertexNormals(); return G; };
       part(puerta(.2, 0, .05), 0x1d2229, R, false);
       const D = new THREE.Group(); R.add(D);
-      part(puerta(.35, .14, .2), metalU(), D, false);   /* el mismo metal cepillado que la U (nota de Jancel) */
+      suaviza(aQ(part(puerta(.35, .14, .2), METAL, D, false)));   /* el mismo metal cepillado que la U (nota de Jancel) */
       for (const dy of [3.4, 2.1]) { const [y, z] = redondea(YD + dy, ZC - 2.4); part(new THREE.SphereGeometry(.3, 12, 8).scale(.45, 1, 1).translate(s * (XS + .72), y + pesoY(y) * rampa(z), z), AZUL_OSC, D, false); }   /* siguen a la puerta doblada */
       D.userData.s = s; return D; });
     /* correas nuevas, hechas para esta mochila (no son las del juego): banda ancha y plana como en la referencia,
@@ -381,7 +385,7 @@ export function crear({ THREE, g }) {
   /* metal gris oscuro cepillado (marco en U de la blanca): degradado de arriba abajo con una franja de brillo, rayitas horizontales finas */
   let TXU = null;
   const metalU = () => TXU || (TXU = (() => { const tx = lienzo(1024, 1024, (q, w) => { const g = q.createLinearGradient(0, 0, 0, w);
-      g.addColorStop(0, '#a5abb3'); g.addColorStop(.32, '#777d85'); g.addColorStop(.46, '#c2c7ce'); g.addColorStop(.54, '#848a92'); g.addColorStop(1, '#60656c');   /* un poco más claro (nota de Jancel) */ q.fillStyle = g; q.fillRect(0, 0, w, w);
+      g.addColorStop(0, '#959ba3'); g.addColorStop(.5, '#868c94'); g.addColorStop(1, '#747a82');   /* sin el brillo pintado: ahora lo pone la luz (nota de Jancel 9wgtbea3) */   /* un poco más claro (nota de Jancel) */ q.fillStyle = g; q.fillRect(0, 0, w, w);
       let s = 23; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 1400; i++) { const y = rnd() * w; q.strokeStyle = rnd() < .55 ? 'rgba(255,255,255,.09)' : 'rgba(20,24,30,.1)'; q.lineWidth = .6; q.beginPath(); q.moveTo(rnd() * w, y); q.lineTo(rnd() * w, y + (rnd() - .5) * 1.5); q.stroke(); } });
     tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.repeat.set(1 / 16, 1 / 26); tx.offset.set(.5, .5); return matTx(0x6b7178, tx); })());

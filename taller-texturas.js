@@ -22,6 +22,12 @@ const COMUN = `
     return sqrt(F); }
   float txf(float celda, float e){ return 1. - smoothstep(.2, .55, e/celda); }`;
 const FN = {
+  /* metal cepillado (nota de Jancel 9wgtbea3): un brillo alargado que resbala por la pieza según de dónde viene la luz y desde dónde se mira. Las caras planas se tratan como un pelín abombadas, si no se encenderían enteras de golpe */
+  'm-cepillado': `vec3 tx1 = normalize(vTX), ty1 = normalize(vTY), m = normalize(n + tx1*q.x*.042 + ty1*(q.y-uTZ)*.036), h = normalize(l+v), X = normalize(cross(ty1,m) + tx1*.002), B = cross(m, X);
+    float hx = dot(h,X)/.17, hb = dot(h,B)/.36, k = exp(-(hx*hx+hb*hb))*step(0., dot(m,h)), on = smoothstep(-.1, .3, dot(n,l)), pelo = mix(1., .72+.56*txn(vec3(q.x*.5, q.y*9., q.z*.5)), txf(.22, e));
+    /* el cielo en el metal: una franja clara en el horizonte y oscuro debajo; se inclina hacia el lado de la luz, así también se ve con la luz al otro lado de la pieza */
+    vec3 up = normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz), rf = reflect(-v, m); float o = dot(rf, up) + .45*dot(rf, l - up*dot(l,up)), z = exp(-pow((o-.02)/.19, 2.));
+    c *= .88 + .16*smoothstep(-.7, .9, o) + .58*z*pelo; c += (mix(vec3(1.), lc, .4)-c*.85)*on*pelo*(.62*k + .2*smoothstep(.62, .7, k));`,
   'p-lunares': `float s = 0.; vec3 d, k; for (int i=0;i<2;i++) { float cel = i==0 ? 4.6 : 2.5; vec2 w = txw(q/cel + float(i)*7.3, d, k); float h = txh(k+3.7), R = .16 + .2*txh(k+9.1), a = .05 + e/cel;
       if (h > .42) s += (h > .86 ? -.55 : 1.) * (1.-smoothstep(R-a, R+a, w.x)) * txf(cel*.6, e); }
     c *= 1.024 - .21*clamp(s, -.55, 1.);`,
@@ -43,20 +49,21 @@ const FN = {
     c *= 1. + f*(.03 - .13*(1.-smoothstep(.0, .16+e, w.y-w.x))) + .16*(txn(q*.22)-.5); c += (vec3(1.)-c)*.08*smoothstep(.88, .995, s);`,
   't-neopreno': `float b = pow(1.-max(dot(n,v),0.), 2.5), s = dot(n, normalize(l+v)); float a = fwidth(s)+.006;
     c *= .97 + .16*b; c += (vec3(1.)-c)*(.3*smoothstep(.955-a, .955+a, s) + .1*smoothstep(.8, .95, s));` };
-const codigo = id => COMUN + `
+const EJES = 'varying vec3 vTX; varying vec3 vTY;\n';
+const codigo = id => COMUN + (id === 'm-cepillado' ? EJES : '') + `
   float rep(float celda){ return max(1., floor(6.2831853*uTR/celda + .5)); }   /* repeticiones enteras: la tela cierra sin costura */
-  vec3 textura(vec3 c, vec3 n, vec3 v, vec3 l){ vec3 q = vQ; float e = max(length(dFdx(q)), length(dFdy(q))), rr = length(vec2(q.x, q.z-uTZ)); vec2 u = vec2(atan(q.x, q.z-uTZ)/6.2831853, q.y); float r = smoothstep(.25, .6, rr/uTR);
+  vec3 textura(vec3 c, vec3 n, vec3 v, vec3 l, vec3 lc){ vec3 q = vQ; float e = max(length(dFdx(q)), length(dFdy(q))), rr = length(vec2(q.x, q.z-uTZ)); vec2 u = vec2(atan(q.x, q.z-uTZ)/6.2831853, q.y); float r = smoothstep(.25, .6, rr/uTR);
     ${FN[id]} return c; }`;
 
 /* un material de siempre + la textura: se añade al final, con la luz, la sombra y la pintura ya puestas */
 export function mete(sh, id, U, cond = '') { if (!FN[id]) return; Object.assign(sh.uniforms, U);
-  sh.vertexShader = 'attribute vec3 aQ; varying vec3 vQ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ = aQ;');
+  const ej = id === 'm-cepillado'; sh.vertexShader = 'attribute vec3 aQ; varying vec3 vQ;\n' + (ej ? EJES : '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vQ = aQ;' + (ej ? ' vTX = normalMatrix*vec3(1.,0.,0.); vTY = normalMatrix*vec3(0.,1.,0.);' : ''));
   sh.fragmentShader = sh.fragmentShader.replace('void main() {', codigo(id) + '\nvoid main() {').replace('#include <opaque_fragment>', `
-    { vec3 lz = vec3(-.4,.7,.6);
+    { vec3 lz = vec3(-.4,.7,.6), lc = vec3(1.);
       #if NUM_DIR_LIGHTS > 0
-        lz = directionalLights[0].direction;
+        lz = directionalLights[0].direction; lc = directionalLights[0].color/max(.001, max(directionalLights[0].color.r, max(directionalLights[0].color.g, directionalLights[0].color.b)));
       #endif
-      vec3 tx = textura(outgoingLight, normalize(normal), normalize(vViewPosition), normalize(lz)); ${cond ? `if (${cond})` : ''} outgoingLight = tx; }
+      vec3 tx = textura(outgoingLight, normalize(normal), normalize(vViewPosition), normalize(lz), lc); ${cond ? `if (${cond})` : ''} outgoingLight = tx; }
     #include <opaque_fragment>`); }
 
 /* punto de reposo de cada vértice (aQ): el cuerpo usa su forma de reposo; brazos, piernas y antena se estiran en un cilindro
