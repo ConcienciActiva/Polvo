@@ -23,7 +23,7 @@ export function cielo({ THREE, g, VM, parent }) {
   function start() { const pair = Math.random() < .33, n = pair ? 2 : 5 + (Math.random() * 3 | 0), a = Math.random() * Math.PI * 2, D = 4200, side = R(-250, 250), H = pair ? R(260, 340) : R(380, 520);
     /* lo alto se ve corrido hacia arriba en la pantalla: para que la bandada pase *por encima* del alien, su camino va adelantado
        hacia la cámara lo que sube (H / tan de la elevación de la cámara) */
-    g.camera.getWorldDirection(cd); const hl = Math.hypot(cd.x, cd.z) || 1, el = Math.atan2(-cd.y, hl), k = H / Math.max(.3, Math.tan(el));
+    (window.__fondoCam || g.camera).getWorldDirection(cd); const hl = Math.hypot(cd.x, cd.z) || 1, el = Math.atan2(-cd.y, hl), k = H / Math.max(.3, Math.tan(el));
     const dx = Math.cos(a), dz = Math.sin(a), cx = P.x - cd.x / hl * k - dz * side, cz = P.y - cd.z / hl * k + dx * side;
     fly = { x: cx - dx * D, z: cz - dz * D, a, w: R(-.018, .018), sp: pair ? 270 : 300, t: 0, T: 2 * D / (pair ? 270 : 300), n, y: VM.hM(...VM.Mm(P.x, P.y)) * U + H };
     birds.forEach((b, i) => { b.visible = i < n; b.userData.off = [-(i % 2 ? 1 : -1) * Math.ceil(i / 2) * R(40, 60), R(-25, 25), -Math.ceil(i / 2) * R(45, 70)]; b.userData.gp = R(0, 2.2); b.userData.g = 0; b.userData.y = null; });

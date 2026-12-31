@@ -40,7 +40,7 @@ export function vida(THREE, g, V, G, MODS = null) {
   const hM = V.hM, Wd = V.W, GR = g.GRASS, uTime = GR.u.uTime, uGD = GR.u.uGD, uGF = GR.u.uGF, uGA = GR.u.uGA;
   let sd = 9137; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
   const NIGHT = { value: 0 }, YO = { pos: new THREE.Vector3(0, -1e5, 0), paso: { value: 0 } };   // noche · dónde está el alien y si anda (las plantas bajas se apartan). Nada se vuelve transparente: decisión de Conciencia
-  const LOW = new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;   // móvil: menos de todo
+  const LOW = new URLSearchParams(location.search).has('ligero') || !!window.__LIGERO || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;   // móvil: menos de todo
   const OBJS = [];                                              // troncos y rocas que chocan con el alien                                   // 0 de día, 1 de noche (para lo que brilla)
 
   /* ---------- materiales: dos tonos de luz como el resto del juego, y el viento en el vértice ---------- */
@@ -169,6 +169,7 @@ export function vida(THREE, g, V, G, MODS = null) {
 
   const GC = [new THREE.Color(0xa9b45e), new THREE.Color(0x6aa846), new THREE.Color(0x9fc761), new THREE.Color(0x86b552), new THREE.Color(0x4f7d46), new THREE.Color(0x9c8a55), new THREE.Color(0xa8673f), new THREE.Color(0x3c7d63), new THREE.Color(0x86a43c)];
   /* ---------- hierba: la del juego (viento, ráfagas, se aparta al pasar el alien y deja rastro) ---------- */
+  const PASTO = [];
   if (GR.u && GR.u.uBase) GR.u.uBase.value = .9;   /* en el valle se mira desde arriba: la base oscura hacía motas */
   const GM0 = (GR.chunks && GR.chunks[0]) || GR.stalks   /* para copiar la capa del suelo (L_FLOOR) */;
   { const CH = 600, X0 = -2400, Z0 = -1650, cells = new Map(), key = (X, Z) => Math.floor((X - X0) / CH) + ',' + Math.floor((Z - Z0) / CH);
@@ -200,11 +201,11 @@ export function vida(THREE, g, V, G, MODS = null) {
       const fc = gC.setHex(pick([0x4f8a3a, 0x5c9a40, 0x467e36, 0x63a046])).lerp(GC[dq < 1.1 ? 7 : 8], .3).getHex(); add('helecho', X, Z, R(12, 19) * k, R(11, 17) * k, fc, 0); }
     const GEO = { mata: GR.geos.mata, fina: GR.geos.fina, trebol: GR.geos.trebol, flw: GR.flw.geo, helecho: GR.ferns.geometry }, MAT = k => k === 'flw' ? GR.flw.mat : k === 'helecho' ? (GR.ferns.material || GR.mat) : GR.mat;
     const o = new THREE.Object3D(); let total = 0;
-    for (const { kind, list } of cells.values()) { const geo = GEO[kind].clone(), im = new THREE.InstancedMesh(geo, MAT(kind), list.length), gr = new Float32Array(list.length * 3);
+    for (const { kind, list } of cells.values()) { for (let i = list.length - 1; i > 0; i--) { const j = (i * 7919 + 13) % (i + 1), t = list[i]; list[i] = list[j]; list[j] = t; }   /* mezclada: al dibujar solo una parte, clarea por igual */ const geo = GEO[kind].clone(), im = new THREE.InstancedMesh(geo, MAT(kind), list.length), gr = new Float32Array(list.length * 3);
       list.forEach(([X, Z, sx, sy, col, gcol], i) => { const [x, y] = V.Mm(X, Z); o.position.set(X, hM(x, y) * U - .6 + (kind === 'flw' ? R(5, 11) : 0), Z); o.rotation.set(0, R(0, 6.283), 0);
         if (kind === 'flw') o.scale.setScalar(sx); else o.scale.set(sx, sy, sx); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, cc.setHex(col));
         cc.setHex(gcol || 0x8cb650); gr[i * 3] = cc.r; gr[i * 3 + 1] = cc.g; gr[i * 3 + 2] = cc.b; });
-      geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); im.computeBoundingSphere(); im.boundingSphere.radius += 40; im.receiveShadow = true; if (GM0) im.layers.mask = GM0.layers.mask; G.add(im); all.push(im); total += list.length; }
+      geo.setAttribute('aGround', new THREE.InstancedBufferAttribute(gr, 3)); im.computeBoundingSphere(); im.boundingSphere.radius += 40; im.receiveShadow = true; if (GM0) im.layers.mask = GM0.layers.mask; G.add(im); all.push(im); PASTO.push({ im, n: list.length, c: im.boundingSphere.center }); total += list.length; }
     G.userData.grass = total; }
   /* la base de cada mata nace del suelo real (ESTUDIO-9 B.3.1): seca al este, jugosa junto al agua, oscura y fresca en la dolina,
      terrosa junto a la vereda y rojiza al borde del surco; antes todas salían del mismo verde aunque el suelo fuera rojo o pisado */
@@ -367,6 +368,7 @@ export function vida(THREE, g, V, G, MODS = null) {
     seeds.instanceMatrix.needsUpdate = true;
     if (ffMat.opacity > 0) { for (let i = 0; i < FF; i++) { const [X, Y, Z, p, s] = ffBase[i]; ffPos[i * 3] = X + Math.sin(t * .7 * s + p) * 40; ffPos[i * 3 + 1] = Y + Math.sin(t * 1.3 * s + p * 2) * 18; ffPos[i * 3 + 2] = Z + Math.cos(t * .6 * s + p) * 40; }
       ffGeo.attributes.position.needsUpdate = true; ffMat.size = 11 + 4 * Math.sin(t * 6); }
-    if (BI) BI.tick(dt); if (FA) FA.tick(dt); }
+    if (BI) BI.tick(dt); if (FA) FA.tick(dt);
+    { const q = (window.__cal || {}).pasto ?? 1, cm = window.__vistaCam || window.__fondoCam; for (const h of PASTO) { const k = cm ? Math.max(.1, Math.min(1, 1.55 - cm.position.distanceTo(h.c) / 1400)) : 1; h.im.count = Math.ceil(h.n * q * k); } } }   /* de lejos y en calidad baja, hierba más clara */
   return { J, FA, tick, DAY, NIGHT, all, ui, OBJS, LOW, BUGS: BI, SPOTS, ECO, F, CH };
 }

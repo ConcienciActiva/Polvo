@@ -8,10 +8,10 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
-  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v);
+  const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v);
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
   /* la manada nueva (valle-ciervo.js): más grande y con zancada de verdad, así que también anda más ligera */
-  if (!gris) await import('./valle-fauna.js' + v).then(F => F.manada(THREE, g, new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, v)).then(c => { window.__ciervos = c; if (g.DTUNE) Object.assign(g.DTUNE, { vWalk: 30, vCalm: 66, vFlee: 175 }); }).catch(e => console.warn('valle: ciervos de antes', e));
+  if (!gris) await import('./valle-fauna.js' + v).then(F => F.manada(THREE, g, new URLSearchParams(location.search).has('ligero') || !!window.__LIGERO || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, v)).then(c => { window.__ciervos = c; if (g.DTUNE) Object.assign(g.DTUNE, { vWalk: 30, vCalm: 66, vFlee: 175 }); }).catch(e => console.warn('valle: ciervos de antes', e));
   const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();
   /* esconder lo del mundo viejo (lo que no sea del valle, el alien, las luces o los ciervos) */
   const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
@@ -58,7 +58,8 @@ export async function preparar(g, { gris = false } = {}) {
     [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
     const CIELO = VIDA ? VCIELO.cielo({ THREE, g, VM, parent: VB.group }) : null;   /* cotorras de paso */
     const VISTA = !gris ? VVISTA.vista({ THREE, g, VM, VCAM }) : null;   /* 👁 normal · observar · primera persona */
-    return { VB, VIDA, VCAM, CIELO, VISTA }; }
+    const CALI = VISTA && VCAM && !new URLSearchParams(location.search).has('lab') ? VCAL.calidad({ g, VCAM, VISTA }) : null;   /* ⚙ cámara y calidad */
+    return { VB, VIDA, VCAM, CIELO, VISTA, CALI }; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
   function clamp() { const c = v => Math.max(-BOX, Math.min(BOX, v));
@@ -108,9 +109,9 @@ export async function preparar(g, { gris = false } = {}) {
       const gu = g.GRASS && g.GRASS.u; ENV.ga = gu ? gu.uGA.value : 0; ENV.gdx = ENV.ga > .05 ? gu.uGD.value.x : .917; ENV.gdz = ENV.ga > .05 ? gu.uGD.value.y : .4; env = ENV; }
     M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
-    peces(dt); if (!o.spec) paseo(M, dt);
+    peces(dt); if (!o.spec) paseo(M, dt); if (M.CALI && rdt) M.CALI.mide(rdt);
     if (M.CIELO) M.CIELO.tick(dt, M.VIDA.DAY.h);
-    const f = g.scene.fog; if (f) { f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : 2600; f.far = o.spec ? f.near + 9000 : 5600; }
+    const f = g.scene.fog; if (f) { const fo = !o.spec && window.__fondoCam && !window.__vistaCam; f.near = o.spec ? Math.max(2600, o.dist * .8 + 1500) : fo ? 1300 : 2600; f.far = o.spec ? f.near + 9000 : fo ? 6800 : 5600; }
     if ((sweep -= rdt || dt) < 0) { sweep = .5; hideWorld(); } }
 
   return { VM, MODS, KEEP, hideWorld, montar, tick, clamp, herd, SPOTS, legs, route, BOX };

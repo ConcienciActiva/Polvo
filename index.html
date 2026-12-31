@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v409</div>
+  <div id="verv">v410</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1032,7 +1032,7 @@ function wallChunk(){const g=new THREE.Group(),W=R(60,130),H=R(50,100),body=new 
 const FADE=[],_pv=new THREE.Vector3();
 
 
-function scr(x,y,z){_pv.set(x,y,z).project(camera);return _pv;}
+function scr(x,y,z){_pv.set(x,y,z).project(VC());return _pv;}
 function fadeStep(dt){return;camera.updateMatrixWorld();const fx=Math.sin(cam.az),fz=Math.cos(cam.az);
   let ax0=1e9,ax1=-1e9,ay0=1e9,ay1=-1e9;for(const[dx,dy,dz]of[[-24,0,-24],[24,0,24],[-24,0,24],[24,0,-24],[0,66,0]]){const p=scr(P.x+dx,dy,P.y+dz);ax0=Math.min(ax0,p.x);ax1=Math.max(ax1,p.x);ay0=Math.min(ay0,p.y);ay1=Math.max(ay1,p.y);}
   const mx=(ax1-ax0)*.35,my=(ay1-ay0)*.2;ax0-=mx;ax1+=mx;ay0-=my;ay1+=my;
@@ -1672,6 +1672,8 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
 /* =================== CÁMARA ISOMÉTRICA DE 4 ESQUINAS =================== */
 const cam={x:-70*WS,y:20*WS,z:.62,tz:.62,k:-1,az:-Math.PI/4,taz:-Math.PI/4,drag:null};
 const camera=new THREE.OrthographicCamera(-1,1,1,-1,1,6000);const EL=Math.atan(1/Math.SQRT2);
+/* cámara «con fondo» del valle (valle-camara.js la coloca): perspectiva suave. VC() = la cámara con la que se juega ahora */
+const pcam=new THREE.PerspectiveCamera(38,1.5,24,26000);const VC=()=>window.__fondo?pcam:camera;
 let CW=1,CH=1,DPR=1;
 /* resolución (2026-12-20): en una pantalla retina grande el juego dibujaba hasta 7,6 millones de píxeles por fotograma y la tarjeta llegaba justa
    (11 ms de los 16,7). Ahora hay un tope de píxeles (casi no se nota: el dibujo es plano y con contornos) y, si aun así no llega a ~48 fps,
@@ -1680,7 +1682,7 @@ const RQ=window.__RQ={k:1,fa:1/60,t:0,cool:0,up:0,MAXPX:2.8e6};   /* 2,8 Mpx: en
 function resStep(rdt){const Q=RQ;if(rdt>.25||document.hidden||window.__menuPause3d||window.__menuCam){Q.t=0;return;}Q.fa+=(rdt-Q.fa)*.05;Q.t+=rdt;Q.cool-=rdt;if(Q.t<1.5)return;Q.t=0;
   if(Q.fa>1/48&&Q.k>.6){Q.k=+Math.max(.6,Q.k-.1).toFixed(2);Q.cool=Q.up?30:4;Q.up=0;resize();}
   else if(Q.fa<1/57&&Q.k<1&&Q.cool<=0){Q.k=+Math.min(1,Q.k+.1).toFixed(2);Q.up=1;Q.cool=4;resize();}}
-function resize(){const r=game.getBoundingClientRect();if(!r.width)return;const base=Math.min(2,devicePixelRatio||1);DPR=Math.max(Math.min(1,base),Math.min(base,Math.sqrt(RQ.MAXPX/(r.width*r.height)))*RQ.k);renderer.setPixelRatio(DPR);renderer.setSize(r.width,r.height,false);OUTU.uVH.value=r.height;CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);}
+function resize(){const r=game.getBoundingClientRect();if(!r.width)return;const base=Math.min(2,devicePixelRatio||1);DPR=Math.max(Math.min(RQ.min||1,base),Math.min(base,Math.sqrt(RQ.MAXPX/(r.width*r.height)))*RQ.k);renderer.setPixelRatio(DPR);renderer.setSize(r.width,r.height,false);OUTU.uVH.value=r.height;CW=Math.round(r.width*DPR);CH=Math.round(r.height*DPR);}
 RQ.apply=resize;new ResizeObserver(resize).observe(game);
 function frust(c,ext=[1,1]){const hh=130/cam.z,H=2*hh,W=H*CW/CH;c.left=-.5*W;c.right=c.left+W*ext[0];c.top=(.56-.06*camNear())*H;c.bottom=c.top-H*ext[1];c.updateProjectionMatrix();return W;}
 /* 0 con la cámara lejos, 1 muy cerca */
@@ -1695,18 +1697,19 @@ function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(
   /* de cerca mira a la mitad del cuerpo y no a los pies: así el personaje queda centrado en el plano y no se le corta la cabeza */
   /* altura de mira: la del cuerpo del alien si la cámara lo sigue (escalando o cayendo no da saltos), suavizada */const hT=(Math.hypot(tx-P.x,tz-P.y)<90||window.__camLead)&&AL&&AL.ry!=null?AL.ry-(AL.sh||0):hgt(tx,tz);let hA=hT;if(P.speed>10&&!P.clm&&!window.__camLead&&!window.__vistaCam){const ha=hgt(P.x-Math.sin(P.yaw)*45,P.y+Math.cos(P.yaw)*45);hA+=Math.max(-35,Math.min(35,ha-hT))*.25;}   /* (ESTUDIO-14 1.2) al subir o bajar, la mira se adelanta un poco al suelo que viene */
   cam.hy=cam.hy==null||Math.abs(cam.hy-hA)>200?hA:cam.hy+(hA-cam.hy)*(1-Math.exp(-7*(cam.dt||.016)));
-  camera.position.y+=cam.hy+L;camera.lookAt(tx,cam.hy+L,tz);frust(camera);
+  camera.position.y+=cam.hy+L;camera.lookAt(tx,cam.hy+L,tz);frust(camera);if(window.__fondo){pcam.aspect=CW/CH;window.__fondo(pcam,tx,cam.hy+L,tz);window.__fondoCam=pcam;}else window.__fondoCam=null;
   /* la sombra se mueve a saltos de un texel del mapa de sombras: así sus bordes no tiemblan cuando la cámara sigue al personaje */
-  {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(-380,700,300).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:1300/sun.shadow.mapSize.x};})());
-   const p=new THREE.Vector3(tx,0,tz),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
+  if(window.__sombraNueva){window.__sombraNueva=0;const m=window.__fondo?1050:650,c=sun.shadow.camera;Object.assign(c,{left:-m,right:m,top:m,bottom:-m});c.updateProjectionMatrix();SUNB=null;}
+  {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(-380,700,300).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:sun.shadow.camera.right*2/sun.shadow.mapSize.x};})());
+   const sF=window.__fondo?330*Math.min(1.6,.75/cam.z):0,p=new THREE.Vector3(tx-Math.sin(cam.az)*sF,0,tz-Math.cos(cam.az)*sF),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
    sun.target.position.copy(p);sun.position.set(p.x-380,p.y+700,p.z+300);}}
 let SUNB=null;
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
 const SIL=new THREE.MeshBasicMaterial({color:0xc4fff0,transparent:true,opacity:.72,depthFunc:THREE.GreaterDepth,depthWrite:false,fog:false,
   stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:THREE.KeepStencilOp});
 function markAlien(){const A=AL;if(A.stencil||!A.root.children.length)return;A.stencil=1;A.root.traverse(m=>{if(!m.isMesh)return;m.renderOrder=10;for(const mt of(Array.isArray(m.material)?m.material:[m.material]))Object.assign(mt,{stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});});}
-function render(){placeCam();if(window.__menuSun)window.__menuSun();renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.shadowMap.needsUpdate=true;
-  const rc=window.__menuCam||window.__vistaCam||camera;   /* __vistaCam: la primera persona del valle (valle-vista.js) */
+function render(){placeCam();if(window.__menuSun)window.__menuSun();renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.shadowMap.needsUpdate=!((window.__cal||0).nv>0&&(render.par=!render.par));   /* calidad media o menos: sombras un fotograma sí y otro no */
+  const rc=window.__menuCam||window.__vistaCam||VC();   /* __vistaCam: la primera persona del valle (valle-vista.js) */
   rc.layers.set(L_OCC);rc.layers.enable(L_FLOOR);rc.layers.enable(L_ALIEN);renderer.render(scene,rc);
   /* silueta: segunda pasada solo con el alien, donde está tapado (más lejos que lo que hay delante) y fuera de sus propios píxeles visibles */
   const silK=window.__silK??1;SIL.opacity=.72*silK;   /* el valle la apaga detrás de rocas, troncos y lomas (valle-camara.js) */
@@ -2439,7 +2442,7 @@ function dustStep(dt){for(const q of DUST.p){if(q.t>=q.d){if(q.m.visible)q.m.vis
   if((P.sitK||0)>.86&&!A.sitPuff&&P.sit){A.sitPuff=1;const r=new THREE.Vector3();A.root.getWorldPosition(r);puff(r.x,r.y,r.z,5,.7);}if(!P.sit)A.sitPuff=0;}
 /* ---------- entrada: tocar, hacer clic, arrastrar para girar ---------- */
 const ray=new THREE.Raycaster();ray.layers.set(L_OCC);const ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);placeCam();ray.setFromCamera(ndc,camera);}
+function setRay(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);placeCam();ray.setFromCamera(ndc,VC());}
 function pickHot(e){setRay(e);const hit=ray.intersectObjects(HOT,true)[0];if(!hit)return null;pickHot.pt=hit.point.clone();let o=hit.object;while(o&&!o.userData.ob)o=o.parent;return o?o.userData.ob:null;}
 function groundAt(e){setRay(e);const v=new THREE.Vector3();return ray.ray.intersectPlane(gplane,v)?[v.x,v.z]:null;}
 function snapTo(k){cam.k=k;cam.taz=Math.PI/4+k*Math.PI/2;}
@@ -2459,8 +2462,8 @@ function joyFrom(e){const mx=e.clientX-down.x,my=e.clientY-down.y,r=cv.getBoundi
 function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.speed*.2);go(P.x+(P.jx??j.dx)*f,P.y+(P.jy??j.dy)*f);}}
 /* tocar solo sirve para los objetos: cerca, va y lo examina; lejos, lo mira y piensa en él */
 function tapAlien(e){/* ¿el toque cae sobre el propio alien? */const r=cv.getBoundingClientRect(),g0=hgt(P.x,P.y);
-  for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(camera),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
-    const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(camera).x-v.x)/2*r.width;const rr=Math.max(18,px*1.1),dd=Math.hypot(e.clientX-sx,e.clientY-sy);if(dd<rr)return dd/rr;}return 0;}
+  for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(VC()),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
+    const px=Math.abs(new THREE.Vector3(P.x+12,g0+hy,P.y).project(VC()).x-v.x)/2*r.width;const rr=Math.max(18,px*1.1),dd=Math.hypot(e.clientX-sx,e.clientY-sy);if(dd<rr)return dd/rr;}return 0;}
 function tickle(){const n=P.tkN=(performance.now()-(P.tkL||0)<4000?(P.tkN||0)+1:1);P.tkL=performance.now();
   if(n>=3){shieldFire();think('yo','escudo');LIFE.tcd=12;P.tkN=0;return;}
   if(P.sitK>.5){P.stl=Math.max(P.stl||0,.5);antennaKick();think('yo',n>=2?'molesto':'cosquillas');LIFE.tcd=8;return;}
@@ -2476,8 +2479,10 @@ function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();
     ITEMS.pend=null;if(!go(h.st[0],h.st[1],()=>examineHot(h,pt),face,1))return;tapMark(h.st[0],h.st[1]);P.glance={a:face,t:1.2};}
   else{P.glance={a:Math.atan2(-(h.x-P.x),h.y-P.y),t:2.6};think(h.id,'far');cuaSeen(h);}}
 /* suelo bajo el dedo, teniendo en cuenta la altura del terreno */
-function groundAtH(e){setRay(e);const v=new THREE.Vector3();let y=hgt(P.x,P.y),ok=0;for(let i=0;i<4;i++){gplane.constant=-y;if(!ray.ray.intersectPlane(gplane,v))break;ok=1;y=hgt(v.x,v.z);}gplane.constant=0;return ok?[v.x,v.z]:null;}
-function tapGround(e){const g=groundAtH(e);if(!g)return;if(current.length){chEl.innerHTML='';current=[];}
+function groundAtH(e){setRay(e);if(window.__fondo){/* mirada baja: se sigue el rayo paso a paso hasta el terreno */const o=ray.ray.origin,d=ray.ray.direction;let a=0;for(let t=60;t<5200;t+=t<1500?16:40){if(o.y+d.y*t<hgt(o.x+d.x*t,o.z+d.z*t)){let lo=a,hi=t;for(let i=0;i<8;i++){const m=(lo+hi)/2;o.y+d.y*m<hgt(o.x+d.x*m,o.z+d.z*m)?hi=m:lo=m;}return[o.x+d.x*hi,o.z+d.z*hi];}a=t;}/* tocó el cielo: hacia allá */const L=Math.hypot(d.x,d.z)||1;return[P.x+d.x/L*900,P.y+d.z/L*900];}const v=new THREE.Vector3();let y=hgt(P.x,P.y),ok=0;for(let i=0;i<4;i++){gplane.constant=-y;if(!ray.ray.intersectPlane(gplane,v))break;ok=1;y=hgt(v.x,v.z);}gplane.constant=0;return ok?[v.x,v.z]:null;}
+/* con el horizonte a la vista se toca a menudo donde no se puede llegar (pared, cielo, otra orilla): va hasta lo más cerca posible en esa dirección */
+function cercaDe(g){const t0=performance.now(),libre=(x,y)=>!navBlocked(x,y)&&(segClear(P.x,P.y,x,y)||(performance.now()-t0<40&&findPath(P.x,P.y,x,y)));if(libre(g[0],g[1]))return g;const dx=P.x-g[0],dy=P.y-g[1],L=Math.hypot(dx,dy);let n=0;for(let a=24;a<L-20&&n<14;a+=Math.max(24,L/14),n++){const x=g[0]+dx/L*a,y=g[1]+dy/L*a;if(libre(x,y))return[x,y];}return g;}
+function tapGround(e){let g=groundAtH(e);if(!g)return;if(window.__fondo)g=cercaDe(g);if(current.length){chEl.innerHTML='';current=[];}
   /* si tocas junto a algo que brilla, va a por ello y lo atrae */
   let it=null,bd=16;for(const o of ITEMS.list){if(!o.on)continue;const d=Math.hypot(o.x-g[0],o.z-g[1]);if(d<bd){bd=d;it=o;}}
   if(it){tapMark(it.x,it.z);doAction(it);return;}
@@ -2539,7 +2544,7 @@ cv.addEventListener('pointermove',e=>{
   if(down&&e.pointerId===down.id){if(!drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>14&&!busy()&&!$('end').classList.contains('on')){drag=1;if(current.length){chEl.innerHTML='';current=[];}P.then=null;}
     if(drag){joyFrom(e);cv.style.cursor='grabbing';}return;}
   if(e.pointerType!=='mouse'||down||rot)return;const h=pickHot(e),tg=$('tag');
-  if(h){const v=new THREE.Vector3(h.x,(h.h||10)+4,h.y).project(camera),r=cv.getBoundingClientRect();tg.textContent=h.n;tg.style.left=((v.x+1)/2*r.width)+'px';tg.style.top=((1-v.y)/2*r.height)+'px';tg.style.display='block';cv.style.cursor='pointer';}
+  if(h){const v=new THREE.Vector3(h.x,(h.h||10)+4,h.y).project(VC()),r=cv.getBoundingClientRect();tg.textContent=h.n;tg.style.left=((v.x+1)/2*r.width)+'px';tg.style.top=((1-v.y)/2*r.height)+'px';tg.style.display='block';cv.style.cursor='pointer';}
   else{tg.style.display='none';cv.style.cursor='default';}});
 cv.addEventListener('pointerup',e=>{
   if(rot&&e.pointerId===rot.id){const R0=rot;rot=null;if(R0.done){if(R0.spun){SPIN.touch=0;spinStop();}else camStep(R0.sd||(e.clientX>R0.x?-1:1));return;}if(R0.follow){P.run=0;go(P.tx,P.ty);return;}if(!R0.done&&Math.hypot(e.clientX-R0.x,e.clientY-R0.y)<14&&e.button!==2)tapAt(e);return;}
@@ -2640,7 +2645,7 @@ const TH={el:null,t:0,idx:{}};
 function think(id,kind){if(SINH())return false;const L=THINK[id]&&THINK[id][kind];if(!L)return false;sVoice(kind==='zzz'?0:(2+(rnd()*3|0)),null,kind==='bu'||kind==='despertar'?'up':kind==='cansado'?'down':null);const k=id+kind,i=TH.idx[k]||0;TH.idx[k]=i+1;
   TH.el=TH.el||$('thought');TH.el.textContent=L[i%L.length];TH.el.classList.add('on');TH.t=2.2+L[i%L.length].length*.045;return true;}
 function thoughtStep(dt){if(SINH())return;if(!TH.el)return;if(TH.t>0){TH.t-=dt;if(TH.t<=0)TH.el.classList.remove('on');}
-  const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(camera),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
+  const v=new THREE.Vector3(P.x,hgt(P.x,P.y)+52,P.y).project(VC()),r=cv.getBoundingClientRect();TH.el.style.left=((v.x+1)/2*r.width)+'px';TH.el.style.top=((1-v.y)/2*r.height)+'px';}
 /* el navegador no hace zoom con doble toque ni pellizco */
 for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('button,a,input'))e.preventDefault();lastTouch=n;},{passive:false});
@@ -2760,7 +2765,7 @@ let LABT=null;function tkLab(first){if(!LABT){const g=new THREE.Group(),m=new TH
     const sp=new THREE.Object3D();g.add(sp);LABT={g,sp,k:'tornillo',id:'lab',lab:1};}
   {/* en las mismas capas que el alien: el Taller lo dibuja aislado */const mk=AL.body.layers.mask|1;LABT.g.traverse(m=>{m.layers.mask=mk;});for(const m of[TKFX.glow,TKFX.kg,...TKFX.sp])m.layers.mask=mk;}ITEMS.tk=null;const o=LABT,fx=-Math.sin(P.yaw),fz=Math.cos(P.yaw),x=P.x+fx*21+Math.cos(P.yaw)*5,z=P.y+fz*21+Math.sin(P.yaw)*5;o.on=true;o.x=x;o.z=z;o.g.visible=true;o.g.scale.setScalar(1);o.g.rotation.set(1.2,.4,0);o.g.position.set(x,hgt(x,z)+.9,z);P.act=null;tkStart(o,!!first);}
 function tkCollect(o){if(!o||!o.on)return;o.on=false;o.g.visible=false;o.g.scale.setScalar(1);if(o.lab){SFX.plop();ITEMS.pb=1;return;}ITEMS.taken.add(o.id);const first=!(ITEMS.inv[o.k]>0);ITEMS.inv[o.k]=(ITEMS.inv[o.k]||0)+1;SFX.plop();ITEMS.pb=1;
-  const v=packW(new THREE.Vector3()).project(camera),el=document.createElement('div');el.className='flyi';el.textContent=ITEM_T[o.k].ic;document.body.appendChild(el);
+  const v=packW(new THREE.Vector3()).project(VC()),el=document.createElement('div');el.className='flyi';el.textContent=ITEM_T[o.k].ic;document.body.appendChild(el);
   const r=$('bagb').getBoundingClientRect();ITEMS.fly.push({el,t:0,x0:(v.x*.5+.5)*innerWidth-14,y0:(-v.y*.5+.5)*innerHeight-14,x1:r.left+r.width/2-14,y1:r.top+r.height/2-14});
   bagUI();if(first)setTimeout(()=>cuaItem(o.k),900);if(!first&&rnd()<.25)think('yo','coge_'+o.k);if(typeof saveGame==='function')setTimeout(()=>saveGame(0),50);}
 function bagUI(){const n=Object.values(ITEMS.inv).reduce((a,b)=>a+b,0),bd=$('bagn');bd.textContent=n;bd.style.display=n?'':'none';
@@ -2842,7 +2847,7 @@ window.__game={tkLab:f=>tkLab(f),TKB,GUST,LOWC,WATR,squawk:()=>{if(!sOK())return
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
  if(q.has('taller'))import('./taller.js?v='+v);
- else{if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle'))import('./juego.js?v='+v);   /* el juego: el valle */
+ else{if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle'))import('./juego.js?v='+v);   /* el juego: el valle */
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
   try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
 const shipO=null;
@@ -2972,7 +2977,7 @@ function sndStep(dt){if(!SND.ctx)return;if(document.hidden){if(SND.ctx.state==='
   /* bambú-órgano: cuando una ráfaga pasa por una macolla cercana, 2–3 notas de caña (pentatónica), del lado donde está */
   SND.nextBam-=dt;if(SND.nextBam<=0&&gs>.45&&window.__valle&&window.__valle.vida&&window.__valle.vida.SPOTS){SND.nextBam=.5;
    let best=null,bd=360;for(const b of window.__valle.vida.SPOTS.bambu||[]){const d=Math.hypot(b.X-P.x,b.Z-P.y);if(d<bd){bd=d;best=b;}}
-   if(best){SND.nextBam=R(3.5,7);const cm=window.__vistaCam||camera,e=cm.matrixWorld.elements,pn=Math.max(-.9,Math.min(.9,((best.X-P.x)*e[0]+(best.Z-P.y)*e[2])/(Math.hypot(e[0],e[2])||1)/300)),NT=[587,659,784,880,988],v=.03*(1-bd/360)*SND.kA;
+   if(best){SND.nextBam=R(3.5,7);const cm=window.__vistaCam||VC(),e=cm.matrixWorld.elements,pn=Math.max(-.9,Math.min(.9,((best.X-P.x)*e[0]+(best.Z-P.y)*e[2])/(Math.hypot(e[0],e[2])||1)/300)),NT=[587,659,784,880,988],v=.03*(1-bd/360)*SND.kA;
     let t0=now+.05;for(let k=0,n=2+(Math.random()<.4);k<n;k++){const f=NT[Math.floor(Math.random()*NT.length)];sTone(t0,1.15,f,f*.997,'triangle',v,SND.amb,.25,pn);sTone(t0,.9,f*2,f*2,'sine',v*.18,SND.amb,.3,pn);t0+=R(.32,.6);}}}
   /* pasos: cuando un pie baja y toca el suelo */
   const fh=AL.fh||[0,0];if(P.speed>3&&!(P.sitK>.1)){for(let i=0;i<2;i++){if(SND.lfh[i]>.6&&fh[i]<=.6){const[fx,fz]=[P.x,P.y];const S=soil(fx,fz),kind=S?S.snd:stoneH(fx,fz)>.5?'stone':isDirt(fx,fz)?'dirt':(tallAt(fx,fz)>.25?'tall':'grass');sStep(P.speed>70,kind);}}}

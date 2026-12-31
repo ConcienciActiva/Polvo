@@ -237,7 +237,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const G = new THREE.Group(); G.userData.keep = true; G.name = 'valle';
   const LM = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
   /* suelo: rejilla de 0,66 m, colores lisos por zona, rayas cada 5 m para medir */
-  const LOW = new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  const LOW = new URLSearchParams(location.search).has('ligero') || !!window.__LIGERO || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   const X0 = -3900, X1 = 3900, Z0 = -2900, Z1 = 2900, ST = LOW ? 30 : 20, nx = (X1 - X0) / ST, nz = (Z1 - Z0) / ST;
   const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
@@ -445,7 +445,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
       s.material.color.copy(_smC); s.material.emissive.copy(_smE);
       const sw = Math.sin(k * 5 + u.sp * .2) * 70 * k; s.position.set(HUMO.x + k * wx * wSp + sw * .5 + u.ox * (.3 + k), HUMO.y + 6 + k * 900, HUMO.z + k * wz * wSp + sw + u.oz * (.3 + k));   /* cada bocanada se abre hacia un lado: humo suelto, no una pila */ s.rotation.set(k * 2 + u.sp, k * 3, 0);
       /* (pulido) humo entre la cámara y el alien: se desvanece para no tapar el juego con manchas blancas, como las hojas que se abren */
-      const gm = window.__game, cm = window.__vistaCam || (gm && gm.camera), pl = gm && gm.P; let fc = 1;
+      const gm = window.__game, cm = window.__vistaCam || window.__fondoCam || (gm && gm.camera), pl = gm && gm.P; let fc = 1;
       if (cm && pl) { const c = cm.position, ax = pl.x - c.x, ay = (gm.hgt ? gm.hgt(pl.x, pl.y) : 0) + 30 - c.y, az = pl.y - c.z,
           bx = s.position.x - c.x, by = s.position.y - c.y, bz = s.position.z - c.z, dA = Math.sqrt(ax * ax + ay * ay + az * az) || 1, q = (bx * ax + by * ay + bz * az) / dA / dA;
         if (q > 0) { const k2 = Math.max(0, Math.min(1, (q - .5) / .3)); fc = Math.max(.04, k2 * k2 * (3 - 2 * k2)); } }   /* más cerca de la cámara que el alien (en su dirección de mirada): se aparta */
