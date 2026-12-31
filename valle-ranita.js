@@ -1,14 +1,14 @@
 // ============================================================
 //  LA RANITA — ranita enana del Monte Iberia (Eleutherodactylus iberia), una de las más pequeñas del mundo. Nota de Conciencia 6xrlpe69 (2026-12-30). De momento solo en el Taller.
 //  La figura y los colores son los que esculpió y pintó Jancel (rana-cuerpo.js): marrón muy oscuro, raya cobriza en la cara que pasa a naranja en el ojo y a amarillo en el lomo, y vientre morado.
-//  Tamaño de verdad en el juego: MANO (cabe en la mano del alien). En el estudio, sola, se dibuja casi siete veces más grande para poder verla.
+//  Tamaño de verdad en el juego: MANO (cabe entera encima de la esfera de su antena). En el estudio, sola, se dibuja catorce veces más grande para poder verla.
 //  CÓMO SE MUEVE (como las de verdad): los pies se clavan en el suelo y el cuerpo va por encima. Anda pata a pata; salta agachándose, estirando las patas de atrás hasta los dedos,
 //  volando con ellas colgando y cayendo sobre las manos. No gira el cuello: gira el cuerpo y los ojos. La garganta late sin parar y, al tragar, los ojos se hunden para empujar la comida.
 //  +z = hacia donde mira · suelo en y = 0
 // ============================================================
 import { CUERPO } from './rana-cuerpo.js';
 export const CLIPS = [['viva', '🌿 Viva'], ['mirar', '👀 Curiosa'], ['anda', '🚶 Andar'], ['brinca', '⤴️ Saltitos'], ['salta', '🐸 Gran salto'], ['canta', '🎵 Cantar'], ['caza', '👅 Cazar'], ['limpia', '🧼 Limpiarse el ojo'], ['agacha', '🍂 Esconderse'], ['duerme', '💤 Dormir']];
-export const MANO = .15;   /* de la medida en que está dibujada a la del juego */
+export const MANO = .07;   /* de la medida en que está dibujada a la del juego */
 
 export function ranita(THREE) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h), R = new THREE.Group(), PI = Math.PI, LIN = .24;
@@ -105,7 +105,7 @@ export function ranita(THREE) {
   #endif
   float up=clamp(normal.y*.5+.6,0.,1.); outgoingLight+=(diffuseColor.rgb*.7+vec3(.10,.07,.12))*smoothstep(.64,.8,1.-nv)*up*mix(.2,.6,k); }   /* canto de luz */
  #include <opaque_fragment>`); };
-  const tinta = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.BackSide }); tinta.onBeforeCompile = s => { s.vertexShader = 'attribute float aL;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=position+normal*aL;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vColor*.16+vec3(.006,.004,.008);'); };
+  const uL = { value: 1 }, tinta = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.BackSide }); tinta.onBeforeCompile = s => { s.uniforms.uL = uL; s.vertexShader = 'attribute float aL;uniform float uL;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=position+normal*aL*uL;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vColor*.16+vec3(.006,.004,.008);'); };
   const SK = new THREE.Skeleton(HU, INV), cu = new THREE.SkinnedMesh(G, M), li = new THREE.SkinnedMesh(GT, tinta); li.userData.linea = 1; R.add(...HU, cu, li); for (const m of [cu, li]) { m.bind(SK, new THREE.Matrix4()); m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(V(0, 12, 0), 90); } li.raycast = () => {}; cu.castShadow = cu.receiveShadow = true;
 
   /* ============================================================  MOVIMIENTO  ============================================================ */
@@ -138,17 +138,18 @@ export function ranita(THREE) {
       const A = (L1 * L1 - L2 * L2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, L1 * L1 - A * A)); a5.set(...(w.tras ? [.62 * s, .5, .62] : [.75 * s, .1, -.7])).transformDirection(w.tras ? m_.cad : m_.pec); a5.addScaledVector(a4, -a5.dot(a4)).normalize(); a1.copy(T3).addScaledVector(a4, A).addScaledVector(a5, hh);
       up.set(.45 * s, .9, w.tras ? 0 : .2).transformDirection(m_.pec); const r = _z.copy(a1).sub(T3).normalize(); BASE(_q2, T3, r, up); pone(w.h[0], _q2); r.copy(a3).sub(a1).normalize(); up.set(s * .8, .5, 0).transformDirection(m_.pec); BASE(_q2, a1, r, up); pone(w.h[1], _q2);
       if (w.tras) { r.copy(w.P).sub(a3).normalize(); up.set(0, 1, 0).addScaledVector(r, -r.y); if (up.lengthSq() < .02) up.set(sg, 0, cg); BASE(_q2, a3, r, up); pone(w.h[2], _q2); }
-      _e.set(w.pitch || 0, w.g, 0); _r.makeRotationFromEuler(_e).setPosition(w.P); pone(w.pi, _r); for (const D of w.de) { _e.set(w.curl, D.an * w.abre, 0); _q2.makeRotationFromEuler(_e).setPosition(0, -.1, 0).premultiply(_r); pone(D.h, _q2); } } }
-  const _z = V();
+      _e.set(w.pitch || 0, w.g, 0); _r.makeRotationFromEuler(_e); if (R_.bola) { a5.copy(w.P).sub(_bc); const d = a5.length(); if (d < R_.bola + 2.2) _r.premultiply(_q2.makeRotationFromQuaternion(_qu.setFromUnitVectors(_x.set(0, 1, 0), a5.divideScalar(d)))); } _r.setPosition(w.P); pone(w.pi, _r); for (const D of w.de) { _e.set(w.curl, D.an * w.abre, 0); _q2.makeRotationFromEuler(_e).setPosition(0, -.1, 0).premultiply(_r); pone(D.h, _q2); } } }
+  const _z = V(), _bc = V(), _qu = new THREE.Quaternion();
 
   /* ---------- las animaciones ---------- */
   const vida = { pest: 1.5, pk: 0, mir: .4, mx: 0, my: 0, gesto: 2.5, sub: null, st: 0, res: 2, rk: 0, tirones: 0 };
   const pon1 = o => { for (const k in o) MA[k].t = o[k]; }, fija = o => { for (const k in o) { const m = MA[k]; m.x = m.t = o[k]; m.v = 0; } }, pulso = (t, a, b, s = .12) => sst(a, a + s, t) * (1 - sst(b - s, b, t));
   const R_ = { oye: null }, di = (ev, d) => { if (R_.oye) R_.oye(ev, d); }, en = (a, dt, m, ev, d) => { if (a >= m && a - dt < m) di(ev, d); };
   /* los pies van a su sitio de reposo; `cola` suaviza el cambio de un gesto a otro */
-  let cola = 0; const T4 = V();
+  let cola = 0; const T4 = V(), ZC = 2.5;
   const lleva = (w, p, g, phi, dt, curl = 0, pitch = 0, abre = 1) => { const k = cola > 0 ? 1 - Math.exp(-dt * 16) : 1; w.P.lerp(p, k); w.g += Math.atan2(Math.sin(g - w.g), Math.cos(g - w.g)) * k; w.phi += (phi - w.phi) * k; w.curl += (curl - w.curl) * k; w.pitch = (w.pitch || 0) + (pitch - (w.pitch || 0)) * k; w.abre += (abre - w.abre) * k; };
-  const giroPie = w => w.tras ? .28 * w.s : .12 * w.s, planta = (w, dt, dx = 0, dz = 0) => { const [x, y, z] = SITIO(w); lleva(w, mundo(T4, x + dx * w.s, y, z + dz), RU.g + giroPie(w), .13, dt); };
+  const giroPie = w => w.tras ? .28 * w.s : .12 * w.s, planta = (w, dt, dx = 0, dz = 0) => { const [x, y, z] = SITIO(w); mundo(T4, x + dx * w.s, y, z + dz);
+    /* encima de algo redondo (la esfera de la antena, la mano, la cabeza): los pies se juntan y se pegan a la curva */ if (R_.bola) { const B = R_.bola, k = B < 40 ? .72 : 1; _bc.set(0, -B, ZC); T4.x *= k; T4.z = ZC + (T4.z - ZC) * k; T4.y = 0; T4.sub(_bc).setLength(B + y).add(_bc); } lleva(w, T4, RU.g + giroPie(w), .13, dt); };
   const quietos = dt => { for (const w of PIES) planta(w, dt); };
   function mirada(dt, amp = 1) { vida.mir -= dt; if (vida.mir < 0) { vida.mir = rnd(.5, 2.6); if (vida.ojo && Math.random() < .4) [vida.mx, vida.my] = vida.ojo; else { vida.mx = rnd(-1, 1); vida.my = rnd(-.6, .6); } } pon1({ mx: vida.mx * amp, my: vida.my * amp }); }
   /* al parpadear, el ojo se hunde un poco; de vez en cuando toma una bocanada y se le hinchan los costados */
@@ -174,7 +175,7 @@ export function ranita(THREE) {
     return t2; }
   const _c = new THREE.Matrix4(), _c2 = new THREE.Matrix4();
   const HAZ = {
-    viva(t, dt) { mirada(dt); pestaneo(dt); quietos(dt); pon1({ by: .12 * Math.sin(t * 1.1), hp: .02 * Math.sin(t * .8) }); vida.gesto -= dt; if (vida.gesto < 0 && !vida.sub) { const L = ['brinca', 'canta', 'caza', 'mirar', 'anda', 'limpia', 'salta', 'agacha'].filter(k => k !== vida.ult); vida.sub = vida.ult = L[Math.floor(Math.random() * L.length)]; vida.st = 0; cola = .25; entra(); }
+    viva(t, dt) { mirada(dt); pestaneo(dt); quietos(dt); pon1({ by: .12 * Math.sin(t * 1.1), hp: .02 * Math.sin(t * .8) }); vida.gesto -= dt; if (vida.gesto < 0 && !vida.sub) { const L = ['brinca', 'canta', 'caza', 'mirar', 'anda', 'limpia', 'salta', 'agacha'].filter(k => k !== vida.ult && !(R_.montada && ['brinca', 'anda', 'salta'].includes(k))); vida.sub = vida.ult = L[Math.floor(Math.random() * L.length)]; vida.st = 0; cola = .25; entra(); }
       if (vida.sub) { vida.st += dt; cero(); HAZ[vida.sub](vida.st, dt); if (vida.st > DUR[vida.sub]) { vida.sub = null; vida.gesto = rnd(1.5, 4); cola = .3; } } },
     /* curiosa: se alza sobre las manos y gira el cuerpo entero (las ranas casi no tienen cuello) */
     mirar(t, dt) { pestaneo(dt); quietos(dt); const a = t % 4, l = a < 1.5 ? 1 : a < 2.8 ? -1 : 0, k = pulso(a, .05, 3.6, .3); pon1({ bp: -.17 * k, by: .9 * k, bw: .2 * l, pw: .1 * l, hw: .06 * l, br: .05 * l, mx: .9 * l, my: .3 * k, hp: .06 * k }); },
@@ -193,6 +194,13 @@ export function ranita(THREE) {
     limpia(t, dt) { const a = t % 3.2, k = pulso(a, .2, 2.7, .3), m = .5 - .5 * Math.cos(cl((a - .5) / 1.9) * PI * 6); pestaneo(dt); for (const w of PIES) { if (w.tras || w.s < 0) { planta(w, dt); continue; } const [x, y, z] = SITIO(w); mundo(T4, x, y, z); _c.copy(m_.cab); a5.set(7.6, lerp(20.6, 15.6, m), lerp(14.4, 16.6, m)).applyMatrix4(_c); T4.lerp(a5, k); T4.y += 2 * Math.sin(k * PI); lleva(w, T4, RU.g - .5 * k, 0, dt, .35 * k, -1.1 * k, 1 - .4 * k); } pon1({ hp: .36 * k, bp: .1 * k, br: .1 * k, hw: .12 * k, by: -.4 * k, bx: -.8 * k, lid: Math.max(MA.lid.t, k > .5 ? .9 : 0), hun1: k * (.35 + .5 * m) }); },
     /* se esconde: se aplasta contra el suelo, recoge las patas y mete los ojos */
     agacha(t, dt) { const a = t % 4, k = pulso(a, .1, 3.4, .16), aso = pulso(a, 1.7, 3.3, .3); AN_.prisa = 1 + .6 * k; pestaneo(dt, .5 * k * (1 - aso)); for (const w of PIES) planta(w, dt, -1.2 * k, w.tras ? 0 : -1.4 * k); pon1({ by: -1.35 * k, bp: .2 * k, hp: -.05 * k, hun1: .8 * k * (1 - .8 * aso), 'hun-1': .8 * k * (1 - .8 * aso), mx: aso * Math.sin(a * 5) * .8, my: .2 * k }); },
+    /* con el alien: en el aire de un salto de un sitio a otro (R_.vu = parte del vuelo; negativa, aún agachándose) */
+    aire(t, dt) { const u = R_.vu; if (u < 0) { quietos(dt); pon1({ by: -1.35, bp: .08, lid: .25 }); return; } const e = sst(0, .2, u), f = sst(.5, .95, u); pon1({ bp: lerp(-.42, .3, sst(.15, .95, u)), hp: lerp(.1, -.2, u), lid: u < .12 ? .5 : 0, my: .2 }); cola = Math.max(cola, .04);
+      for (const w of PIES) { if (w.tras) T4.set(6.2 * w.s, .5, -31).lerp(a5.set(8.6 * w.s, 0, -5), f).applyMatrix4(m_.cad); else T4.set(6 * w.s, 6.2, -2).lerp(a5.set(5.4 * w.s, 2.6, 13), Math.min(1, f * 1.5)).applyMatrix4(m_.cad); lleva(w, T4, RU.g + giroPie(w), w.tras ? .25 : 0, dt, .15 * (1 - f), w.tras ? lerp(2.9 * e, 0, f) : lerp(1, -.25, f), lerp(.5, 1.1, f)); } },
+    /* telequinesis: flota sin suelo, con las patas colgando y nadando despacio, los ojos muy abiertos */
+    flota(t, dt) { pestaneo(dt); mirada(dt, .8); cola = Math.max(cola, .04); pon1({ bp: -.12 + .06 * Math.sin(t * 1.3), br: .08 * Math.sin(t * 1.7), hp: .05 * Math.sin(t * 1.1) }); PIES.forEach((w, i) => { const q = t * 2.6 + [0, PI, PI * .6, PI * 1.6][i], n = Math.sin(q); if (w.tras) T4.set(8.8 * w.s, -.5 + 1.4 * Math.cos(q), -17 + 4.5 * n); else T4.set(8.6 * w.s, 5 + 1.6 * Math.cos(q), 8.5 + 2.6 * n); T4.applyMatrix4(m_.cad); lleva(w, T4, RU.g + giroPie(w) + .25 * w.s, .3, dt, .25, w.tras ? 2.2 + .3 * n : .55 + .3 * n, 1.25); }); },
+    /* saluda con la mano: se alza y la mueve de lado a lado */
+    saluda(t, dt) { const a = t % 3.2, k = pulso(a, .15, 2.7, .3); pestaneo(dt); for (const w of PIES) { if (w.tras || w.s < 0) { planta(w, dt); continue; } cola = Math.max(cola, .04); const [x, y, z] = SITIO(w); mundo(T4, x, y, z); a5.set(11 + 2.2 * Math.sin(a * 11), 18.5, 10.5).applyMatrix4(m_.pec); T4.lerp(a5, k); lleva(w, T4, RU.g, 0, dt, -.1 * k, -1.35 * k, 1 + .25 * k); } pon1({ bp: -.2 * k, by: .8 * k, br: -.08 * k, hw: .08 * k, my: .3 * k }); },
     duerme(t, dt) { const k = sst(0, 1.6, t), r = Math.sin(t * 1.3); AN_.prisa = .45; for (const w of PIES) planta(w, dt, -1 * k, w.tras ? 0 : -1.2 * k); pon1({ by: -1.3 * k + .1 * r, bp: .17 * k, hp: .06 * k, lid: k > .4 ? 1 : k, hun1: .6 * k, 'hun-1': .6 * k, pan: .5 + .5 * r }); } };
   function cero() { for (const k of CERO) MA[k].t = 0; AN_.len = 0; AN_.prisa = 1; }
   const entra = () => { S.D = null; for (const w of PIES) w.libre = 1; };
@@ -200,7 +208,7 @@ export function ranita(THREE) {
   const anima = k => { if (!HAZ[k]) return; AN_.k = k; AN_.t = 0; vida.sub = null; vida.gesto = rnd(1.2, 2.5); cola = .3; entra(); };
   const atiende = p => { if (!p) { vida.ojo = null; return; } a5.copy(p); R.worldToLocal(a5); const dx = a5.x - RU.x, dz = a5.z - RU.z, g = Math.atan2(dx, dz) - RU.g; vida.ojo = [cl(Math.atan2(Math.sin(g), Math.cos(g)), -1, 1), cl(Math.atan2(a5.y - 19, Math.hypot(dx, dz)), -.6, .8)]; };
   for (const w of PIES) { mundo(w.P, ...SITIO(w)); w.g = RU.g + giroPie(w); } for (let i = 0; i < 30; i++) paso(1 / 60);
-  /* tam(junto al alien): su medida de verdad; sola, casi siete veces más grande para verla bien */
-  const tam = junto => R.scale.setScalar(junto ? MANO : 1);
-  return Object.assign(R_, { g: R, tam, paso, anima, atiende, cual: () => AN_.k, clips: CLIPS, tri: (IX.length + IT.length) / 3, huesos: HU.length, MA, RU, H, HU, PIES });
+  /* tam(junto al alien): su medida de verdad; sola, mucho más grande para verla bien */
+  const tam = junto => { R.scale.setScalar(junto ? MANO : 1); uL.value = junto ? 2.6 : 1; R_.montada = !!junto; R_.bola = 0; RU.x = RU.z = 0; RU.g = junto ? 0 : .5; if (!junto) R.quaternion.identity(); anima('viva'); };
+  return Object.assign(R_, { g: R, tam, paso, anima, atiende, cual: () => AN_.k, clips: CLIPS, tri: (IX.length + IT.length) / 3, huesos: HU.length, ZC, MA, RU, H, HU, PIES });
 }

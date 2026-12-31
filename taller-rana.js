@@ -157,7 +157,7 @@ export function crear({ THREE, g, CORE, A, toast, guardada }) {
     nombre: '🐸 Rana', que: 'la rana', vista: 'rana', prefijo: 'esf:rana:', R: 11, E, ojos: () => ojos,
     get on() { return on; }, list: () => on && PZ ? PZ.slice() : [],
     encender() { const nuevo = !PZ; colocar(); root.scale.setScalar(1); root.visible = true; montar(); if (nuevo) cargar(); on = true; A.root.visible = false; return root.position.clone().add(V(0, 7, 0)); },
-    junto(dx) { colocar(); root.scale.setScalar(dx ? .15 : 1);/* al lado del alien, del tamaño de su mano (nota de Conciencia 6xrlpe69) */ root.position.x += dx * .5; root.updateMatrixWorld(true); },   /* 👽 Al lado: se aparta para que quepa el alien */
+    junto(dx) { colocar(); root.scale.setScalar(dx ? .07 : 1);/* al lado del alien, cabe encima de la esfera de su antena (nota de Conciencia hs8hbt9c) */ root.position.x += dx * .35; root.updateMatrixWorld(true); },   /* 👽 Al lado: se aparta para que quepa el alien */
     apagar() { if (!on) return; on = false; root.visible = false; A.root.visible = true; },
     antes() { UNDO.push(snap()); if (UNDO.length > 30) UNDO.shift(); REDO.length = 0; }, despues() { fijar(); guardar(); },
     deshacer() { if (!UNDO.length) return toast('Nada que deshacer'); fijar(); REDO.push(snap()); poner(UNDO.pop()); guardar(); toast('Deshecho'); },

@@ -62,7 +62,7 @@ function voz(c, salida) { const out = c.createGain(); out.gain.value = 1; out.co
   return { vel: 1, despierta() { if (c.state !== 'running') c.resume(); }, suena(ev) { if (S[ev]) S[ev](c.currentTime + .01); }, calla() { out.gain.setTargetAtTime(0, c.currentTime, .03); setTimeout(() => out.disconnect(), 300); } }; }
 
 export async function cargar(THREE) {
-  const [VV, VBI, VC, VCU, VRA] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cielo.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
+  const [VV, VBI, VC, VCU, VRA, VCO] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cielo.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_), import('./valle-companera.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
   const tonos = L => { const t = new THREE.DataTexture(new Uint8Array(L.flatMap(v => [v, v, v, 255])), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }, GMt = tonos([105, 185, 232]), GM = tonos([105, 185, 255]);
 
   /* bicho del valle: una sola copia de la malla con instancias, con sus alas, su papada y sus faroles */
@@ -79,8 +79,8 @@ export async function cargar(THREE) {
   /* el cuervo: mide la mitad que el alien; al andar, brincar y volar se mueve por el estudio */
   function cuervo() { const m = VCU.cuervo(THREE); return Object.assign(m, { voz, marco: { ty: 12, dist: 74, ancho: { ty: 13, dist: 175 }, de: ['anda', 'brinca', 'vuela', 'planea', 'salta'], junto: { x: 46, z: 0, ty: 24, dist: 150 } } }); }
 
-  /* la ranita: del tamaño de la mano del alien cuando está a su lado; sola se ve grande */
-  function ranita() { const m = VRA.ranita(THREE); return Object.assign(m, { voz, marco: { ty: 11, dist: 88, ancho: { ty: 15, dist: 170 }, de: ['anda', 'brinca', 'salta'], junto: { x: 15, z: -10, ty: 23, dist: 112 } } }); }
+  /* la ranita: con el alien es diminuta y vive encima de él (valle-companera.js); sola se ve grande */
+  function ranita() { const m = VRA.ranita(THREE); return Object.assign(m, { voz, marco: { ty: 11, dist: 88, ancho: { ty: 15, dist: 170 }, de: ['anda', 'brinca', 'salta'], junto: {} }, companera: o => VCO.companera(THREE, m, o) }); }
 
   function vivo(k) { if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); const E = GESTOS[k], cuerpo = k === 'cotorra' ? cotorra() : insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
     const cero = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 0, e: 0, al: 0, hx: 0, hy: 0, k: 10 }), A = cero(), F = Object.fromEntries(E.clips.map(([a, , f]) => [a, f])), marca = {};

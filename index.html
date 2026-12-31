@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v401</div>
+  <div id="verv">v402</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1640,7 +1640,7 @@ function poseAlien(){AL.bgN=bagState(Math.min(.1,Math.max(0,t-(AL.bgLt??t))));AL
   /* hacia dónde miran las pupilas: al punto de interés, anticipando el giro, o pequeños saltos al azar */
   E.sc-=ed;const turnE=Math.max(-1.2,Math.min(1.2,-(P.yv||0)*.38-hd0*.65));
   if(P.look!=null){let r=P.look-(P.yaw+hd0);r=Math.atan2(Math.sin(r),Math.cos(r));E.tx=Math.max(-1.35,Math.min(1.35,-r*1.6));if(P.lookUp>.05)E.ty=.2+.55*P.lookUp;else if(E.sc<=0){E.ty=-.25+Math.random()*.4;E.sc=.5+Math.random();}}
-  {const LK=(ITEMS.tk&&ITEMS.tk.look)||(typeof REP!=='undefined'&&REP.run&&REP.look);if(LK){E.tx=LK[0];E.ty=LK[1];}
+  {const LK=ITEMS.mira/* la ranita: hacia dónde la mira [ojos x, ojos y, giro de cabeza] */||(ITEMS.tk&&ITEMS.tk.look)||(typeof REP!=='undefined'&&REP.run&&REP.look);if(LK){E.tx=LK[0];E.ty=LK[1];}
    else if(P.eyesUp){E.tx=0;E.ty=.8;}else if(P.sky>0){E.tx=Math.sin(t*.7)*.25;E.ty=.9;}else if(P.act&&P.act.k==='flor'&&P.act.t>.6){E.tx=.08*Math.sin(t*1.7);E.ty=-.7;}else if(P.act&&P.act.k==='hand'&&P.act.t>.5){E.tx=.15*Math.sin(t*1.3);E.ty=-.05;}
    else if(P.look==null&&(P.fallK||0)>.15){E.tx=turnE*.5;E.ty=-.65*(P.fallK||0);}
    else if(P.look==null&&Math.abs(turnE)>.14){E.tx=turnE;E.ty=-.15*(P.snk||0);}
@@ -1852,7 +1852,7 @@ function go(x,y,then,face,user){
   P.run=L>170||(P.run&&P.speed>40&&L>60);if(P.run&&P.speed<5)P.antic=.17;return true;}
 /* curioso sin miedo (notas 3sya9k78 y dg2bt9tl): al andar en línea recta, si nada le llama la atención, de vez en cuando mira a un lado; primero van los ojos, luego la cabeza despacio, y el paso no se corta */
 function mirarAndando(dt){
-  if(P.mirOn&&P.look===P.mirL)P.look=null;P.mirOn=0;
+  if(P.mirOn&&P.look===P.mirL)P.look=null;P.mirOn=0;if(ITEMS.mira){P.look=P.mirL=P.yaw+ITEMS.mira[2];P.mirOn=1;P.mir=null;return;}
   const giro=Math.abs(Math.atan2(Math.sin(P.tyaw-P.yaw),Math.cos(P.tyaw-P.yaw))),
     libre=P.speed>18&&(P.w||0)>.8&&(P.rg||0)<.3&&giro<.3&&Math.abs(P.yv||0)<.9&&P.look==null&&!P.act&&!P.gest&&!P.glance&&!P.eyesUp&&!P.sit&&!P.clm&&!P.fall&&!(P.stl>.05)&&!(P.sky>0)&&(P.snk||0)+(P.pushK||0)+(P.pullK||0)+(P.carryK||0)+(P.beamK||0)+(P.wadeK||0)+(P.crawlK||0)+(P.holdA||0)<.05;
   if(P.mir&&((P.mir.t-=dt)<=0||!libre)){P.mir=null;P.mirCd=3+Math.random()*4;}
