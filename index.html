@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v417</div>
+  <div id="verv">v418</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2892,7 +2892,10 @@ window.__game={tkLab:f=>tkLab(f),TKB,GUST,LOWC,WATR,squawk:()=>{if(!sOK())return
  /* laboratorio y taller solo para cuentas del equipo */
  if(q.has('taller')||q.has('lab')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
  if(q.has('taller'))import('./taller.js?v='+v);
- else{if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle'))import('./juego.js?v='+v);   /* el juego: el valle */
+ else{if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle')){/* todos los módulos del valle se piden a la vez: de uno en uno, la primera entrada tardaba 40 s con una red normal */
+  const pide=u=>{const l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);};
+  for(const m of 'juego valle-juego valle-lugares valle-luz valle-gestos valle valle-nave valle-montes valle-vida valle-camara valle-cielo valle-vista valle-calidad valle-crear valle-flora valle-fauna valle-chipojo valle-insectos valle-cotorra valle-cuervo valle-bichos valle-ficha valle-eco valle-choque valle-ciervo valle-ciervo-marcha valle-partida'.split(' '))pide('./'+m+'.js?v='+v);pide('./valle-ciervo-marcha.js');pide('./valle-luz.js');
+  import('./juego.js?v='+v);}   /* el juego: el valle */
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
   try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
 const shipO=null;
