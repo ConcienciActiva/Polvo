@@ -236,7 +236,10 @@ export function lugares({ THREE, g, VM, M, LUZ, hideWorld, LOW }) {
   function tick(dt, rdt) { t += dt; const Z = L[id]; if (cT > 0 && (cT -= rdt) <= 0) carteles.style.opacity = 0; if (viaje) { P.tx = P.x; P.ty = P.y; P.path = null; }
     if (mira > 0 && !viaje && ((mira -= rdt) <= 0 || (P.speed > 12 && mira < 3.4))) { mira = 0; window.__camLead = null; cam.tz = Math.max(.6, miraZ); }
     if (Z.paso) Z.paso(dt); if (id === 'cueva') { YOU.uYo.value.set(P.x, g.hgt(P.x, P.y), P.y, window.__vistaCam ? 0 : 1); YOU.uCam.value.set(Math.sin(cam.az), Math.cos(cam.az)); }
-    if (espera > 0) espera -= rdt; else if (!viaje && !(M.CREAR && M.CREAR.on)) { const [x, y] = VM.Mm(P.x, P.y); for (const p of Object.values(PUERTAS[id])) if (Math.hypot(x - p.x, y - p.y) < p.r) { ir(...p.a); break; } }
+    if (espera > 0) espera -= rdt; else if (!viaje && !(M.CREAR && M.CREAR.on)) { const [x, y] = VM.Mm(P.x, P.y), Q = P.path ? P.path.pts[P.path.pts.length - 1] : [P.tx, P.ty], [qx, qy] = VM.Mm(Q[0], Q[1]);
+      /* solo se entra si se va hacia la boca: quien pasa de largo por el borde no acaba en la cueva sin querer */
+      const va = p => P.joy ? P.speed > 4 && -Math.sin(P.yaw) * (p.x - x) + Math.cos(P.yaw) * (p.y - y) > 0 : Math.hypot(qx - p.x, qy - p.y) < p.r + 1.3;
+      for (const p of Object.values(PUERTAS[id])) if (Math.hypot(x - p.x, y - p.y) < p.r && va(p)) { ir(...p.a); break; } }
     if ((sT -= rdt) < 0) { sT = .5; const L2 = SITIOS[id]; if (L2 && !viaje && cT <= 0) { const [x, y] = VM.Mm(P.x, P.y); for (const [n, a, b, r] of L2) if (!VISTOS.has(n) && Math.hypot(x - a, y - b) < r) { VISTOS.add(n); try { localStorage.setItem('polvo-lugares', JSON.stringify([...VISTOS])); } catch (e) {} cartel(n, `${VISTOS.size} de ${TOTAL} rincones encontrados`); break; } } } }
   /* la segunda entrada, en el mogote pequeño del valle, y sus choques */
   { for (const k in VIDA.SPOTS) for (const s of VIDA.SPOTS[k]) if (s.im && s.im.quita && Math.hypot(s.x - xP + 2.5, s.y - 28) < (k === 'roca' ? 6 : 5)) { s.im.quita(s.i); s.q = 1; for (const o of s.obs || []) o.r = 0; }   /* se despeja la entrada */

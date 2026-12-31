@@ -59,7 +59,7 @@ export async function preparar(g, { gris = false } = {}) {
     const VCAM = VIDA ? VCAMM.camara({ g, V: VM, SPOTS: VIDA.SPOTS, COL: VB.COL }) : null;
     g.OBJ.push(...VB.COL); if (VIDA) g.OBJ.push(...VIDA.OBJS); g.DNAV.b = null; if (g.NAV) g.NAV.ok = false;
     window.__labH = (x, z) => VM.h(x, z);
-    window.__suelo = VM.suelo; window.__aguaY = () => VM._.WL * 30;   /* la lámina de agua (ríos y charcas) está a WL metros */   /* qué se pisa (polvo, salpicaduras, sonido, velocidad): valle.js soilAt */   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
+    window.__suelo = VM.suelo; window.__aguaY = (x, z) => VM.aguaY(x, z); setTimeout(() => { const g = window.__game; if (g && g.findPath && g.NAV && !g.NAV.ok) g.findPath(g.P.x, g.P.y, g.P.x + 30, g.P.y); }, 900);   /* la rejilla de caminos se prepara al entrar, no en el primer toque */   /* la lámina de agua (ríos y charcas) está a WL metros */   /* qué se pisa (polvo, salpicaduras, sonido, velocidad): valle.js soilAt */   /* la altura del suelo para el motor (hgt): la del valle (el Laboratorio le suma sus piezas) */
     g.setWalk(3000); window.__walkFix = VM.fix; window.__walkBlocked = VM.blocked; window.__walkProbe = VM.probe; window.__tallGrass = (x, z) => VM.tall(x, z);
     [P.x, P.y] = VM.START; P.tx = P.x; P.ty = P.y; P.path = null; P.act = null; P.freeze = 0; cam.x = P.x; cam.y = P.y;
     const CIELO = VIDA ? VCIELO.cielo({ THREE, g, VM, parent: VB.group }) : null;   /* cotorras de paso */

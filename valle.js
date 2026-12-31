@@ -110,8 +110,8 @@ export function hM(x, y) { if (ZONA) return ZONA.hM(x, y);
   /* (#7) terraza de vega: antes del río el suelo baja un escalón suave; arriba la pradera seca, abajo la vega húmeda del río */
   if (x > 46) h -= .75 * sst(87, 92, y) * sst(46, 52, x);
   /* dolina: cuenco hundido, pared empinada al oeste y rampa suave al este */
-  { const dx = (x - DOL.x) / DOL.rx, dy = (y - DOL.y) / DOL.ry, q = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), rim = .1 + .5 * Math.max(0, Math.cos(ang - .35)) ** 2;
-    if (q < 1.05) h -= DOL.d * (1 - sst(1 - rim, 1.0, q)); }
+  { const dx = (x - DOL.x) / DOL.rx, dy = (y - DOL.y) / DOL.ry, q = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), rim = .1 + .68 * Math.max(0, Math.cos(ang - .35)) ** 2 + .6 * Math.max(0, Math.cos(ang - 2.05)) ** 5, qs = Math.max(0, Math.min(1, (q - 1 + rim) / rim)), ks = sst(.2, .5, rim);   /* dos rampas: al este, ancha, y al sur, hacia el río */
+    if (q < 1.05) h -= DOL.d * (1 - lerp(sst(0, 1, qs), .75 * qs + .25 * sst(0, 1, qs), ks)); }
   { const d = polyD(x, y, ARROYO); if (d < 1.6) h -= .45 * (1 - (d / 1.6) ** 2); }                                          // arroyo de la resurgencia
   { const r = Math.hypot(x - SINK.x, y - SINK.y); if (r < SINK.r) h -= 1.1 * (1 - (r / SINK.r) ** 2); }                     // sumidero
   for (const T of TRAILS) { const d = polyD(x, y, T); if (d < .9) h -= .1 * (1 - d / .9); }                                // veredas pisadas
@@ -133,12 +133,14 @@ export function hM(x, y) { if (ZONA) return ZONA.hM(x, y);
       h = b.d < BAJ.w ? ramp : lerp(ramp, h, sst(BAJ.w, BAJ.w + 2.4, b.d)); } }
   { const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (r < MIRA.r) h = MIRA.h; }
   /* río: cauce con orillas, vado poco hondo, poza muy honda e islote de grava */
-  { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 3.5) { const bed = WL - riverDepth(R.x) * Math.max(0, 1 - (R.d / w) ** 2) ** .72;   /* entra tendido en el agua: hay orilla llana donde se ve el fondo */
+  { const R = riverD(x, y), w = riverW(R.x); if (R.d < w + 9) { const norte = y < riverY(R.x), rep = norte ? sst(43, 47, R.x) * (1 - sst(69, 73, R.x)) : 0;   /* repisa bajo el agua: por la orilla de la poza se camina con el agua a la rodilla */
+      let hondo = riverDepth(R.x) * Math.max(0, 1 - (R.d / w) ** 2) ** .72; if (rep > 0) hondo = lerp(hondo, Math.min(hondo, .3 * sst(w, w - .9, R.d) + 5 * sst(w - 2, w - 3.1, R.d)), rep); const bed = WL - hondo;   /* entra tendido en el agua: hay orilla llana donde se ve el fondo */
       /* (#5) el terreno explica el río: en el vado la orilla baja en playa tendida y somera (invita a cruzar al islote);
          en la poza honda, la orilla norte es un barranco de caliza de ~2 m sobre el agua: frena y regala un balcón para mirar los peces */
-      const kv = sst(97, 101, R.x) * (1 - sst(114, 118, R.x)), north = y < riverY(R.x), kp = north ? sst(46, 50, R.x) * (1 - sst(66, 70, R.x)) : 0;
+      const kv = sst(97, 101, R.x) * (1 - sst(114, 118, R.x)), north = norte, kp = north ? sst(51.5, 53, R.x) * (1 - sst(61, 62.5, R.x)) : 0, kb = north ? Math.max(sst(38, 44, R.x) * (1 - sst(51, 52.5, R.x)), sst(61.5, 63, R.x) * (1 - sst(74, 80, R.x))) : 0;   /* el barranco queda en el medio, como balcón; a cada lado, una playa para bajar */
       let hb = lerp(Math.min(h, WL + .4), h, sst(w - .4, w + 3.5, R.d));
       if (kv > 0) hb = lerp(hb, lerp(Math.min(h, WL + .15), h, sst(w - .6, w + 7, R.d) ** 1.4), kv);
+      if (kb > 0) hb = lerp(hb, lerp(Math.min(h, WL + .12), h, sst(w - .6, w + 7.5, R.d)), kb);
       if (kp > 0 && R.d >= w - .2) { const top = Math.max(h, WL + 2.3), hc = R.d < w + .7 ? lerp(WL + .1, top, sst(w - .2, w + .7, R.d)) : lerp(top, h, sst(w + 5, w + 9, R.d)); hb = lerp(hb, hc, kp); }
       h = hb; if (R.d < w) h = Math.min(h, bed); else if (kp < 1) h = Math.min(h, lerp(WL + .01 + (R.d - w) * .5, 99, kp ** 3)); } }   /* la tierra nace a ras de agua, sin escalón: el escalón salía en dientes de sierra */
   { const q = Math.hypot((x - ISLET.x) / ISLET.rx, (y - ISLET.y) / ISLET.ry); if (q < 1) h = Math.max(h, WL + .25 * (1 - q * q) + .05); }
@@ -149,6 +151,10 @@ export function hM(x, y) { if (ZONA) return ZONA.hM(x, y);
 export const senda = (x, y) => { let d = 9; for (const T of SENDAS) d = Math.min(d, polyD(x, y, T)); if (d > 2.4) return 0; d += (nz2(x * 2.3, y * 2.3) - .5) * .9; return 1 - sst(.55, 1.45, d); };
 export const trailD = (x, y) => Math.min(...TRAILS.map(T => polyD(x, y, T)));
 export const h = (X, Z) => { const [x, y] = Mm(X, Z); return hM(x, y) * U; };
+/* lámina de agua en un punto (unidades), o -1e9 si ahí no hay: el río con sus orillas, el arroyo y la charca del fondo de la dolina.
+   Antes era el nivel del río en todas partes: la dolina, que está más baja y seca, contaba como 1,8 m de agua y se caminaba a rastras */
+let CHY = null;
+export function aguaY(X, Z) { const [x, y] = Mm(X, Z), dx = x - SINK.x, dy = y - (SINK.y - .6); if (dx * dx + dy * dy * 1.56 < 14) return (CHY ??= hM(SINK.x, SINK.y - 3.4) + .1) * U; const R = riverD(x, y); return R.d < riverW(R.x) + 7 || polyD(x, y, ARROYO) < 2 ? WL * U : -1e9; }
 export function waterDepth(x, y) { return Math.max(0, WL - hM(x, y)); }
 /* ¿se puede pisar? no: fuera del valle, marabú, dentro del mogote, agua honda (más de 0,9 m) */
 export function blockedM(x, y) { if (ZONA) return ZONA.blockedM(x, y); if (!inRect(x, y) || marabu(x, y)) return true;
@@ -156,7 +162,7 @@ export function blockedM(x, y) { if (ZONA) return ZONA.blockedM(x, y); if (!inRe
     const r = Math.hypot(x - MIRA.x, y - MIRA.y); if (!(m.n === 'pequeño' && (r < MIRA.r || inPed(x, y) || inBaj(x, y)))) return true; }
   if (Math.hypot(x - SINK.x, y - SINK.y) < SINK.r + .4) return true;   /* la boca del sumidero */
   const R = riverD(x, y); if (R.d < riverW(R.x) + .5 && waterDepth(x, y) > .9) return true;
-  if (R.x > 49 && R.x < 67 && y < riverY(R.x) && R.d < riverW(R.x) + .45) return true;   /* el borde del barranco de la poza: no se baja de un salto */
+  if (R.x > 51.7 && R.x < 62.3 && y < riverY(R.x) && R.d > riverW(R.x) - .3 && R.d < riverW(R.x) + .8) return true;   /* el borde del barranco de la poza: no se baja de un salto */
   return false; }
 export const blocked = (X, Z) => { const [x, y] = Mm(X, Z); return blockedM(x, y); };
 export const tall = (X, Z) => { const [x, y] = Mm(X, Z); if (ZONA) return ZONA.tall ? ZONA.tall(x, y) : 0; let b = 0; for (const t of TALL) { const q = Math.hypot((x - t.x) / t.rx, (y - t.y) / t.ry); if (q < 1) b = Math.max(b, Math.min(1, (1 - q) * 3)); } return b; };
@@ -255,8 +261,10 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const LOW = new URLSearchParams(location.search).has('ligero') || !!window.__LIGERO || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   const X0 = -3900, X1 = 3900, Z0 = -2900, Z1 = 2900, ST = LOW ? 30 : 20, nx = (X1 - X0) / ST, nz = (Z1 - Z0) / ST;
   const geo = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate((X0 + X1) / 2, 0, (Z0 + Z1) / 2);
+  /* debajo de las losas de la pedrera el suelo se hunde un poco: el canto que se ve es el que se trepa */
+  const bs = ST / U, hSuelo = (x, y) => { const h0 = hM(x, y); if (!VIVO) return h0; const s = segD(x, y, PED.ax, PED.ay, PED.bx, PED.by); const rd = Math.abs(x - 56) < 4.2 ? riverY(x) - riverW(x) - y : 9; if ((s.d > PED.w - .1 || s.t < -.03 || s.t > .99) && !(rd > -1.1 && rd < 1.5)) return h0; let m = h0; for (const [a, b] of [[bs, 0], [-bs, 0], [0, bs], [0, -bs], [bs, bs], [-bs, -bs], [bs, -bs], [-bs, bs]]) m = Math.min(m, hM(x + a, y + b)); return m - .15; };
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) { const X = pos.getX(i), Z = pos.getZ(i), [x, y] = Mm(X, Z), hh = hM(x, y); pos.setY(i, hh * U);
+  for (let i = 0; i < pos.count; i++) { const X = pos.getX(i), Z = pos.getZ(i), [x, y] = Mm(X, Z), hh = hSuelo(x, y); pos.setY(i, hh * U);
     if (VIVO) { natCol(c, x, y, hh); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; continue; }
     let k = 0xb9bdb2;
     const s = segD(x, y, FUR.ax, FUR.ay, FUR.bx, FUR.by), t = Math.max(0, Math.min(1, s.t)), w = 2 + 2.2 * t;
@@ -490,6 +498,9 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     /* neblina que se engancha en las cimas */
     const J = []; cols.forEach((t, k) => { const n = k ? 7 : 12; for (let i = 0; i < n; i++) { const c = t[Math.floor((i + .5) / n * t.length)], s = Math.sin(i * 5.3 + k), dentro = i % 3 === 1; J.push([c.x + c.nx * (dentro ? -7 : 3.5), c.y + c.ny * (dentro ? -7 : 3.5), c.muro * (dentro ? 1.3 : .84 + .12 * s), 26 + 10 * s, 7.5 + 2.5 * Math.sin(i * 2.1)]); } });
     MON.jirones(THREE, G, J, WATER_T, () => .62 + .3 * (1 - AGUA_U.uWN.value) ); G.userData.piel = PI; }
+    MON.losas(THREE, G, { ax: PED.ax, ay: PED.ay, bx: PED.bx, by: PED.by, w: PED.w, n: PED.n, h: k => 1 + k * PED.st });
+    /* el balcón de la poza: tres peñas de caliza que asoman sobre el agua */
+    [[52.8, 1, 3], [55.6, 2.1, 7], [58.75, 1.35, 12]].forEach(([x, w, sem]) => { const yb = riverY(x) - riverW(x) - .1 + .25 * Math.sin(x * 2); MON.losas(THREE, G, { ax: x, ay: yb, bx: x + .3 * Math.sin(sem * 2.3), by: yb - 1.7 - .5 * Math.abs(Math.sin(sem)), w, n: 1, h: () => hM(x, yb - 1.3) + .03, hondo: 1.25, sem }); });
   /* carteles con los nombres de cada sitio */
   const labels = []; for (const [txt, x, y] of NAMES) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const q = cv.getContext('2d'); q.font = '600 44px Fredoka, sans-serif'; const w = Math.min(500, q.measureText(txt).width + 40);
     q.fillStyle = 'rgba(30,30,50,.6)'; q.beginPath(); q.roundRect((512 - w) / 2, 10, w, 76, 24); q.fill(); q.fillStyle = '#fff'; q.textAlign = 'center'; q.fillText(txt, 256, 64);
