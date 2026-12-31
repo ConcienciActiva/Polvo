@@ -5,10 +5,11 @@
 //  (las piezas nuevas no entran en la lista de piezas, así lo guardado sigue valiendo).
 // ============================================================
 import * as TRAJES from './taller-trajes.js';
+import * as TEX from './taller-texturas.js';
 export const TIPOS = [
   ['calzado', '👟', [['lona', 'Zapatillas de lona (las de ahora)'], ['slipon', 'Slip-on azul, suela gorda'], ['calcetin', 'Calcetín con suela ondulada (tu imagen)']]],
   ['mochila', '🎒', [['roja', 'Mochila roja (la de ahora)'], ['capsula', 'Cápsula magnética con ojos'], ['dialmag', 'Roja con dial, magnética (flota)'], ['blanca', 'Blanca y azul (referencia de Jancel)'], ['blancamag', 'Blanca magnética (flota, sin correas)']]],
-  ['traje', '🧑‍🚀', TRAJES.LISTA]];
+  ['traje', '🧑‍🚀', TRAJES.LISTA], ['piel', '🎨', TEX.PIEL], ['tela', '🧵', TEX.TELA]];
 const KEY = 'polvo-taller-var';
 
 export function crear({ THREE, g }) {
@@ -527,14 +528,14 @@ export function crear({ THREE, g }) {
 
   /* ---------------- poner y quitar ---------------- */
   /* desde la v245 se trabaja solo con la magnética del dial: sale siempre por defecto, y la de asas ('dial') ya no se ofrece (Conciencia) */
-  const ST = { calzado: 'calcetin', mochila: 'blancamag', traje: 'ninguno', t: 0, open: 0, blink: 2, bl: 0 };
+  const ST = { calzado: 'calcetin', mochila: 'blancamag', traje: 'ninguno', piel: 'p-lisa', tela: 't-lisa', t: 0, open: 0, blink: 2, bl: 0 };
   try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   ST.mochila = 'blancamag'; /* al abrir el Taller sale la blanca magnética: la predeterminada (nota de Jancel lcablgkp) */
   const SH = {}; let MO = null, MD = null, MM = null, MB = null, MBM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
-  const TRJ = TRAJES.crear({ THREE, g });
+  const TRJ = TRAJES.crear({ THREE, g }), TXP = TEX.crear({ THREE, g });
   function aplicar() {
-    TRJ.poner(ST.traje);
+    TRJ.ponTela(ST.tela); TRJ.poner(ST.traje); TXP.pon(ST.piel);
     const ZK = { slipon: zapato, calcetin }, k = ST.calzado, f = ZK[k];
     if (f && !SH[k]) SH[k] = A.shoes.map(s => { const z = f(); s.parent.add(z); return z; });
     for (const [q, L] of Object.entries(SH)) L.forEach(z => { z.visible = q === k; z.traverse(m => { if (m.isMesh && (m.material === hb || m.material === shm)) m.material = hbF; }); }); A.shoes.forEach(s => s.visible = !f);
@@ -549,7 +550,7 @@ export function crear({ THREE, g }) {
     /* la blanca lleva sus propias correas (dentro de blanca()): las del juego se esconden como con las demás */
     A.sinCorreas = otra; A.bocaLado = bl || bm; for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
-  let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje })); } catch (e) {} aplicar(); };
+  let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje, piel: ST.piel, tela: ST.tela })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   /* abrir la magnética: 1) el aro gira un cuarto de vuelta (desbloquea), 2) los pétalos del cristal se encogen hacia el borde y se meten bajo el aro,
      3) el ojo sale un poco hacia fuera, se enciende y la pupila se abre; el aro de radar gira y el iris mira a lo que escanea (o a la cámara) */
@@ -668,5 +669,5 @@ export function crear({ THREE, g }) {
   const clave = m => { const q = m && cual(m); return q ? `w:${q.k}:${q.i}` : ''; };
   const porClave = c => { const [, k, i] = String(c).split(':'), T = TIPOS.find(([, , ls]) => ls.some(x => x[0] === k)); return T ? lista(T[0], k)[+i] || null : null; };
   const nombre = m => { const q = m && cual(m); if (!q) return ''; const lab = TIPOS.find(x => x[0] === q.t)[2].find(x => x[0] === q.k)[1]; return `${lab} · pieza ${q.i + 1}`; };
-  return { elegir: (t, k) => elegir(t, k), paso, piezas, todos, mallas, contornos, clave, porClave, nombre, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje }) };
+  return { elegir: (t, k) => elegir(t, k), paso, piezas, todos, mallas, contornos, clave, porClave, nombre, estado: () => ({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje, piel: ST.piel, tela: ST.tela }) };
 }

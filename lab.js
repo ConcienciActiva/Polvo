@@ -379,7 +379,7 @@ const CATS = { terr: { i: '⛰️', n: 'Terreno', l: Object.keys(TINFO).map(k =>
   obj: { i: '🪨', n: 'Objetos', l: Object.entries(OBJK).filter(([k]) => !k.startsWith('v_')).map(([k, v]) => ['o:' + k, v.n, ICON[k] || '📦']) },
   crit: { i: '🦌', n: 'Criaturas', l: [['fawn', 'Cría', '🦌'], ['doe', 'Hembra', '🦌'], ['buck', 'Macho', '🦌'], ['herd', 'Manada', '🦌🦌']] },
   valle: { i: '🏞️', n: 'Piezas del valle', l: Object.entries(OBJK).filter(([k]) => k.startsWith('v_')).map(([k, v]) => ['o:' + k, v.n, v.ico]) },
-  alien: { i: '👕', n: 'Alien: calzado, mochila y traje (los del Taller)', l: VARM.TIPOS.flatMap(([t, ic, L]) => L.map(([k, n]) => ['v:' + t + ':' + k, n, ic])) } };
+  alien: { i: '👕', n: 'Alien: calzado, mochila, traje y texturas (los del Taller)', l: VARM.TIPOS.flatMap(([t, ic, L]) => L.map(([k, n]) => ['v:' + t + ':' + k, n, ic])) } };
 LAB.cat = 'terr'; LAB.q = '';
 const top = document.createElement('div'); top.id = 'labtop'; top.className = 'lp';
 top.innerHTML = `<span class="ttl">🧪<span class="tx"> Lab</span></span>${B('lib', '📚', 'Biblioteca')}${B('ins', '🔍', 'Propiedades')}${B('avisar', '📣', 'Avisar a Claude: nota + captura + datos')}<span class="sep"></span>

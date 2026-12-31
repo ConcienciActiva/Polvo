@@ -27,12 +27,12 @@ function cloneMat(m) { const c = m.clone(); if (Object.prototype.hasOwnProperty.
 export function ownMat(o) { const u = o.userData; if (!u.tlMat) { u.tlM0 = o.material; o.material = cloneMat(o.material); u.tlMat = 1; u.tlC0 = o.material.color ? o.material.color.getHex() : 0; } return o.material; }
 
 /* pintura: atributo pc (rgb + cantidad) mezclado con el color de la pieza, también en el brillo propio del estilo dibujado */
-function paintMat(o) { const m = ownMat(o); if (m.userData.tlPaint) return m; m.userData.tlPaint = 1; const ob = m.onBeforeCompile, k0 = m.customProgramCacheKey(), aem = (g.AEM ?? .3).toFixed(3);
+function paintMat(o) { const m = ownMat(o); if (m.userData.tlPaint) return m; m.userData.tlPaint = 1; const ob = m.onBeforeCompile, kp = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey : null, k0 = kp ? '' : m.customProgramCacheKey(), aem = (g.AEM ?? .3).toFixed(3);
   m.onBeforeCompile = (sh, r) => { if (ob) ob.call(m, sh, r);
     sh.vertexShader = 'attribute vec4 pc;varying vec4 vPc;\n' + sh.vertexShader.replace('void main() {', 'void main() {\nvPc=pc;');
     sh.fragmentShader = 'varying vec4 vPc;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vPc.rgb,vPc.a);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,vPc.rgb*' + aem + ',vPc.a);'); };
-  m.customProgramCacheKey = () => k0 + '|tlpaint'; m.needsUpdate = true; return m; }
+  m.customProgramCacheKey = () => (kp ? kp.call(m) : k0) + '|tlpaint';   /* viva: si cambia la textura de la piel, cambia el programa */ m.needsUpdate = true; return m; }
 
 /* contorno con grosor propio: se suma un empuje por la normal al casco de esa pieza */
 function hullMatOwn(h) { const u = h.userData; if (u.tlLX) return u.tlLX; const m = cloneMat(h.material), ob = m.onBeforeCompile, k0 = m.customProgramCacheKey(), U = { value: 0 };
