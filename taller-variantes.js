@@ -542,8 +542,9 @@ export function crear({ THREE, g }) {
 
   /* ---------------- poner y quitar ---------------- */
   /* desde la v245 se trabaja solo con la magnética del dial: sale siempre por defecto, y la de asas ('dial') ya no se ofrece (Conciencia) */
-  const ST = { calzado: 'calcetin', mochila: 'blancamag', traje: 'ninguno', piel: 'p-lisa', tela: 't-lisa', t: 0, open: 0, blink: 2, bl: 0 };
-  try { Object.assign(ST, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const ST = { calzado: 'calcetin', mochila: 'blancamag', traje: 'ninguno', piel: 'p-acuarela', tela: 't-cuero', t: 0, open: 0, blink: 2, bl: 0 };
+  /* acuarela y cuero gastado salen por defecto (nota de Jancel txtg3b37). Lo guardado antes de eso (sin `v`) llevaba «lisa» sin que nadie la eligiera: no cuenta */
+  try { const q = JSON.parse(localStorage.getItem(KEY) || '{}'); if (!q.v) { if (q.piel === 'p-lisa') delete q.piel; if (q.tela === 't-lisa') delete q.tela; } delete q.v; Object.assign(ST, q); } catch (e) {}
   ST.mochila = 'blancamag'; /* al abrir el Taller sale la blanca magnética: la predeterminada (nota de Jancel lcablgkp) */
   const SH = {}; let MO = null, MD = null, MM = null, MB = null, MBM = null;
   const straps = () => A.UB.children.filter(o => o.isMesh && !o.userData.tlVar && ((o.material.color && (o.userData.tlC0 ?? o.material.color.getHex()) === C.red) || (A.strapG && A.strapG.includes(o.geometry))));
@@ -564,7 +565,7 @@ export function crear({ THREE, g }) {
     /* la blanca lleva sus propias correas (dentro de blanca()): las del juego se esconden como con las demás */
     A.sinCorreas = otra; A.bocaLado = bl || bm; for (const o of straps()) { o.visible = !otra; if (o.userData.blM0) { o.material = o.userData.blM0; delete o.userData.blM0; } }
     sync(); }
-  let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje, piel: ST.piel, tela: ST.tela })); } catch (e) {} aplicar(); };
+  let elegir = function (tipo, id) { ST[tipo] = id; try { localStorage.setItem(KEY, JSON.stringify({ calzado: ST.calzado, mochila: ST.mochila, traje: ST.traje, piel: ST.piel, tela: ST.tela, v: 2 })); } catch (e) {} aplicar(); };
   const sst = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   /* abrir la magnética: 1) el aro gira un cuarto de vuelta (desbloquea), 2) los pétalos del cristal se encogen hacia el borde y se meten bajo el aro,
      3) el ojo sale un poco hacia fuera, se enciende y la pupila se abre; el aro de radar gira y el iris mira a lo que escanea (o a la cámara) */

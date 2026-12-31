@@ -4,8 +4,8 @@
 //  ya tiene la pieza (de media queda igual), se dibuja en la forma de reposo —así va pegada a la piel al andar o girar la
 //  cabeza— y se apaga sola de lejos, para que no haga ruido en la pantalla. «Lisa» deja el material de siempre, sin tocarlo.
 // ============================================================
-export const PIEL = [['p-lisa', 'Lisa (la de ahora)'], ['p-lunares', 'Lunares de rana'], ['p-escamas', 'Escamas suaves'], ['p-humeda', 'Húmeda, con brillo de gelatina'], ['p-melocoton', 'Aterciopelada, de melocotón'], ['p-acuarela', 'Acuarela sobre papel']];
-export const TELA = [['t-lisa', 'Liso (el de ahora)'], ['t-lona', 'Lona tejida'], ['t-punto', 'Punto de lana'], ['t-acolchado', 'Acolchado en rombos'], ['t-pana', 'Pana de canales'], ['t-cuero', 'Cuero gastado'], ['t-neopreno', 'Neopreno con brillo']];
+export const PIEL = [['p-lisa', 'Lisa (la del juego)'], ['p-lunares', 'Lunares de rana'], ['p-escamas', 'Escamas suaves'], ['p-humeda', 'Húmeda, con brillo de gelatina'], ['p-melocoton', 'Aterciopelada, de melocotón'], ['p-acuarela', 'Acuarela sobre papel']];
+export const TELA = [['t-lisa', 'Liso'], ['t-lona', 'Lona tejida'], ['t-punto', 'Punto de lana'], ['t-acolchado', 'Acolchado en rombos'], ['t-pana', 'Pana de canales'], ['t-cuero', 'Cuero gastado'], ['t-neopreno', 'Neopreno con brillo']];
 
 /* c = color ya iluminado · q = punto en la forma de reposo · u = tela extendida (vuelta, alto) · e = tamaño de un píxel en esas medidas
    n, v = normal y vista · l = de dónde viene la luz · r = 0 en las puntas, donde la tela se junta */
