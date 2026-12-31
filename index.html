@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v408</div>
+  <div id="verv">v409</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -741,7 +741,7 @@ float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i)
 const vec2 WD=vec2(.917,.4);
 float windAt(vec2 xz,float t){vec2 p=xz*.0042-WD*t*.32;return (wn(p)*.62+wn(p*2.35+vec2(7.3,1.9)-WD*t*.25)*.38)*1.55-.3;}
 `;
-const GRASS={u:{uHd:{value:new THREE.Vector4(0,0,-1e5,-1e5)},uHw:{value:0},uBack:{value:0},uTr:{value:Array.from({length:24},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
+const GRASS={u:{uHd:{value:new THREE.Vector4(0,0,-1e5,-1e5)},uHw:{value:0},uBack:{value:0},uBase:{value:.62},uTr:{value:Array.from({length:24},()=>new THREE.Vector4(0,0,-1e5,0))},uTime:{value:0},uP:{value:new THREE.Vector3()},uGD:{value:new THREE.Vector2(1,0)},uGF:{value:-1e5},uGA:{value:0}}};
 /* hierba: solo las formas (mata, fina, llantén, trébol, espiga, flor) y sus materiales con viento; cada escenario planta la suya (valle-vida.js, lab.js) */
 function buildGrass(){const pos=[],nrm=[];
   /* mata en abanico: hojas anchas en la base que se afinan, salen del centro y se abren hacia fuera curvándose */
@@ -775,7 +775,7 @@ function buildGrass(){const pos=[],nrm=[];
       float dx=th<1e-3?L*th*s*s*.5:L*(1.-cos(th*s))/th,dy=th<1e-3?L*s:L*sin(th*s)/th;
       wp.y=b0.y+dy+(wp.y-b0.y-L*s);wp.xz+=dir*dx;
       vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
-    sh.fragmentShader='uniform float uBack;varying float vGs;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+    sh.fragmentShader='uniform float uBack,uBase;varying float vGs;varying float vH;varying vec3 vGr;varying float vTint;varying float vWv;varying float vFl;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
   float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.12,.45,litK);
   vec3 shadeC=outgoingLight*vec3(.7,.82,1.0)+vec3(.035,.06,.08)*length(diffuseColor.rgb);
   vec3 sunC=outgoingLight*vec3(1.08,1.04,.9);
@@ -783,7 +783,7 @@ function buildGrass(){const pos=[],nrm=[];
   #include <opaque_fragment>`).replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=mix(vec3(1.07,1.02,.78),vec3(.9,1.03,.96),vTint);
    diffuseColor.rgb=mix(vGr*.8,diffuseColor.rgb,smoothstep(.0,.42,vH));
-   diffuseColor.rgb*=mix(.62,1.05,vH);   /* base algo más honda: la ola de viento en las puntas se lee como terciopelo (ESTUDIO-9 B.3.2) */diffuseColor.rgb+=vec3(.1,.1,.02)*smoothstep(.55,1.,vH);
+   diffuseColor.rgb*=mix(uBase,1.05,vH);   /* base algo más honda: la ola de viento en las puntas se lee como terciopelo (ESTUDIO-9 B.3.2) */diffuseColor.rgb+=vec3(.1,.1,.02)*smoothstep(.55,1.,vH);
    diffuseColor.rgb+=vec3(.07,.09,.03)*smoothstep(.75,1.15,vWv)*vH*vH;
    diffuseColor.rgb+=vec3(.13,.17,.03)*uBack*vH*vH*vH;
    diffuseColor.rgb+=vec3(.12,.12,.05)*vGs*vH*vH;   /* la ola de la ráfaga: las puntas dobladas enseñan su lado claro */
@@ -2170,7 +2170,7 @@ function dPath(ax,az,bx,bz){if(!DNAV.b)dnavBuild();const N=DNAV.N,C=DNAV.C,H=DNA
   if(G!==S&&from[G]<0)return null;const pts=[];for(let k=G;;k=from[k]){pts.push([(k%N)*C-H,((k/N)|0)*C-H]);if(k===S||k<0)break;}pts.reverse();
   const out=[[ax,az]];let a=0;while(a<pts.length-1){let b=pts.length-1;while(b>a+1&&!dLine(pts[a][0],pts[a][1],pts[b][0],pts[b][1]))b--;out.push(pts[b]);a=b;}return out;}
 /* el ciervo: piezas fundidas por color en cada parte móvil (pocas llamadas de dibujo) */
-function deer(kind){const kid=kind==='fawn',buck=kind==='buck',g=new THREE.Group(),b=new THREE.Group(),fur=kid?0xb07a4c:buck?0x8a5d3e:0x9a6a44,pale=0xe2d2b4,wh=0xf2ece0,dk=0x2e231b,S=(x,y,z)=>new THREE.SphereGeometry(1,14,10).scale(x,y,z);g.add(b);
+function deer(kind){if(window.__ciervos)return window.__ciervos.deer(kind);const kid=kind==='fawn',buck=kind==='buck',g=new THREE.Group(),b=new THREE.Group(),fur=kid?0xb07a4c:buck?0x8a5d3e:0x9a6a44,pale=0xe2d2b4,wh=0xf2ece0,dk=0x2e231b,S=(x,y,z)=>new THREE.SphereGeometry(1,14,10).scale(x,y,z);g.add(b);
   /* esqueleto: la columna va en dos piezas que se doblan (pecho con cuello y manos, cadera con patas y cola);
      cada pata tiene tres huesos y la cuartilla con la pezuña, con sus masas musculares (paleta, antebrazo, jamón, pierna) */
   const PV=11.2,chest=new THREE.Group(),hips=new THREE.Group(),lung=new THREE.Group();chest.position.y=PV;hips.position.y=PV;b.add(chest,hips);chest.add(lung);
@@ -2200,7 +2200,7 @@ const sm=(c,t,k,dt)=>c+(t-c)*Math.min(1,dt*k);
 /* músculo: muelle con masa (frecuencia w, amortiguación z): sigue al objetivo con inercia y un pequeño rebote */
 const spr=(a,k,t,w,z,dt)=>{if(a[k]===undefined)a[k]=t;const v=(a[k+'V']||0)+((t-a[k])*w*w-2*z*w*(a[k+'V']||0))*dt;a[k+'V']=v;a[k]+=v*dt;return a[k];};
 const DV=new THREE.Vector3(),DV2=new THREE.Vector3();
-function deerPose(a,dt){const alt=a.suelo||hgt;dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),P2=Math.PI*2;
+function deerPose(a,dt){if(window.__ciervos&&a.u.lod){window.__ciervos.pose(a,Math.min(dt,.05));if(a.t%.2<dt){a.u.head.getWorldPosition(DV2);a.hp=[DV2.x,DV2.z];}return;}const alt=a.suelo||hgt;dt=Math.min(dt,.05);const u=a.u,s=a.s,vn=a.sp/s,fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),rx=Math.cos(a.yaw),rz=-Math.sin(a.yaw),P2=Math.PI*2;
   /* pesos de marcha según velocidad, suavizados en el tiempo */
   const vF=a.sp/Math.sqrt(2.5*s),o1=a.gw[0]>.5?1:-1,o2=a.gw[2]>.5?-2:1,tw=[1-sst(10+o1,13+o1,vF),sst(10+o1,13+o1,vF)*(1-sst(22+o2,28+o2,vF)),sst(22+o2,28+o2,vF)];for(let i=0;i<3;i++)a.gw[i]=sm(a.gw[i],tw[i],2,dt);const W=a.gw,ws=W[0]+W[1]+W[2]||1;
   const mix=f=>(W[0]*f(GAIT[0])+W[1]*f(GAIT[1])+W[2]*f(GAIT[2]))/ws;const hz=DTUNE.cad*Math.min(1.3,Math.sqrt(2.5/s))*mix(g=>g.hz)*(1+.1*sst(24,45,vn))*(1+.4*(W[0]/ws)*sst(3,10,vF)),str=Math.max(4,vn/hz),duty=mix(g=>g.duty),lift=(DTUNE.lift*mix(g=>g.lift)),bobA=mix(g=>g.bob),gal=W[2]/ws;
@@ -2265,11 +2265,12 @@ function deerPose(a,dt){const alt=a.suelo||hgt;dt=Math.min(dt,.05);const u=a.u,s
   a.tf-=dt;if(a.tf<0)a.tf=AQ(1.5,5);const fl=a.tf<.35?Math.sin(a.tf*40)*.35:0;const tT=a.flee?2.45:a.al>0?.7+fl:.15+fl+a.gz*.1*Math.sin(a.t*3);spr(a,'tl',tT,a.flee?11:8,.4,dt);u.tail.rotation.x=a.tl;
   if(u.vida)u.vida(a,dt);/* lo que añade el modelo nuevo (valle-ciervo.js): párpados, boca, doblez suave del cuello */}
 const deerR=a=>a.s*3.3,dC=a=>{const fx=Math.sin(a.yaw),fz=Math.cos(a.yaw),k=a.s*4.3,c=[[a.x+fx*k,a.z+fz*k],[a.x,a.z],[a.x-fx*k,a.z-fz*k]];if(a.hp)c.push(a.hp);return c;};
+const GAPK=()=>window.__ciervos?window.__ciervos.GAP:1;
 function herdSpawn(o){if(!DNAV.b)dnavBuild();let path,st;if(o){path=o.path;st=path&&path[0];}else{const cx=cam.x,x0=cx+AQ(-160,160),side=aq()<.5?1:-1,cl=(x,z)=>{const r=Math.hypot(x,z);return r>1200?[x*1200/r,z*1200/r]:[x,z];};
   st=cl(x0+AQ(-120,120),pathZ(x0)+side*AQ(430,520));const gl=cl(x0+AQ(-350,350),pathZ(x0)-side*AQ(460,620));path=dPath(st[0],st[1],gl[0],gl[1]);}if(!path||path.length<2)return false;
   const n=o?3+((aq()*3)|0):2+((aq()*4)|0);let kinds=['doe'];for(let i=1;i<n;i++)kinds.push(i===n-1&&n>=3&&aq()<.45?'buck':aq()<.45?'fawn':'doe');if(o&&o.kinds)kinds=o.kinds.slice();
   const h={list:[],path,pi:1,st:'walk',prev:'walk',t:0,stT:0,trail:[],grazed:0,len:0};const d0=Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]);
-  let back=0;kinds.forEach((k,i)=>{const{g,s}=deer(k);scene.add(g);const gap=i===0?0:k==='fawn'?48:64;back+=gap;let x=st[0]-Math.sin(d0)*back,z=st[1]-Math.cos(d0)*back;if(!dFreeW(x,z)){x=st[0];z=st[1];}
+  let back=0;kinds.forEach((k,i)=>{const{g,s}=deer(k);scene.add(g);const gap=(i===0?0:k==='fawn'?48:64)*GAPK();back+=gap;let x=st[0]-Math.sin(d0)*back,z=st[1]-Math.cos(d0)*back;if(!dFreeW(x,z)){x=st[0];z=st[1];}
     const a={m:g,u:g.userData,kind:k,s,x,z,yaw:d0,sp:0,yr:0,ph:aq(),gw:[1,0,0],pitch:0,roll:0,nk:.5,hpitch:-.4,look:0,lookT:0,earC:AQ(0,2),earK:0,earI:0,earV:0,tf:AQ(0,4),tl:.15,gz:0,al:0,stomp:0,flee:0,t:0,h,gap,ax:x,az:z,wt:0};
     h.list.push(a);ANI.list.push(a);});
   for(let i=h.list.length-1;i>=0;i--)h.trail.push([h.list[i].x,h.list[i].z]);h.home=o?o.home:null;if(h.home)h.grazed=1;ANI.herds.push(h);return h;}
@@ -2289,8 +2290,8 @@ function herdFlee(h){const c=h.list.reduce((s,a)=>[s[0]+a.x/h.list.length,s[1]+a
     const ad=h.list.filter(a=>a.kind!=='fawn'),lead=(ad.length?ad:h.list).reduce((b,a)=>((a.x-c[0])*dx+(a.z-c[1])*dz)>((b.x-c[0])*dx+(b.z-c[1])*dz)?a:b);const path=dPath(lead.x,lead.z,tx,tz);if(!path)continue;
     {const dl=Math.hypot(lead.x-P.x,lead.z-P.y);if(path.slice(1,3).some(p=>Math.hypot(p[0]-P.x,p[1]-P.y)<Math.min(80,dl*.9)))continue;}
     const rest=h.list.filter(a=>a!==lead).sort((p,q)=>Math.hypot(p.x-lead.x,p.z-lead.z)-Math.hypot(q.x-lead.x,q.z-lead.z));h.list=[lead,...rest];
-    h.path=path;h.pi=1;h.toSpot=false;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=i===0?0:a.kind==='fawn'?50:66;});return true;}
-  /* sin ruta buena (el alien muy cerca): salen en línea recta lejos de él */{const lead=h.list[0];for(const da of[0,.6,-.6,1.2,-1.2]){const ca=Math.cos(da),sa=Math.sin(da),dx=ax*ca-az*sa,dz=ax*sa+az*ca,tx=lead.x+dx*170,tz=lead.z+dz*170;if(Math.abs(hgt(tx,tz)-hgt(lead.x,lead.z))>40)continue;h.path=[[lead.x,lead.z],[tx,tz]];h.pi=1;h.toSpot=false;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=i===0?0:a.kind==='fawn'?50:66;});return true;}}return false;}
+    h.path=path;h.pi=1;h.toSpot=false;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=(i===0?0:a.kind==='fawn'?50:66)*GAPK();});return true;}
+  /* sin ruta buena (el alien muy cerca): salen en línea recta lejos de él */{const lead=h.list[0];for(const da of[0,.6,-.6,1.2,-1.2]){const ca=Math.cos(da),sa=Math.sin(da),dx=ax*ca-az*sa,dz=ax*sa+az*ca,tx=lead.x+dx*170,tz=lead.z+dz*170;if(Math.abs(hgt(tx,tz)-hgt(lead.x,lead.z))>40)continue;h.path=[[lead.x,lead.z],[tx,tz]];h.pi=1;h.toSpot=false;h.trail=[[lead.x,lead.z]];h.st='flee';h.t=0;h.list.forEach((a,i)=>{a.flee=1;a.al=0;a.gap=(i===0?0:a.kind==='fawn'?50:66)*GAPK();});return true;}}return false;}
 /* indicador de sospecha sobre la guía: un "?" que se llena y se vuelve "!" al alertarse */
 const SUSI=(()=>{const mk=(ch,col)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='bold 50px Fredoka,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.strokeStyle='#2b2118';x.strokeText(ch,32,35);x.fillStyle=col;x.fillText(ch,32,35);return new THREE.CanvasTexture(c);};return{q:mk('?','#ffe27a'),e:mk('!','#ff7a5c')};})();
 function susDraw(h,dt){const L=h.list[0];if(!L)return;let sp=h.susS;const v=h.st==='alert'?1:Math.min(1,(h.sus||0));if(!sp){if(v<.08)return;sp=h.susS=new THREE.Sprite(new THREE.SpriteMaterial({map:SUSI.q,transparent:true,depthTest:false}));sp.renderOrder=20;sp.userData.keep=1;scene.add(sp);}

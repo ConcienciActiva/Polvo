@@ -10,6 +10,8 @@ export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
   const VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v);
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
+  /* la manada nueva (valle-ciervo.js): más grande y con zancada de verdad, así que también anda más ligera */
+  if (!gris) await import('./valle-fauna.js' + v).then(F => F.manada(THREE, g, new URLSearchParams(location.search).has('ligero') || matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600, v)).then(c => { window.__ciervos = c; if (g.DTUNE) Object.assign(g.DTUNE, { vWalk: 30, vCalm: 66, vFlee: 175 }); }).catch(e => console.warn('valle: ciervos de antes', e));
   const P = g.P, cam = g.cam, ANI = g.ANI, KEEP = new Set();
   /* esconder lo del mundo viejo (lo que no sea del valle, el alien, las luces o los ciervos) */
   const hideWorld = () => { for (const o of g.scene.children) { if (KEEP.has(o) || o.userData.keep || o === g.AL.root || o.isLight || o.isCamera) continue; if (ANI.list.some(a => a.m === o)) continue; if (o.visible) o.visible = false; } };
@@ -20,7 +22,7 @@ export async function preparar(g, { gris = false } = {}) {
       for (const o of g.OBJ) { const dx = x - o.x, dz = z - o.y, d = Math.hypot(dx, dz), rr = o.r + 30; if (d < rr) { const k = d > .1 ? rr / d : 1; x = o.x + dx * k; z = o.y + dz * k + (d > .1 ? 0 : rr); } }
       out.push([x, z]); } return out; };
   let LEGS = null; const legs = () => LEGS || (LEGS = SPOTS.map((p, i) => { const q = SPOTS[(i + 1) % SPOTS.length]; return route(p.x, p.z, q.x, q.z); }));
-  function herd(kinds = ['doe', 'doe', 'fawn', 'buck'], x = -240, z = 900) { let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } });
+  function herd(kinds = window.__ciervos ? window.__ciervos.tipos : ['doe', 'doe', 'fawn', 'buck'], x = -240, z = 900) { let j = 0, bd = 1e9; SPOTS.forEach((p, k) => { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; j = k; } });
     const h = g.aniSpawn({ path: route(x, z, SPOTS[j].x, SPOTS[j].z), home: { spots: SPOTS, legs: legs(), tgt: j, loop: 1, next: rutina }, kinds }); if (h) h.toSpot = true; return h; }
   /* rutina de la manada (ESTUDIO-6 §6.1, Alba / BotW): al alba y al atardecer bajan al vado a beber; a mediodía se echan a la sombra
      de la ceiba; el resto del día pasean el bucle de la pradera. index.html llama a next() cada vez que la guía acaba su camino */

@@ -51,9 +51,9 @@ export function bichos(C) {
     const m = mat(o), im = new THREE.InstancedMesh(gg, m, n); im.frustumCulled = false; im.castShadow = false; G.add(im);
     if (o.piv) m.userData.un.uPiv.value.set(o.piv[0], o.piv[1], o.piv[2]).multiplyScalar(U * sc);
     const a = Array.from({ length: n }, (_, i) => ({ i, x: 0, y: -1e5, z: 0, yaw: R(0, TAU), pitch: 0, roll: 0, st: 'off', tm: R(0, 3), vis: 0, s: 0, e: 0, sp: R(.8, 1.2), ph: R(0, TAU), tx: 0, ty: 0, tz: 0 }));
-    return { im, aS, aE, a, n, sc, name }; }
+    const K2 = { im, aS, aE, a, n, sc, name }; if (C.FA) C.FA.alta(K2); return K2; }
   const o3 = new THREE.Object3D(); o3.rotation.order = 'YXZ'; const mB = new THREE.Matrix4(), qB = new THREE.Quaternion(), vS = new THREE.Vector3();
-  function put(K2, b, mtx) { if (mtx) K2.im.setMatrixAt(b.i, mtx); else { o3.position.set(b.x, b.y, b.z); o3.rotation.set(b.pitch, b.yaw, b.roll); o3.scale.setScalar(Math.max(.0001, b.vis * (b.k || 1))); o3.updateMatrix(); K2.im.setMatrixAt(b.i, o3.matrix); }
+  function put(K2, b, mtx) { if (b.vv && mtx && C.FA.pon(K2, b, mtx)) return; if (mtx) K2.im.setMatrixAt(b.i, mtx); else { o3.position.set(b.x, b.y, b.z); o3.rotation.set(b.pitch, b.yaw, b.roll); o3.scale.setScalar(Math.max(.0001, b.vis * (b.k || 1))); o3.updateMatrix(); if (b.vv && C.FA.pon(K2, b, o3.matrix)) return; K2.im.setMatrixAt(b.i, o3.matrix); }
     K2.aS.array[b.i] = b.s; K2.aE.array[b.i] = b.e; }
   function flush(K2) { K2.im.instanceMatrix.needsUpdate = true; K2.aS.needsUpdate = true; K2.aE.needsUpdate = true; }
   /* contagio: cuando uno se asusta, los vecinos se asustan también al poco (0,15–0,4 s) */
@@ -188,7 +188,7 @@ export function bichos(C) {
     for (const s of (SPOTS[key] || [])) PERCH.push({ X: s.X, Z: s.Z, r: rad * U * s.k, h0: h0 * U * s.k, h1: h1 * U * s.k, y0: s.Y, used: null, im: s.im, ii: s.i, cell: ECO ? ECO.cellAt(s.x, s.y) : null });
   /* el tronco de verdad: un rayo desde fuera hacia el eje a esa altura dice dónde está la corteza (vale para la palma abombada y las aletas de la ceiba) */
   const ray = new THREE.Raycaster(), tmpM = new THREE.Mesh(), rayD = new THREE.Vector3(); tmpM.matrixAutoUpdate = false;
-  function bark(p, th, hh) { if (!p.im) return p.r; tmpM.geometry = p.im.geometry; p.im.getMatrixAt(p.ii, tmpM.matrixWorld); tmpM.material = p.im.material;
+  function bark(p, th, hh) { if (!p.im) return p.r; tmpM.geometry = p.im.corteza || p.im.geometry; p.im.getMatrixAt(p.ii, tmpM.matrixWorld); tmpM.material = p.im.material;
     const c = Math.cos(th), s = Math.sin(th); ray.set(vS.set(p.X + c * 400, p.y0 + hh, p.Z + s * 400), rayD.set(-c, 0, -s)); ray.far = 420;
     const h = ray.intersectObject(tmpM, false).find(q => Math.hypot(q.point.x - p.X, q.point.z - p.Z) < p.r * 3.5); return h ? Math.hypot(h.point.x - p.X, h.point.z - p.Z) : -1; }
   const LAG = kind('lagartija', LOW ? 6 : 12, ...ESPECIES.lagartija);

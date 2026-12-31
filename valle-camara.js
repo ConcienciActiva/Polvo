@@ -27,6 +27,10 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     occT = 0; for (let a = 30; a <= 700; a += 30) { const X = ax + dx * a, Z = az + dz * a, [x, y] = V.Mm(X, Z); if (V.hM(x, y) * U > ay + a * t + 6) { o += 2; occT = 1; break; } }
     return o; }
   let occT = 0;
+  /* para Observar: ¿se ve al alien desde ese giro y esa altura? Cuenta troncos, copas enteras (ya no se abren) y relieve */
+  function velo(e, giro, ax, az, ay) { const a0 = cam.az; cam.az = giro; let o = occ(e, ax, az, ay); cam.az = a0; const dx = Math.sin(giro), dz = Math.cos(giro), t = Math.tan(e);
+    for (const q of TALL) { const vx = q.X - ax, vz = q.Z - az, lat = Math.abs(vx * dz - vz * dx), a = vx * dx + vz * dz; if (lat > q.r) continue; const w = Math.sqrt(q.r * q.r - lat * lat), y0 = q.Y + (q.top - q.Y) * .52; if (a + w < 0 || a - w > 1400) continue; const h0 = ay + Math.max(0, a - w) * t, h1 = ay + (a + w) * t; if (h1 > y0 && h0 < q.top) o += .6; }
+    return o; }
   /* lo SÓLIDO (relieve, rocas, troncos tumbados, la nave): si el alien queda detrás de eso, NO se pinta su silueta —
      te puedes perder un poco, como detrás de una piedra de verdad. La silueta queda solo para la vegetación (árboles, palmas, hierba). */
   const ROCK = [];
@@ -37,7 +41,6 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     for (const q of ROCK) { const vx = q.X - ax, vz = q.Z - az, a = vx * dx + vz * dz; if (a < 4 || a > 500) continue; if (Math.abs(vx * dz - vz * dx) > q.r * .8) continue; if (q.top > ay + a * t) return 1; }
     for (let a = 20; a <= 700; a += 20) { const [x, y] = V.Mm(ax + dx * a, az + dz * a); if (V.hM(x, y) * U > ay + a * t) return 2; }
     return 0; }
-  let silT = 0, sil = 1, oculto = 0;
   /* (ESTUDIO-14 2.1 prototipo) elevación mínima por zona íntima: dolina (42°) y boca de la cueva (40°), transición suave de ~1 s */
   const DOL = V._ && V._.DOL, sst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   function zoneEl(X, Z) { const [x, y] = V.Mm(X, Z); let e = EL0;
@@ -46,8 +49,7 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     return e; }
   let T = 0, want = EL0, el = EL0, elZ = EL0, clearT = 0;
   function tick(dt, on) {
-    if ((silT -= dt) < 0) { silT = .2; const ay = g.hgt(P.x, P.y) + 30; const so = solido(cam.el ?? EL0, P.x, P.y, ay); oculto = so === 1 && P.speed < 8 ? oculto + .2 : 0; sil = so === 2 ? .7 : so === 1 && P.speed >= 8 ? .5 : !oculto ? 1 : oculto < 2.5 ? 0 : .4; }   /* (ESTUDIO-12 P2.4) andando tras una piedra se ve una silueta suave enseguida; parado detrás, te pierdes (esconderse) */   /* tras una piedra te pierdes un poco; tras el relieve (pared de mogote, loma) la pared se abre alrededor y queda una silueta suave por si acaso */   /* detrás de algo sólido desaparece; si sigue ahí 2,5 s, vuelve una silueta tenue para no perderse del todo */
-    window.__silK = (window.__silK ?? 1) + (sil - (window.__silK ?? 1)) * Math.min(1, dt * 4);
+    window.__silK = 0;   /* sin silueta verde en el valle (decisión de Conciencia, 2026-12-31): si algo tapa al alien, no se le ve */
     if (!on) { if (cam.el !== undefined) { el += (EL0 - el) * Math.min(1, dt * 3); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; } return; }
     elZ += (zoneEl(P.x, P.y) - elZ) * Math.min(1, dt * 1.1);
     const girando = cam.taz != null && Math.abs(Math.atan2(Math.sin(cam.taz - cam.az), Math.cos(cam.taz - cam.az))) > .06;   /* (ESTUDIO-12 P2.5) mientras giras, la altura se queda quieta */
@@ -56,5 +58,5 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
       if (best > .91) best = .91;   /* (ESTUDIO-14 2.2, ampliado) no pasa de 52°: las hojas, las paredes y las cimas ya se abren alrededor del alien (v183/v186), así que subir más solo vuelve el mundo cenital */   /* (ESTUDIO-14 2.2) si solo tapan árboles (sus hojas ya se abren), no pasa de 52°: el mundo no se vuelve cenital de golpe */
       if (best > want) { want = best; clearT = 0; } else if (best < want) { clearT += .25; if (clearT > 1.2) want = best; } }   /* sube enseguida; baja solo cuando lleva un rato despejado */
     el += (want - el) * Math.min(1, dt * (want > el ? 2.2 : .9)); cam.el = Math.abs(el - EL0) < .002 ? undefined : el; }
-  return { tick, TALL, occ, solido, zoneEl, get el() { return el; } };
+  return { tick, TALL, occ, velo, solido, zoneEl, get el() { return el; } };
 }

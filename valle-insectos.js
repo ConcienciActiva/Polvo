@@ -8,6 +8,7 @@ const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sst =
 const az = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }, rnd = (a, b) => a + Math.random() * (b - a), pulso = (t, a, b, s = .12) => sst(a, a + s, t) * (1 - sst(b - s, b, t)), giro = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* ---------- caja de herramientas ---------- */
+export const CALIDAD = { px: 1, borron: 1 };   /* el valle los pide más ligeros: se ven pequeños y hay varios a la vez */
 export function kit(THREE, { LIN = 1 } = {}) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h), mez = (a, b, t) => a.lerp(C(b), t), M4 = () => new THREE.Matrix4();
   const FUERA = new THREE.Group(), R = new THREE.Group(), N = new THREE.Group(); FUERA.add(R); R.add(N);
@@ -50,7 +51,7 @@ export function kit(THREE, { LIN = 1 } = {}) {
   const U = { uLuz: { value: 0 } };
 
   /* ---------- ala: rejilla con el dibujo de arriba y el de abajo. caja = [x0, x1, z0, z1] en medidas del animal; dib(ctx, cara) pinta con el origen en la raíz ---------- */
-  function lienzoAla(caja, dib, cara, px) { const [x0, x1, z0, z1] = caja, c = document.createElement('canvas'), e = px / Math.max(x1 - x0, z1 - z0); c.width = Math.ceil((x1 - x0) * e); c.height = Math.ceil((z1 - z0) * e); const k = c.getContext('2d'); k.setTransform(e, 0, 0, -e, -x0 * e, z1 * e); k.lineCap = k.lineJoin = 'round'; dib(k, cara); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function lienzoAla(caja, dib, cara, px) { px *= CALIDAD.px; const [x0, x1, z0, z1] = caja, c = document.createElement('canvas'), e = px / Math.max(x1 - x0, z1 - z0); c.width = Math.ceil((x1 - x0) * e); c.height = Math.ceil((z1 - z0) * e); const k = c.getContext('2d'); k.setTransform(e, 0, 0, -e, -x0 * e, z1 * e); k.lineCap = k.lineJoin = 'round'; dib(k, cara); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
   function ala({ caja, dib, lado, hueso, panza = 0, px = 640, claro = false, nx = 14, nz = 10 }) { const [x0, x1, z0, z1] = caja, uF = { value: 0 }, G = new THREE.BufferGeometry(), v = [], uv = [], ix = [], n = []; for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) { const x = lerp(x0, x1, i / nx), z = lerp(z0, z1, k / nz); v.push(x, panza * sin(cl(x / x1) * PI) * (1 - .3 * Math.abs(z / z1)), z); uv.push(i / nx, k / nz); n.push(0, 1, 0); } for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const a = i * (nz + 1) + k, b = a + nz + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
     G.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); G.setIndex(ix); const g = new THREE.Group(); g.matrixAutoUpdate = false;
     const flex = `vec3 transformed=position;{float sx=clamp(position.x/${x1.toFixed(1)},0.,1.),tz=clamp(-position.z/${Math.max(1, -z0).toFixed(1)},0.,1.);transformed.y+=uF*(sx*sx*.55+sx*tz*.6)*${x1.toFixed(1)};transformed.x-=uF*uF*sx*sx*.12*${x1.toFixed(1)};}`;
@@ -60,7 +61,7 @@ export function kit(THREE, { LIN = 1 } = {}) {
     N.add(g); const W = { g, uF, lado, hueso, pon() { g.matrix.copy(hueso.m); if (lado < 0) g.matrix.multiply(_m.makeScale(-1, 1, 1)); g.matrixWorldNeedsUpdate = true; } }; ALAS.push(W); return W; }
   const ALAS = [];
   /* copia desvaída de un ala: el borrón de las que baten demasiado rápido para verlas */
-  const borron = (W, hueso) => { const g = W.g.clone(); g.traverse(m => { if (m.isMesh) { const o = m.material; m.material = o.clone(); m.material.onBeforeCompile = o.onBeforeCompile; m.material.customProgramCacheKey = o.customProgramCacheKey; m.castShadow = false; m.userData.linea = 1; } }); N.add(g); const Q = { ...W, g, hueso, pon() { g.matrix.copy(hueso.m); if (W.lado < 0) g.matrix.multiply(_m.makeScale(-1, 1, 1)); g.matrixWorldNeedsUpdate = true; } }; ALAS.push(Q); return Q; };
+  const borron = (W, hueso) => { if (!CALIDAD.borron) return { ...W, g: new THREE.Group(), hueso, pon() {} }; const g = W.g.clone(); g.traverse(m => { if (m.isMesh) { const o = m.material; m.material = o.clone(); m.material.onBeforeCompile = o.onBeforeCompile; m.material.customProgramCacheKey = o.customProgramCacheKey; m.castShadow = false; m.userData.linea = 1; } }); N.add(g); const Q = { ...W, g, hueso, pon() { g.matrix.copy(hueso.m); if (W.lado < 0) g.matrix.multiply(_m.makeScale(-1, 1, 1)); g.matrixWorldNeedsUpdate = true; } }; ALAS.push(Q); return Q; };
   const opaca = (W, o) => W.g.traverse(m => { if (m.isMesh) { m.material.opacity = o; m.visible = o > .02; } });
 
   /* ---------- pata de insecto: fémur, tibia y tarso. Se le dice dónde pisa y ella dobla la rodilla hacia arriba ---------- */

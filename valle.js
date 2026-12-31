@@ -263,7 +263,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
   const gm = new THREE.MeshLambertMaterial({ vertexColors: true });
   gm.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw=(modelMatrix*vec4(transformed,1.)).xyz;vGn=normalize(mat3(modelMatrix)*objectNormal);');
-    sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'varying vec3 vGw;varying vec3 vGn;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {float kpz=1.-smoothstep(.75,1.08,length((vGw.xz-vec2(-660.,1385.))/vec2(270.,95.)));   /* el barranco de la poza también es caliza, sin esquinas a 90° (ESTUDIO-20) */
    float wall=(1.-smoothstep(.38,.62,normalize(vGn).y))*max(smoothstep(10.,75.,vGw.y),kpz);   /* abajo (orillas del río, pie de las paredes) sigue la hierba/musgo: sin escalones de roca en las orillas */
    if(wall>0.){float reg=pow(abs(sin(vGw.x*.045+vGw.z*.037+sin(vGw.y*.011+vGw.x*.013)*1.3)),9.);
@@ -272,7 +272,11 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
      cal=mix(cal,vec3(.365,.384,.431),reg*.75);
      float mus=smoothstep(.55,.95,sin(vGw.x*.021+vGw.z*.017)*.5+.5)*smoothstep(60.,0.,mod(vGw.y,240.))*.5;   /* musgo en algunas repisas */
      cal=mix(cal,vec3(.35,.5,.27),mus);
-     diffuseColor.rgb=mix(diffuseColor.rgb,cal,wall);}}`).replace('#include <opaque_fragment>', `{float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
+     diffuseColor.rgb=mix(diffuseColor.rgb,cal,wall);}
+   /* suelo pintado: manchas suaves de luz y de humedad, y pinceladas cortas de hierba; en lo alto de los mogotes, hojarasca */
+   if(wall<1.){vec2 q=vGw.xz;float a=gn(q*.006),b=gn(q*.021+a*2.),c=gn(vec2(q.x*.16+q.y*.05,q.y*.055)+b*2.),verde=smoothstep(.0,.06,diffuseColor.g-diffuseColor.r);
+     float alto=smoothstep(150.,260.,vGw.y);vec3 k=mix(vec3(.88,.95,.93),vec3(1.1,1.06,.93),smoothstep(.3,.7,a*.55+b*.45));k*=1.+(smoothstep(.45,.62,c)-.5)*mix(.05,.11,verde);
+     k=mix(k,k*mix(vec3(.82,.86,.8),vec3(1.28,1.2,.95),smoothstep(.42,.66,b*.6+c*.4)),alto);diffuseColor.rgb*=mix(k,vec3(1.),wall);}}`).replace('#include <opaque_fragment>', `{float litK=length(reflectedLight.directDiffuse)/max(length(diffuseColor.rgb),.02);float lk=smoothstep(.1,.5,litK);
   outgoingLight*=mix(vec3(.86,.91,1.05),vec3(1.04,1.01,.95),lk);}
   #include <opaque_fragment>`); };
   gm.customProgramCacheKey = () => 'sueloValle';
@@ -328,7 +332,7 @@ export function build(THREE, scene, opts = {}) { THREE_C = THREE.Color; const VI
     /* cascadita del manantial (ESTUDIO-6 §1.4): una cinta que baja pegada a la pared de la dolina con franjas blancas y turquesa
        que corren hacia abajo, y espuma que late al pie */
     { const N = 14, P3 = [], UV = [], I3 = [], y0 = SPRING.y - 2.3, y1 = SPRING.y - .45, hw = .45;
-      for (let i = 0; i <= N; i++) { const t = i / N, y = y0 + (y1 - y0) * t, h = Math.max(hM(SPRING.x, y), WL - 1) + .12 + .25 * Math.sin(t * Math.PI);
+      for (let i = 0; i <= N; i++) { const t = i / N, y = y0 + (y1 - y0) * t, h = Math.max(hM(SPRING.x, y), WL - 1) + .12 + .12 * Math.sin(t * Math.PI);
         for (const sg of [-1, 1]) { const [X, Z] = W(SPRING.x + sg * hw * (1 - .25 * t), y); P3.push(X, h * U, Z); UV.push(sg < 0 ? 0 : 1, t); }
         if (i) { const o = (i - 1) * 2; I3.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
       const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); cg.setIndex(I3); cg.computeVertexNormals();
