@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v417 | ee26881 | La poza y la hondonada se caminan; trepar y descolgarse rehechos; rutas que rodean los desniveles |
 | v416 | e8ea01b | Montañas altas: roca tallada con repisas, grietas y musgo, cumbres redondas con monte, neblina arriba y vista lejana que las enseña |
 | v415 | 5e6bcfb | la cueva por dentro, el hoyo escondido y un paso nuevo: el mundo crece por puertas; el alien ya no se atasca contra las paredes al tocar lejos |
 | v414 | 964fcfa | v414: luz del valle (neblina, filo de sol, hojas a contraluz, resplandor), choques que resbalan y hojas y pétalos que caen |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v337 | ab98884 | Registro de versiones |
 | v337 | ca31bd8 | v337: Carrera a la medida de sus piernas: 95 sostenida (Froude 1,24) en vez de 118 (1,94) |
 | v336 | 8672711 | Registro de versiones |
-| v336 | 1a33003 | v336: Ojos: sin verde asomando por el borde (la cabeza vuelve a aplastarse con su piel) — nota de Conciencia |
