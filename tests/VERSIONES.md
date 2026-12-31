@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v409 | 94577e1 | El valle nuevo: plantas, elementos y animales del Taller dentro del juego, suelo pintado, todo asentado, sin transparencias ni silueta verde |
 | v408 | 425df65 | Taller: las 13 plantas y los 6 elementos del valle rehechos, vivos y con detalle (valle-flora.js) |
 | v407 | aae980a | Libélula, cocuyo, grillo, bibijagua y chipojo nuevos en el Taller |
 | v406 | d00de83 | Mariposas nuevas: azufre, naranja y cebra, con flor de mariposa |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v334 | f92dae6 | v334: Laboratorio de animación (Claude): trote a la velocidad que elijas (barra de 40 a 120) y «Andar → correr poco a poco», para estudiar el paso de andar a correr |
 | v333 | 0d84255 | Registro de versiones |
 | v333 | a9f659d | v333: Correr (Antigravity): el pie baja más en vertical al llegar al suelo — peor resbalón 1,4→1,2 y el pie avanza menos al tocar |
-| v332 | 87f8854 | Animaciones CORRER: llegada u .95 y u 0 mas alta y con mayor clawback en curva b de foot() (+1/-1) |
