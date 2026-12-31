@@ -526,7 +526,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v403</div>
+  <div id="verv">v404</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2418,7 +2418,8 @@ function seedStep(dt){const U=GRASS.u,gd=U.uGD.value,ga=U.uGA.value;
     if(P.speed>30){SEED.cd.set(i,t+25);const sp=P.speed*.25;seedSpawn(f[0],f[1],Math.round(R(5,9)),-Math.sin(P.yaw)*sp,Math.cos(P.yaw)*sp);if(LIFE.tcd<=0&&rnd()<.35){think('yo','semillas');LIFE.tcd=16;}}}
   if(ga>.5&&rnd()<.25){const i=3*Math.floor(rnd()*FLW.length/3),f=FLW[i];if(f&&(SEED.cd.get(i)||0)<t&&Math.hypot(f[0]-P.x,f[1]-P.y)<420){SEED.cd.set(i,t+30);seedSpawn(f[0],f[1],Math.round(R(3,6)),gd.x*20,gd.y*20);}}}
 const LEAFC=[0x9ccb5a,0x82b648,0xb7d870,0x94c455];
-function leaves(x,y,z,n,str){for(let k=0;k<n;k++){const q=DUST.p[DUST.i++%DUST.p.length],a=rnd()*Math.PI*2,sp=(.5+rnd()*.7)*str;q.leaf=1;q.m.material.color.setHex(LEAFC[k%4]);
+function leaves(x,y,z,n,str){if(window.__taller&&__taller.GAL&&__taller.GAL.k)return;   /* en el Taller, delante de un modelo, no */
+  for(let k=0;k<n;k++){const q=DUST.p[DUST.i++%DUST.p.length],a=rnd()*Math.PI*2,sp=(.5+rnd()*.7)*str;q.leaf=1;q.m.material.color.setHex(LEAFC[k%4]);
   q.m.position.set(x+Math.cos(a)*2,y+3,z+Math.sin(a)*2);q.v.set(Math.cos(a)*sp*20,20+rnd()*16*str,Math.sin(a)*sp*20);q.t=0;q.d=.55+rnd()*.35;q.r=.7+rnd()*.6;q.sp=R(-9,9);q.m.visible=true;}}
 function puff(x,y,z,n,str){const S=soil(x,z);
   if(S&&S.wet){for(let k=0;k<n+2;k++){const q=DUST.p[DUST.i++%DUST.p.length],a=rnd()*Math.PI*2,sp=(.5+rnd()*.6)*Math.max(.5,str);   /* salpicaduras: gotitas que suben y caen */

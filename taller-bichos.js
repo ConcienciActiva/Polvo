@@ -1,8 +1,8 @@
 // ============================================================
 //  TALLER · ANIMALES PEQUEÑOS — mariposas, libélula, cocuyo, grillo, bibijagua, chipojo, cotorra y cuervo, sueltos y vivos en el estudio.
-//   - El cuerpo (modelos/valle/valle.glb), el tamaño y el aleteo son los del valle: vienen de valle-bichos.js (ESPECIES, materialBicho) y valle-cielo.js (cotorra).
+//   - El cuerpo (modelos/valle/valle.glb), el tamaño y el aleteo son los del valle: vienen de valle-bichos.js (ESPECIES, materialBicho).
 //     Lo que se retoque allí se ve también aquí.
-//   - El cuervo tiene su propio cuerpo, con esqueleto y plumas (valle-cuervo.js); aquí solo se le ponen la voz y el encuadre. La ranita, igual (valle-ranita.js).
+//   - El cuervo tiene su propio cuerpo, con esqueleto y plumas (valle-cuervo.js); aquí solo se le ponen la voz y el encuadre. La ranita (valle-ranita.js) y las cotorras (valle-cotorra.js), igual.
 //   - Aquí solo están los gestos: cada uno dice dónde y cómo debe estar el animal (T) y él llega suave.
 //  +z = hacia donde mira · suelo en y = 0 · medidas del juego (el alien mide unas 48)
 // ============================================================
@@ -41,17 +41,19 @@ const GESTOS = {
     ['papada', '❤️ Papada', (T, t) => { const k = cl((t % 2.6) / 1.6), a = sin(k * PI); T.y = .9 + 1.4 * a * Math.max(0, sin(k * PI * 6)); T.yaw = .9; T.pitch = .32 * a; T.e = sin(cl(k * 1.15) * PI); T.k = 26; }],
     ['corre', '💨 Correr', (T, t) => { ruta(T, corro(15, 3.4), t); T.y = .9; T.s = 1; T.k = 20; }]],
     viva: [['quieta', 2], ['papada', 5.2], ['corre', 3.7]], ancho: ['viva', 'corre'], marco: { ty: 2, dist: 38 }, lejos: { ty: 3, dist: 78 }, junto: 38 },
-  cotorra: { clips: [
-    ['vuela', '🦜 Volar', (T, t) => { T.al = .9 * sin(t * 14); T.y = 34 + 2.5 * sin(t * 2) + .9 * cos(t * 14); T.x = 4 * sin(t * 1.3); T.roll = .1 * sin(t * 1.1); T.pitch = -.05; T.k = 9; }],
-    ['planea', '🪁 Planear', (T, t) => { T.al = .18 + .04 * sin(t * 3); T.y = 32 + 2 * sin(t * 1.4); T.x = 4 * sin(t * .9); T.roll = .16 * sin(t * .9); T.pitch = .04; T.k = 5; }]],
-    viva: [['vuela', 2.6], ['planea', 1.4]], ancho: [], marco: { ty: 33, dist: 100 }, junto: 52, jy: 30, jd: 175, pide: 'cotorra' },
 };
 
 /* ---------- sus voces: las mismas notas que en el juego (chirrido, graznido lejano y «¡cra!») ---------- */
 function voz(c, salida) { const out = c.createGain(); out.gain.value = 1; out.connect(salida); let ruido = null;
   const nota = (t, d, f0, f1, tipo, g) => { const o = c.createOscillator(), q = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(g, t + Math.min(.01, d * .25)); q.gain.linearRampToValueAtTime(0, t + d); o.connect(q); q.connect(out); o.start(t); o.stop(t + d + .02); };
   const soplo = (t, d, f, g) => { if (!ruido) { ruido = c.createBuffer(1, c.sampleRate * .5, c.sampleRate); const a = ruido.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; } const s = c.createBufferSource(), b = c.createBiquadFilter(), q = c.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 3; q.gain.setValueAtTime(g, t); q.gain.linearRampToValueAtTime(0, t + d); s.connect(b); b.connect(q); q.connect(out); s.start(t); s.stop(t + d); };
-  const S = { grillo(t) { for (let k = 0; k < 3; k++) nota(t + k * .055, .034, 4500, 4480, 'sine', .035); }, cotorra(t) { for (let k = 0; k < 2; k++) nota(t + k * .19, .09, 1700, 1230, 'sawtooth', .02); },
+  const S = { grillo(t) { for (let k = 0; k < 3; k++) nota(t + k * .055, .034, 4500, 4480, 'sine', .035); },
+    /* loro que habla: una sierra pasada por la «boca» de cada vocal (a e i o u). n = la vieja, más grave; f casi cero = cuchicheo */
+    silaba(t, d) { const F = [[800, 1300], [500, 1900], [340, 2300], [520, 950], [380, 820]][d.v % 5], k = d.n ? 1 : 1.5, D = Math.max(.07, d.d); if (d.f < .01) { soplo(t, D, F[1], .05); soplo(t, D * .7, F[0], .03); return; } const p = (d.n ? 235 : 640) * d.f, q = c.createGain(), o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(p * .9, t); o.frequency.linearRampToValueAtTime(p * 1.14, t + D * .35); o.frequency.linearRampToValueAtTime(p * .88, t + D); l.frequency.value = d.n ? 38 : 60; lg.gain.value = p * .05; l.connect(lg); lg.connect(o.frequency);
+      for (const [f, g] of [[F[0] * k, 1], [F[1] * k, .55], [3100 * k, .16]]) { const b = c.createBiquadFilter(), e = c.createGain(); b.type = 'bandpass'; b.Q.value = 6; b.frequency.setValueAtTime(f * .85, t); b.frequency.linearRampToValueAtTime(f, t + D * .4); e.gain.value = g; o.connect(b); b.connect(e); e.connect(q); } q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(d.n ? .15 : .075, t + .018); q.gain.setValueAtTime(d.n ? .15 : .075, t + D * .6); q.gain.linearRampToValueAtTime(0, t + D); q.connect(out); for (const x of [o, l]) { x.start(t); x.stop(t + D + .02); } },
+    ja(t, d) { soplo(t, .05, 1400, .05); S.silaba(t + .03, { f: d.f, v: 0, d: .12, n: d.n }); },
+    grito(t, d) { const D = .26, p = d.n ? 620 : 1250, q = c.createGain(), tr = c.createGain(), l = c.createOscillator(), lg = c.createGain(), b = c.createBiquadFilter(), o = c.createOscillator(); b.type = 'bandpass'; b.frequency.value = p * 2.4; b.Q.value = 1.4; o.type = 'sawtooth'; o.frequency.setValueAtTime(p * .8, t); o.frequency.linearRampToValueAtTime(p * 1.25, t + .07); o.frequency.linearRampToValueAtTime(p * .75, t + D); tr.gain.value = .65; l.type = 'square'; l.frequency.value = 88; lg.gain.value = .35; l.connect(lg); lg.connect(tr.gain); o.connect(b); b.connect(tr); tr.connect(q); q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(.09, t + .02); q.gain.linearRampToValueAtTime(0, t + D); q.connect(out); for (const x of [o, l]) { x.start(t); x.stop(t + D + .02); } },
+    muerde(t) { soplo(t, .05, 1100, .09); soplo(t + .06, .05, 700, .07); nota(t, .04, 300, 150, 'triangle', .05); }, suelta(t) { nota(t + .16, .05, 240, 130, 'sine', .06); }, garra(t) { soplo(t, .05, 2600, .05); }, idea(t, d) { const f = d.n ? 1050 : 1900; nota(t, .1, f, f * 1.1, 'sine', .05); nota(t + .13, .2, f * 1.45, f * 1.7, 'sine', .06); }, ritmo(t) { soplo(t, .06, 5200, .03); }, aire(t) { soplo(t, .3, 500, .03); },
     /* «¡cra!»: garganta rasposa (dos sierras que se pelean y tiemblan) por una boca que se abre y se cierra */
     cuervo(t) { const D = .34, q = c.createGain(), tr = c.createGain(), l = c.createOscillator(), lg = c.createGain(), v = Math.random() * .08; tr.gain.value = .6; l.type = 'square'; l.frequency.value = 74; lg.gain.value = .4; l.connect(lg); lg.connect(tr.gain); for (const [f, g] of [[1150, 1], [1750, .7], [2900, .3]]) { const b = c.createBiquadFilter(), k = c.createGain(); b.type = 'bandpass'; b.Q.value = 4; b.frequency.setValueAtTime(f * .8, t); b.frequency.linearRampToValueAtTime(f * 1.08, t + .09); b.frequency.linearRampToValueAtTime(f * .78, t + D); k.gain.value = g; tr.connect(b); b.connect(k); k.connect(q); }
       for (const d of [1, 1.018]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(430 * d * (1 + v), t); o.frequency.linearRampToValueAtTime(510 * d * (1 + v), t + .07); o.frequency.linearRampToValueAtTime(350 * d, t + D); o.connect(tr); o.start(t); o.stop(t + D + .02); } l.start(t); l.stop(t + D + .02);
@@ -59,10 +61,10 @@ function voz(c, salida) { const out = c.createGain(); out.gain.value = 1; out.co
     /* píos finísimos: en una rana de un centímetro la garganta es diminuta */
     ranita(t) { const f = 5000 + Math.random() * 500; nota(t, .05, f, f * 1.1, 'sine', .045); nota(t + .004, .03, f * 2, f * 2.1, 'sine', .008); }, lengua(t) { nota(t, .05, 700, 1700, 'triangle', .05); soplo(t + .07, .03, 1500, .04); }, brinco(t) { soplo(t, .09, 700, .05); }, cae(t) { nota(t, .05, 190, 110, 'sine', .07); soplo(t, .04, 900, .04); },
     pico(t) { nota(t, .03, 900, 420, 'triangle', .07); soplo(t, .03, 2400, .05); }, ala(t) { soplo(t, .16, 420, .07); }, sacude(t) { for (let k = 0; k < 7; k++) soplo(t + k * .14, .09, 700 + 90 * (k % 2), .05); }, paso(t) { soplo(t, .03, 1800, .012); } };
-  return { vel: 1, despierta() { if (c.state !== 'running') c.resume(); }, suena(ev) { if (S[ev]) S[ev](c.currentTime + .01); }, calla() { out.gain.setTargetAtTime(0, c.currentTime, .03); setTimeout(() => out.disconnect(), 300); } }; }
+  return { vel: 1, despierta() { if (c.state !== 'running') c.resume(); }, suena(ev, d) { if (S[ev]) S[ev](c.currentTime + .01, d || {}); }, calla() { out.gain.setTargetAtTime(0, c.currentTime, .03); setTimeout(() => out.disconnect(), 300); } }; }
 
 export async function cargar(THREE) {
-  const [VV, VBI, VC, VCU, VRA, VCO] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cielo.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_), import('./valle-companera.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
+  const [VV, VBI, VCT, VCU, VRA, VCO] = await Promise.all([import('./valle-vida.js' + V_), import('./valle-bichos.js' + V_), import('./valle-cotorra.js' + V_), import('./valle-cuervo.js' + V_), import('./valle-ranita.js' + V_), import('./valle-companera.js' + V_)]), MODS = await VV.cargar(THREE), U = 30;
   const tonos = L => { const t = new THREE.DataTexture(new Uint8Array(L.flatMap(v => [v, v, v, 255])), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }, GMt = tonos([105, 185, 232]), GM = tonos([105, 185, 255]);
 
   /* bicho del valle: una sola copia de la malla con instancias, con sus alas, su papada y sus faroles */
@@ -74,7 +76,8 @@ export async function cargar(THREE) {
     im.setMatrixAt(0, new THREE.Matrix4()); im.computeBoundingSphere(); im.rotation.y = PI; G.computeBoundingBox(); im.position.y = -Math.min(0, G.boundingBox.min.y);   /* los modelos miran hacia −z; apoyado en y = 0 */
     return { o: im, pon(T, t) { uTime.value = t % (10 * PI); aS.array[0] = T.s; aE.array[0] = T.e; aS.needsUpdate = aE.needsUpdate = true; } }; }
 
-  function cotorra() { const o = VC.cotorra(THREE)(); return { o, pon(T) { o.userData.L.rotation.z = T.al; o.userData.R.rotation.z = -T.al; } }; }
+/* las cotorras (valle-cotorra.js): la cotorrita, la mitad que el cuervo; y la cotorra vieja, un personaje casi tan alto como el alien */
+  function cotorra(npc) { const m = VCT.cotorra(THREE, npc); return Object.assign(m, { voz, marco: npc ? { ty: 21, dist: 122, ancho: { ty: 24, dist: 290 }, de: ['anda', 'vuela', 'planea', 'salta'], junto: { x: 52, z: 0, ty: 26, dist: 165 } } : { ty: 6.4, dist: 39, ancho: { ty: 11, dist: 98 }, de: ['anda', 'vuela', 'planea', 'salta', 'trepa'], junto: { x: 34, z: 6, ty: 24, dist: 140 } } }); }
 
   /* el cuervo: mide la mitad que el alien; al andar, brincar y volar se mueve por el estudio */
   function cuervo() { const m = VCU.cuervo(THREE); return Object.assign(m, { voz, marco: { ty: 12, dist: 74, ancho: { ty: 13, dist: 175 }, de: ['anda', 'brinca', 'vuela', 'planea', 'salta'], junto: { x: 46, z: 0, ty: 24, dist: 150 } } }); }
@@ -82,12 +85,12 @@ export async function cargar(THREE) {
   /* la ranita: con el alien es diminuta y vive encima de él (valle-companera.js); sola se ve grande */
   function ranita() { const m = VRA.ranita(THREE); return Object.assign(m, { voz, marco: { ty: 11, dist: 88, ancho: { ty: 15, dist: 170 }, de: ['anda', 'brinca', 'salta'], junto: {} }, companera: o => VCO.companera(THREE, m, o) }); }
 
-  function vivo(k) { if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); const E = GESTOS[k], cuerpo = k === 'cotorra' ? cotorra() : insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
+  function vivo(k) { if (k === 'cuervo') return cuervo(); if (k === 'ranita') return ranita(); if (k === 'cotorra' || k === 'cotorravieja') return cotorra(k !== 'cotorra'); const E = GESTOS[k], cuerpo = insecto(k), R = new THREE.Group(), N = new THREE.Group(); N.rotation.order = 'YXZ'; N.add(cuerpo.o); R.add(N);
     const cero = () => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, s: 0, e: 0, al: 0, hx: 0, hy: 0, k: 10 }), A = cero(), F = Object.fromEntries(E.clips.map(([a, , f]) => [a, f])), marca = {};
     let cual = 'viva', real = E.viva[0][0], paso = 0, t = 0, tt = 0, listo = false; const self = { oye: null };
     /* ev(a, cada): verdadero una vez, cuando el gesto pasa por el segundo a de cada vuelta */
     const ev = (a, cada) => { const n = Math.floor((t - a) / cada); if (t < a || marca[a] === n) return false; marca[a] = n; return true; }; ev.oye = x => self.oye && self.oye(x);
-    const entra = c => { real = c; t = 0; for (const q in marca) delete marca[q]; if (k === 'cotorra' && c === 'vuela') ev.oye('cotorra'); };
+    const entra = c => { real = c; t = 0; for (const q in marca) delete marca[q]; };
     const f = E.lejos || E.marco, base = m => ({ ty: m.ty, dist: m.dist });
     return Object.assign(self, { g: R, clips: [['viva', '🌿 Vivo'], ...E.clips.map(([a, n]) => [a, n])], voz: E.pide ? voz : null,
       marco: { ...base(E.marco), ancho: base(f), de: E.ancho, junto: { x: E.junto, z: 0, ty: E.jy || 24, dist: E.jd || 135 } }, cual: () => cual, atiende() {},

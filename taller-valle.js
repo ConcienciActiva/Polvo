@@ -7,13 +7,13 @@
 //   - El valle se carga una sola vez y por dentro (no se dibuja): de él se copia la pieza que se elige.
 // ============================================================
 export const LISTA = [
-  ['🪶 Personajes', [['toco', 'Guardiana (tocororo)']]],
+  ['🪶 Personajes', [['toco', 'Guardiana (tocororo)'], ['cotorravieja', 'Cotorra vieja (NPC)']]],
   ['🌳 Plantas y árboles', [['ceiba', 'Ceiba'], ['real', 'Palma real'], ['yag', 'Yagruma'], ['bosque', 'Copa del bosque'], ['cand', 'Palma candelabro'], ['odre', 'Ceibón-odre'],
     ['corcho', 'Corcho-colmena'], ['guano', 'Guano-erizo'], ['bambu', 'Bambú-órgano'], ['mari', 'Mariposa (caña de flor blanca)'], ['brom', 'Bromelia'], ['flor', 'Florecitas'], ['mara', 'Marabú']]],
   ['🪨 Rocas y restos', [['roca', 'Roca con musgo'], ['roto', 'Árbol partido por la nave'], ['quemado', 'Tocón quemado'], ['chapa', 'Chapa de la nave'], ['terron', 'Terrones de tierra roja']]],
   ['📍 Lugares', [['nave', 'Nave'], ['hormigas', 'Torre de hormigas']]],
   ['🦌 Animales', [['buck', 'Ciervo'], ['doe', 'Cierva'], ['fawn', 'Cervatillo']]],
-  ['🦋 Animales pequeños', [['mariposa_azufre', 'Mariposa azufre'], ['mariposa_naranja', 'Mariposa naranja'], ['mariposa_cebra', 'Mariposa cebra'], ['libelula', 'Libélula'], ['cocuyo', 'Cocuyo'], ['grillo', 'Grillo'], ['bibijagua', 'Bibijagua (hormiga)'], ['lagartija', 'Chipojo (lagartija)'], ['cotorra', 'Cotorra'], ['cuervo', 'Cuervo'], ['ranita', 'Ranita']]],
+  ['🦋 Animales pequeños', [['mariposa_azufre', 'Mariposa azufre'], ['mariposa_naranja', 'Mariposa naranja'], ['mariposa_cebra', 'Mariposa cebra'], ['libelula', 'Libélula'], ['cocuyo', 'Cocuyo'], ['grillo', 'Grillo'], ['bibijagua', 'Bibijagua (hormiga)'], ['lagartija', 'Chipojo (lagartija)'], ['cotorra', 'Cotorrita'], ['cuervo', 'Cuervo'], ['ranita', 'Ranita']]],
 ];
 export const nombre = k => { for (const [, L] of LISTA) for (const [id, n] of L) if (id === k) return n; return k; };
 
@@ -23,7 +23,7 @@ export const CIERVO = k => k === 'buck' || k === 'doe' || k === 'fawn';
 export const PREP = k => TOCO(k) || CIERVO(k);   /* vivos y en preparación */
 
 /* animales pequeños (taller-bichos.js): vivos también, con el mismo cuerpo, tamaño y aleteo que en el valle */
-export const BICHO = k => { const c = LISTA.find(([t]) => t.startsWith('🦋')); return c[1].some(([id]) => id === k); };
+export const BICHO = k => { const c = LISTA.find(([t]) => t.startsWith('🦋')); return k === 'cotorravieja' || c[1].some(([id]) => id === k); };   /* la cotorra vieja se carga con ellos */
 
 export function valle({ THREE, g }) {
   let VAL = null, cargando = null, TM = null, VZ = null, CM = null, BM = null;
