@@ -8,7 +8,7 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
-  const VLUG = gris ? null : await import('./valle-lugares.js' + v); const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
+  const VLUG = gris ? null : await import('./valle-lugares.js' + v), VPLA = gris ? null : await import('./valle-planos.js' + v); const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
   /* retoques hechos a mano sobre el valle sembrado: los publicados y, para quien edita, su borrador */
   { const pub = await fetch('./valle-retoques.json' + v).then(r => r.ok ? r.json() : []).catch(() => []), lab = new URLSearchParams(location.search).has('lab'); window.__retoques = Array.isArray(pub) ? pub : []; window.__borrador = VCREAR.admin() && !lab ? VCREAR.leerBorrador() : []; }
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
@@ -66,7 +66,7 @@ export async function preparar(g, { gris = false } = {}) {
     const VISTA = !gris ? VVISTA.vista({ THREE, g, VM, VCAM }) : null;   /* 👁 normal · observar · primera persona */
     const CALI = VISTA && VCAM && !new URLSearchParams(location.search).has('lab') ? VCAL.calidad({ g, VCAM, VISTA }) : null;   /* ⚙ cámara y calidad */
     const M = { GES, RES, VB, VIDA, VCAM, CIELO, VISTA, CALI }; M.CREAR = CALI ? VCREAR.crear({ g, VM, M }) : null;   /* 🛠 modo Crear (administradores) */
-    M.LUG = VLUG && VIDA && VCAM ? VLUG.lugares({ THREE, g, VM, M, LUZ, hideWorld, LOW: VIDA.LOW }) : null;   /* la cueva y el hoyo */
+    M.LUG = VLUG && VIDA && VCAM ? VLUG.lugares({ VPLA, THREE, g, VM, M, LUZ, hideWorld, LOW: VIDA.LOW }) : null;   /* la cueva y el hoyo */
     return M; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */

@@ -61,7 +61,7 @@ export function camara({ g, V, SPOTS, COL = [], U = 30 }) {
     if (!brazo || (tA -= cam.dt || .016) < 0) { tA = .15; nA = 0; while (nA < .4 && choca(e0 + nA)) nA += .08; if (nA >= .4) nA = 0; } const n = nA; alza += (n - alza) * (brazo ? Math.min(1, (cam.dt || .016) * (n > alza ? 5 : 1.4)) : 1); const e = e0 + alza, ce = Math.cos(e), se = Math.sin(e), a0 = choca(e); let d = a0 ? Math.max(105, a0 - 45) : d0;
     brazo = brazo ? brazo + (d / d0 - brazo) * Math.min(1, (cam.dt || .016) * (d / d0 < brazo ? 7 : 1.6)) : d / d0; d = d0 * brazo;
     const cx = tx + sx * ce * d, cz = tz + sz * ce * d, cy = Math.max(y0 + se * d, g.hgt(cx, cz) + 22), sube = d * .145 * Math.max(.25, Math.min(1, (1.75 - z))) * Math.max(0, Math.min(1, (.9 - e) / .4)) * (OTRO && OTRO.el ? 1 : 1 + .5 * lejos(z));
-    pc.position.set(cx, cy, cz); pc.lookAt(tx, hy + 8 + sube, tz); pc.updateProjectionMatrix(); pc.updateMatrixWorld(); pc.userData.d = d; pc.userData.ax = tx; pc.userData.az = tz; pc.userData.ay = y0; }
+    pc.position.set(cx, cy, cz); pc.lookAt(tx, hy + 8 + sube, tz); pc.updateProjectionMatrix(); pc.updateMatrixWorld(); pc.userData.d = d; pc.userData.ax = tx; pc.userData.az = tz; pc.userData.ay = y0; if (window.__plano) window.__plano(pc);   /* cámara de planos (valle-planos.js) */ }
   let QUIERE = true;   /* la cámara clásica es solo para el valle: en la cueva y en el hoyo no se vería nada */
   function fondo(si) { QUIERE = si; si = si || !!OTRO; FON = si; EL0 = base(); brazo = 0; want = el = elZ = EL0; cam.el = si ? EL0 : undefined; window.__fondo = si ? pon : null; }
   /* si te paras y desde este lado algo te tapa (una pared pegada a la cámara o un tronco delante), la cámara gira sola, despacio,

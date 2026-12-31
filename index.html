@@ -527,7 +527,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v420</div>
+  <div id="verv">v421</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -1714,10 +1714,10 @@ function placeCam(){const D=2500,tx=cam.x,tz=cam.y,cf=camNear(),L=cf*21*(1-.45*(
   cam.hy=cam.hy==null||Math.abs(cam.hy-hA)>200?hA:cam.hy+(hA-cam.hy)*(1-Math.exp(-7*(cam.dt||.016)));
   camera.position.y+=cam.hy+L;camera.lookAt(tx,cam.hy+L,tz);frust(camera);if(window.__fondo){pcam.aspect=CW/CH;window.__fondo(pcam,tx,cam.hy+L,tz);window.__fondoCam=pcam;}else window.__fondoCam=null;
   /* la sombra se mueve a saltos de un texel del mapa de sombras: así sus bordes no tiemblan cuando la cámara sigue al personaje */
-  if(window.__sombraNueva){window.__sombraNueva=0;const m=window.__fondo?1050:650,c=sun.shadow.camera;Object.assign(c,{left:-m,right:m,top:m,bottom:-m});c.updateProjectionMatrix();SUNB=null;}
+  if(window.__sombraNueva){window.__sombraNueva=0;const m=window.__sombraM||(window.__fondo?1050:650),c=sun.shadow.camera;Object.assign(c,{left:-m,right:m,top:m,bottom:-m});c.updateProjectionMatrix();SUNB=null;}
   if(window.__solNuevo){window.__solNuevo=0;SUNB=null;const c=sun.shadow.camera;if(c.far!==3600){c.far=3600;c.updateProjectionMatrix();}}
   {const D=SUNB||(SUNB=(()=>{const d=new THREE.Vector3(...(window.__valle&&window.__solDir||[-380,700,300])).normalize(),r=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d).normalize();return{d,r,u:new THREE.Vector3().crossVectors(d,r),tx:sun.shadow.camera.right*2/sun.shadow.mapSize.x};})());
-   const sF=window.__fondo?330*Math.min(1.6,.75/cam.z):0,p=new THREE.Vector3(tx-Math.sin(cam.az)*sF,0,tz-Math.cos(cam.az)*sF),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
+   const sF=window.__sombraM?window.__sombraM*.3:window.__fondo?330*Math.min(1.6,.75/cam.z):0,p=new THREE.Vector3(tx-Math.sin(cam.az)*sF,0,tz-Math.cos(cam.az)*sF),a=Math.round(p.dot(D.r)/D.tx)*D.tx,b=Math.round(p.dot(D.u)/D.tx)*D.tx,c=p.dot(D.d);p.set(0,0,0).addScaledVector(D.r,a).addScaledVector(D.u,b).addScaledVector(D.d,c);
    sun.target.position.copy(p);sun.position.copy(p).addScaledVector(D.d,window.__valle?1500:851);}}
 let SUNB=null;
 /* todo se dibuja junto; el alien marca sus píxeles visibles y, donde algo lo tapa, se dibuja solo su silueta encima */
@@ -2507,9 +2507,11 @@ addEventListener('blur',()=>{for(const k in SPIN.keys)spinKeyUp(k);if(SPIN.touch
 let down=null,drag=0,rot=null;
 /* joystick invisible (mitad izquierda): el dedo marca dirección y, según lo lejos que arrastres, la velocidad */
 function joyFrom(e){const mx=e.clientX-down.x,my=e.clientY-down.y,r=cv.getBoundingClientRect(),R=Math.min(r.width,r.height)*.22,m=Math.min(1,Math.hypot(mx,my)/R);
-  if(m<.12){P.joy={dx:0,dy:0,v:0};return;}const a=cam.az,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;
+  if(m<.12){P.joy={dx:0,dy:0,v:0};CTA=null;return;}const n=Math.hypot(mx,my),ux=mx/n,uy=my/n,a=ctlAz(ux,uy);
   const wx=Math.cos(a)*ux+Math.sin(a)*uy,wz=-Math.sin(a)*ux+Math.cos(a)*uy,k=(m-.12)/.88;P.joy={dx:wx,dy:wz,v:22+83*k*k*(3-2*k)};}
-function endJoy(){const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.speed*.2);go(P.x+(P.jx??j.dx)*f,P.y+(P.jy??j.dy)*f);}}
+/* mandos con cámara de planos (valle-planos.js): si el plano cambia mientras vas andando, sigues en la misma dirección hasta que sueltas o tuerces de verdad (más de 50°) */
+let CTA=null;function ctlAz(ux,uy){const pa=window.__planoAz??cam.az,d=Math.atan2(uy,ux),id=window.__planoAz==null?'libre':window.__planoId;if(!CTA||Math.abs(Math.atan2(Math.sin(d-CTA.d),Math.cos(d-CTA.d)))>.87)CTA={d,id,az:pa};else if(CTA.id===id)CTA.az=pa;return CTA.az;}
+function endJoy(){CTA=null;const j=P.joy;P.joy=null;if(j&&j.v){const f=Math.max(.05,P.speed*.2);go(P.x+(P.jx??j.dx)*f,P.y+(P.jy??j.dy)*f);}}
 /* tocar solo sirve para los objetos: cerca, va y lo examina; lejos, lo mira y piensa en él */
 function tapAlien(e){/* ¿el toque cae sobre el propio alien? */const r=cv.getBoundingClientRect(),g0=hgt(P.x,P.y);
   for(const hy of[8,18,28]){const v=new THREE.Vector3(P.x,g0+hy,P.y).project(VC()),sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height;
@@ -2529,7 +2531,7 @@ function tapAt(e){if($('end').classList.contains('on'))return;if(busy()){skip();
     ITEMS.pend=null;if(!go(h.st[0],h.st[1],()=>examineHot(h,pt),face,1))return;tapMark(h.st[0],h.st[1]);P.glance={a:face,t:1.2};}
   else{P.glance={a:Math.atan2(-(h.x-P.x),h.y-P.y),t:2.6};think(h.id,'far');cuaSeen(h);}}
 /* suelo bajo el dedo, teniendo en cuenta la altura del terreno */
-function groundAtH(e){setRay(e);if(window.__fondo){/* mirada baja: se sigue el rayo paso a paso hasta el terreno */const o=ray.ray.origin,d=ray.ray.direction;let a=0;for(let t=60;t<5200;t+=t<1500?16:40){if(o.y+d.y*t<hgt(o.x+d.x*t,o.z+d.z*t)){let lo=a,hi=t;for(let i=0;i<8;i++){const m=(lo+hi)/2;o.y+d.y*m<hgt(o.x+d.x*m,o.z+d.z*m)?hi=m:lo=m;}return[o.x+d.x*hi,o.z+d.z*hi];}a=t;}/* tocó el cielo: hacia allá */const L=Math.hypot(d.x,d.z)||1;return[P.x+d.x/L*900,P.y+d.z/L*900];}const v=new THREE.Vector3();let y=hgt(P.x,P.y),ok=0;for(let i=0;i<4;i++){gplane.constant=-y;if(!ray.ray.intersectPlane(gplane,v))break;ok=1;y=hgt(v.x,v.z);}gplane.constant=0;return ok?[v.x,v.z]:null;}
+function groundAtH(e){setRay(e);if(window.__planoRayo)return window.__planoRayo(ray.ray.origin,ray.ray.direction);if(window.__fondo){/* mirada baja: se sigue el rayo paso a paso hasta el terreno */const o=ray.ray.origin,d=ray.ray.direction;let a=0;for(let t=60;t<5200;t+=t<1500?16:40){if(o.y+d.y*t<hgt(o.x+d.x*t,o.z+d.z*t)){let lo=a,hi=t;for(let i=0;i<8;i++){const m=(lo+hi)/2;o.y+d.y*m<hgt(o.x+d.x*m,o.z+d.z*m)?hi=m:lo=m;}return[o.x+d.x*hi,o.z+d.z*hi];}a=t;}/* tocó el cielo: hacia allá */const L=Math.hypot(d.x,d.z)||1;return[P.x+d.x/L*900,P.y+d.z/L*900];}const v=new THREE.Vector3();let y=hgt(P.x,P.y),ok=0;for(let i=0;i<4;i++){gplane.constant=-y;if(!ray.ray.intersectPlane(gplane,v))break;ok=1;y=hgt(v.x,v.z);}gplane.constant=0;return ok?[v.x,v.z]:null;}
 /* con el horizonte a la vista se toca a menudo donde no se puede llegar (pared, cielo, otra orilla): va hasta lo más cerca posible en esa dirección */
 function cercaDe(g){const t0=performance.now(),libre=(x,y)=>!navBlocked(x,y)&&(segClear(P.x,P.y,x,y)||(performance.now()-t0<40&&findPath(P.x,P.y,x,y)));if(libre(g[0],g[1]))return g;const dx=P.x-g[0],dy=P.y-g[1],L=Math.hypot(dx,dy);let n=0;for(let a=24;a<L-20&&n<14;a+=Math.max(24,L/14),n++){const x=g[0]+dx/L*a,y=g[1]+dy/L*a;if(libre(x,y))return[x,y];}return g;}
 function tapGround(e){let g=groundAtH(e);if(!g)return;if(window.__fondo)g=cercaDe(g);if(current.length){chEl.innerHTML='';current=[];}
@@ -2554,7 +2556,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete KJ[k];if(e.key==
 addEventListener('blur',()=>{for(const k in KJ)delete KJ[k];});
 function keyJoy(){if((down&&drag)||$('tut').classList.contains('on')||$('ctlp').classList.contains('on')||$('cua').classList.contains('on')||$('start').classList.contains('on')){if(KJ.on&&!(down&&drag)){KJ.on=0;endJoy();}return;}const mx=(KJ.d||KJ.arrowright?1:0)-(KJ.a||KJ.arrowleft?1:0),my=(KJ.s||KJ.arrowdown?1:0)-(KJ.w||KJ.arrowup?1:0);
   if(!mx&&!my){if(KJ.on){KJ.on=0;endJoy();}return;}if(busy()||$('end').classList.contains('on'))return;KJ.on=1;ITEMS.pend=null;P.then=null;
-  const a=cam.az,n=Math.hypot(mx,my),ux=mx/n,uy=my/n;P.joy={dx:Math.cos(a)*ux+Math.sin(a)*uy,dy:-Math.sin(a)*ux+Math.cos(a)*uy,v:P.combate?95:KJ.sh?105:55};}
+  const n=Math.hypot(mx,my),ux=mx/n,uy=my/n,a=ctlAz(ux,uy);P.joy={dx:Math.cos(a)*ux+Math.sin(a)*uy,dy:-Math.sin(a)*ux+Math.cos(a)*uy,v:P.combate?95:KJ.sh?105:55};}
 /* cambiar de modo */
 const MODS={tap:{ic:'👆',n:'Tocar y ir',d:'Toca el suelo y camina solo hasta allí. Lejos, corre. Mantén el dedo y te sigue.',demo:'dtap'},
   joy:{ic:'🕹️',n:'Joystick',d:'Arrastra el dedo en la mitad izquierda: tú lo guías. Cuanto más lejos, más rápido.',demo:'djoy'}};
@@ -2899,7 +2901,7 @@ window.__game={collide,groundAtH,GM,tone:(...a)=>{if(sOK())sTone(SND.ctx.current
  if(q.has('taller'))import('./taller.js?v='+v);
  else{if(q.has('arena'))import('./arena.js?v='+v);if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('arena')){}else if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle')){/* todos los módulos del valle se piden a la vez: de uno en uno, la primera entrada tardaba 40 s con una red normal */
   const pide=u=>{const l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);};
-  for(const m of 'juego valle-juego valle-lugares valle-luz valle-gestos valle valle-nave valle-montes valle-vida valle-camara valle-cielo valle-vista valle-calidad valle-crear valle-flora valle-fauna valle-chipojo valle-insectos valle-cotorra valle-cuervo valle-bichos valle-ficha valle-eco valle-choque valle-ciervo valle-ciervo-marcha valle-partida'.split(' '))pide('./'+m+'.js?v='+v);pide('./valle-ciervo-marcha.js');pide('./valle-luz.js');
+  for(const m of 'juego valle-juego valle-lugares valle-planos valle-luz valle-gestos valle valle-nave valle-montes valle-vida valle-camara valle-cielo valle-vista valle-calidad valle-crear valle-flora valle-fauna valle-chipojo valle-insectos valle-cotorra valle-cuervo valle-bichos valle-ficha valle-eco valle-choque valle-ciervo valle-ciervo-marcha valle-partida'.split(' '))pide('./'+m+'.js?v='+v);pide('./valle-ciervo-marcha.js');pide('./valle-luz.js');
   import('./juego.js?v='+v);}   /* el juego: el valle */
   /* lo hecho en el Taller (esculpir, pintar, colores, piezas movidas) se aplica también al juego si está activado */
   try{const d=JSON.parse(localStorage.getItem('polvo-taller')||'null');if(d&&d.on)import('./taller-core.js?v='+v).then(m=>m.applyAll(d));}catch(e){}}}
