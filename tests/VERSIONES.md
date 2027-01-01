@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v423 | 42761b1 | Tocar las plantas: un botón que cambia (tocar, oler, beber), bambú que suena, flores con polen y mariposas, bromelias junto al camino |
 | v422 | aac96bf | Arena: el enemigo se fija a mano (clic, toque o tecla F); nada apunta solo |
 | v421 | af0490c | Cámara de cine en la cueva (prueba): cinco planos de la entrada a la Sala de las columnas, sin pantalla de carga |
 | v420 | 1591c8f | modo combate: corre por defecto, doble clic para esquivar y chispa automática |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v339 | 673a5c2 | Registro de versiones |
 | v339 | 26f362e | v339: Correr: el pie aterriza bajo el cuerpo (avance al tocar .75→.40, Antigravity a7d1e8a) |
 | v338 | a7d1e8a | Animaciones CORRER: bajar avance al tocar en curva b de foot() (.84->.40) manteniendo DF .37 (+1/-1) |
-| v338 | 0777703 | Registro de versiones |
