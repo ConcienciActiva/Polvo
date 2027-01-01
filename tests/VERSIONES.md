@@ -4,6 +4,7 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 
 | Versión | Commit | Cambios |
 |---|---|---|
+| v425 | 90b0825 | Arena: los seis enemigos con cuerpo nuevo, esqueleto, piel de una pieza y movimiento estudiado de los animales de verdad |
 | v424 | 0cce312 | Arena: cuatro enemigos nuevos (cangrejo, sapo, jarro y cocuyos), cada uno con su mecánica, rondas y pistas |
 | v423 | 42761b1 | Tocar las plantas: un botón que cambia (tocar, oler, beber), bambú que suena, flores con polen y mariposas, bromelias junto al camino |
 | v422 | aac96bf | Arena: el enemigo se fija a mano (clic, toque o tecla F); nada apunta solo |
@@ -153,4 +154,3 @@ Cada versión tiene su etiqueta git (vNNN). Para volver atrás, pide "vuelve a l
 | v340 | 17b27c7 | Registro de versiones |
 | v340 | 89c2cee | v340: Lab de escenarios: piezas del valle como objetos y calzado/mochila/traje del Taller puestos al alien |
 | v339 | 673a5c2 | Registro de versiones |
-| v339 | 26f362e | v339: Correr: el pie aterriza bajo el cuerpo (avance al tocar .75→.40, Antigravity a7d1e8a) |
