@@ -27,5 +27,5 @@ export function gestos({ THREE, g, G, V, SPOTS, LOW, uGA, uGD }) {
       const fin = a.s ? Math.max(0, 1 - Math.max(0, a.t - a.s - 4) / 1.5) : Math.min(1, a.t * 5); if (a.s && fin <= 0 || a.t > 24) { a.v = 0; }
       o.position.set(a.x, a.y, a.z); if (a.s) o.rotation.set(.12, a.yaw, .1); else { a.yaw += dt * a.w * 1.4; o.rotation.set(Math.sin(a.t * 4.6 * a.w + a.p) * .9, a.yaw, Math.cos(a.t * 3.7 * a.w + a.p) * .7); } o.scale.setScalar(a.v ? a.r * fin : 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     im.visible = vivas > 0; if (vivas) im.instanceMatrix.needsUpdate = true; }
-  lugar(SPOTS); return { tick, lugar, im, get vivas() { return vivas; } };
+  lugar(SPOTS); return { tick, lugar, suelta, deCopa: (s, n) => { const d = D.find(q => q.s === s && q.c); if (d) deCopa(d, n); }, im, get vivas() { return vivas; } };
 }

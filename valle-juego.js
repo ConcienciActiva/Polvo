@@ -8,7 +8,7 @@
 // ============================================================
 export async function preparar(g, { gris = false } = {}) {
   const THREE = g.THREE, v = '?v=' + ((document.getElementById('verv') || {}).textContent || Date.now());
-  const VLUG = gris ? null : await import('./valle-lugares.js' + v), VPLA = gris ? null : await import('./valle-planos.js' + v); const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v);
+  const VLUG = gris ? null : await import('./valle-lugares.js' + v), VPLA = gris ? null : await import('./valle-planos.js' + v); const LUZ = await import('./valle-luz.js' + v), VGES = await import('./valle-gestos.js' + v), VM = await import('./valle.js' + v), VVIDA = await import('./valle-vida.js' + v), VCAMM = await import('./valle-camara.js' + v), VCIELO = await import('./valle-cielo.js' + v), VVISTA = await import('./valle-vista.js' + v), VCAL = await import('./valle-calidad.js' + v), VCREAR = await import('./valle-crear.js' + v), VTOC = await import('./valle-tocar.js' + v);
   /* retoques hechos a mano sobre el valle sembrado: los publicados y, para quien edita, su borrador */
   { const pub = await fetch('./valle-retoques.json' + v).then(r => r.ok ? r.json() : []).catch(() => []), lab = new URLSearchParams(location.search).has('lab'); window.__retoques = Array.isArray(pub) ? pub : []; window.__borrador = VCREAR.admin() && !lab ? VCREAR.leerBorrador() : []; }
   const MODS = gris ? null : await VVIDA.cargar(THREE).catch(e => { console.warn('valle: sin modelos de Blender', e); return null; });
@@ -67,6 +67,7 @@ export async function preparar(g, { gris = false } = {}) {
     const CALI = VISTA && VCAM && !new URLSearchParams(location.search).has('lab') ? VCAL.calidad({ g, VCAM, VISTA }) : null;   /* ⚙ cámara y calidad */
     const M = { GES, RES, VB, VIDA, VCAM, CIELO, VISTA, CALI }; M.CREAR = CALI ? VCREAR.crear({ g, VM, M }) : null;   /* 🛠 modo Crear (administradores) */
     M.LUG = VLUG && VIDA && VCAM ? VLUG.lugares({ VPLA, THREE, g, VM, M, LUZ, hideWorld, LOW: VIDA.LOW }) : null;   /* la cueva y el hoyo */
+    M.TOC = CALI ? VTOC.tocar({ THREE, g, VM, VIDA, GES, M }) : null;   /* tocar las plantas */
     return M; }
 
   /* que nada se salga del valle ni se quede dentro de una pared */
@@ -118,7 +119,7 @@ export async function preparar(g, { gris = false } = {}) {
     if (otro) VM.WATER_T.value += dt; else M.VB.tick(dt, env); const vis = M.VISTA && M.VISTA.activa; const cre = M.CREAR && M.CREAR.on; if (cre) M.CREAR.tick(rdt || dt); else if (M.VCAM && !vis) M.VCAM.tick(rdt || dt, !o.spec); if (M.VISTA && !o.spec) M.VISTA.tick(rdt || dt);
     if (M.VIDA) M.VIDA.tick(dt, o.spec ? o.focus : { x: P.x, z: P.y });
     if (!otro) peces(dt); if (!o.spec) paseo(M, dt); if (M.CALI && rdt) M.CALI.mide(rdt);
-    if (M.RES) M.RES.paso(dt); if (M.GES) M.GES.tick(dt);
+    if (M.RES) M.RES.paso(dt); if (M.GES) M.GES.tick(dt); if (M.VIDA && M.VIDA.J) M.VIDA.J.vibra(dt); if (M.TOC && !o.spec) M.TOC.tick(dt);
     if (M.CIELO && !otro) M.CIELO.tick(dt, M.VIDA.DAY.h);
     const f = g.scene.fog; if (f) { const fo = !o.spec && window.__fondoCam && !window.__vistaCam; f.near = o.spec ? Math.max(2600, Math.round(o.dist * .8 + 1500)) : fo ? 1300 + (M.VIDA ? LUZ.neblina(M.VIDA.DAY.h) : 0) : 2600; f.far = o.spec ? f.near + 9000 : fo ? 6800 : 5600; }
     if (f && otro && M.LUG.fog) M.LUG.fog(f);

@@ -75,6 +75,9 @@ export function bichos(C) {
   let antennaBy = null;
   function flower(K2, fx, fz, r0, r1) { if (FLW.length && Math.random() < .3) { const c = FLW.filter(f => { const d = Math.hypot(f[0] - fx, f[1] - fz); return d > r0 && d < r1; }); if (c.length) return pick(c); }
     const p = near(fx, fz, K2.hab, r0, r1); return p ? [p[0], p[1], 12] : null; }
+  /* llamadas por una flor (valle-tocar.js): las dos más cercanas vienen a posarse; si no hay, llega una de fuera */
+  function atrae(x, z, alto) { if (DAY.h < 6.5 || DAY.h > 18.3) return 0; const C = BUT.flatMap(K => K.a.map(b => ({ b, K, d: b.st === 'off' ? 1e6 + Math.random() : Math.hypot(b.x - x, b.z - z) }))).filter(q => q.b.st === 'perch' || q.b.st === 'fly' || q.b.st === 'off').sort((a, b) => a.d - b.d).slice(0, 2);
+    C.forEach(({ b, K, d }, i) => { if (d > 260) { const a = R(0, TAU), r = R(120, 170); b.x = x + Math.cos(a) * r; b.z = z + Math.sin(a) * r; b.y = gy(b.x, b.z) + 46; if (b.st === 'off' || d > 1e5) b.vis = .05; } b.st = 'fly'; b.tm = 20; b.tx = x + (i ? 5 : -3); b.tz = z + (i ? -4 : 3); b.ty = alto; }); return C.length; }
   function butterflies(dt, on) { for (const K2 of BUT) { for (const b of K2.a) {
       if (b.st === 'off') { if (!on) { b.vis = 0; put(K2, b); continue; } const f = flower(K2, pl.x, pl.z, 150, 900); if (!f) continue; b.x = f[0]; b.z = f[1]; b.y = gy(b.x, b.z) + f[2]; b.st = 'perch'; b.tm = R(1, 6); }
       if (Math.hypot(b.x - pl.x, b.z - pl.z) > 1500) { if (antennaBy === b) antennaBy = null; b.st = 'off'; continue; }
@@ -355,5 +358,5 @@ export function bichos(C) {
     for (const K2 of BUT) add(K2, 2.4, b => b.st !== 'ant');
     add(COC, 2.2); add(LIB, 2.6); add(LAG, 2, b => b.st === 'dash' || b.st === 'run' || b.st === 'eat' || Math.random() < .3); add(GRI, 1.6, b => b.st !== 'gone' && (b.st === 'hop' || Math.random() < .25)); add(ANT, 1.5, b => b.vis > .5);
     return out; }
-  return { tick, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour, curiosos };
+  return { tick, atrae, pl, BUT, COC, LIB, LAG, GRI, ANT, PERCH, ECO, panel, EATEN, syncHour, curiosos };
 }

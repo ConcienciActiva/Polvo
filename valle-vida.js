@@ -148,7 +148,9 @@ export function vida(THREE, g, V, G, MODS = null) {
   /* anillo de flores alrededor de la ceiba (r 7–11 m) y una piedra plana soleada junto a una raíz para sentarse a mirar la manada */
   plant('flor', scatter(LOW ? 40 : 70, () => { const a = R(0, 6.283), r = R(7, 11); const x = 40 + Math.cos(a) * r, y = 70 + Math.sin(a) * r; return free(x, y, .4) ? [x, y, R(.9, 1.4)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 4, shadow: false, gk: .9, fq: 1.15 });
   plant('flor', scatter(LOW ? 30 : 60, () => { const x = R(10, 150), y = R(40, 100); return free(x, y, .4) && !marabu(x, y) ? [x, y, R(.8, 1.2)] : null; }), { amp: 12, H: 15, stiff: 1.7, vars: 3, shadow: false, gk: .9, fq: 1.15 });
-  plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) && Math.hypot(x - MIRA.x, y - MIRA.y) > 6.5 ? [x, y] : null; }), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
+  /* las ocho primeras, junto al camino y a la sombra: casi todas caían dentro de la pared del mogote y nadie podía llegar a beber (valle-tocar.js). Se cambian de sitio, no de número: el sorteo de las demás plantas sigue igual */
+  const BEBE = [[28, 39], [36, 74], [44, 82.5], [74.5, 86.5], [101.5, 93.5], [91, 73], [130.5, 58.5], [87, 31.5]];
+  plant('brom', scatter(18, () => { const m = pick(MOG), a = R(0, 6.283), x = m.x + Math.cos(a) * m.a * 1.0, y = m.y + Math.sin(a) * m.b * 1.0; return inRect(x, y) && !marabu(x, y) && Math.hypot(x - MIRA.x, y - MIRA.y) > 6.5 ? [x, y] : null; }).map((q, i) => BEBE[i] || q), { amp: 6, H: 60, vars: 2, shadow: false, gk: .6, tr: .05 });
   /* selva del fondo, al otro lado del río (ESTUDIO-19: despeja orilla sur para que el río y el vado respiren) */
   plant('bosque', Array.from({ length: LOW ? 45 : 90 }, (_, i) => [-10 + i * (LOW ? 4 : 2) + R(-.6, .6), 118.5 + R(0, 7.5), R(1.0, 1.45)]), { amp: 6, H: 260, vars: 3 });
   plant('real', Array.from({ length: 8 }, () => [R(0, 160), R(113, 118), R(1, 1.2)]), { amp: 24, H: 620, stiff: 3.2, vars: 2, see: false, gk: .85, fq: .56 });
