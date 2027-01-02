@@ -420,7 +420,7 @@ html:has(#title),body:has(#title){touch-action:pan-y}
    </div>
    <div class="acc" id="tacc"></div>
    <div class="cta" id="tctab"></div>
-   <div class="labc"><p class="labm" id="tlabm"></p><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab4">⚔️ Arena de combate</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlab3" style="display:none">🏞️ El valle (en obras · solo admin)</button><button id="tlabb">← Volver</button></div>
+   <div class="labc"><p class="labm" id="tlabm"></p><button id="tlab1">🧪 Probar y armar escenarios</button><button id="tlab4">⚔️ Arena de combate</button><button id="tlab5">🌳 Reino Cocuyo (en gris)</button><button id="tlab2">🛠 Taller de modelos</button><button id="tlab3" style="display:none">🏞️ El valle (en obras · solo admin)</button><button id="tlabb">← Volver</button></div>
    <div class="set"><button id="tsnd">🔊 Sonido</button><button id="tmus">🎵 Música</button><button id="tback">← Volver</button></div>
   </div>
  </div>
@@ -517,7 +517,7 @@ window.__tload=()=>{TT.ready=true;};
 const q=new URLSearchParams(location.search);
 if(q.has('taller'))TT.load(['Abriendo el taller','Encendiendo los focos','Poniendo al modelo en su sitio','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else if(q.has('valle')&&!q.has('lab'))TT.load(['Llegando al valle','Despertando a los bichos','Soltando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
-else if(q.has('arena'))TT.load(['Abriendo la arena','Listo'],()=>TT.afterLoad&&TT.afterLoad());
+else if(q.has('arena')||q.has('reino'))TT.load([q.has('reino')?'Abriendo el reino':'Abriendo la arena','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else if(q.has('lab')||sessionStorage.getItem('polvo-go'))TT.load(q.has('lab')?['Abriendo el laboratorio','Nivelando el suelo de pruebas','Trayendo a los ciervos','Calibrando instrumentos','Listo']:['Preparando un mundo nuevo','Esparciendo el polvo','Despertando a los ciervos','Listo'],()=>TT.afterLoad&&TT.afterLoad());
 else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.classList.add('menu');}});
 })();</script>
@@ -527,7 +527,7 @@ else TT.boot(()=>{if(T.classList.contains('boot')){T.classList.remove('boot');T.
   <div id="hud"><h1>Polvo de otro cielo</h1><span>Ánimo</span><span class="pips" id="pips"></span><span id="ncl">Pistas 0/3</span><button id="sheetBtn" aria-expanded="false">Ficha</button></div>
   <div id="sheet"></div>
   <div id="savei" aria-live="polite"></div>
-  <div id="verv">v425</div>
+  <div id="verv">v426</div>
   <button id="actb" aria-label="Atraer con la antena"><span class="ai"></span><span class="al">Atraer</span></button>
   <div id="bag" role="dialog" aria-label="Mochila"><div class="bagc"><div class="bagh"><b>Mochila</b><button id="bagx" aria-label="Cerrar">✕</button></div><div id="bagl"></div></div></div>
   <div id="rotb"><button id="rl" aria-label="Girar cámara a la izquierda">↺</button><button id="rr" aria-label="Girar cámara a la derecha">↻</button><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button><button id="bagb" aria-label="Mochila">🎒<span id="bagn"></span></button><button id="cuab" aria-label="Cuaderno">📓<span id="cuan"></span></button><button id="sndb" aria-label="Sonido">🔊</button><button id="ctlb" aria-label="Cambiar controles"></button><span id="ctlh"></span></div>
@@ -2897,9 +2897,9 @@ reset();ui();resize();buildGrass();buildFernAsset();gustInit();buildAlien();   /
 window.__game={collide,groundAtH,GM,tone:(...a)=>{if(sOK())sTone(SND.ctx.currentTime+a[0],...a.slice(1));},ruido:(...a)=>{if(sOK())sNoise(SND.ctx.currentTime+a[0],...a.slice(1));},antennaKick,tkLab:f=>tkLab(f),TKB,GUST,LOWC,WATR,squawk:()=>{if(!sOK())return;const t0=SND.ctx.currentTime;for(let k=0;k<2;k++){const f=R(1500,1900);sTone(t0+k*R(.15,.22),.09,f,f*.72,'sawtooth',.008);}},puff:(x,y,z,n,str)=>puff(x,y,z,n,str),ripple:(x,z,big)=>ripple(x,z,big),setWalk:v=>{WALK=v;},bagStart:(h)=>bagStart(h),BAG,PROPS,GREENS,GRASS,DTUNE,camera,DNAV,herdFlee,grazeStart,deer,deerPose,herdStep,startClose,THREE,scene,ANI,aniSpawn,ROADP,OBJ,florStart,camFollow,placeCam,JUN,SGN,ITEMS,doAction,bagOpen,think:(...a)=>think(...a),SND:()=>SND,SFX:()=>SFX,STN,stoneH,FLW,SEED,HOP,SHD,tickle,GRASS,LIFE,DUST,isDirt,hgt,step:(dt,n=1)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);}},sim:(dt,n=1,cb)=>{for(let i=0;i<n;i++){t+=dt;move(dt);animalStep(dt);dustStep(dt);ripStep(dt);blobStep();hopStep(dt);seedStep(dt);shieldStep(dt);typeTick(dt);poseAlien();AL.root.updateMatrixWorld(true);if(cb)cb(i);}},GUST,SIL,renderer,ANT,P,D,go,busy,skip,cam,OBJ,AL,snapTo,NAV,CTL,ctlSet:(m)=>ctlSet(m),AEM,OUTU,L_ALIEN,C,get S(){return S;}};
 {const q=new URLSearchParams(location.search),v=(document.getElementById('verv')||{}).textContent;
  /* laboratorio y taller solo para cuentas del equipo */
- if(q.has('taller')||q.has('lab')||q.has('arena')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
+ if(q.has('taller')||q.has('lab')||q.has('arena')||q.has('reino')){let c=null;try{c=JSON.parse(localStorage.getItem('polvo-cuenta')||'null');}catch(e){}if(!c||!['equipo','admin'].includes(c.nivel)){location.replace(location.pathname);throw new Error('solo equipo');}}
  if(q.has('taller'))import('./taller.js?v='+v);
- else{if(q.has('arena'))import('./arena.js?v='+v);if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('arena')){}else if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle')){/* todos los módulos del valle se piden a la vez: de uno en uno, la primera entrada tardaba 40 s con una red normal */
+ else{if(q.has('arena'))import('./arena.js?v='+v);else if(q.has('reino'))import('./reino.js?v='+v);if(q.has('valle')&&!q.has('lab')){try{window.__LIGERO=q.has('ligero')||localStorage.getItem('polvo-calidad')==='3'||(localStorage.getItem('polvo-calidad')==null&&localStorage.getItem('polvo-ligero-auto')==='1');}catch(e){}}if(q.has('arena')||q.has('reino')){}else if(q.has('lab'))import('./lab.js?v='+v);else if(q.has('valle')){/* todos los módulos del valle se piden a la vez: de uno en uno, la primera entrada tardaba 40 s con una red normal */
   const pide=u=>{const l=document.createElement('link');l.rel='modulepreload';l.href=u;document.head.appendChild(l);};
   for(const m of 'juego valle-juego valle-lugares valle-planos valle-luz valle-gestos valle-tocar valle valle-nave valle-montes valle-vida valle-camara valle-cielo valle-vista valle-calidad valle-crear valle-flora valle-fauna valle-chipojo valle-insectos valle-cotorra valle-cuervo valle-bichos valle-ficha valle-eco valle-choque valle-ciervo valle-ciervo-marcha valle-partida'.split(' '))pide('./'+m+'.js?v='+v);pide('./valle-ciervo-marcha.js');pide('./valle-luz.js');
   import('./juego.js?v='+v);}   /* el juego: el valle */
@@ -3079,7 +3079,7 @@ if(window.__game)Object.assign(window.__game,{hInv,SAVE,saveGame,loadGame,itemsS
 function saveInfo(){let d;try{d=JSON.parse(localStorage.getItem(SAVE.k)||'null');}catch(e){d=null;}return d&&d.v===1&&isFinite(d.x)?d:null;}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(!isFinite(m)||m<1)return'hace un momento';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';const d=Math.round(h/24);return d===1?'ayer':'hace '+d+' días';}
 function newGame(){/* borra todo lo guardado y vuelve a empezar limpio */SAVE.on=false;try{localStorage.removeItem(SAVE.k);localStorage.setItem('polvo-save-reset',String(Date.now()));}catch(e){}location.reload();}
-function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller|valle|arena)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
+function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller|valle|arena|reino)\b/.test(location.search);window.__tload&&window.__tload();$('tver').textContent=($('verv')||{}).textContent||'';
   const enter=()=>TT.open(()=>startClose()),go=sessionStorage.getItem('polvo-go');sessionStorage.removeItem('polvo-go');
   /* cuentas: entrar o crear cuenta, partida en la nube y lo que puede hacer cada nivel (también al empezar partida nueva, para que se suba) */
   let infoF=()=>{};if(!lab)import('./cuenta.js?v='+(($('verv')||{}).textContent||'')).then(m=>m.montar({T,$,info:()=>infoF(),SAVE,go:!!go})).catch(e=>console.warn('[cuenta]',e));
@@ -3335,6 +3335,7 @@ function startMenu(){const T=$('title'),TT=window.__TT,lab=/[?&](lab|taller|vall
   $('tlab').onclick=e=>{e.stopPropagation();T.classList.add('labs');};$('tlabb').onclick=e=>{e.stopPropagation();T.classList.remove('labs');};
   $('tlab1').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el laboratorio'],()=>{});setTimeout(()=>location.href='?lab',700);};
   $('tlab4').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo la arena'],()=>{});setTimeout(()=>location.href='?arena',700);};
+  $('tlab5').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el reino'],()=>{});setTimeout(()=>location.href='?reino',700);};
   $('tlab3').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Entrando en el valle'],()=>{});setTimeout(()=>location.href='?lab&valle',700);};
   $('tlab2').onclick=e=>{e.stopPropagation();TT.ready=false;TT.load(['Abriendo el taller'],()=>{});setTimeout(()=>location.href='?taller',700);};
   $('tset').onclick=e=>{e.stopPropagation();MENU3D.onFirstGesture();MENU3D.chime(620,.1);MENU3D.act('stretch',2.5);T.classList.add('sets');};$('tback').onclick=e=>{e.stopPropagation();MENU3D.chime(500,.08);T.classList.remove('sets');};
